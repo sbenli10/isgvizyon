@@ -12,7 +12,7 @@ entrypoint = "./functions/analyze-image/index.ts"
 
 [functions.analyze-hazard]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 entrypoint = "./functions/analyze-hazard/index.ts"
 
 [functions.osgb-automation-batch]
@@ -44,3 +44,134 @@ entrypoint = "./functions/billing-start-trial/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/billing-webhook/index.ts"
+
+[functions.analyze-blueprint]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/analyze-blueprint/index.ts"
+
+[functions.analyze-document-obligations]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/analyze-document-obligations/index.ts"
+
+[functions.bulk-capa-analyze]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/bulk-capa-analyze/index.ts"
+
+[functions.certificates-create]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/certificates-create/index.ts"
+
+[functions.certificates-download]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/certificates-download/index.ts"
+
+[functions.certificates-download-item]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/certificates-download-item/index.ts"
+
+[functions.certificates-generate]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/certificates-generate/index.ts"
+
+[functions.certificates-status]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/certificates-status/index.ts"
+
+[functions.certificates-verify]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/certificates-verify/index.ts"
+
+[functions.certificates-worker]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/certificates-worker/index.ts"
+
+[functions.compliance-check]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/compliance-check/index.ts"
+
+[functions.evacuation-ai]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/evacuation-ai/index.ts"
+
+[functions.extract-pdf-ocr]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/extract-pdf-ocr/index.ts"
+
+[functions.generate-adep-analysis]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/generate-adep-analysis/index.ts"
+
+
+[functions.generate-notifications]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/generate-notifications/index.ts"
+
+[functions.isgkatip-sync]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/isgkatip-sync/index.ts"
+
+[functions.nace-query]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/nace-query/index.ts"
+
+[functions.nace-risk-analyze]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/nace-risk-analyze/index.ts"
+
+[functions.osgb-client-portal-upload]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/osgb-client-portal-upload/index.ts"
+
+[functions.osgb-daily-batch]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/osgb-daily-batch/index.ts"
+
+[functions.risk-library-generate]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/risk-library-generate/index.ts"
+
+[functions.send-report-email]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/send-report-email/index.ts"
+
+[functions.training-questions-generate]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/training-questions-generate/index.ts"
+
+[functions.upload-equipment-excel]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/upload-equipment-excel/index.ts"
+
+[functions.work-instruction-generate]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/work-instruction-generate/index.ts"
+
+[functions.generate-agenda]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/generate-agenda/index.ts"

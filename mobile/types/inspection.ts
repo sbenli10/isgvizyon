@@ -1,0 +1,9 @@
+export type InspectionStatus = "completed" | "draft" | "in_progress" | "cancelled";
+export type InspectionFieldType = "text" | "date" | "checkbox" | "textarea" | "select" | "risk-score" | "evidence-photo" | "compliance-switch";
+export type InspectionField = { id: string; type: InspectionFieldType; label: string; required: boolean; legalReference?: string | null };
+export type InspectionTemplate = { id: string; title: string; description: string | null; fields: InspectionField[] };
+export type InspectionListItem = { id: string; inspection_number: string | null; company_id: string | null; template_id: string | null; location_name: string; equipment_category: string | null; inspection_date: string | null; inspector_name: string | null; status: InspectionStatus; risk_level: string | null; completed_at: string | null; created_at: string | null; company_name: string | null; template_title: string | null };
+export type InspectionDetail = InspectionListItem & { answers: Record<string, unknown>; media_urls: string[]; notes: string | null; signed_media_urls: string[] };
+export type DraftPhoto = { id: string; localUri: string; mimeType: string; size: number; description: string; uploadedPath?: string | null };
+export type InspectionDraft = { id: string; clientMutationId: string; userId: string; workspaceId: string; step: number; companyId: string | null; companyName: string | null; templateId: string | null; templateTitle: string | null; fields: InspectionField[]; locationName: string; inspectionDate: string; answers: Record<string, unknown>; notes: string; photos: DraftPhoto[]; createdAt: string; updatedAt: string };
+export type InspectionFilters = { search: string; status: InspectionStatus | "all"; companyId: string | null };

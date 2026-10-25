@@ -1,0 +1,15 @@
+import { useState } from "react";
+import { Image,StyleSheet,Text,TextInput,View } from "react-native";
+import { router,useLocalSearchParams } from "expo-router";
+import { randomUUID } from "expo-crypto";
+import { Card,PrimaryButton,Screen,StatusView,Title } from "@/components/ui";
+import { useCapaWorkflow } from "@/hooks/useCapaWorkflow";
+import { useAuth } from "@/providers/AuthProvider";
+import { selectPrivateEvidence,uploadPrivateEvidence,removeUploadedEvidence } from "@/services/riskCapaPhotoService";
+import { addCapaEvidence } from "@/services/capaWorkflowService";
+import { toUserMessage } from "@/lib/errors";
+import { useTheme } from "@/constants/theme";
+import type { DraftPhoto } from "@/types/inspection";
+
+export default function EvidenceScreen(){const colors=useTheme(),auth=useAuth(),p=useLocalSearchParams<{capaId?:string|string[]}>(),id=Array.isArray(p.capaId)?p.capaId[0]??"":p.capaId??"",q=useCapaWorkflow(auth.user!.id,auth.activeWorkspace!.workspace_id!,id,true),[photo,setPhoto]=useState<DraftPhoto|null>(null),[description,setDescription]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),draftId=`capa-evidence-${id}`;async function pick(camera:boolean){setError("");try{setPhoto(await selectPrivateEvidence(draftId,camera));}catch(e){setError(toUserMessage(e));}}async function submit(){if(!q.data||!photo||busy)return;setBusy(true);setError("");const mutationId=randomUUID();let path:string|null=null;try{path=await uploadPrivateEvidence(photo,"capa",auth.user!.id,auth.activeWorkspace!.workspace_id!,mutationId);await addCapaEvidence({id,path,description,kind:"progress",version:q.data.version,mutationId});router.replace(`/(app)/dof/${id}` as never);}catch(e){if(path)await removeUploadedEvidence("capa",path);setError(toUserMessage(e));}finally{setBusy(false);}}if(q.isLoading)return <Screen><StatusView loading title="DÖF yükleniyor"/></Screen>;if(!q.data||!q.data.permissions.canAddEvidence)return <Screen><StatusView title="Kanıt eklenemiyor" message="Bu kayıt veya işlem için yetkiniz yok."/></Screen>;return <Screen><Title subtitle="Fotoğraflar JPEG olarak yeniden kodlanır; EXIF ve GPS verileri temizlenir.">Kanıt Ekle</Title><View style={s.actions}><PrimaryButton title="Kamerayı Aç" onPress={()=>void pick(true)}/><PrimaryButton title="Galeriden Seç" onPress={()=>void pick(false)}/></View>{photo?<Card><Image source={{uri:photo.localUri}} style={s.image}/><TextInput accessibilityLabel="Kanıt açıklaması" value={description} onChangeText={setDescription} placeholder="Kanıt açıklaması" placeholderTextColor={colors.muted} multiline style={[s.input,{color:colors.text,borderColor:colors.border}]}/><PrimaryButton title="Fotoğrafı Kaldır" onPress={()=>setPhoto(null)}/></Card>:null}{error?<Text style={{color:colors.danger}}>{error}</Text>:null}<PrimaryButton title="Kanıtı Kaydet" loading={busy} disabled={!photo} onPress={()=>void submit()}/></Screen>}
+const s=StyleSheet.create({actions:{gap:10},image:{width:"100%",height:260,borderRadius:14,resizeMode:"cover"},input:{minHeight:96,borderWidth:1,borderRadius:14,padding:12,textAlignVertical:"top"}});

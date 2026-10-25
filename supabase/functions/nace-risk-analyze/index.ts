@@ -1,5 +1,6 @@
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
   callGeminiWithRetryAndFallback,
@@ -316,6 +317,12 @@ Deno.serve(async (req) => {
       durationMs: Date.now() - startedAt,
     });
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    await requireUserSecurity(req, { functionName: "nace-risk-analyze", maxBodyBytes: 512 * 1024, rateLimit: 15 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {

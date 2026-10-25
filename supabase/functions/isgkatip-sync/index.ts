@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,6 +61,12 @@ serve(async (req: Request) => {
   if (requestMethod === "OPTIONS") {
     console.log("[ISG-KATIP-SYNC] [CORS_OPTIONS] OPTIONS isteği alındı, CORS başlıkları dönülüyor.");
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    await requireUserSecurity(req, { functionName: "isgkatip-sync", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 20 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {

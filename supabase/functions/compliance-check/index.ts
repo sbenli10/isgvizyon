@@ -4,6 +4,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,30 +17,43 @@ serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  let security;
+  try {
+    security = await requireUserSecurity(req, { functionName: "compliance-check", maxBodyBytes: 512 * 1024, rateLimit: 30 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { action, data } = await req.json();
+    const { action, data = {} } = await req.json();
+    const organizationId = requireOrganizationAccess(
+      security,
+      data.orgId,
+      ["owner", "admin", "operations_manager", "isg_specialist"],
+    );
+    const safeData = { ...data, orgId: organizationId, userId: security.user.id };
 
     let response;
 
     switch (action) {
       case "CHECK_ALL":
-        response = await checkAllCompanies(supabase, data.orgId);
+        response = await checkAllCompanies(supabase, organizationId);
         break;
 
       case "SAVE_FLAGS":
-        response = await saveComplianceFlags(supabase, data);
+        response = await saveComplianceFlags(supabase, safeData);
         break;
 
       case "GET_DASHBOARD":
-        response = await getComplianceDashboard(supabase, data.orgId);
+        response = await getComplianceDashboard(supabase, organizationId);
         break;
 
       case "RESOLVE_FLAG":
-        response = await resolveFlag(supabase, data);
+        response = await resolveFlag(supabase, safeData);
         break;
 
       default:

@@ -1,0 +1,12 @@
+import type { DraftPhoto } from "./inspection";
+export type VisitStatus="planned"|"in_progress"|"completed"|"missed"|"cancelled";
+export type VisitType="onsite_visit"|"board_meeting"|"training"|"risk_review"|"emergency_drill"|"health_surveillance"|"periodic_control"|"document_delivery"|"remote_consulting";
+export type FieldFilters={search:string;status:VisitStatus|"all";companyId:string|null;from:string|null;to:string|null};
+export type FieldVisit={id:string;company_id:string;company_name:string;visit_type:VisitType;visit_status:VisitStatus;planned_start_at:string;planned_end_at:string|null;actual_start_at:string|null;actual_end_at:string|null;visit_address:string|null;coordinator_profile_id:string|null;service_summary:string|null;next_action_summary:string|null;version:number;total_count:number};
+export type FieldTask={id:string;company_id:string|null;company_name:string|null;title:string;description:string|null;priority:"low"|"medium"|"high"|"critical";status:"open"|"in_progress"|"completed"|"cancelled";assigned_profile_id:string|null;assigned_to:string|null;due_date:string|null;source:string|null;related_visit_id:string|null;created_by:string|null;creator_name:string|null;version:number;total_count:number};
+export type FieldDashboard={todayTasks:number;upcomingVisits:number;overdueTasks:number;activeVisitId:string|null;recentCompletedVisits:Array<{id:string;completedAt:string}>};
+export type VisitEvidence={id:string;file_url:string|null;title:string;captured_at:string;signed_url:string|null};
+export type VisitDetail=FieldVisit&{preparation_notes:string|null;contact_person:string|null;completion_actions:string|null;follow_up_at:string|null;check_in_accuracy_m:number|null;check_out_accuracy_m:number|null;can_start:boolean;can_complete:boolean;can_cancel:boolean;evidence:VisitEvidence[];activity:Array<{id:string;action_type:string;description:string|null;created_at:string}>};
+export type VisitDraft={id:string;clientMutationId:string;userId:string;workspaceId:string;companyId:string|null;companyName:string|null;visitType:VisitType;plannedStartAt:string;plannedEndAt:string;address:string;contactPerson:string;preparationNotes:string;step:number;updatedAt:string};
+export type CompletionDraft={visitId:string;userId:string;workspaceId:string;summary:string;actions:string;nextActions:string;contactPerson:string;followUpAt:string;photos:DraftPhoto[];updatedAt:string};
+export type OneShotLocation={latitude:number;longitude:number;accuracy:number|null;recordedAt:string}|null;

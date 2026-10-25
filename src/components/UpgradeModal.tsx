@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   BadgeCheck,
@@ -34,13 +34,16 @@ import {
 import { getUserFacingError, getUserFacingErrorDescription } from "@/lib/userFacingError";
 import type { BillingCatalogPlan, BillingPeriod, SubscriptionPlan } from "@/types/subscription";
 
+type PaidPlan = Extract<SubscriptionPlan, "premium" | "osgb">;
+
 interface UpgradeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   triggeredBy?: "trial_expired" | "feature_locked" | "manual" | "organization_required";
+  requestedPlan?: PaidPlan | null;
+  requestedBillingPeriod?: BillingPeriod;
 }
 
-type PaidPlan = Extract<SubscriptionPlan, "premium" | "osgb">;
 type PlanTone = "free" | "premium" | "osgb";
 type OrganizationForm = {
   name: string;
@@ -217,7 +220,13 @@ function PlanCard({
   );
 }
 
-export function UpgradeModal({ open, onOpenChange, triggeredBy = "manual" }: UpgradeModalProps) {
+export function UpgradeModal({
+  open,
+  onOpenChange,
+  triggeredBy = "manual",
+  requestedPlan = null,
+  requestedBillingPeriod = "monthly",
+}: UpgradeModalProps) {
   const { profile } = useAuth();
   const {
     plan,
@@ -245,6 +254,7 @@ export function UpgradeModal({ open, onOpenChange, triggeredBy = "manual" }: Upg
     phone: "",
     website: "",
   });
+  const handledRequestRef = useRef<string | null>(null);
 
   const hasOrganization = Boolean(profile?.organization_id);
   const canPurchase = !hasOrganization || isOrganizationAdmin;
@@ -274,6 +284,7 @@ export function UpgradeModal({ open, onOpenChange, triggeredBy = "manual" }: Upg
   };
 
   const showManualPayment = (planCode: PaidPlan) => {
+    onOpenChange(false);
     setManualPlan(planCode);
     setManualPaymentOpen(true);
     setManualRequest(null);
@@ -320,6 +331,7 @@ export function UpgradeModal({ open, onOpenChange, triggeredBy = "manual" }: Upg
   };
 
   const openOrganizationPrompt = () => {
+    onOpenChange(false);
     setOrganizationForm((current) => ({
       ...current,
       name: current.name || `${profile?.full_name?.trim() || "Yeni"} OSGB`,
@@ -329,10 +341,25 @@ export function UpgradeModal({ open, onOpenChange, triggeredBy = "manual" }: Upg
   };
 
   useEffect(() => {
+    if (!open) {
+      handledRequestRef.current = null;
+      return;
+    }
+
+    const requestKey = requestedPlan ? `${requestedPlan}-${requestedBillingPeriod}` : triggeredBy;
+    if (handledRequestRef.current === requestKey) return;
+    handledRequestRef.current = requestKey;
+    setBillingPeriod(requestedBillingPeriod);
+
     if (open && triggeredBy === "organization_required" && !hasOrganization) {
       openOrganizationPrompt();
+      return;
     }
-  }, [open, triggeredBy, hasOrganization]);
+
+    if (open && requestedPlan) {
+      openManualPayment(requestedPlan);
+    }
+  }, [open, triggeredBy, hasOrganization, requestedPlan, requestedBillingPeriod]);
 
   const updateInvoiceInfo = (patch: Partial<ManualPaymentInvoiceInfo>) => {
     setInvoiceInfo((current) => ({ ...current, ...patch }));

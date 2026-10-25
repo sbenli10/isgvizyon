@@ -46,6 +46,8 @@ function normalizeCertificatePayload(input: CertificateFormValues, participants:
     titleText: "",
     descriptionText: "",
     osgb_logo_url: "",
+    safetyExpertCertificateNo: "",
+    workplaceDoctorCertificateNo: "",
     signatureCount: 4,
     signatures: (Array.isArray(input.design_config?.signatures) ? input.design_config?.signatures : []).slice(0, 4).map((signature) => ({
       name: typeof signature?.name === "string" ? signature.name.trim() : "",
@@ -75,6 +77,8 @@ function normalizeCertificatePayload(input: CertificateFormValues, participants:
       titleText: normalizeOptionalText(input.design_config?.titleText),
       descriptionText: normalizeOptionalText(input.design_config?.descriptionText),
       osgb_logo_url: normalizeOptionalText(input.design_config?.osgb_logo_url),
+      safetyExpertCertificateNo: normalizeOptionalText(input.design_config?.safetyExpertCertificateNo),
+      workplaceDoctorCertificateNo: normalizeOptionalText(input.design_config?.workplaceDoctorCertificateNo),
       signatureCount: Math.min(4, Math.max(1, Number(input.design_config?.signatureCount || 4))),
       signatures: defaultDesignConfig.signatures,
     },

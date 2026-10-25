@@ -33,6 +33,7 @@ interface AssignmentTypeCardsProps {
   onOpenDrillForm: () => void;
   onOpenIncidentInvestigationReport: () => void;
   onOpenOrientationOnboardingTraining: () => void;
+  onOpenGeneralInstructionsDelivery: () => void;
 }
 
 type Category = "all" | "assignment" | "training" | "incident" | "drill";
@@ -105,6 +106,7 @@ export function AssignmentTypeCards({
   onOpenDrillForm,
   onOpenIncidentInvestigationReport,
   onOpenOrientationOnboardingTraining,
+  onOpenGeneralInstructionsDelivery,
 }: AssignmentTypeCardsProps) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<Category>("all");
@@ -155,6 +157,15 @@ export function AssignmentTypeCards({
         icon: ClipboardCheck,
         colorClass: "bg-violet-500/10 text-violet-700 dark:text-violet-200",
         action: onOpenEmployeeRepresentativeAppointment,
+      },
+      {
+        id: "general_instructions_delivery",
+        title: "Talimatlar Teslim Tutanağı",
+        description: "Genel talimat dosyasının İSG uzmanından işverene teslim tutanağını hazır şablonda oluşturun.",
+        category: "assignment",
+        icon: ClipboardCheck,
+        colorClass: "bg-teal-500/10 text-teal-700 dark:text-teal-200",
+        action: onOpenGeneralInstructionsDelivery,
       },
       {
         id: "isg_entrance_exam",
@@ -275,6 +286,7 @@ export function AssignmentTypeCards({
       onOpenIsgEntranceExam,
       onOpenIsgTrainingAttendance,
       onOpenIncidentInvestigationReport,
+      onOpenGeneralInstructionsDelivery,
       onOpenNearMissReport,
       onOpenOrientationOnboardingTraining,
       onOpenRiskAssessmentTeamAssignment,

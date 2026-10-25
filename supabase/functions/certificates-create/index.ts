@@ -1,4 +1,5 @@
 import { createServiceClient, getCorsHeaders, jsonResponse, requireAuthUser } from "../_shared/certificate-utils.ts";
+import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 function normalizeText(value: unknown) {
   if (typeof value !== "string") return null;
@@ -15,11 +16,36 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: getCorsHeaders(req.headers.get("origin")) });
   }
 
+  let security;
+  try {
+    security = await requireUserSecurity(req, { functionName: "certificates-create", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 20 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   try {
     const user = await requireAuthUser(req);
     const payload = await req.json();
     const supabase = createServiceClient();
     const participants = Array.isArray(payload.participants) ? payload.participants : [];
+
+    if (payload.company_id) {
+      const { data: company } = await security.serviceClient
+        .from("companies")
+        .select("organization_id, user_id")
+        .eq("id", payload.company_id)
+        .maybeSingle();
+      if (!company) {
+        return jsonResponse({ error: "Bu firma için sertifika oluşturma yetkiniz yok." }, 403, req);
+      }
+      if (company.user_id !== security.user.id) {
+        try {
+          requireOrganizationAccess(security, company.organization_id);
+        } catch (error) {
+          return securityErrorResponse(req, error);
+        }
+      }
+    }
 
     const companyName = normalizeRequiredText(payload.company_name);
     const trainingName = normalizeRequiredText(payload.training_name);

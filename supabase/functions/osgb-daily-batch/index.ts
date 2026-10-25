@@ -1,5 +1,6 @@
 ﻿import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { requireCronSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,15 +59,7 @@ serve(async (req) => {
   }
 
   try {
-    const cronSecret = Deno.env.get("OSGB_BATCH_SECRET");
-    const incomingSecret = req.headers.get("x-cron-secret");
-
-    if (cronSecret && incomingSecret !== cronSecret) {
-      return new Response(JSON.stringify({ success: false, error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    await requireCronSecurity(req, "osgb-daily-batch", "OSGB_BATCH_SECRET", { rateLimit: 4, rateWindowSeconds: 60 });
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -215,6 +208,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof Error && error.name === "SecurityError") return securityErrorResponse(req, error);
     const message = error instanceof Error ? error.message : String(error);
     try {
       const supabaseUrl = Deno.env.get("SUPABASE_URL");

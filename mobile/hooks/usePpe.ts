@@ -1,0 +1,7 @@
+import{useInfiniteQuery,useQuery}from"@tanstack/react-query";import{mergeDirectoryPages}from"@/lib/directory";import{getPpeDashboard,getPpeEmployee,getPpeSetup,listPpeCompanyEmployees,listPpeEmployees}from"@/services/ppeService";
+export const ppeKeys={dashboard:(u:string,o:string)=>["mobile","ppe-dashboard",u,o]as const,employees:(u:string,o:string,s:string)=>["mobile","ppe-employees",u,o,s]as const,employee:(u:string,o:string,id:string)=>["mobile","ppe-employee",u,o,id]as const,setup:(u:string,o:string)=>["mobile","ppe-setup",u,o]as const,companyEmployees:(u:string,o:string,c:string)=>["mobile","ppe-company-employees",u,o,c]as const};
+export const usePpeDashboard=(u:string,o:string,e=true)=>useQuery({queryKey:ppeKeys.dashboard(u,o),queryFn:getPpeDashboard,enabled:e});
+export function usePpeEmployees(u:string,o:string,s:string,e=true){const q=useInfiniteQuery({queryKey:ppeKeys.employees(u,o,s),queryFn:({pageParam})=>listPpeEmployees(s,pageParam),initialPageParam:0,getNextPageParam:p=>p.hasMore?p.page+1:undefined,enabled:e});return{...q,items:mergeDirectoryPages(q.data?.pages)};}
+export const usePpeEmployee=(u:string,o:string,id:string,e=true)=>useQuery({queryKey:ppeKeys.employee(u,o,id),queryFn:()=>getPpeEmployee(id),enabled:e&&Boolean(id)});
+export const usePpeSetup=(u:string,o:string,e=true)=>useQuery({queryKey:ppeKeys.setup(u,o),queryFn:getPpeSetup,enabled:e});
+export const usePpeCompanyEmployees=(u:string,o:string,c:string,e=true)=>useQuery({queryKey:ppeKeys.companyEmployees(u,o,c),queryFn:()=>listPpeCompanyEmployees(c),enabled:e&&Boolean(c)});

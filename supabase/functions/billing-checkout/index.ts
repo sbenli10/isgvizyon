@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { buildAppUrl, createAdminSupabaseClient, getPublicAppUrl, requireBillingContext } from "../_shared/billing.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 type CheckoutPlanCode = "premium" | "osgb";
 type BillingPeriod = "monthly" | "yearly";
@@ -68,6 +69,12 @@ async function resolvePriceId(
 serve(async (req): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    await requireUserSecurity(req, { functionName: "billing-checkout", maxBodyBytes: 64 * 1024, rateLimit: 10, rateWindowSeconds: 300 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {

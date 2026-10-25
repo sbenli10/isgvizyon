@@ -2,6 +2,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,6 +71,13 @@ serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  let security;
+  try {
+    security = await requireUserSecurity(req, { functionName: "upload-equipment-excel", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 10 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   console.log("📥 Request received");
 
   try {
@@ -90,12 +98,19 @@ serve(async (req) => {
     -----------------------------*/
     const { data: planData, error: planError } = await supabase
       .from("adep_plans")
-      .select("id")
+      .select("id, user_id, org_id")
       .eq("id", planId)
       .single();
 
     if (planError || !planData) {
       throw new Error("Plan not found");
+    }
+    if (planData.user_id !== security.user.id) {
+      try {
+        requireOrganizationAccess(security, planData.org_id);
+      } catch (error) {
+        return securityErrorResponse(req, error);
+      }
     }
 
     console.log("✅ Plan validated");

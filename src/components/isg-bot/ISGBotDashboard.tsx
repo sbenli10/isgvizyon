@@ -443,11 +443,14 @@ export default function ISGBotDashboard() {
     }
 
     try {
+      const { organizationId: orgId } = await getIsgkatipOrgScope({
+        userId: user.id,
+      });
       const { data: existing, error: existingError } = await supabase
         .from("companies")
         .select("id")
-        .eq("user_id", user.id)
-        .eq("name", company.company_name)
+        .eq("organization_id", orgId)
+        .eq("tax_number", company.sgk_no)
         .limit(1);
 
       if (existingError) throw existingError;
@@ -461,7 +464,9 @@ export default function ISGBotDashboard() {
 
       const { error: insertError } = await supabase.from("companies").insert({
         user_id: user.id,
+        organization_id: orgId,
         name: company.company_name,
+        tax_number: company.sgk_no,
         industry: company.nace_code || null,
         employee_count: company.employee_count || 0,
         is_active: true,

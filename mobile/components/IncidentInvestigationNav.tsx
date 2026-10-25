@@ -1,0 +1,4 @@
+import { router } from "expo-router";
+import { View } from "react-native";
+import { PrimaryButton } from "@/components/ui";
+export function IncidentInvestigationNav({ incidentId }: { incidentId: string }) { return <View style={{ gap: 10 }}><PrimaryButton title="İnceleme özeti ve zaman çizelgesi" onPress={() => router.push(`/(app)/olaylar/${incidentId}/inceleme` as never)}/><PrimaryButton title="Bulgular" onPress={() => router.push(`/(app)/olaylar/${incidentId}/bulgular` as never)}/><PrimaryButton title="Kök nedenler" onPress={() => router.push(`/(app)/olaylar/${incidentId}/nedenler` as never)}/><PrimaryButton title="Aksiyonlar" onPress={() => router.push(`/(app)/olaylar/${incidentId}/aksiyonlar` as never)}/><PrimaryButton title="Değerlendir ve kapat" onPress={() => router.push(`/(app)/olaylar/${incidentId}/kapat` as never)}/></View>; }

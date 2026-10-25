@@ -10,6 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:edge-security": "vitest run src/test/edgeFunctionSecurityContracts.test.ts",
+    "test:edge-security:integration": "vitest run src/test/edgeFunctionSecurityIntegration.test.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",

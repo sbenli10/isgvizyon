@@ -1,4 +1,5 @@
 import { createServiceClient, getCorsHeaders, jsonResponse, requireAuthUser } from "../_shared/certificate-utils.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 function normalizeText(value: unknown) {
   if (typeof value !== "string") return null;
@@ -11,6 +12,13 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: getCorsHeaders(req.headers.get("origin")) });
   }
 
+  let security;
+  try {
+    security = await requireUserSecurity(req, { functionName: "certificates-download", allowedMethods: ["GET"], rateLimit: 30 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   try {
     await requireAuthUser(req);
     const url = new URL(req.url);
@@ -20,6 +28,14 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createServiceClient();
+    const { data: certificate } = await supabase
+      .from("certificates")
+      .select("created_by")
+      .eq("id", certificateId)
+      .maybeSingle();
+    if (!certificate || certificate.created_by !== security.user.id) {
+      return jsonResponse({ error: "Bu sertifikaya erişim yetkiniz yok." }, 403, req);
+    }
     const { data: job, error: jobError } = await supabase
       .from("certificate_jobs")
       .select("id, certificate_id, zip_path, status, progress, completed_files, total_files, error_message")

@@ -41,6 +41,8 @@ function normalizeDesignConfig(form: CertificateFormValues): CertificateDesignCo
     titleText: source.titleText || "",
     descriptionText: source.descriptionText || "",
     osgb_logo_url: source.osgb_logo_url || "",
+    safetyExpertCertificateNo: source.safetyExpertCertificateNo || "",
+    workplaceDoctorCertificateNo: source.workplaceDoctorCertificateNo || "",
     signatureCount: Math.min(4, Math.max(1, Number(source.signatureCount || 2))),
     signatures: signatures as CertificateSignatureConfig[],
   };
@@ -144,7 +146,7 @@ function CertificateSignatureBlock({ signature, fallbackName }: { signature: Cer
       </div>
       <div className="mx-auto mb-2 h-px w-36 bg-[#005a9c]/40" />
       <p className="cert-text-strong truncate text-sm font-extrabold">{name}</p>
-      <p className="cert-text-primary mt-0.5 text-[11px] font-bold uppercase tracking-wide">{title}</p>
+      <p className="cert-text-primary mt-0.5 whitespace-pre-line text-[11px] font-bold uppercase tracking-wide">{title}</p>
     </div>
   );
 }
@@ -239,6 +241,11 @@ export function TrainingCertificateTemplate({ form, participant, className }: Tr
             <Award className="h-[52%] w-[52%]" />
           )}
         </div>
+        {design.osgb_logo_url ? (
+          <div className="absolute right-[3.5%] top-[6%] z-30 flex h-[13%] w-[9.2%] items-center justify-center rounded-full border-[5px] border-white bg-white/95 shadow-lg">
+            <img src={design.osgb_logo_url} alt="OSGB logosu" className="h-[72%] w-[72%] object-contain" />
+          </div>
+        ) : null}
 
         <div className="relative z-10 flex h-full items-stretch p-[3.2%]">
           <div className="certificate-paper__sheet relative ml-[1.4%] mt-[1.4%] flex flex-1 flex-col overflow-hidden rounded-[22px] border border-white/70 bg-[#f8fafc] px-[5.2%] pb-[2.1%] pt-[4.5%] shadow-[inset_0_0_0_1px_rgba(0,80,145,0.08),0_18px_28px_rgba(0,25,60,0.28)]">
@@ -293,7 +300,15 @@ export function TrainingCertificateTemplate({ form, participant, className }: Tr
                 {signatures.map((signature, index) => (
                   <CertificateSignatureBlock
                     key={`${signature.title || "signature"}-${index}`}
-                    signature={signature}
+                    signature={{
+                      ...signature,
+                      title:
+                        index === 0 && design.safetyExpertCertificateNo
+                          ? `${(signature.title || "İş Güvenliği Uzmanı").replace(/\nBelge No:.*/s, "")}\nBelge No: ${design.safetyExpertCertificateNo}`
+                          : index === 1 && design.workplaceDoctorCertificateNo
+                            ? `${(signature.title || "İşyeri Hekimi").replace(/\nBelge No:.*/s, "")}\nBelge No: ${design.workplaceDoctorCertificateNo}`
+                            : signature.title,
+                    }}
                     fallbackName={index === 0 ? text(form.trainer_names[0], "Egitmen Adi") : "Yetkili Adi"}
                   />
                 ))}

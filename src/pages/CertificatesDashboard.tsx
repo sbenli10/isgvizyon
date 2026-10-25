@@ -78,6 +78,33 @@ type CertificateSignatureConfig = {
 
 const CERTIFICATE_BUCKET = "certificate-files";
 
+const DEFAULT_ISG_TOPICS_TEXT = `1. GENEL KONULAR
+- a) Çalışma mevzuatı ile ilgili bilgiler
+- b) Çalışanların yasal hak ve sorumlulukları
+- c) İşyeri temizliği ve düzeni
+- ç) İş kazası ve meslek hastalığından doğan hukuki sonuçlar
+
+2. SAĞLIK KONULARI
+- a) Meslek hastalıklarının sebepleri
+- b) Hastalıktan korunma prensipleri ve korunma teknikleri
+- c) Biyolojik ve psikososyal risk etmenleri
+- ç) İlk yardım
+- d) Bağımlılık yapıcı maddelerin zararları ve teknoloji bağımlılığı
+
+3. TEKNİK KONULAR
+- a) Kimyasal, fiziksel ve ergonomik risk etmenleri
+- b) Elle kaldırma ve taşıma
+- c) Parlama, patlama
+- ç) Yangın ve yangından korunma
+- d) İş ekipmanlarının güvenli kullanımı
+- e) Ekranlı araçlarla çalışma
+- f) Elektrik tehlikeleri, riskleri ve önlemleri
+- g) İş kazalarının sebepleri ve korunma prensipleri ile teknikleri
+- ğ) Sağlık ve güvenlik işaretleri
+- h) Kişisel koruyucu donanım kullanımı
+- ı) İş sağlığı ve güvenliği genel kuralları ve güvenlik kültürü
+- i) Acil durumlar, tahliye ve kurtarma`;
+
 function safeDecodeStoragePath(path: string) {
   try {
     return decodeURIComponent(path);
@@ -189,7 +216,7 @@ const defaultForm: CertificateFormValues = {
   template_type: "academy",
   frame_style: "blue",
   trainer_names: [""],
-  notes: "",
+  notes: DEFAULT_ISG_TOPICS_TEXT,
   design_config: {
     primaryColor: "#005a9c",
     secondaryColor: "#0ea5e9",
@@ -199,6 +226,8 @@ const defaultForm: CertificateFormValues = {
     titleText: "",
     descriptionText: "",
     osgb_logo_url: "",
+    safetyExpertCertificateNo: "",
+    workplaceDoctorCertificateNo: "",
     signatureCount: 4,
     signatures: [
       { name: "", title: "İSG Uzmanı" },
@@ -569,9 +598,11 @@ async function loadCompanyCertificatePeople(company: Company) {
 
     return {
       safetyExpertName: safetyExpert?.person_name || company.occupational_safety_specialist_name || "",
-      safetyExpertCertificateNo: safetyExpert?.certificate_no || "",
+      safetyExpertCertificateNo:
+        safetyExpert?.certificate_no || (company as Company & { occupational_safety_specialist_certificate_no?: string | null }).occupational_safety_specialist_certificate_no || "",
       workplaceDoctorName: workplaceDoctor?.person_name || company.workplace_doctor_name || "",
-      workplaceDoctorCertificateNo: workplaceDoctor?.certificate_no || "",
+      workplaceDoctorCertificateNo:
+        workplaceDoctor?.certificate_no || (company as Company & { workplace_doctor_certificate_no?: string | null }).workplace_doctor_certificate_no || "",
       employerName: employer?.person_name || company.employer_representative_name || company.company_name || "",
     };
   } catch (error) {
@@ -582,9 +613,11 @@ async function loadCompanyCertificatePeople(company: Company) {
 
     return {
       safetyExpertName: company.occupational_safety_specialist_name || "",
-      safetyExpertCertificateNo: "",
+      safetyExpertCertificateNo:
+        (company as Company & { occupational_safety_specialist_certificate_no?: string | null }).occupational_safety_specialist_certificate_no || "",
       workplaceDoctorName: company.workplace_doctor_name || "",
-      workplaceDoctorCertificateNo: "",
+      workplaceDoctorCertificateNo:
+        (company as Company & { workplace_doctor_certificate_no?: string | null }).workplace_doctor_certificate_no || "",
       employerName: company.employer_representative_name || company.company_name || "",
     };
   }
@@ -642,6 +675,8 @@ function buildDefaultDesignConfig(trainerNames: string[] = [], companyName = "")
     titleText: "",
     descriptionText: "",
     osgb_logo_url: "",
+    safetyExpertCertificateNo: "",
+    workplaceDoctorCertificateNo: "",
     signatureCount: 4,
     signatures: [
       { name: trainerNames[0] || "", title: "İSG Uzmanı" },
@@ -679,6 +714,14 @@ function normalizeDesignConfig(value: unknown, trainerNames: string[] = [], comp
     titleText: typeof source.titleText === "string" ? source.titleText : defaults.titleText,
     descriptionText: typeof source.descriptionText === "string" ? source.descriptionText : defaults.descriptionText,
     osgb_logo_url: typeof source.osgb_logo_url === "string" ? source.osgb_logo_url : defaults.osgb_logo_url,
+    safetyExpertCertificateNo:
+      typeof source.safetyExpertCertificateNo === "string"
+        ? source.safetyExpertCertificateNo
+        : defaults.safetyExpertCertificateNo,
+    workplaceDoctorCertificateNo:
+      typeof source.workplaceDoctorCertificateNo === "string"
+        ? source.workplaceDoctorCertificateNo
+        : defaults.workplaceDoctorCertificateNo,
     signatureCount: Math.min(4, Math.max(1, Number(source.signatureCount || defaults.signatureCount))),
     signatures: signatures as any,
   };
@@ -694,6 +737,7 @@ function readStudioPreset(): CertificateFormValues | null {
       ...defaultForm,
       ...parsed,
       trainer_names: Array.isArray(parsed.trainer_names) ? parsed.trainer_names : defaultForm.trainer_names,
+      notes: typeof parsed.notes === "string" && parsed.notes.trim() ? parsed.notes : defaultForm.notes,
       design_config: normalizeDesignConfig(
         parsed.design_config,
         Array.isArray(parsed.trainer_names) ? parsed.trainer_names : defaultForm.trainer_names,
@@ -917,15 +961,11 @@ export default function CertificatesDashboard() {
     const signaturePeople = [
       {
         name: companyPeople.safetyExpertName,
-        title: companyPeople.safetyExpertCertificateNo
-          ? `İş Güvenliği Uzmanı\nBelge No: ${companyPeople.safetyExpertCertificateNo}`
-          : "İş Güvenliği Uzmanı",
+        title: "İş Güvenliği Uzmanı",
       },
       {
         name: companyPeople.workplaceDoctorName,
-        title: companyPeople.workplaceDoctorCertificateNo
-          ? `İşyeri Hekimi\nBelge No: ${companyPeople.workplaceDoctorCertificateNo}`
-          : "İşyeri Hekimi",
+        title: "İşyeri Hekimi",
       },
       {
         name: companyPeople.employerName,
@@ -947,6 +987,8 @@ export default function CertificatesDashboard() {
       trainer_names: trainerNames,
       design_config: {
         ...normalizeDesignConfig(prev.design_config, trainerNames, company.company_name),
+        safetyExpertCertificateNo: companyPeople.safetyExpertCertificateNo,
+        workplaceDoctorCertificateNo: companyPeople.workplaceDoctorCertificateNo,
         signatures: signaturePeople.map((signature, index) => ({
           ...signature,
           image_url: normalizeDesignConfig(prev.design_config, trainerNames, company.company_name).signatures[index]?.image_url || "",
@@ -1136,6 +1178,35 @@ export default function CertificatesDashboard() {
       URL.revokeObjectURL(localPreviewUrl);
       setUploadingLogo(false);
     }
+  }
+
+  async function handleOsgbLogoUpload(file: File) {
+    setUploadingLogo(true);
+    try {
+      const fileName = await uploadCertificateAsset(file);
+      setForm((prev) => ({
+        ...prev,
+        design_config: {
+          ...normalizeDesignConfig(prev.design_config, prev.trainer_names, prev.company_name),
+          osgb_logo_url: fileName,
+        },
+      }));
+      toast.success("OSGB logosu yüklendi");
+    } catch (error: any) {
+      toast.error(`OSGB logosu yüklenemedi: ${error.message}`);
+    } finally {
+      setUploadingLogo(false);
+    }
+  }
+
+  function updateCertificateDesignConfig(patch: Partial<CertificateDesignConfig>) {
+    setForm((prev) => ({
+      ...prev,
+      design_config: {
+        ...normalizeDesignConfig(prev.design_config, prev.trainer_names, prev.company_name),
+        ...patch,
+      },
+    }));
   }
 
   function updateCertificateSignature(index: number, patch: Partial<CertificateSignatureConfig>) {
@@ -1397,7 +1468,13 @@ export default function CertificatesDashboard() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveCertificateCenterTab(tab.id)}
+                onClick={() => {
+                  setActiveCertificateCenterTab(tab.id);
+                  if (tab.id === "isg") {
+                    setTopicSections(defaultCertificateTopicSections);
+                    setForm((prev) => ({ ...prev, notes: DEFAULT_ISG_TOPICS_TEXT }));
+                  }
+                }}
                 className={cn(
                   "group relative overflow-hidden rounded-xl border px-3 py-3 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400",
                   active
@@ -1836,6 +1913,12 @@ export default function CertificatesDashboard() {
                         placeholder="Adı Soyadı"
                         className="h-11 border-slate-600 bg-[#172236] text-slate-100"
                       />
+                      <Input
+                        value={form.design_config?.safetyExpertCertificateNo || ""}
+                        onChange={(event) => updateCertificateDesignConfig({ safetyExpertCertificateNo: event.target.value })}
+                        placeholder="İSG Uzmanı belge no"
+                        className="h-11 border-slate-600 bg-[#172236] text-slate-100"
+                      />
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs text-slate-300">
@@ -1850,6 +1933,12 @@ export default function CertificatesDashboard() {
                           setForm((prev) => ({ ...prev, trainer_names: [editableSignatures[0]?.name || "", event.target.value].filter(Boolean) }));
                         }}
                         placeholder="Adı Soyadı"
+                        className="h-11 border-slate-600 bg-[#172236] text-slate-100"
+                      />
+                      <Input
+                        value={form.design_config?.workplaceDoctorCertificateNo || ""}
+                        onChange={(event) => updateCertificateDesignConfig({ workplaceDoctorCertificateNo: event.target.value })}
+                        placeholder="İşyeri Hekimi belge no"
                         className="h-11 border-slate-600 bg-[#172236] text-slate-100"
                       />
                     </div>
@@ -1884,20 +1973,28 @@ export default function CertificatesDashboard() {
                 </div>
 
                 <div className="space-y-3 border-t border-slate-700/70 pt-4">
-                  <Label className="text-xs font-bold uppercase tracking-wide text-violet-300">Sertifika Logosu</Label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {["Logo Yok", "Sol", "Sağ", "Her İki Taraf"].map((label, index) => (
-                      <Button
-                        key={label}
-                        type="button"
-                        className={cn(
-                          "h-9 text-xs font-bold",
-                          index === 0 ? "bg-fuchsia-600 text-white hover:bg-fuchsia-500" : "bg-[#111b2d] text-slate-200 hover:bg-slate-700",
-                        )}
-                      >
-                        {label}
-                      </Button>
-                    ))}
+                  <Label className="text-xs font-bold uppercase tracking-wide text-violet-300">Sertifika Logoları</Label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-slate-700 bg-[#111b2d] p-3">
+                      <p className="text-xs font-bold text-slate-200">Firma / kurum logosu</p>
+                      <p className="mt-1 text-[11px] text-slate-500">Firma seçildiğinde otomatik gelir veya manuel yüklenir.</p>
+                      <label className="mt-3 block">
+                        <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => event.target.files?.[0] && void handleLogoUpload(event.target.files[0])} />
+                        <Button type="button" size="sm" variant="outline" asChild className="w-full">
+                          <span><ImagePlus className="mr-2 h-4 w-4" /> Firma logosu yükle</span>
+                        </Button>
+                      </label>
+                    </div>
+                    <div className="rounded-xl border border-slate-700 bg-[#111b2d] p-3">
+                      <p className="text-xs font-bold text-slate-200">OSGB logosu</p>
+                      <p className="mt-1 text-[11px] text-slate-500">Sertifikanın sağ üst bölümünde gösterilir.</p>
+                      <label className="mt-3 block">
+                        <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => event.target.files?.[0] && void handleOsgbLogoUpload(event.target.files[0])} />
+                        <Button type="button" size="sm" variant="outline" asChild className="w-full" disabled={uploadingLogo}>
+                          <span><ImagePlus className="mr-2 h-4 w-4" /> OSGB logosu yükle</span>
+                        </Button>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>

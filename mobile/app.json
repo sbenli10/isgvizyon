@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "İSGVizyon",
+    "slug": "isgvizyon-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "isgvizyon",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Denetim kanıt fotoğrafı seçmek için galerinize erişim gerekir.",
+          "cameraPermission": "Denetim kanıt fotoğrafı çekmek için kameraya erişim gerekir.",
+          "microphonePermission": false
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-sqlite",
+      "expo-sharing"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.isgvizyon.mobile"
+    },
+    "android": {
+      "package": "com.isgvizyon.mobile"
+    },
+    "experiments": {
+      "typedRoutes": true,
+      "autolinkingModuleResolution": true
+    }
+  }
+}

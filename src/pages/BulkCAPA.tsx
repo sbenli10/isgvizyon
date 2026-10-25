@@ -68,6 +68,7 @@ import type {
   BulkCapaOfficialOrganization,
   BulkCapaOfficialProfileContext,
 } from "@/lib/bulkCapaOfficialDocx";
+import AiCapaTrackingLauncher from "@/components/bulk-capa/AiCapaTrackingLauncher";
 
 // ? INTERFACE DEFINITIONS
 // HazardEntry interface'ine ekle:
@@ -5121,6 +5122,8 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
             Çoklu DÖF Oluştur
           </Button>
         </section>
+
+        <AiCapaTrackingLauncher />
 
         <Dialog
           open={createDialogOpen}

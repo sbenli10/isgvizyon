@@ -1,0 +1,5 @@
+import{useInfiniteQuery,useQuery}from"@tanstack/react-query";
+import{queryKeys}from"@/lib/query";
+import{getWorkDesk,listScopedWorkDeskDrafts}from"@/services/workDeskService";
+export function useWorkDesk(userId:string,workspaceId:string,enabled=true){const query=useInfiniteQuery({queryKey:queryKeys.workDesk(userId,workspaceId),queryFn:({pageParam,signal})=>getWorkDesk(pageParam,signal),initialPageParam:0,getNextPageParam:(last,pages)=>pages.flatMap(page=>page.companies).length<last.companyTotal?pages.length:undefined,enabled:enabled&&Boolean(userId&&workspaceId),staleTime:60000,retry:(count,error)=>!(error instanceof Error&&/oturum|yetki|erişim/i.test(error.message))&&count<2});return{...query,summary:query.data?.pages[0],companies:query.data?.pages.flatMap(page=>page.companies)??[]};}
+export const useWorkDeskDrafts=(userId:string,workspaceId:string,enabled=true)=>useQuery({queryKey:[...queryKeys.workDesk(userId,workspaceId),"drafts"],queryFn:()=>listScopedWorkDeskDrafts(userId,workspaceId),enabled:enabled&&Boolean(userId&&workspaceId),staleTime:15000});

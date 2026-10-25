@@ -9,6 +9,7 @@ export interface GeminiRequestOptions {
   apiKey: string;
   model: string;
   body: Record<string, unknown>;
+  timeoutMs?: number;
 }
 
 export interface GeminiRetryOptions {
@@ -19,6 +20,8 @@ export interface GeminiRetryOptions {
   modelPreference?: "lite" | "robust" | "fallback";
   maxAttemptsPerModel?: number;
   retryBaseDelayMs?: number;
+  requestTimeoutMs?: number;
+  totalTimeoutMs?: number;
   requestLabel?: string;
   logMeta?: Record<string, unknown>;
 }
@@ -38,6 +41,13 @@ export class GeminiHttpError extends Error {
 }
 
 const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+const DEFAULT_GEMINI_TIMEOUT_MS = 60_000;
+
+function getGeminiTimeoutMs(override?: number) {
+  const configured = Number(Deno.env.get("ISG_AI_TIMEOUT_MS"));
+  const requested = override ?? (Number.isFinite(configured) ? configured : DEFAULT_GEMINI_TIMEOUT_MS);
+  return Math.min(90_000, Math.max(override == null ? 15_000 : 1_000, Math.trunc(requested)));
+}
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -138,17 +148,40 @@ export async function callGemini({
   apiKey,
   model,
   body,
+  timeoutMs,
 }: GeminiRequestOptions) {
-  const response = await fetch(
-    `${GEMINI_BASE_URL}/${model}:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), getGeminiTimeoutMs(timeoutMs));
+  let response: Response;
+  try {
+    response = await fetch(
+      `${GEMINI_BASE_URL}/${model}:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
       },
-      body: JSON.stringify(body),
-    },
-  );
+    );
+  } catch (error) {
+    if (controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+      throw new GeminiHttpError(
+        504,
+        "provider_timeout",
+        "Yapay zeka analizi zamaninda tamamlanamadi. Lutfen tekrar deneyin.",
+      );
+    }
+    throw new GeminiHttpError(
+      502,
+      "provider_error",
+      "Yapay zeka saglayicisina ulasilamadi.",
+      error instanceof Error ? error.message : undefined,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (!response.ok) {
     const raw = await response.text();
@@ -170,7 +203,7 @@ export async function callGemini({
 }
 
 function shouldRetryGeminiError(error: GeminiHttpError) {
-  return error.code === "rate_limited" || error.code === "provider_error";
+  return error.code === "rate_limited" || error.code === "provider_error" || error.code === "provider_timeout";
 }
 
 function shouldTryNextGeminiModel(error: GeminiHttpError) {
@@ -185,6 +218,8 @@ export async function callGeminiWithRetryAndFallback({
   modelPreference = "lite",
   maxAttemptsPerModel = 3,
   retryBaseDelayMs = 700,
+  requestTimeoutMs,
+  totalTimeoutMs,
   requestLabel,
   logMeta,
 }: GeminiRetryOptions) {
@@ -208,6 +243,10 @@ export async function callGeminiWithRetryAndFallback({
       attemptedModels.push(candidateModel);
       attemptsCount += 1;
       try {
+        const remainingMs = totalTimeoutMs == null ? undefined : totalTimeoutMs - (Date.now() - startedAt);
+        if (remainingMs != null && remainingMs <= 1_000) {
+          throw new GeminiHttpError(504, "provider_timeout", "Yapay zeka analizi zamaninda tamamlanamadi. Lutfen tekrar deneyin.");
+        }
         if (requestLabel) {
           console.info("gemini attempt", {
             requestLabel,
@@ -221,6 +260,7 @@ export async function callGeminiWithRetryAndFallback({
           apiKey,
           model: candidateModel,
           body,
+          timeoutMs: remainingMs == null ? requestTimeoutMs : Math.min(requestTimeoutMs ?? getGeminiTimeoutMs(), remainingMs),
         });
 
         await logGeminiInvocation({

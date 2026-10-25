@@ -42,6 +42,8 @@ export interface CertificateDesignConfig {
   titleText?: string;
   descriptionText?: string;
   osgb_logo_url?: string;
+  safetyExpertCertificateNo?: string;
+  workplaceDoctorCertificateNo?: string;
   signatureCount: number;
   signatures: CertificateSignatureConfig[];
 }

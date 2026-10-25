@@ -5,6 +5,8 @@ import {
   getGoogleLiteModel,
   getRequiredGoogleApiKey,
 } from "../_shared/gemini.ts";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -143,9 +145,17 @@ serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  try {
+    await requireUserSecurity(req, { functionName: "generate-agenda", maxBodyBytes: 256 * 1024, rateLimit: 20 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   const startTime = Date.now();
 
   try {
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    if (limitResponse) return limitResponse;
     const body = (await req.json()) as RequestBody;
     const { prompt, companyName, industry } = body;
 

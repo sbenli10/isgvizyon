@@ -1,5 +1,6 @@
 import { corsHeaders, jsonResponse } from "../_shared/certificate-utils.ts";
 import { normalizeWorkerConcurrency, runCertificateWorker } from "../_shared/certificate-worker-runner.ts";
+import { requireCronSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 function normalizeText(value: unknown) {
   if (typeof value !== "string") return null;
@@ -10,6 +11,12 @@ function normalizeText(value: unknown) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    await requireCronSecurity(req, "certificates-worker", "CERTIFICATE_WORKER_SECRET", { rateLimit: 20, rateWindowSeconds: 60 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {

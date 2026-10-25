@@ -1,0 +1,11 @@
+import { describe, expect, it } from "vitest";
+import { canCloseInvestigation, validateCauseDraft, type InvestigationDraft } from "@/types/incidentInvestigation";
+const draft:InvestigationDraft={incidentId:"i",userId:"u",workspaceId:"o",summary:"Özet",directCause:"Koruyucu yoktu",contributingCause:"",rootCause:"Bakım süreci uygulanmadı",rootCauseCategory:"process_gap",fiveWhys:[{question:"Neden koruyucu yoktu?",answer:"Bakım sonrası takılmadı."}],updatedAt:"2026-10-03T00:00:00Z"};
+describe("incident investigation",()=>{
+  it("rejects meaningless cause chains",()=>expect(validateCauseDraft({...draft,fiveWhys:[{question:"?",answer:""}]}).length).toBeGreaterThan(0));
+  it("accepts a structured cause chain",()=>expect(validateCauseDraft(draft)).toEqual([]));
+  it("blocks closure while a mandatory action is open",()=>expect(canCloseInvestigation([{id:"a",action_title:"x",description:null,action_type:null,assigned_user_id:"u",owner_name:"A",due_date:"2026-10-05",priority:"Orta",status:"open",is_mandatory:true,version:1}])).toBe(false));
+  it("allows closure after mandatory actions are verified",()=>expect(canCloseInvestigation([{id:"a",action_title:"x",description:null,action_type:null,assigned_user_id:"u",owner_name:"A",due_date:"2026-10-05",priority:"Orta",status:"completed",is_mandatory:true,version:2}])).toBe(true));
+  it("migration tightens work accident and health access",async()=>{const sql=await import("node:fs/promises").then(fs=>fs.readFile(new URL("../../supabase/migrations/20261003210000_mobile_incident_investigations.sql",import.meta.url),"utf8"));expect(sql).toContain("mobile_incident_can_view");expect(sql).toContain("mobile_incident_health_reader");expect(sql).toContain("incident_sensitive_access_logs");expect(sql).toContain("FOR UPDATE");expect(sql).toContain("client_mutation_id");expect(sql).not.toMatch(/mobile_incident_health_reader[\s\S]{0,300}inspector/);});
+  it("service never submits organization, official time, status, or approver",async()=>{const source=await import("node:fs/promises").then(fs=>fs.readFile(new URL("../services/incidentInvestigationService.ts",import.meta.url),"utf8"));for(const forbidden of ["p_organization_id","p_approved_by","p_closed_at"])expect(source).not.toContain(forbidden);});
+});

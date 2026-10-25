@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { corsHeaders } from "../_shared/cors.ts";
+import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const jsonResponse = (status: number, payload: unknown) =>
   new Response(JSON.stringify(payload), {
@@ -25,6 +26,19 @@ serve(async (req) => {
   }
 
   try {
+    await requirePublicRequestSecurity(req, {
+      functionName: "osgb-client-portal-upload",
+      allowedMethods: ["POST"],
+      contentTypes: ["multipart/form-data"],
+      maxBodyBytes: 10 * 1024 * 1024,
+      rateLimit: 8,
+      rateWindowSeconds: 300,
+    });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
+  try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
@@ -39,6 +53,16 @@ serve(async (req) => {
 
     if (!token || !(file instanceof File)) {
       return jsonResponse(400, { success: false, error: "token ve file zorunlu." });
+    }
+    const extensionByMimeType: Record<string, string> = {
+      "application/pdf": "pdf",
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    };
+    if (!extensionByMimeType[file.type] || file.size <= 0 || file.size > 10 * 1024 * 1024) {
+      return jsonResponse(415, { success: false, error: "Dosya türü veya boyutu desteklenmiyor." });
     }
 
     const { data: link, error: linkError } = await supabase
@@ -71,7 +95,7 @@ serve(async (req) => {
       }
     }
 
-    const extension = file.name.includes(".") ? file.name.split(".").pop() : "bin";
+    const extension = extensionByMimeType[file.type];
     const safeName = sanitizeName(file.name.replace(/\.[^.]+$/, ""));
     const storagePath = `${link.organization_id}/${link.company_id}/${Date.now()}-${safeName}.${extension}`;
 

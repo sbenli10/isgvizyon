@@ -42,7 +42,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from "@/hooks/useSubscription";
 import { UpgradeModal } from "@/components/UpgradeModal";
-import { backfillMyFeatureUsage, openBillingPortal, startPlanCheckout } from "@/lib/billing";
+import { backfillMyFeatureUsage, openBillingPortal } from "@/lib/billing";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { terminateSession, recordSession } from "@/utils/sessionManager";
 import type { BillingHistory, BillingPeriod, SubscriptionPlan, UserSession } from "@/types/subscription";
@@ -142,6 +142,7 @@ export default function Settings() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [upgradeRequiresOrganization, setUpgradeRequiresOrganization] = useState(false);
+  const [requestedUpgradePlan, setRequestedUpgradePlan] = useState<Extract<SubscriptionPlan, "premium" | "osgb"> | null>(null);
   const [syncingUsage, setSyncingUsage] = useState(false);
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("monthly");
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
@@ -1181,27 +1182,15 @@ const handleForceReset2FA = async () => {
     }
   };
 
-  const handlePlanCheckout = async (planCode: Extract<SubscriptionPlan, "premium" | "osgb">) => {
+  const handlePlanCheckout = (planCode: Extract<SubscriptionPlan, "premium" | "osgb">) => {
     if (profileData?.organization_id && !isOrganizationAdmin) {
       toast.error("Ödeme işlemini yalnızca organizasyon yöneticisi başlatabilir.");
       return;
     }
 
-    if (planCode === "osgb" && !profileData?.organization_id) {
-      setUpgradeRequiresOrganization(true);
-      setShowUpgradeModal(true);
-      return;
-    }
-
-    setCheckoutLoading(`${planCode}-${billingPeriod}`);
-    try {
-      await startPlanCheckout(planCode, billingPeriod);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Ödeme sayfası oluşturulamadı.";
-      toast.error("Ödeme başlatılamadı", { description: message });
-    } finally {
-      setCheckoutLoading(null);
-    }
+    setRequestedUpgradePlan(planCode);
+    setUpgradeRequiresOrganization(planCode === "osgb" && !profileData?.organization_id);
+    setShowUpgradeModal(true);
   };
 
   const handleOpenBillingPortal = async () => {
@@ -1469,69 +1458,20 @@ const handleForceReset2FA = async () => {
 
   return (
     <>
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.12),_transparent_22%),radial-gradient(circle_at_top_right,_rgba(168,85,247,0.14),_transparent_28%),linear-gradient(180deg,#020617,#0f172a)] p-6 md:p-8 space-y-6">
-        <section className="overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(135deg,rgba(15,23,42,0.92),rgba(17,24,39,0.84))] shadow-[0_24px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl">
-          <div className="grid gap-6 p-6 md:p-8 xl:grid-cols-[1.15fr_0.85fr]">
-            <div className="space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-cyan-100">
-                <SettingsIcon className="h-3.5 w-3.5" />
-                Hesap ve operasyon ayarları
-              </div>
-              <div className="space-y-3">
-                <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight text-white md:text-4xl">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-inner shadow-cyan-500/10">
-                    <SettingsIcon className="h-6 w-6 text-cyan-300" />
-                  </span>
-                  Ayarlar
-                </h1>
-                <p className="max-w-2xl text-sm leading-6 text-slate-300 md:text-base">
-                  Profilinizi, güvenlik tercihlerinizi, bildirim akışınızı ve kurumsal bilgilerinizi
-                  tek merkezden yönetin. Bu alan ekip kullanımını daha güvenli ve daha tutarlı
-                  hale getirmek için tasarlandı.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Badge className={`rounded-full border px-3 py-1 text-xs font-medium ${subscriptionTone}`}>
-                  {subscriptionLabel}
-                </Badge>
-                <Badge variant="outline" className="rounded-full border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">
-                  {twoFactorEnabled ? "2FA aktif" : "2FA önerilir"}
-                </Badge>
-              </div>
+      <div className="min-h-screen bg-slate-950 px-3 py-4 sm:px-5 md:px-6">
+        <div className="mx-auto max-w-6xl space-y-4">
+          <header className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div className="min-w-0">
+              <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+                <SettingsIcon className="h-5 w-5 text-cyan-300" />
+                Ayarlar
+              </h1>
+              <p className="mt-1 text-sm text-slate-400">Hesap, güvenlik ve üyelik bilgilerinizi yönetin.</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                <p className={microCardEyebrowClassName}>Plan durumu</p>
-                <p className={microCardTitleClassName}>{status === "premium" ? "Premium" : status === "trial" ? "Deneme" : "Temel"}</p>
-                <p className={microCardBodyClassName}>
-                  {status === "premium"
-                    ? "Tüm gelişmiş modüller aktif."
-                    : status === "trial"
-                      ? `${daysLeftInTrial} gün daha tüm premium özellikler açık.`
-                      : "Temel kullanım paketiyle devam ediyorsunuz."}
-                </p>
-              </div>
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                <p className={microCardEyebrowClassName}>Güvenlik özeti</p>
-                <p className={microCardTitleClassName}>{twoFactorEnabled ? "Koruma açık" : "Ek doğrulama kapalı"}</p>
-                <p className={microCardBodyClassName}>
-                  {twoFactorEnabled
-                    ? `${trustedDevices.length} güvenilir cihaz kayıtlı.`
-                    : "Google Authenticator ile hesabınızı ek katmanla koruyabilirsiniz."}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-slate-950/20 px-6 py-4 md:px-8">
-            <div className="flex items-center gap-3 text-sm text-slate-300">
-              <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.55)]" />
-              Ayarlar değişiklikleri hesabınıza anında yansır.
-            </div>
-            <Button variant="outline" onClick={() => navigate("/profile")} className={premiumOutlineButtonClassName}>
-              Geri Dön
+            <Button variant="outline" size="sm" onClick={() => navigate("/profile")} className={premiumOutlineButtonClassName}>
+              Geri dön
             </Button>
-          </div>
-        </section>
+          </header>
 
         {status === "trial" && !isTrialExpired && (
           <Card className="border border-amber-400/20 bg-amber-400/10 shadow-[0_16px_40px_rgba(245,158,11,0.08)]">
@@ -1569,7 +1509,7 @@ const handleForceReset2FA = async () => {
         )}
 
         {status === "premium" && (
-          <Card className="border border-emerald-400/20 bg-emerald-400/10 shadow-[0_16px_40px_rgba(16,185,129,0.08)]">
+          <Card className="hidden border border-emerald-400/20 bg-emerald-400/10">
             <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
               <div className="flex items-start gap-3">
                 <CheckCircle className="mt-0.5 h-5 w-5 text-emerald-300" />
@@ -1586,7 +1526,7 @@ const handleForceReset2FA = async () => {
           </Card>
         )}
 
-        <section className="grid gap-4 md:grid-cols-3">
+        <section className="hidden grid gap-4 md:grid-cols-3">
           {settingsOverview.map((item) => (
             <div
               key={item.label}
@@ -1606,42 +1546,31 @@ const handleForceReset2FA = async () => {
           ))}
         </section>
 
-        <Card className="border-white/10 bg-slate-950/55 shadow-[0_24px_60px_rgba(2,6,23,0.35)] backdrop-blur-xl">
-          <CardContent className="p-4 md:p-5">
-            <div className="grid gap-3 rounded-[24px] border border-white/10 bg-slate-950/35 p-3 md:grid-cols-3">
+        <Card className="border-white/10 bg-slate-900/45 shadow-none">
+          <CardContent className="p-2 sm:p-3">
+            <div className="flex gap-1 overflow-x-auto border-b border-white/10 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setCurrentTab(tab.id)}
-                  className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all ${
+                  className={`flex min-w-fit items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-semibold transition ${
                     currentTab === tab.id
-                      ? `${tab.activeTone} shadow-[0_18px_40px_rgba(34,211,238,0.16)]`
+                      ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-50"
                       : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
                   }`}
                 >
-                  <div className={`pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-br ${tab.tone}`} />
-                  <div className="relative flex items-start justify-between gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-slate-950/40">
-                      {tab.icon}
-                    </span>
+                  <span className="shrink-0">{tab.icon}</span>
+                  <span>{tab.label}</span>
                     {tab.badgeCount ? (
                       <span className="inline-flex min-w-5 items-center justify-center rounded-full border border-rose-400/20 bg-rose-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-rose-100">
                         {tab.badgeCount}
                       </span>
                     ) : null}
-                  </div>
-                  <div className="relative mt-4">
-                    <p className="text-sm font-bold">{tab.label}</p>
-                    <p className="mt-1 line-clamp-2 text-xs leading-5 opacity-75">{tab.description}</p>
-                    <p className="mt-3 inline-flex rounded-full border border-white/10 bg-slate-950/35 px-2.5 py-1 text-[11px] font-semibold opacity-90">
-                      {tab.metric}
-                    </p>
-                  </div>
                 </button>
               ))}
             </div>
 
-            <div className={`relative mt-4 overflow-hidden rounded-[24px] border p-5 ${activeTab.activeTone}`}>
+            <div className={`relative mt-3 hidden overflow-hidden rounded-xl border p-4 ${activeTab.activeTone}`}>
               <div className={`pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-br ${activeTab.tone}`} />
               <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-start gap-4">
@@ -1661,7 +1590,7 @@ const handleForceReset2FA = async () => {
             </div>
 
             {/* Sekme içeriği */}
-            <div className="mt-6">
+            <div className="mt-3">
               {/* GENERAL TAB */}
               {currentTab === "general" && (
                 <div className="space-y-6">
@@ -2066,8 +1995,8 @@ const handleForceReset2FA = async () => {
 
               {/* SECURITY TAB */}
               {currentTab === "security" && (
-                <div className="space-y-6">
-                  <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-4">
+                  <div className="hidden grid gap-4 md:grid-cols-2">
                     <div className="rounded-[24px] border border-cyan-400/15 bg-cyan-400/10 p-5">
                       <p className={microCardEyebrowClassName}>Güvenlik durumu</p>
                       <p className={microCardTitleClassName}>{twoFactorEnabled ? "Çok katmanlı koruma açık" : "Ek koruma öneriliyor"}</p>
@@ -2079,7 +2008,7 @@ const handleForceReset2FA = async () => {
                       <p className={microCardBodyClassName}>Oturumlarınızı kapatın, güvenilir cihaz listesini güncelleyin ve 2FA akışını tek panelden yönetin.</p>
                     </div>
                   </div>
-                  <div className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
+                  <div className="hidden grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
                     <div className={`rounded-[24px] border p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${securityRiskTone}`}>
                       <p className={microCardEyebrowClassName}>Risk seviyesi</p>
                       <div className="mt-3 flex items-center justify-between gap-3">
@@ -2113,7 +2042,7 @@ const handleForceReset2FA = async () => {
                       </div>
                     </div>
                   </div>
-                  <div className="grid gap-4 xl:grid-cols-[0.78fr_1.22fr]">
+                  <div className="hidden grid gap-4 xl:grid-cols-[0.78fr_1.22fr]">
                     <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
                       <p className={microCardEyebrowClassName}>Güven puanı</p>
                       <div className="mt-4 flex items-center gap-5">
@@ -2172,12 +2101,12 @@ const handleForceReset2FA = async () => {
                     </div>
                   </div>
                   {/* Change Password */}
-                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                     <div className="mb-5">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-cyan-300/80">Kimlik doğrulama</p>
                       <h2 className="mt-2 text-lg font-semibold text-white">Parola Değiştir</h2>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div className="space-y-2">
                         <Label>Yeni Parola</Label>
                         <div className="relative">
@@ -2230,7 +2159,7 @@ const handleForceReset2FA = async () => {
                       )}
                     </Button>
                   </div>
-                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                     <div className="mb-5">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-emerald-300/80">Oturum güvenliği</p>
                       <h2 className="mt-2 text-lg font-semibold text-white">Güvenilir Cihazlar</h2>
@@ -2288,7 +2217,7 @@ const handleForceReset2FA = async () => {
                   <div className="h-px bg-border" />
 
                   {/* 2FA */}
-                  <div className="rounded-[24px] border border-purple-400/15 bg-[linear-gradient(180deg,rgba(88,28,135,0.18),rgba(15,23,42,0.35))] p-5 shadow-[0_20px_60px_rgba(88,28,135,0.15)] md:p-6">
+                  <div className="rounded-xl border border-purple-400/15 bg-purple-500/5 p-4">
                     <div className="mb-5">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-fuchsia-200/80">İleri koruma</p>
                       <h2 className="mt-2 text-lg font-semibold text-white">İki Faktörlü Doğrulama</h2>
@@ -2471,7 +2400,7 @@ const handleForceReset2FA = async () => {
 
                   <div className="h-px bg-border" />
                   {/* Active Sessions */}
-                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                     <div className="flex items-center justify-between mb-4">
                       <h2 className="text-lg font-bold">Aktif Oturumlar</h2>
                       <Button
@@ -2566,25 +2495,25 @@ const handleForceReset2FA = async () => {
 
               {/* BILLING TAB */}
               {currentTab === "billing" && (
-                <div className="space-y-6">
-                  <div className="overflow-hidden rounded-[28px] border border-cyan-400/20 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_32%),linear-gradient(135deg,rgba(15,23,42,0.96),rgba(2,6,23,0.98))] shadow-[0_24px_80px_rgba(8,47,73,0.28)]">
-                    <div className="flex flex-col gap-5 border-b border-white/10 p-6 lg:flex-row lg:items-center lg:justify-between">
+                <div className="space-y-4">
+                  <div className="overflow-hidden rounded-xl border border-cyan-400/20 bg-slate-950/70 shadow-[0_14px_40px_rgba(8,47,73,0.18)]">
+                    <div className="flex flex-col gap-4 border-b border-white/10 p-5 lg:flex-row lg:items-center lg:justify-between">
                       <div>
                         <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-200/80">Ödeme ve üyelik</p>
-                        <h2 className="mt-2 text-2xl font-black text-white">Paketinizi yönetin</h2>
-                        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-                          Aylık veya yıllık paketi seçin, ödeme adımına güvenli checkout ile geçin. Üyelik aktifleştiğinde modül izinleri ve kullanım limitleri otomatik ayrışır.
+                        <h2 className="mt-1 text-xl font-bold text-white">Paketinizi yönetin</h2>
+                        <p className="mt-1 max-w-2xl text-sm text-slate-400">
+                          Dönemi seçin ve Havale/EFT ödeme talebinizi oluşturun.
                         </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex rounded-2xl border border-white/10 bg-slate-950/70 p-1">
+                        <div className="flex rounded-lg border border-white/10 bg-slate-950/70 p-1">
                           {(["monthly", "yearly"] as BillingPeriod[]).map((period) => (
                             <button
                               key={period}
                               type="button"
                               onClick={() => setBillingPeriod(period)}
-                              className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                              className={`rounded-md border px-3 py-1.5 text-sm font-bold transition ${
                                 billingPeriod === period
                                   ? "!border-cyan-300 !bg-cyan-500 !text-white shadow-[0_8px_20px_rgba(6,182,212,0.28)]"
                                   : "!border-transparent !bg-transparent !text-slate-200 hover:!bg-white/10 hover:!text-white"
@@ -2607,7 +2536,7 @@ const handleForceReset2FA = async () => {
                       </div>
                     </div>
 
-                    <div className="grid gap-4 p-5 xl:grid-cols-3">
+                    <div className="grid gap-3 p-4 xl:grid-cols-3">
                       {planCards.map((item) => {
                         const isCurrent = item.code === plan || (item.code === "premium" && status === "trial");
                         const paidCode = item.code === "free" ? null : item.code;
@@ -2623,31 +2552,31 @@ const handleForceReset2FA = async () => {
                                   : `${item.name} paketine geç`;
 
                         return (
-                          <div key={item.code} className={`flex min-h-[360px] flex-col rounded-3xl border p-5 ${item.tone}`}>
+                          <div key={item.code} className={`flex min-h-[290px] flex-col rounded-xl border p-4 ${item.tone}`}>
                             <div className="flex items-start justify-between gap-4">
                               <div className="flex items-center gap-3">
-                                <div className="rounded-2xl border border-white/10 bg-white/10 p-3">{item.icon}</div>
+                                <div className="rounded-lg border border-white/10 bg-white/10 p-2.5">{item.icon}</div>
                                 <div>
-                                  <p className="text-xl font-black text-white">{item.name}</p>
+                                  <p className="text-lg font-bold text-white">{item.name}</p>
                                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{item.badge}</p>
                                 </div>
                               </div>
                               {isCurrent && <Badge className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-100">Aktif</Badge>}
                             </div>
 
-                            <p className="mt-4 min-h-[48px] text-sm leading-6 text-slate-300">{item.description}</p>
-                            <div className="mt-5">
+                            <p className="mt-3 min-h-[40px] text-sm leading-5 text-slate-300">{item.description}</p>
+                            <div className="mt-3">
                               {item.price === 0 ? (
-                                <p className="text-3xl font-black text-white">Ücretsiz</p>
+                                <p className="text-2xl font-bold text-white">Ücretsiz</p>
                               ) : (
                                 <div className="flex items-end gap-1">
-                                  <span className="text-4xl font-black text-white">₺{item.price.toLocaleString("tr-TR")}</span>
+                                  <span className="text-3xl font-bold text-white">₺{item.price.toLocaleString("tr-TR")}</span>
                                   <span className="pb-1 text-sm font-semibold text-slate-400">/{billingPeriod === "monthly" ? "ay" : "yıl"}</span>
                                 </div>
                               )}
                             </div>
 
-                            <ul className="mt-5 flex-1 space-y-3">
+                            <ul className="mt-4 flex-1 space-y-2">
                               {item.features.map((feature) => (
                                 <li key={feature} className="flex items-start gap-2 text-sm text-slate-200">
                                   <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
@@ -2667,10 +2596,10 @@ const handleForceReset2FA = async () => {
                               }
                               className={
                                 item.code === "premium"
-                                  ? "mt-5 h-11 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 font-bold text-white hover:from-violet-500 hover:to-fuchsia-400"
+                                  ? "mt-4 h-10 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-500 font-bold text-white hover:from-violet-500 hover:to-fuchsia-400"
                                   : item.code === "osgb"
-                                    ? "mt-5 h-11 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 font-bold text-white hover:from-cyan-400 hover:to-blue-500"
-                                    : `mt-5 h-11 rounded-2xl ${premiumOutlineButtonClassName}`
+                                    ? "mt-4 h-10 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 font-bold text-white hover:from-cyan-400 hover:to-blue-500"
+                                    : `mt-4 h-10 rounded-lg ${premiumOutlineButtonClassName}`
                               }
                             >
                               {checkoutLoading === `${item.code}-${billingPeriod}` && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -2682,76 +2611,16 @@ const handleForceReset2FA = async () => {
                     </div>
                   </div>
 
-                  <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-                    <Card className="border border-cyan-400/15 bg-[linear-gradient(180deg,rgba(34,211,238,0.12),rgba(15,23,42,0.18))] shadow-[0_20px_60px_rgba(34,211,238,0.08)]">
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <p className={microCardEyebrowClassName}>Mevcut üyelik</p>
-                            <p className="mt-2 text-2xl font-black text-white">{activePlanLabel}</p>
-                            <p className="mt-2 text-sm leading-6 text-slate-300">
-                              {status === "trial"
-                                ? `Deneme sürümü aktif. ${daysLeftInTrial} gün kaldı.`
-                                : isPaidPlan
-                                  ? cancelAtPeriodEnd && currentPeriodEnd
-                                    ? `${activePlanShortLabel} paketi ${new Date(currentPeriodEnd).toLocaleDateString("tr-TR")} tarihinde kapanacak.`
-                                    : `${activePlanShortLabel} üyeliğiniz aktif.`
-                                  : "Temel özellikler açık. Ücretli plana geçerek limitleri ve modülleri genişletebilirsiniz."}
-                            </p>
-                            {(plan === "premium" || plan === "osgb") && activeMonthlyPlanPrice !== null && (
-                              <p className="mt-4 text-3xl font-black text-white">₺{activeMonthlyPlanPrice.toLocaleString("tr-TR")}<span className="text-sm text-slate-400">/ay</span></p>
-                            )}
-                          </div>
-                          <Badge className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-slate-100">
-                            {hasBillingPortal ? "Portal hazır" : isPaidPlan ? "Manuel ödeme ile aktif" : "Checkout bekliyor"}
-                          </Badge>
-                        </div>
-
-                        <div className="mt-6 flex flex-wrap gap-2">
-                          <Button
-                            variant="outline"
-                            onClick={() => void handleSyncUsage()}
-                            disabled={!isOrganizationAdmin || syncingUsage}
-                            className={premiumOutlineButtonClassName}
-                          >
-                            <RefreshCw className={`mr-2 h-4 w-4 ${syncingUsage ? "animate-spin" : ""}`} />
-                            Sayaçları senkronize et
-                          </Button>
-                          <Button onClick={() => setShowUpgradeModal(true)} className={premiumPrimaryButtonClassName}>
-                            <Crown className="mr-2 h-4 w-4" />
-                            Planları karşılaştır
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
-                      <div className="mb-5">
-                        <p className={microCardEyebrowClassName}>Kullanım özeti</p>
-                        <h2 className="mt-2 text-lg font-semibold text-white">Planınızın hesabınıza etkisi</h2>
-                      </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {usageSummary.map((item) => (
-                          <div key={item.label} className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
-                            <p className="text-sm font-medium text-slate-200">{item.label}</p>
-                            <p className="mt-2 text-2xl font-black text-white">{item.value}</p>
-                            <p className="mt-1 text-xs leading-5 text-slate-400">{item.detail}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
-                    <div className="mb-5">
+                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                    <div className="mb-3">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-cyan-300/80">Finans geçmişi</p>
                       <h2 className="mt-2 text-lg font-semibold text-white">Fatura Geçmişi</h2>
                     </div>
                     <div className="space-y-3">
                       {billingHistory.length === 0 ? (
                         <Card className="border-white/10 bg-slate-950/50">
-                          <CardContent className="p-8 text-center">
-                            <CreditCard className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                          <CardContent className="p-4 text-center">
+                            <CreditCard className="mb-2 h-7 w-7 mx-auto text-muted-foreground" />
                             <p className="text-sm text-muted-foreground">
                               Henüz fatura geçmişiniz yok
                             </p>
@@ -2842,15 +2711,21 @@ const handleForceReset2FA = async () => {
           </Button>
         </div>
       </div>
+      </div>
 
       {/* Upgrade modalı */}
     <UpgradeModal
       open={showUpgradeModal}
       onOpenChange={(nextOpen) => {
         setShowUpgradeModal(nextOpen);
-        if (!nextOpen) setUpgradeRequiresOrganization(false);
+        if (!nextOpen) {
+          setUpgradeRequiresOrganization(false);
+          setRequestedUpgradePlan(null);
+        }
       }}
       triggeredBy={upgradeRequiresOrganization ? "organization_required" : "manual"}
+      requestedPlan={requestedUpgradePlan}
+      requestedBillingPeriod={billingPeriod}
     />
    {/* 2FA kurulum modalı */}
     {qrCodeData && show2FASetupModal && currentFactorId && (

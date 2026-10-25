@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   callGeminiWithRetryAndFallback,
   extractTextFromGeminiResponse,
@@ -237,9 +239,18 @@ serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  let security;
+  try {
+    security = await requireUserSecurity(req, { functionName: "generate-adep-analysis", maxBodyBytes: 256 * 1024, rateLimit: 15 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   const startTime = Date.now();
 
   try {
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    if (limitResponse) return limitResponse;
     const body = (await req.json()) as ADEPRequestBody;
     const { planId, module } = body;
 
@@ -257,12 +268,19 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const { data: plan, error: planError } = await supabase
       .from("adep_plans")
-      .select("company_name, sector, hazard_class, employee_count")
+      .select("company_name, sector, hazard_class, employee_count, user_id, org_id")
       .eq("id", planId)
       .single();
 
     if (planError || !plan) {
       throw new Error(`Plan not found: ${planId}`);
+    }
+    if (plan.user_id !== security.user.id) {
+      try {
+        requireOrganizationAccess(security, plan.org_id);
+      } catch (error) {
+        return securityErrorResponse(req, error);
+      }
     }
 
     const context: PlanContext = {

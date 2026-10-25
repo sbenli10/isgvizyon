@@ -1,4 +1,6 @@
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
   callGeminiWithRetryAndFallback,
@@ -194,6 +196,12 @@ Deno.serve(async (req) => {
   }
 
   try {
+    await requireUserSecurity(req, { functionName: "work-instruction-generate", maxBodyBytes: 256 * 1024, rateLimit: 20 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
+  try {
     if (req.method !== "POST") {
       return jsonResponse(405, {
         success: false,
@@ -201,6 +209,8 @@ Deno.serve(async (req) => {
       });
     }
 
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    if (limitResponse) return limitResponse;
     const body = (await req.json()) as RequestBody;
     const workName = typeof body?.workName === "string" ? body.workName.trim() : "";
     const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, 600) : "";

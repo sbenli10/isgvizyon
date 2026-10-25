@@ -1,5 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import {
+  requireCronSecurity,
+  requireOrganizationAccess,
+  requireUserSecurity,
+  securityErrorResponse,
+} from "../_shared/security.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 
 type AutomationAction = {
@@ -34,8 +40,7 @@ const normalizePriority = (score: number): "medium" | "high" | "critical" => {
   return "medium";
 };
 
-const resolveExecutionUser = async (supabase: ReturnType<typeof createClient>, organizationId: string, userId?: string | null) => {
-  if (userId) return userId;
+const resolveExecutionUser = async (supabase: any, organizationId: string) => {
   const { data, error } = await supabase
     .from("profiles")
     .select("id")
@@ -49,7 +54,7 @@ const resolveExecutionUser = async (supabase: ReturnType<typeof createClient>, o
   return data.id as string;
 };
 
-const listFieldVisitActions = async (supabase: ReturnType<typeof createClient>, organizationId: string): Promise<AutomationAction[]> => {
+const listFieldVisitActions = async (supabase: any, organizationId: string): Promise<AutomationAction[]> => {
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
@@ -98,7 +103,7 @@ const listFieldVisitActions = async (supabase: ReturnType<typeof createClient>, 
     }));
 };
 
-const listDocumentActions = async (supabase: ReturnType<typeof createClient>, organizationId: string): Promise<AutomationAction[]> => {
+const listDocumentActions = async (supabase: any, organizationId: string): Promise<AutomationAction[]> => {
   const { data, error } = await supabase
     .from("osgb_required_documents")
     .select("id, company_id, document_type, required_reason, risk_if_missing, due_date, delay_days, risk_level, status, company:isgkatip_companies(company_name)")
@@ -122,7 +127,7 @@ const listDocumentActions = async (supabase: ReturnType<typeof createClient>, or
     }));
 };
 
-const listFinanceActions = async (supabase: ReturnType<typeof createClient>, organizationId: string): Promise<AutomationAction[]> => {
+const listFinanceActions = async (supabase: any, organizationId: string): Promise<AutomationAction[]> => {
   const [accountsResponse, entriesResponse] = await Promise.all([
     supabase
       .from("osgb_finance_accounts")
@@ -161,7 +166,7 @@ const listFinanceActions = async (supabase: ReturnType<typeof createClient>, org
 };
 
 const ensureTask = async (
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   organizationId: string,
   userId: string,
   action: AutomationAction,
@@ -210,24 +215,32 @@ serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
-  const cronSecret = Deno.env.get("OSGB_BATCH_SECRET");
   const incomingSecret = req.headers.get("x-cron-secret");
-  const hasAuthorization = Boolean(req.headers.get("authorization"));
-  if (cronSecret && !hasAuthorization && incomingSecret !== cronSecret) {
-    return jsonResponse(401, { success: false, error: "Unauthorized" });
+  let userSecurity = null;
+  try {
+    if (incomingSecret) {
+      await requireCronSecurity(req, "osgb-automation-batch", "OSGB_BATCH_SECRET", { rateLimit: 6, rateWindowSeconds: 60 });
+    } else {
+      userSecurity = await requireUserSecurity(req, { functionName: "osgb-automation-batch", maxBodyBytes: 64 * 1024, rateLimit: 6 });
+    }
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase: any = createClient(supabaseUrl, serviceRoleKey);
 
-    const { organizationId, userId, source } = await req.json();
-    if (!organizationId) {
+    const { organizationId: requestedOrganizationId } = await req.json();
+    const organizationId = userSecurity
+      ? requireOrganizationAccess(userSecurity, requestedOrganizationId, ["owner", "admin", "operations_manager"])
+      : requestedOrganizationId;
+    if (typeof organizationId !== "string" || !organizationId) {
       return jsonResponse(400, { success: false, error: "organizationId zorunlu." });
     }
 
-    const executionUserId = await resolveExecutionUser(supabase, organizationId, userId);
+    const executionUserId = userSecurity?.user.id ?? await resolveExecutionUser(supabase, organizationId);
     const [visitActions, documentActions, financeActions] = await Promise.all([
       listFieldVisitActions(supabase, organizationId),
       listDocumentActions(supabase, organizationId),
@@ -252,7 +265,7 @@ serve(async (req) => {
       user_id: executionUserId,
       organization_id: organizationId,
       batch_type: "osgb_phase3_automation_batch",
-      run_source: source || (incomingSecret ? "cron" : "manual"),
+      run_source: incomingSecret ? "cron" : "manual",
       status: "success",
       processed_count: actions.length,
       created_count: createdTasks,

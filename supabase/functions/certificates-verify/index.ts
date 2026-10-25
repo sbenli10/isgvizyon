@@ -1,15 +1,31 @@
 ﻿import { corsHeaders, createServiceClient, jsonResponse } from "../_shared/certificate-utils.ts";
 
+import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
+    await requirePublicRequestSecurity(req, {
+      functionName: "certificates-verify",
+      allowedMethods: ["GET"],
+      rateLimit: 30,
+      rateWindowSeconds: 60,
+    });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
+  try {
     const url = new URL(req.url);
-    const verificationCode = url.searchParams.get("code");
+    const verificationCode = url.searchParams.get("code")?.trim();
     if (!verificationCode) {
       return jsonResponse({ error: "code is required" }, 400);
+    }
+    if (!/^[A-Za-z0-9_-]{16,128}$/.test(verificationCode)) {
+      return jsonResponse({ error: "Invalid verification code" }, 400, req);
     }
 
     const supabase = createServiceClient();
@@ -38,7 +54,16 @@ Deno.serve(async (req) => {
         certificate_no: participant.certificate_no,
         verification_code: participant.verification_code,
       },
-      certificate: participant.certificates,
+      certificate: {
+        training_name: participant.certificates?.training_name ?? null,
+        training_date: participant.certificates?.training_date ?? null,
+        training_duration: participant.certificates?.training_duration ?? null,
+        certificate_type: participant.certificates?.certificate_type ?? null,
+        validity_date: participant.certificates?.validity_date ?? null,
+        company_name: participant.certificates?.company_name ?? null,
+        trainer_names: participant.certificates?.trainer_names ?? [],
+        created_at: participant.certificates?.created_at ?? null,
+      },
       latestJob,
       verified: true,
     });

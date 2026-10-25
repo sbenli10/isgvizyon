@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 interface OcrRequestPayload {
   images?: string[];
@@ -179,10 +181,18 @@ serve(async (request) => {
   }
 
   try {
+    await requireUserSecurity(request, { functionName: "extract-pdf-ocr", maxBodyBytes: 30 * 1024 * 1024, rateLimit: 10 });
+  } catch (error) {
+    return securityErrorResponse(request, error);
+  }
+
+  try {
     if (request.method !== "POST") {
       return jsonResponse(405, { error: "method_not_allowed" });
     }
 
+    const limitResponse = await consumeFeatureOrRespond(request, "ai.risk_generation_monthly");
+    if (limitResponse) return limitResponse;
     const payload = (await request.json()) as OcrRequestPayload;
     const images = Array.isArray(payload.images)
       ? payload.images.filter((image): image is string => typeof image === "string" && image.trim().length > 0)
@@ -190,6 +200,16 @@ serve(async (request) => {
 
     if (images.length === 0) {
       return jsonResponse(400, { error: "images_required" });
+    }
+    if (images.length > 12) {
+      return jsonResponse(400, { error: "En fazla 12 sayfa tek istekte işlenebilir." });
+    }
+    const invalidImage = images.some((image) => {
+      const match = image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+      return !match || Math.floor((match[2].length * 3) / 4) > 5 * 1024 * 1024;
+    });
+    if (invalidImage) {
+      return jsonResponse(415, { error: "Yalnızca 5 MB altındaki JPEG, PNG veya WEBP sayfalar desteklenir." });
     }
 
     console.log(`[extract-pdf-ocr][${requestId}] OCR başlatıldı`, {

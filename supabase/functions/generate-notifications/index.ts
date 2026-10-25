@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireCronSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,6 +14,7 @@ serve(async (req) => {
   }
 
   try {
+    await requireCronSecurity(req, "generate-notifications", "NOTIFICATION_CRON_SECRET", { rateLimit: 4, rateWindowSeconds: 60 });
     // Create Supabase client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -39,6 +41,7 @@ serve(async (req) => {
       }
     );
   } catch (error) {
+    if (error instanceof Error && error.name === "SecurityError") return securityErrorResponse(req, error);
     // ✅ Type guard ile düzelt
     const errorMessage = error instanceof Error 
       ? error.message 

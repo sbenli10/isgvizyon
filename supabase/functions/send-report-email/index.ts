@@ -1,6 +1,7 @@
 ﻿// @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -69,9 +70,23 @@ const parseStorageReference = (value?: string | null): StorageReference | null =
   }
 };
 
-const resolveReportUrl = async (supabase: ReturnType<typeof createClient>, value: string) => {
+const resolveReportUrl = async (supabase: ReturnType<typeof createClient>, value: string, userId: string) => {
   const storageRef = parseStorageReference(value);
-  if (!storageRef) return value;
+  if (!storageRef || !new Set(["reports", "dof-reports"]).has(storageRef.bucket)) {
+    throw new Error("report_url yalnızca güvenli rapor depolama kaydı olabilir");
+  }
+
+  const { data: object, error: objectError } = await supabase
+    .schema("storage")
+    .from("objects")
+    .select("owner_id")
+    .eq("bucket_id", storageRef.bucket)
+    .eq("name", storageRef.path)
+    .maybeSingle();
+  const pathSegments = storageRef.path.split("/").filter(Boolean);
+  if (objectError || !object || (object.owner_id !== userId && !pathSegments.includes(userId))) {
+    throw new Error("Bu rapor dosyasını paylaşma yetkiniz yok");
+  }
 
   const { data, error } = await supabase.storage
     .from(storageRef.bucket)
@@ -93,6 +108,13 @@ serve(async (req: Request) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  let security;
+  try {
+    security = await requireUserSecurity(req, { functionName: "send-report-email", maxBodyBytes: 256 * 1024, rateLimit: 10 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   try {
     log("1) Request alındı", { method: req.method });
 
@@ -107,6 +129,9 @@ serve(async (req: Request) => {
 
     log("2) Payload parse başlıyor");
     const payload: SendReportEmailRequest = await req.json();
+    payload.user_id = security.user.id;
+    payload.org_id = security.organizationId ?? undefined;
+    payload.sender_email = security.user.email ?? VERIFIED_FROM_EMAIL;
 
     log("3) Payload parse tamam", {
       recipient_email: payload.recipient_email,
@@ -126,7 +151,7 @@ serve(async (req: Request) => {
       throw new Error("invalid report_type");
     }
 
-    const resolvedReportUrl = await resolveReportUrl(supabase, payload.report_url);
+    const resolvedReportUrl = await resolveReportUrl(supabase, payload.report_url, security.user.id);
     const emailSubject = `${reportTypeLabels[payload.report_type]} - ${payload.company_name || "Firma"}`;
 
 const reportType = reportTypeLabels?.[payload?.report_type] || "Rapor";

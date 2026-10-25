@@ -49,6 +49,10 @@ import {
   type IncidentInvestigationReportFormValues,
 } from "@/components/assignment-letters/IncidentInvestigationReportModal";
 import {
+  GeneralInstructionsDeliveryModal,
+  type GeneralInstructionsDeliveryFormValues,
+} from "@/components/assignment-letters/GeneralInstructionsDeliveryModal";
+import {
   generateAssignmentWord,
   type AssignmentLetterDocumentData,
   type AssignmentType,
@@ -64,6 +68,7 @@ import { generateDrillFormWord } from "@/lib/drillFormWordGenerator";
 import { generateOrientationOnboardingTrainingWord } from "@/lib/orientationOnboardingTrainingWordGenerator";
 import { generateEmployeeRepresentativeAppointmentWord } from "@/lib/employeeRepresentativeAppointmentWordGenerator";
 import { generateIncidentInvestigationReportWord } from "@/lib/incidentInvestigationReportWordGenerator";
+import { generateGeneralInstructionsDeliveryDocx } from "@/lib/generalInstructionsDeliveryExport";
 import type { Company, Employee } from "@/types/companies";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { buildStorageObjectRef } from "@/lib/storageObject";
@@ -312,6 +317,16 @@ const defaultOrientationOnboardingTrainingForm: OrientationOnboardingTrainingFor
   employer_signature_name: "",
 };
 
+const defaultGeneralInstructionsDeliveryForm: GeneralInstructionsDeliveryFormValues = {
+  company_id: "",
+  company_name: "",
+  safety_specialist_name: "",
+  safety_specialist_certificate_no: "",
+  delivered_by: "",
+  received_by: "",
+  delivery_date: new Date().toISOString().slice(0, 10),
+};
+
 const defaultEmployeeRepresentativeAppointmentForm: EmployeeRepresentativeAppointmentFormValues = {
   company_mode: "system",
   company_id: "",
@@ -453,6 +468,7 @@ export default function AssignmentLetters() {
   const [incidentInvestigationSaving, setIncidentInvestigationSaving] = useState(false);
   const [employeeRepresentativeAppointmentSaving, setEmployeeRepresentativeAppointmentSaving] = useState(false);
   const [orientationOnboardingTrainingSaving, setOrientationOnboardingTrainingSaving] = useState(false);
+  const [generalInstructionsDeliverySaving, setGeneralInstructionsDeliverySaving] = useState(false);
   const [activeType, setActiveType] = useState<AssignmentType | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [workAccidentOpen, setWorkAccidentOpen] = useState(false);
@@ -464,6 +480,7 @@ export default function AssignmentLetters() {
   const [incidentInvestigationOpen, setIncidentInvestigationOpen] = useState(false);
   const [employeeRepresentativeAppointmentOpen, setEmployeeRepresentativeAppointmentOpen] = useState(false);
   const [orientationOnboardingTrainingOpen, setOrientationOnboardingTrainingOpen] = useState(false);
+  const [generalInstructionsDeliveryOpen, setGeneralInstructionsDeliveryOpen] = useState(false);
   const [isgEntranceExamOpen, setIsgEntranceExamOpen] = useState(false);
   const [isgTrainingAttendanceOpen, setIsgTrainingAttendanceOpen] = useState(false);
   const [emergencyTeamTrainingAttendanceOpen, setEmergencyTeamTrainingAttendanceOpen] = useState(false);
@@ -487,6 +504,8 @@ export default function AssignmentLetters() {
     useState<EmployeeRepresentativeAppointmentFormValues>(defaultEmployeeRepresentativeAppointmentForm);
   const [orientationOnboardingTrainingForm, setOrientationOnboardingTrainingForm] =
     useState<OrientationOnboardingTrainingFormValues>(defaultOrientationOnboardingTrainingForm);
+  const [generalInstructionsDeliveryForm, setGeneralInstructionsDeliveryForm] =
+    useState<GeneralInstructionsDeliveryFormValues>(defaultGeneralInstructionsDeliveryForm);
 
   useEffect(() => {
     void bootstrap();
@@ -700,6 +719,32 @@ export default function AssignmentLetters() {
   function openOrientationOnboardingTrainingModal() {
     setOrientationOnboardingTrainingForm(defaultOrientationOnboardingTrainingForm);
     setOrientationOnboardingTrainingOpen(true);
+  }
+
+  function resetGeneralInstructionsDeliveryModal() {
+    setGeneralInstructionsDeliveryOpen(false);
+    setGeneralInstructionsDeliveryForm(defaultGeneralInstructionsDeliveryForm);
+  }
+
+  function openGeneralInstructionsDeliveryModal() {
+    setGeneralInstructionsDeliveryForm(defaultGeneralInstructionsDeliveryForm);
+    setGeneralInstructionsDeliveryOpen(true);
+  }
+
+  function applyGeneralInstructionsDeliveryCompany(companyId: string) {
+    const company = companies.find((item) => item.id === companyId);
+    if (!company) return;
+    const fields = getProfileCompanyDocumentFields(company);
+
+    setGeneralInstructionsDeliveryForm((prev) => ({
+      ...prev,
+      company_id: company.id,
+      company_name: getProfileCompanyDisplayName(company),
+      safety_specialist_name: fields.occupationalSafetySpecialistName,
+      safety_specialist_certificate_no: fields.occupationalSafetySpecialistCertificateNo,
+      delivered_by: fields.occupationalSafetySpecialistName,
+      received_by: fields.employerRepresentativeName,
+    }));
   }
 
   function openIsgEntranceExamModal() {
@@ -1461,6 +1506,37 @@ export default function AssignmentLetters() {
     }
   }
 
+  async function handleGenerateGeneralInstructionsDelivery() {
+    setGeneralInstructionsDeliverySaving(true);
+    try {
+      const generated = await generateGeneralInstructionsDeliveryDocx({
+        companyName: generalInstructionsDeliveryForm.company_name,
+        safetySpecialistName: generalInstructionsDeliveryForm.safety_specialist_name,
+        safetySpecialistCertificateNo: generalInstructionsDeliveryForm.safety_specialist_certificate_no,
+        deliveredBy: generalInstructionsDeliveryForm.delivered_by,
+        receivedBy: generalInstructionsDeliveryForm.received_by,
+        deliveryDate: generalInstructionsDeliveryForm.delivery_date,
+      });
+
+      await archiveGeneratedDocument({
+        companyId: generalInstructionsDeliveryForm.company_id,
+        companyName: generalInstructionsDeliveryForm.company_name,
+        title: "Talimatlar Teslim Tutanağı",
+        summary: `${generalInstructionsDeliveryForm.company_name} için talimat dosyası teslim kaydı`,
+        blob: generated.blob,
+        fileName: generated.fileName,
+        sourceLabel: "Talimat Teslimi",
+      });
+
+      toast.success("Talimatlar teslim tutanağı Word çıktısı hazırlandı.");
+      resetGeneralInstructionsDeliveryModal();
+    } catch (error: any) {
+      toast.error(`Talimatlar teslim tutanağı oluşturulamadı: ${error.message}`);
+    } finally {
+      setGeneralInstructionsDeliverySaving(false);
+    }
+  }
+
   return (
     <div className="theme-page-readable w-full min-w-0 space-y-6 px-4 pb-8 sm:px-6 lg:px-8">
       <section className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-5 shadow-2xl shadow-slate-950/[0.05] dark:border-slate-800 dark:bg-slate-950 sm:p-6">
@@ -1540,6 +1616,7 @@ export default function AssignmentLetters() {
         onOpenDrillForm={openDrillFormModal}
         onOpenIncidentInvestigationReport={openIncidentInvestigationModal}
         onOpenOrientationOnboardingTraining={openOrientationOnboardingTrainingModal}
+        onOpenGeneralInstructionsDelivery={openGeneralInstructionsDeliveryModal}
       />
 
       {/* <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
@@ -2225,6 +2302,23 @@ export default function AssignmentLetters() {
           }));
         }}
         onSubmit={handleGenerateOrientationOnboardingTraining}
+      />
+
+      <GeneralInstructionsDeliveryModal
+        open={generalInstructionsDeliveryOpen}
+        value={generalInstructionsDeliveryForm}
+        companies={companies}
+        saving={generalInstructionsDeliverySaving}
+        onOpenChange={(open) => {
+          if (!open) {
+            resetGeneralInstructionsDeliveryModal();
+            return;
+          }
+          setGeneralInstructionsDeliveryOpen(true);
+        }}
+        onCompanyChange={applyGeneralInstructionsDeliveryCompany}
+        onValueChange={(patch) => setGeneralInstructionsDeliveryForm((prev) => ({ ...prev, ...patch }))}
+        onSubmit={handleGenerateGeneralInstructionsDelivery}
       />
 
       <IsgTrainingAttendanceModal

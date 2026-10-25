@@ -5,6 +5,8 @@ import {
   getGoogleRobustModel,
   getRequiredGoogleApiKey,
 } from "../_shared/gemini.ts";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -341,10 +343,18 @@ serve(async (req) => {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
 
+  try {
+    await requireUserSecurity(req, { functionName: "analyze-blueprint", maxBodyBytes: 5 * 1024 * 1024, rateLimit: 12 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   const requestId = crypto.randomUUID().substring(0, 8);
   const startTime = Date.now();
 
   try {
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.evacuation_image_monthly");
+    if (limitResponse) return limitResponse;
     const body = await req.json();
     const { image, project_name, user_notes } = body;
 
@@ -368,7 +378,7 @@ serve(async (req) => {
       );
     }
 
-    const base64Match = image.match(/^data:(image\/\w+);base64,(.+)$/);
+    const base64Match = image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
     if (!base64Match) {
       throw new Error("Gecersiz gorsel formati. Base64 encoded image gerekli.");
     }

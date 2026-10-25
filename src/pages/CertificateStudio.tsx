@@ -33,6 +33,8 @@ function buildDefaultDesignConfig(): CertificateDesignConfig {
     titleText: "Temel Eğitim Sertifikası",
     descriptionText: "",
     osgb_logo_url: "",
+    safetyExpertCertificateNo: "",
+    workplaceDoctorCertificateNo: "",
     signatureCount: 4,
     signatures: [
       { name: "İbrahim Yılmaz", title: "İSG Uzmanı" },
@@ -338,6 +340,17 @@ export default function CertificateStudio() {
                     <SelectItem value="4">4 imza</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>İSG Uzmanı Belge No</Label>
+                  <Input value={form.design_config?.safetyExpertCertificateNo || ""} onChange={(e) => updateDesignConfig({ safetyExpertCertificateNo: e.target.value })} />
+                </div>
+                <div className="space-y-2">
+                  <Label>İşyeri Hekimi Belge No</Label>
+                  <Input value={form.design_config?.workplaceDoctorCertificateNo || ""} onChange={(e) => updateDesignConfig({ workplaceDoctorCertificateNo: e.target.value })} />
+                </div>
               </div>
 
               <div className="space-y-3">

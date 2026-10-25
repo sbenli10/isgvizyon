@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   callGeminiWithRetryAndFallback,
   GeminiHttpError,
@@ -481,6 +483,12 @@ serve(async (request) => {
   }
 
   try {
+    await requireUserSecurity(request, { functionName: "analyze-document-obligations", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 20 });
+  } catch (error) {
+    return securityErrorResponse(request, error);
+  }
+
+  try {
     if (request.method !== "POST") {
       return jsonResponse(405, {
         success: false,
@@ -488,6 +496,8 @@ serve(async (request) => {
       });
     }
 
+    const limitResponse = await consumeFeatureOrRespond(request, "ai.risk_generation_monthly");
+    if (limitResponse) return limitResponse;
     const payload = (await request.json()) as AnalysisRequestPayload;
     const text = String(payload.text || "").trim();
     const documentType = ALLOWED_TYPES.includes(payload.documentType as DocumentType)

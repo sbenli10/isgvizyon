@@ -1,4 +1,6 @@
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.24.0";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 interface AnalysisResult {
   description: string;
@@ -26,6 +28,14 @@ Deno.serve(async (req) => {
   }
 
   try {
+    await requireUserSecurity(req, { functionName: "analyze-image", maxBodyBytes: 128 * 1024, rateLimit: 15 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
+  try {
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    if (limitResponse) return limitResponse;
     const { imageUrl } = (await req.json()) as RequestBody;
 
     if (!imageUrl) {
@@ -126,16 +136,31 @@ async function convertUrlToBase64(imageUrl: string): Promise<string> {
   try {
     // Data URL ise doğrudan işle
     if (imageUrl.startsWith("data:")) {
-      return imageUrl.split(",")[1];
+      const match = imageUrl.match(/^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
+      if (!match || Math.floor((match[1].length * 3) / 4) > 5 * 1024 * 1024) {
+        throw new Error("Unsupported image data URL");
+      }
+      return match[1];
     }
 
-    // URL'den fotoğrafı indir
-    const response = await fetch(imageUrl);
+    const parsedUrl = new URL(imageUrl);
+    const supabaseUrl = new URL(Deno.env.get("SUPABASE_URL") ?? "https://invalid.local");
+    if (parsedUrl.protocol !== "https:" || parsedUrl.host !== supabaseUrl.host || !parsedUrl.pathname.startsWith("/storage/v1/object/")) {
+      throw new Error("Only project storage image URLs are allowed");
+    }
+
+    const response = await fetch(parsedUrl, { signal: AbortSignal.timeout(10_000) });
     if (!response.ok) {
       throw new Error(`Failed to fetch image: ${response.statusText}`);
     }
 
+    const contentType = response.headers.get("content-type")?.split(";", 1)[0].toLowerCase() ?? "";
+    if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
+      throw new Error("Unsupported remote image type");
+    }
+
     const arrayBuffer = await response.arrayBuffer();
+    if (arrayBuffer.byteLength > 5 * 1024 * 1024) throw new Error("Remote image is too large");
     const bytes = new Uint8Array(arrayBuffer);
     
     // Base64'e çevir

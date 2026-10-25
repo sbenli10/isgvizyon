@@ -1,5 +1,6 @@
 import { createServiceClient, getCorsHeaders, jsonResponse, requireAuthUser } from "../_shared/certificate-utils.ts";
 import { normalizeWorkerConcurrency, runCertificateWorker } from "../_shared/certificate-worker-runner.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 function normalizeText(value: unknown) {
   if (typeof value !== "string") return null;
@@ -10,6 +11,13 @@ function normalizeText(value: unknown) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req.headers.get("origin")) });
+  }
+
+  let security;
+  try {
+    security = await requireUserSecurity(req, { functionName: "certificates-generate", maxBodyBytes: 64 * 1024, rateLimit: 10 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {
@@ -35,6 +43,9 @@ Deno.serve(async (req) => {
       .eq("id", normalizedCertificateId)
       .single();
     if (certificateError) throw certificateError;
+    if (certificate.created_by !== security.user.id) {
+      return jsonResponse({ error: "Bu sertifikayı üretme yetkiniz yok." }, 403, req);
+    }
 
     const { data: participants, error: participantError } = await supabase
       .from("certificate_participants")

@@ -1,5 +1,6 @@
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
   callGemini,
@@ -995,12 +996,19 @@ Deno.serve(async (req) => {
   console.info("Yeni istek alindi:", {
     method: req.method,
     url: req.url,
-    headers: Object.fromEntries(req.headers),
+    contentType: req.headers.get("content-type"),
+    hasAuthorization: Boolean(req.headers.get("authorization")),
   });
 
   if (req.method === "OPTIONS") {
     console.info("OPTIONS istek tipi icin CORS header donduruluyor.");
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    await requireUserSecurity(req, { functionName: "evacuation-ai", maxBodyBytes: 20 * 1024 * 1024, rateLimit: 12 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {
@@ -1015,7 +1023,7 @@ Deno.serve(async (req) => {
     }
 
     const body = (await req.json()) as RequestBody;
-    console.log("Gelen body:", body);
+    console.log("Gelen istek doğrulandı:", { action: body?.action, hasPrompt: Boolean(body?.prompt) });
 
     const action = body?.action;
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";

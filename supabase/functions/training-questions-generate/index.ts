@@ -1,5 +1,6 @@
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
   callGeminiWithRetryAndFallback,
@@ -95,12 +96,12 @@ function normalizeOptions(row: Record<string, unknown>) {
 
 function parseQuestions(raw: string): TrainingQuestion[] {
   const parsed = safeJsonParse(raw);
-  const questionRows = Array.isArray(parsed)
+  const questionRows: unknown[] | null = Array.isArray(parsed)
     ? parsed
     : Array.isArray((parsed as Record<string, unknown>)?.questions)
-      ? (parsed as Record<string, unknown>).questions
+      ? ((parsed as Record<string, unknown>).questions as unknown[])
       : Array.isArray((parsed as Record<string, unknown>)?.sorular)
-        ? (parsed as Record<string, unknown>).sorular
+        ? ((parsed as Record<string, unknown>).sorular as unknown[])
         : null;
 
   if (!questionRows) {
@@ -148,6 +149,12 @@ function parseQuestions(raw: string): TrainingQuestion[] {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  try {
+    await requireUserSecurity(req, { functionName: "training-questions-generate", maxBodyBytes: 128 * 1024, rateLimit: 20 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
 
   try {
     if (req.method !== "POST") {

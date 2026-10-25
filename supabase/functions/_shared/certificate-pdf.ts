@@ -45,6 +45,8 @@ type NormalizedDesignConfig = {
   titleText: string;
   descriptionText: string;
   osgbLogoUrl: string;
+  safetyExpertCertificateNo: string;
+  workplaceDoctorCertificateNo: string;
   signatureCount: number;
   signatures: Array<{
     name: string;
@@ -166,6 +168,8 @@ function normalizeDesignConfig(value: unknown): NormalizedDesignConfig {
     titleText: normalizeText(source.titleText),
     descriptionText: normalizeText(source.descriptionText),
     osgbLogoUrl: normalizeText(source.osgb_logo_url),
+    safetyExpertCertificateNo: normalizeText(source.safetyExpertCertificateNo),
+    workplaceDoctorCertificateNo: normalizeText(source.workplaceDoctorCertificateNo),
     signatureCount: Math.min(4, Math.max(1, Number(source.signatureCount || 2))),
     signatures: rawSignatures.slice(0, 4).map((signature) => ({
       name: normalizeText(signature.name),
@@ -741,7 +745,17 @@ async function drawHeader(pdfDoc: PDFDocument, page: any, fonts: { bodyFont: Pdf
     maxWidth: 666,
   });
 
-  drawCertificateSeal(page, fonts);
+  if (data.design.osgbLogoUrl) {
+    const seal = CERT_LAYOUT.header.seal;
+    await drawImageAsset(pdfDoc, page, data.design.osgbLogoUrl, {
+      x: seal.x,
+      y: seal.y,
+      width: seal.size,
+      height: seal.size,
+    });
+  } else if (data.design.showSeal) {
+    drawCertificateSeal(page, fonts);
+  }
 }
 
 function infoRows(data: CertificateRenderData): InfoRow[] {
@@ -1055,14 +1069,31 @@ async function renderFooterInfo(pdfDoc: PDFDocument, page: any, fonts: { bodyFon
 
   const trainerLabel = data.trainers.join(", ");
   const defaultSignatures = [
-    { name: fitText(data.trainers[0] || trainerLabel || "İSG Uzmanı", 26), title: "İş Güvenliği Uzmanı", imageUrl: "" },
-    { name: fitText(data.trainers[1] || data.trainers[0] || "İşyeri Hekimi", 26), title: "İşyeri Hekimi", imageUrl: "" },
+    {
+      name: fitText(data.trainers[0] || trainerLabel || "İSG Uzmanı", 26),
+      title: data.design.safetyExpertCertificateNo
+        ? `İş Güvenliği Uzmanı\nBelge No: ${data.design.safetyExpertCertificateNo}`
+        : "İş Güvenliği Uzmanı",
+      imageUrl: "",
+    },
+    {
+      name: fitText(data.trainers[1] || data.trainers[0] || "İşyeri Hekimi", 26),
+      title: data.design.workplaceDoctorCertificateNo
+        ? `İşyeri Hekimi\nBelge No: ${data.design.workplaceDoctorCertificateNo}`
+        : "İşyeri Hekimi",
+      imageUrl: "",
+    },
     { name: "İşveren / Yetkili", title: "Kaşe - İmza", imageUrl: "" },
   ];
   const configured = data.design.signatures.length > 0
     ? data.design.signatures.slice(0, Math.min(3, data.design.signatureCount)).map((signature, index) => ({
       name: signature.name || defaultSignatures[index]?.name || "Yetkili",
-      title: signature.title || defaultSignatures[index]?.title || "Yetkili",
+      title:
+        index === 0 && data.design.safetyExpertCertificateNo
+          ? `${(signature.title || "İş Güvenliği Uzmanı").replace(/\nBelge No:.*/s, "")}\nBelge No: ${data.design.safetyExpertCertificateNo}`
+          : index === 1 && data.design.workplaceDoctorCertificateNo
+            ? `${(signature.title || "İşyeri Hekimi").replace(/\nBelge No:.*/s, "")}\nBelge No: ${data.design.workplaceDoctorCertificateNo}`
+            : signature.title || defaultSignatures[index]?.title || "Yetkili",
       imageUrl: signature.imageUrl,
     }))
     : defaultSignatures;

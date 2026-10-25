@@ -5,6 +5,7 @@ import {
   jsonResponse,
   requireAuthUser,
 } from "../_shared/certificate-utils.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import { generateCertificatePdf } from "../_shared/certificate-pdf.ts";
 
 function normalizeText(value: unknown) {
@@ -40,6 +41,12 @@ async function createSignedUrlIfExists(supabase: ReturnType<typeof createService
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req.headers.get("origin")) });
+  }
+
+  try {
+    await requireUserSecurity(req, { functionName: "certificates-download-item", allowedMethods: ["GET"], rateLimit: 30 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {

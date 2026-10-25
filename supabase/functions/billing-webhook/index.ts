@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@16.10.0?target=denonext";
 import { createAdminSupabaseClient, createStripeClient, resolveBillingOwnerUserId } from "../_shared/billing.ts";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 type StripeSubscriptionLike = {
   id: string;
@@ -254,6 +255,19 @@ async function handleInvoiceEvent(
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    await requirePublicRequestSecurity(req, {
+      functionName: "billing-webhook",
+      allowedMethods: ["POST"],
+      contentTypes: ["application/json"],
+      maxBodyBytes: 1024 * 1024,
+      rateLimit: 300,
+      rateWindowSeconds: 60,
+    });
+  } catch (error) {
+    return securityErrorResponse(req, error);
   }
 
   try {

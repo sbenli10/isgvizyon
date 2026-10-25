@@ -1,0 +1,6 @@
+import{describe,expect,it}from"vitest";import{aiCapaAnalysisSchema}from"@/lib/aiCapaContract";import{readFile}from"node:fs/promises";import{join}from"node:path";
+describe("AI CAPA shared tracking contract",()=>{
+  it("rejects malformed or executable-shaped response objects",()=>{const result=aiCapaAnalysisSchema.safeParse({success:true,mode:"ai-capa-storage",analysisId:"x",modelVersion:"x",analyzedAt:"x",warning:"x",suggestions:[{dangerouslySetInnerHTML:{__html:"<script>"}}]});expect(result.success).toBe(false);});
+  it("keeps report download implementation independent",async()=>{const page=await readFile(join(process.cwd(),"src/pages/BulkCAPA.tsx"),"utf8");expect(page).toContain("handleDownloadPreparedBulkReport");expect(page).toContain("AiCapaTrackingLauncher");});
+  it("validates authorization, feature quota, storage scope and successful-only usage",async()=>{const edge=await readFile(join(process.cwd(),"supabase/functions/bulk-capa-analyze/index.ts"),"utf8");for(const phrase of["auth.getUser()","check_my_feature_access","increment_my_feature_usage","ai-capa-storage","detectImageMime","AI_CAPA_RESPONSE_SCHEMA","organization_members","companyId"])expect(edge).toContain(phrase);expect(edge.indexOf("parseAiCapaSuggestions")).toBeLessThan(edge.lastIndexOf("increment_my_feature_usage"));});
+});

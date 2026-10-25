@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { calculateRiskScore, findNonConformities, getRiskClass, validFutureDeadline } from "../lib/riskCapaRules";
+
+describe("Faz 2C risk ve DÖF sözleşmeleri",()=>{
+  it("web ile aynı Fine-Kinney sonucunu üretir",()=>{expect(calculateRiskScore(6,3,15)).toBe(270);expect(getRiskClass(270)).toBe("Yüksek");expect(getRiskClass(400)).toBe("Yüksek");expect(getRiskClass(401)).toBe("Çok Yüksek");});
+  it("yalnızca compliance-switch false değerini uygunsuz sayar",()=>{const fields=[{id:"a",label:"Anahtar",type:"compliance-switch" as const,required:true},{id:"b",label:"Checkbox",type:"checkbox" as const,required:true}];expect(findNonConformities(fields,{a:false,b:false})).toHaveLength(1);expect(findNonConformities(fields,{a:true,b:false})).toHaveLength(0);});
+  it("geçmiş termin tarihini engeller",()=>{expect(validFutureDeadline("2026-10-02","2026-10-03")).toBe(false);expect(validFutureDeadline("2026-10-03","2026-10-03")).toBe(true);});
+  it("taslak sorgularını kullanıcı ve organizasyonla sınırlar",()=>{const s=readFileSync(resolve("services/riskCapaDraftService.ts"),"utf8");expect(s).toContain("kind=? AND user_id=? AND workspace_id=?");expect(s).toContain("mobile_action_drafts");});
+  it("fotoğrafı her zaman JPEG yeniden kodlar ve EXIF istemez",()=>{const s=readFileSync(resolve("services/riskCapaPhotoService.ts"),"utf8");expect(s).toContain("SaveFormat.JPEG");expect(s).toContain("exif:false");expect(s).toContain('mimeType:"image/jpeg"');});
+  it("başarılı gönderimden sonra, başarısızlıkta değil taslağı siler",()=>{for(const file of ["app/(app)/riskler/yeni.tsx","app/(app)/dof/yeni.tsx"]){const s=readFileSync(resolve(file),"utf8");expect(s.indexOf("await submit")).toBeLessThan(s.indexOf("await deleteActionDraft"));expect(s).toContain("Taslağınız korundu");}});
+  it("RPC aktif organizasyon, sorumlu üyelik ve feature guard içerir",()=>{const s=readFileSync(resolve("../supabase/migrations/20261004120000_mobile_risk_and_capa.sql"),"utf8");expect(s).toContain("is_active_workspace_member");expect(s).toContain("om.status='active'");expect(s).toContain("risk_assessments.count");expect(s).toContain("capa.count");});
+  it("idempotency ve tek aktif DÖF backend kısıtları vardır",()=>{const s=readFileSync(resolve("../supabase/migrations/20261004120000_mobile_risk_and_capa.sql"),"utf8");expect(s).toContain("pg_advisory_xact_lock");expect(s).toContain("idx_capa_one_active_inspection_field");expect(s).toContain("client_mutation_id=p_client_mutation_id");});
+  it("kullanım sayacı RPC'de elle artırılmaz ve insert triggerına bırakılır",()=>{const s=readFileSync(resolve("../supabase/migrations/20261004120000_mobile_risk_and_capa.sql"),"utf8");expect(s).not.toContain("increment_feature_usage_for_org");expect(s).toContain("insert into public.risk_assessments");expect(s).toContain("insert into public.capa_records");});
+  it("signed URL yerine kalıcı storage referansı kaydeder",()=>{const s=readFileSync(resolve("../supabase/migrations/20261004120000_mobile_risk_and_capa.sql"),"utf8");expect(s).toContain("storage://risk-item-photos/");expect(s).toContain("storage://capa-evidence/");expect(s).not.toContain("signedUrl");});
+  it("başka organizasyonun kayıt ve storage yollarını RPC reddeder",()=>{const s=readFileSync(resolve("../supabase/migrations/20261004120000_mobile_risk_and_capa.sql"),"utf8");expect(s).toContain("c.organization_id=v_org");expect(s).toContain("split_part(o.name,'/',2)=v_org::text");expect(s).toContain("split_part(o.name,'/',1)=v_org::text");});
+  it("320 px düzeninde yatay sabit genişlik kullanmaz",()=>{for(const file of ["app/(app)/(tabs)/riskler.tsx","app/(app)/riskler/yeni.tsx","app/(app)/dof/yeni.tsx"]){const s=readFileSync(resolve(file),"utf8");expect(s).not.toMatch(/minWidth:\s*[3-9]\d{2}/);}});
+});

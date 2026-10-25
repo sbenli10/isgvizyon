@@ -4,6 +4,8 @@ import {
   getGoogleLiteModel,
   getGoogleRobustModel,
 } from "../_shared/gemini.ts";
+import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -423,10 +425,18 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  try {
+    await requireUserSecurity(req, { functionName: "analyze-hazard", maxBodyBytes: 15 * 1024 * 1024, rateLimit: 12 });
+  } catch (error) {
+    return securityErrorResponse(req, error);
+  }
+
   const requestId = crypto.randomUUID().substring(0, 8);
   console.log(`\n🆔 [${requestId}] ===== YENİ ANALIZ İSTEĞİ =====`);
 
   try {
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    if (limitResponse) return limitResponse;
     const body = await req.json();
     const hazardDescription = body.hazardDescription || "";
     const images = body.images || [];
@@ -645,13 +655,16 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
 
       try {
         // ✅ Base64 parse
-        const base64Match = imageUrl.match(/^data:image\/\w+;base64,(.+)$/);
+        const base64Match = imageUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
         if (!base64Match) {
           throw new Error("Geçersiz base64 formatı");
         }
 
-        const base64Data = base64Match[1];
-        const mimeType = imageUrl.match(/data:(image\/\w+);/)?.[1] || "image/jpeg";
+        const mimeType = base64Match[1].toLowerCase();
+        const base64Data = base64Match[2];
+        if (Math.floor((base64Data.length * 3) / 4) > 5 * 1024 * 1024) {
+          throw new Error("Görsel 5 MB sınırını aşıyor");
+        }
 
         console.log(`📊 [${requestId}] MIME: ${mimeType}, Boyut: ${(base64Data.length / 1024).toFixed(2)} KB`);
 

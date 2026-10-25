@@ -1,0 +1,57 @@
+{
+  "user": [
+    "analyze-blueprint",
+    "analyze-document-obligations",
+    "analyze-hazard",
+    "analyze-image",
+    "billing-checkout",
+    "billing-portal",
+    "billing-start-trial",
+    "bulk-capa-analyze",
+    "certificates-create",
+    "certificates-download",
+    "certificates-download-item",
+    "certificates-generate",
+    "certificates-status",
+    "compliance-check",
+    "evacuation-ai",
+    "extract-pdf-ocr",
+    "generate-adep-analysis",
+    "generate-agenda",
+    "isgkatip-sync",
+    "myk-sync",
+    "nace-query",
+    "nace-risk-analyze",
+    "risk-library-generate",
+    "send-report-email",
+    "training-questions-generate",
+    "upload-equipment-excel",
+    "work-instruction-generate"
+  ],
+  "cron": [
+    "certificates-worker",
+    "generate-notifications",
+    "osgb-daily-batch"
+  ],
+  "webhook": ["billing-webhook"],
+  "public": [
+    "certificates-verify",
+    "osgb-client-portal-upload"
+  ],
+  "hybridUserCron": ["osgb-automation-batch"],
+  "ai": [
+    "analyze-blueprint",
+    "analyze-document-obligations",
+    "analyze-hazard",
+    "analyze-image",
+    "bulk-capa-analyze",
+    "evacuation-ai",
+    "extract-pdf-ocr",
+    "generate-adep-analysis",
+    "generate-agenda",
+    "nace-risk-analyze",
+    "risk-library-generate",
+    "training-questions-generate",
+    "work-instruction-generate"
+  ]
+}
