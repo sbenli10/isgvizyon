@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import CertificateStudio from "@/pages/CertificateStudio";
 
 import {
   createCertificate,
@@ -2464,59 +2465,20 @@ export default function CertificatesDashboard() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="overflow-hidden border-slate-700/70 bg-slate-900/80 shadow-xl shadow-black/10">
-          <CardContent className="p-0">
-            <div className={cn("h-1.5 bg-gradient-to-r", activeCertificateCenterTabMeta.accent)} />
-            <div className="grid gap-6 p-6 lg:grid-cols-[1fr_340px] lg:p-8">
-              <div className="space-y-5">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-                    <ActiveCertificateTabIcon
-                      className={cn("h-7 w-7", activeCertificateCenterTabMeta.iconClassName)}
-                    />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Sertifika sekmesi</p>
-                    <h2 className="mt-1 text-2xl font-bold text-white">{activeCertificateCenterTabMeta.title}</h2>
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
-                      {activeCertificateCenterTabMeta.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-dashed border-slate-600/80 bg-slate-950/40 p-5">
-                  <p className="font-semibold text-slate-100">Bu sekme hazır.</p>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">
-                    Bu alanı daha sonra özel form, katılımcı listesi, süre, geçerlilik ve PDF/ZIP çıktı kontrolleriyle
-                    genişletebiliriz. Şimdilik kullanıcı sertifika türleri arasında net şekilde geçiş yapabilir.
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-700 bg-slate-950/50 p-5">
-                <p className="text-sm font-semibold text-white">Planlanan yapı</p>
-                <div className="mt-4 space-y-3 text-sm text-slate-300">
-                  <div className="flex items-center gap-3 rounded-xl bg-slate-900 px-3 py-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    Firma ve eğitim bilgileri
-                  </div>
-                  <div className="flex items-center gap-3 rounded-xl bg-slate-900 px-3 py-2">
-                    <span className="h-2 w-2 rounded-full bg-sky-400" />
-                    Katılımcı seçimi
-                  </div>
-                  <div className="flex items-center gap-3 rounded-xl bg-slate-900 px-3 py-2">
-                    <span className="h-2 w-2 rounded-full bg-violet-400" />
-                    Sertifika tasarımı
-                  </div>
-                  <div className="flex items-center gap-3 rounded-xl bg-slate-900 px-3 py-2">
-                    <span className="h-2 w-2 rounded-full bg-orange-400" />
-                    PDF ve ZIP çıktısı
-                  </div>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <div ref={studioSectionRef}>
+          <CertificateStudio
+            embedded
+            initialForm={form}
+            initialLogoPreviewUrl={logoPreviewUrl}
+            initialOsgbLogoPreviewUrl={osgbLogoPreviewUrl}
+            onApply={(studioForm) => {
+              setForm(studioForm);
+              const next = new URLSearchParams(searchParams);
+              next.delete("tab");
+              setSearchParams(next);
+            }}
+          />
+        </div>
       )}
     </div>
   );

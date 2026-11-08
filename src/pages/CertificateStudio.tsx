@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { CertificatePreviewCard } from "@/components/certificates/CertificatePreviewCard";
+import { supabase } from "@/integrations/supabase/client";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import type { CertificateDesignConfig, CertificateFormValues, CertificateSignatureConfig, CertificateTemplateType } from "@/types/certificates";
 
@@ -131,9 +132,34 @@ function readStoredPreset() {
   }
 }
 
-export default function CertificateStudio() {
-  const [form, setForm] = useState<CertificateFormValues>(() => readStoredPreset());
+type CertificateStudioProps = {
+  embedded?: boolean;
+  initialForm?: CertificateFormValues;
+  initialLogoPreviewUrl?: string;
+  initialOsgbLogoPreviewUrl?: string;
+  onApply?: (form: CertificateFormValues) => void;
+};
+
+export default function CertificateStudio({
+  embedded = false,
+  initialForm,
+  initialLogoPreviewUrl = "",
+  initialOsgbLogoPreviewUrl = "",
+  onApply,
+}: CertificateStudioProps = {}) {
+  const [form, setForm] = useState<CertificateFormValues>(() =>
+    initialForm
+      ? {
+          ...initialForm,
+          trainer_names: [...initialForm.trainer_names],
+          design_config: normalizeDesignConfig(initialForm.design_config),
+        }
+      : readStoredPreset(),
+  );
   const [uploadingAsset, setUploadingAsset] = useState(false);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState(initialLogoPreviewUrl);
+  const [osgbLogoPreviewUrl, setOsgbLogoPreviewUrl] = useState(initialOsgbLogoPreviewUrl);
+  const [signaturePreviewUrls, setSignaturePreviewUrls] = useState<Record<number, string>>({});
   const previewParticipant = useMemo(
     () => ({
       name: "Said Benli",
@@ -174,11 +200,11 @@ export default function CertificateStudio() {
     setUploadingAsset(true);
 
     if (kind === "logo") {
-      setForm((prev) => ({ ...prev, logo_url: objectUrl }));
+      setLogoPreviewUrl(objectUrl);
     } else if (kind === "osgb") {
-      updateDesignConfig({ osgb_logo_url: objectUrl });
+      setOsgbLogoPreviewUrl(objectUrl);
     } else if (typeof signatureIndex === "number") {
-      updateSignature(signatureIndex, { image_url: objectUrl });
+      setSignaturePreviewUrls((prev) => ({ ...prev, [signatureIndex]: objectUrl }));
     }
 
     try {
@@ -192,6 +218,16 @@ export default function CertificateStudio() {
         updateSignature(signatureIndex, { image_url: storagePath });
       }
 
+      const { data } = await supabase.storage.from("certificate-files").createSignedUrl(storagePath, 3600);
+      const signedUrl = data?.signedUrl || objectUrl;
+      if (kind === "logo") {
+        setLogoPreviewUrl(signedUrl);
+      } else if (kind === "osgb") {
+        setOsgbLogoPreviewUrl(signedUrl);
+      } else if (typeof signatureIndex === "number") {
+        setSignaturePreviewUrls((prev) => ({ ...prev, [signatureIndex]: signedUrl }));
+      }
+
       toast.success("Görsel yüklendi ve çıktıya hazırlandı");
     } catch (error) {
       toast.error(`Görsel yüklenemedi: ${error instanceof Error ? error.message : "Bilinmeyen hata"}`);
@@ -203,8 +239,25 @@ export default function CertificateStudio() {
 
   function handleSavePreset() {
     window.localStorage.setItem("certificate-studio-preset", JSON.stringify(form));
-    toast.success("Stüdyo ayarları kaydedildi");
+    onApply?.(form);
+    toast.success(embedded ? "Tasarım sertifika üretimine uygulandı" : "Stüdyo ayarları kaydedildi");
   }
+
+  const previewForm = useMemo<CertificateFormValues>(() => {
+    const design = normalizeDesignConfig(form.design_config);
+    return {
+      ...form,
+      logo_url: logoPreviewUrl || form.logo_url,
+      design_config: {
+        ...design,
+        osgb_logo_url: osgbLogoPreviewUrl || design.osgb_logo_url,
+        signatures: design.signatures.map((signature, index) => ({
+          ...signature,
+          image_url: signaturePreviewUrls[index] || signature.image_url,
+        })),
+      },
+    };
+  }, [form, logoPreviewUrl, osgbLogoPreviewUrl, signaturePreviewUrls]);
 
   return (
     <div className="space-y-6">
@@ -218,10 +271,14 @@ export default function CertificateStudio() {
         <div className="flex flex-wrap gap-2">
           <Badge variant="secondary" className="px-3 py-1">Premium Modül</Badge>
           <Badge variant="secondary" className="px-3 py-1">6 tema</Badge>
-          <Button variant="outline" asChild className="gap-2">
-            <Link to="/dashboard/certificates"><ArrowRight className="h-4 w-4" /> Sertifika Merkezine Git</Link>
+          {!embedded ? (
+            <Button variant="outline" asChild className="gap-2">
+              <Link to="/dashboard/certificates"><ArrowRight className="h-4 w-4" /> Sertifika Merkezine Git</Link>
+            </Button>
+          ) : null}
+          <Button className="gap-2" onClick={handleSavePreset}>
+            <Save className="h-4 w-4" /> {embedded ? "Kaydet ve Üretime Uygula" : "Taslağı Kaydet"}
           </Button>
-          <Button className="gap-2" onClick={handleSavePreset}><Save className="h-4 w-4" /> Taslağı Kaydet</Button>
         </div>
       </div>
 
@@ -377,7 +434,7 @@ export default function CertificateStudio() {
             <CardDescription className="text-slate-300">Ayarlar anlık uygulanır. Yazdırma görünümü de bu alana göre şekillenir.</CardDescription>
           </CardHeader>
           <CardContent className="p-6">
-            <CertificatePreviewCard form={form} participant={previewParticipant} className="min-h-[580px]" />
+            <CertificatePreviewCard form={previewForm} participant={previewParticipant} className="min-h-[580px]" />
           </CardContent>
         </Card>
       </div>
