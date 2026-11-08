@@ -1,11 +1,11 @@
 import * as ImagePicker from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { File } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
 import { supabase } from "@/lib/supabase";
 import { AppError, toAppError } from "@/lib/errors";
 import { persistAiCapaPhoto } from "./aiCapaDraftService";
 import type { DraftPhoto } from "@/types/inspection";
+import { readAiCapaArrayBuffer } from "@/lib/aiCapaFiles";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const BUCKET = "capa-evidence";
@@ -21,14 +21,14 @@ export async function selectAiCapaPhoto(draftId: string, camera: boolean): Promi
   const asset = result.assets?.[0];
   if (result.canceled || !asset) return null;
   const encoded = await manipulateAsync(asset.uri, [{ resize: { width: 1600 } }], { compress: 0.72, format: SaveFormat.JPEG });
-  const size = new File(encoded.uri).size;
+  const size = (await readAiCapaArrayBuffer(encoded.uri)).byteLength;
   if (size < 1 || size > MAX_PHOTO_BYTES) throw new AppError("data", "Fotoğraf 5 MB sınırını aşmamalıdır.");
   return { id: randomUUID(), localUri: await persistAiCapaPhoto(draftId, encoded.uri), mimeType: "image/jpeg", size, description: "", uploadedPath: null };
 }
 
 async function uploadPhoto(photo: DraftPhoto, path: string, message: string) {
   if (photo.uploadedPath === path) return path;
-  const body = await new File(photo.localUri).arrayBuffer();
+  const body = await readAiCapaArrayBuffer(photo.localUri);
   const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: "image/jpeg", upsert: false });
   if (error) throw toAppError(error, message);
   return path;

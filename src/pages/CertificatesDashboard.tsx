@@ -764,6 +764,7 @@ export default function CertificatesDashboard() {
   const [jobItems, setJobItems] = useState<CertificateJobItem[]>([]);
   const [selectedPdfParticipantId, setSelectedPdfParticipantId] = useState("");
   const [logoPreviewUrl, setLogoPreviewUrl] = useState("");
+  const [osgbLogoPreviewUrl, setOsgbLogoPreviewUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -801,6 +802,7 @@ export default function CertificatesDashboard() {
     [jobItems],
   );
   const isJobRunning = Boolean(activeJob && ["queued", "processing", "processing_with_errors"].includes(activeJob.status));
+  const hasDownloadablePdf = completedItems.length > 0;
 
   const editableSignatures = useMemo(
     () => normalizeDesignConfig(form.design_config, form.trainer_names, form.company_name).signatures.slice(0, 3),
@@ -845,6 +847,10 @@ export default function CertificatesDashboard() {
     await syncStoredPreview(logoValue, setLogoPreviewUrl);
   }, [syncStoredPreview]);
 
+  const syncOsgbLogoPreview = useCallback(async (logoValue?: string) => {
+    await syncStoredPreview(logoValue, setOsgbLogoPreviewUrl);
+  }, [syncStoredPreview]);
+
   useEffect(() => {
     void bootstrap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -853,6 +859,10 @@ export default function CertificatesDashboard() {
   useEffect(() => {
     void syncLogoPreview(form.logo_url);
   }, [form.logo_url, syncLogoPreview]);
+
+  useEffect(() => {
+    void syncOsgbLogoPreview(form.design_config?.osgb_logo_url);
+  }, [form.design_config?.osgb_logo_url, syncOsgbLogoPreview]);
 
   useEffect(() => {
     if (!activeCertificate || !activeJob) return;
@@ -1182,6 +1192,8 @@ export default function CertificatesDashboard() {
 
   async function handleOsgbLogoUpload(file: File) {
     setUploadingLogo(true);
+    const localPreviewUrl = URL.createObjectURL(file);
+    setOsgbLogoPreviewUrl(localPreviewUrl);
     try {
       const fileName = await uploadCertificateAsset(file);
       setForm((prev) => ({
@@ -1191,12 +1203,25 @@ export default function CertificatesDashboard() {
           osgb_logo_url: fileName,
         },
       }));
+      await syncOsgbLogoPreview(fileName);
       toast.success("OSGB logosu yüklendi");
     } catch (error: any) {
+      setOsgbLogoPreviewUrl("");
       toast.error(`OSGB logosu yüklenemedi: ${error.message}`);
     } finally {
+      URL.revokeObjectURL(localPreviewUrl);
       setUploadingLogo(false);
     }
+  }
+
+  function clearCompanyLogo() {
+    setForm((prev) => ({ ...prev, logo_url: "" }));
+    setLogoPreviewUrl("");
+  }
+
+  function clearOsgbLogo() {
+    updateCertificateDesignConfig({ osgb_logo_url: "" });
+    setOsgbLogoPreviewUrl("");
   }
 
   function updateCertificateDesignConfig(patch: Partial<CertificateDesignConfig>) {
@@ -1301,12 +1326,21 @@ export default function CertificatesDashboard() {
   }
 
   async function handleDownloadSinglePdf() {
+    if (isJobRunning) {
+      toast.info("Sertifika hazırlanıyor", {
+        description: "PDF üretimi tamamlandığında indirme düğmesi otomatik olarak etkinleşecek.",
+      });
+      return;
+    }
+
     const item =
       completedItems.find((entry) => entry.participant_id === selectedPdfParticipantId) || completedItems[0];
 
     if (!item?.id) {
-      toast.error("Dosya yolu bulunamadı", {
-        description: "Bu katılımcı için indirilebilir PDF kaydı bulunmuyor.",
+      toast.info(activeCertificate ? "İndirilebilir sertifika henüz hazır değil" : "Önce sertifika oluşturun", {
+        description: activeCertificate
+          ? "Üretim sonucunu yenileyin. İşlem başarısız olduysa durum ayrıntılarını kontrol edin."
+          : "Firma ve katılımcı bilgilerini tamamlayıp Sertifikaları Oluştur düğmesini kullanın.",
       });
       return;
     }
@@ -1605,14 +1639,16 @@ export default function CertificatesDashboard() {
               <Button
                 type="button"
                 className="h-8 gap-2 bg-emerald-700 text-white hover:bg-emerald-600"
+                disabled={isJobRunning || !hasDownloadablePdf}
                 onClick={() => void handleDownloadSinglePdf()}
               >
-                <Download className="h-4 w-4" />
-                Sertifikayı İndir
+                {isJobRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                {isJobRunning ? "PDF hazırlanıyor" : "Sertifikayı İndir"}
               </Button>
               <Button
                 type="button"
                 className="h-8 gap-2 bg-purple-700 text-white hover:bg-purple-600"
+                disabled={isJobRunning || !activeCertificate}
                 onClick={() => void handleDownloadZip()}
               >
                 <FileArchive className="h-4 w-4" />
@@ -1978,22 +2014,52 @@ export default function CertificatesDashboard() {
                     <div className="rounded-xl border border-slate-700 bg-[#111b2d] p-3">
                       <p className="text-xs font-bold text-slate-200">Firma / kurum logosu</p>
                       <p className="mt-1 text-[11px] text-slate-500">Firma seçildiğinde otomatik gelir veya manuel yüklenir.</p>
+                      <div className="mt-3 flex aspect-[16/7] items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-600 bg-white p-3">
+                        {logoPreviewUrl ? (
+                          <img src={logoPreviewUrl} alt="Firma logosu önizlemesi" className="h-full w-full object-contain" />
+                        ) : (
+                          <div className="text-center text-slate-500">
+                            <ImagePlus className="mx-auto h-6 w-6" />
+                            <p className="mt-1 text-[11px] font-semibold">Logo seçilmedi</p>
+                          </div>
+                        )}
+                      </div>
                       <label className="mt-3 block">
                         <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => event.target.files?.[0] && void handleLogoUpload(event.target.files[0])} />
                         <Button type="button" size="sm" variant="outline" asChild className="w-full">
                           <span><ImagePlus className="mr-2 h-4 w-4" /> Firma logosu yükle</span>
                         </Button>
                       </label>
+                      {logoPreviewUrl ? (
+                        <Button type="button" size="sm" variant="ghost" className="mt-2 w-full text-rose-300 hover:bg-rose-500/10 hover:text-rose-200" onClick={clearCompanyLogo}>
+                          <Trash2 className="mr-2 h-4 w-4" /> Logoyu kaldır
+                        </Button>
+                      ) : null}
                     </div>
                     <div className="rounded-xl border border-slate-700 bg-[#111b2d] p-3">
                       <p className="text-xs font-bold text-slate-200">OSGB logosu</p>
                       <p className="mt-1 text-[11px] text-slate-500">Sertifikanın sağ üst bölümünde gösterilir.</p>
+                      <div className="mt-3 flex aspect-[16/7] items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-600 bg-white p-3">
+                        {osgbLogoPreviewUrl ? (
+                          <img src={osgbLogoPreviewUrl} alt="OSGB logosu önizlemesi" className="h-full w-full object-contain" />
+                        ) : (
+                          <div className="text-center text-slate-500">
+                            <ImagePlus className="mx-auto h-6 w-6" />
+                            <p className="mt-1 text-[11px] font-semibold">Logo seçilmedi</p>
+                          </div>
+                        )}
+                      </div>
                       <label className="mt-3 block">
                         <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => event.target.files?.[0] && void handleOsgbLogoUpload(event.target.files[0])} />
                         <Button type="button" size="sm" variant="outline" asChild className="w-full" disabled={uploadingLogo}>
                           <span><ImagePlus className="mr-2 h-4 w-4" /> OSGB logosu yükle</span>
                         </Button>
                       </label>
+                      {osgbLogoPreviewUrl ? (
+                        <Button type="button" size="sm" variant="ghost" className="mt-2 w-full text-rose-300 hover:bg-rose-500/10 hover:text-rose-200" onClick={clearOsgbLogo}>
+                          <Trash2 className="mr-2 h-4 w-4" /> Logoyu kaldır
+                        </Button>
+                      ) : null}
                     </div>
                   </div>
                 </div>

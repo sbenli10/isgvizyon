@@ -19,8 +19,13 @@ import { createAndShareAiCapaReport } from "@/services/aiCapaReportService";
 import type { AiCapaDraft, AiCapaPriority, EditableAiCapaSuggestion } from "@/types/aiCapa";
 
 const priorities: AiCapaPriority[] = ["Kritik", "Yüksek", "Orta", "Düşük"];
+const MAX_FINDING_PHOTOS = 4;
 type Step = "findings" | "assignment" | "preview" | "success";
 type BatchResult = Awaited<ReturnType<typeof submitAiCapaBatch>>;
+
+function findingPhotos(item: EditableAiCapaSuggestion) {
+  return item.evidencePhotos?.length ? item.evidencePhotos : item.evidencePhoto ? [item.evidencePhoto] : [];
+}
 
 export default function AiCapaPreview() {
   const colors = useTheme();
@@ -53,7 +58,7 @@ export default function AiCapaPreview() {
       getAiCapaSetup(auth.activeWorkspace!.workspace_id!),
     ]).then(([saved, setup]) => {
       if (!active) return;
-      setDraft(saved);
+      setDraft(saved ? { ...saved, suggestions: saved.suggestions.map((item) => ({ ...item, evidencePhotos: findingPhotos(item) })) } : null);
       setPeople(setup.assignees);
       const selected = saved?.suggestions.filter((item) => item.selected) ?? [];
       if (selected.length && selected.every((item) => item.assignedUserId === selected[0]?.assignedUserId)) setCommonAssignee(selected[0]?.assignedUserId ?? "");
@@ -88,9 +93,11 @@ export default function AiCapaPreview() {
   }
 
   async function remove(suggestionId: string) {
-    const photo = draft?.suggestions.find((item) => item.suggestionId === suggestionId)?.evidencePhoto;
-    deleteAiCapaLocalPhoto(photo?.localUri);
-    await removeAiCapaPhoto(photo?.uploadedPath);
+    const photos = draft?.suggestions.find((item) => item.suggestionId === suggestionId);
+    for (const photo of photos ? findingPhotos(photos) : []) {
+      deleteAiCapaLocalPhoto(photo.localUri);
+      await removeAiCapaPhoto(photo.uploadedPath);
+    }
     setDraft((current) => current ? { ...current, suggestions: current.suggestions.filter((item) => item.suggestionId !== suggestionId) } : current);
     setOverrides((current) => { const next = new Set(current); next.delete(suggestionId); return next; });
   }
@@ -118,14 +125,16 @@ export default function AiCapaPreview() {
 
   async function pickFindingPhoto(suggestionId: string, camera: boolean) {
     if (!draft || photoBusyId) return;
+    const item = draft.suggestions.find((value) => value.suggestionId === suggestionId);
+    if (!item || findingPhotos(item).length >= MAX_FINDING_PHOTOS) {
+      setError("Her bulguya en fazla 4 fotoğraf ekleyebilirsiniz.");
+      return;
+    }
     setPhotoBusyId(suggestionId); setError("");
     try {
       const next = await selectAiCapaPhoto(draft.id, camera);
       if (!next) return;
-      const previous = draft.suggestions.find((item) => item.suggestionId === suggestionId)?.evidencePhoto;
-      deleteAiCapaLocalPhoto(previous?.localUri);
-      await removeAiCapaPhoto(previous?.uploadedPath);
-      patch(suggestionId, { evidencePhoto: next });
+      patch(suggestionId, { evidencePhotos: [...findingPhotos(item), next], evidencePhoto: null });
     } catch (cause) {
       setError(toAppError(cause, "Bulgu fotoğrafı eklenemedi.").message);
     } finally {
@@ -133,12 +142,14 @@ export default function AiCapaPreview() {
     }
   }
 
-  async function removeFindingPhoto(suggestionId: string) {
+  async function removeFindingPhoto(suggestionId: string, photoId: string) {
     if (photoBusyId) return;
-    const photo = draft?.suggestions.find((item) => item.suggestionId === suggestionId)?.evidencePhoto;
+    const item = draft?.suggestions.find((value) => value.suggestionId === suggestionId);
+    const photos = item ? findingPhotos(item) : [];
+    const photo = photos.find((value) => value.id === photoId);
     deleteAiCapaLocalPhoto(photo?.localUri);
     await removeAiCapaPhoto(photo?.uploadedPath);
-    patch(suggestionId, { evidencePhoto: null });
+    patch(suggestionId, { evidencePhotos: photos.filter((value) => value.id !== photoId), evidencePhoto: null });
   }
 
   function applyCommon(nextAssignee = commonAssignee, nextDeadline = commonDeadline, nextPriority = commonPriority) {
@@ -222,11 +233,15 @@ export default function AiCapaPreview() {
       }
       const suggestions: EditableAiCapaSuggestion[] = [];
       for (const item of submission.suggestions) {
-        if (!item.selected || !item.evidencePhoto) { suggestions.push(item); continue; }
-        const wasUploaded = Boolean(item.evidencePhoto.uploadedPath);
-        const uploadedPath = await uploadFindingCapaPhoto(item.evidencePhoto, submission.userId, submission.workspaceId, submission.batchClientMutationId, item.suggestionId);
-        if (!wasUploaded) transientUploads.push(uploadedPath);
-        suggestions.push({ ...item, evidencePhoto: { ...item.evidencePhoto, uploadedPath } });
+        if (!item.selected) { suggestions.push(item); continue; }
+        const uploadedPhotos: NonNullable<EditableAiCapaSuggestion["evidencePhotos"]> = [];
+        for (const photo of findingPhotos(item).slice(0, MAX_FINDING_PHOTOS)) {
+          const wasUploaded = Boolean(photo.uploadedPath);
+          const uploadedPath = await uploadFindingCapaPhoto(photo, submission.userId, submission.workspaceId, submission.batchClientMutationId, item.suggestionId);
+          if (!wasUploaded) transientUploads.push(uploadedPath);
+          uploadedPhotos.push({ ...photo, uploadedPath });
+        }
+        suggestions.push({ ...item, evidencePhotos: uploadedPhotos, evidencePhoto: null });
       }
       submission = await saveAiCapaDraft({ ...submission, suggestions });
       uploadsPersisted = true;
@@ -264,7 +279,7 @@ export default function AiCapaPreview() {
           assigneeName: people.find((person) => person.user_id === item.assignedUserId)?.full_name || "Belirlenecek",
           deadline: item.deadline ? new Date(`${item.deadline}T12:00:00`).toLocaleDateString("tr-TR") : "Belirlenecek",
         })),
-      }, draft.photo?.localUri, selected.map((item) => item.evidencePhoto?.localUri));
+      }, draft.photo?.localUri, selected.map((item) => findingPhotos(item).map((photo) => photo.localUri)));
     } catch (cause) {
       setError(toAppError(cause, "DÖF raporu oluşturulamadı.").message);
     } finally {
@@ -287,15 +302,15 @@ export default function AiCapaPreview() {
           <View style={styles.grow}><Text style={[styles.cardTitle, { color: colors.text }]}>Bulgu {index + 1}</Text><View style={styles.badges}>{!item.isManual ? <><Badge text="AI önerisi" /><Badge text={aiConfidenceLabel(item.confidence)} /></> : <Badge text="Manuel bulgu" />}</View></View>
           <Pressable accessibilityRole="button" accessibilityLabel="Bulguyu kaldır" onPress={() => void remove(item.suggestionId)} style={styles.iconButton}><Trash2 color={colors.danger} size={21} /></Pressable>
         </View>
-        {draft.photo && !item.evidencePhoto ? <><Text style={[styles.fieldLabel, { color: colors.muted }]}>Ortak kaynak fotoğrafı</Text><Image source={{ uri: draft.photo.localUri }} style={styles.photo} /></> : null}
+        {draft.photo && findingPhotos(item).length === 0 ? <><Text style={[styles.fieldLabel, { color: colors.muted }]}>Ortak kaynak fotoğrafı</Text><Image source={{ uri: draft.photo.localUri }} style={styles.photo} /></> : null}
         <View style={styles.findingPhotoSection}>
-          <Text style={[styles.fieldLabel, { color: colors.muted }]}>Bu bulgunun fotoğrafı</Text>
-          {item.evidencePhoto ? <Image accessibilityLabel={`${index + 1}. bulgu fotoğrafı`} source={{ uri: item.evidencePhoto.localUri }} style={styles.photo} /> : <Text style={{ color: colors.muted }}>Bu bulguya özel fotoğraf eklenmedi.</Text>}
+          <Text style={[styles.fieldLabel, { color: colors.muted }]}>Bu bulgunun fotoğrafları ({findingPhotos(item).length}/{MAX_FINDING_PHOTOS})</Text>
+          {findingPhotos(item).length ? <View style={styles.photoGrid}>{findingPhotos(item).map((photo, photoIndex) => <View key={photo.id} style={[styles.photoThumbWrap, { borderColor: colors.border }]}><Image accessibilityLabel={`${index + 1}. bulgu ${photoIndex + 1}. fotoğrafı`} source={{ uri: photo.localUri }} style={styles.photoThumb} /><Pressable accessibilityRole="button" accessibilityLabel={`${index + 1}. bulgu ${photoIndex + 1}. fotoğrafını kaldır`} disabled={photoBusyId !== null} onPress={() => void removeFindingPhoto(item.suggestionId, photo.id)} style={[styles.thumbRemove, { backgroundColor: colors.surface }]}><Trash2 color={colors.danger} size={18} /></Pressable></View>)}</View> : <Text style={{ color: colors.muted }}>Bu bulguya özel fotoğraf eklenmedi.</Text>}
           <View style={styles.photoActions}>
-            <View style={styles.photoAction}><PrimaryButton title={item.evidencePhoto ? "Yeniden çek" : "Kamera"} loading={photoBusyId === item.suggestionId} disabled={photoBusyId !== null} onPress={() => void pickFindingPhoto(item.suggestionId, true)} /></View>
-            <View style={styles.photoAction}><PrimaryButton title={item.evidencePhoto ? "Galeriden değiştir" : "Galeri"} disabled={photoBusyId !== null} onPress={() => void pickFindingPhoto(item.suggestionId, false)} /></View>
+            <View style={styles.photoAction}><PrimaryButton title="Kamera" loading={photoBusyId === item.suggestionId} disabled={photoBusyId !== null || findingPhotos(item).length >= MAX_FINDING_PHOTOS} onPress={() => void pickFindingPhoto(item.suggestionId, true)} /></View>
+            <View style={styles.photoAction}><PrimaryButton title="Galeriden ekle" disabled={photoBusyId !== null || findingPhotos(item).length >= MAX_FINDING_PHOTOS} onPress={() => void pickFindingPhoto(item.suggestionId, false)} /></View>
           </View>
-          {item.evidencePhoto ? <Pressable accessibilityRole="button" accessibilityLabel={`${index + 1}. bulgu fotoğrafını kaldır`} disabled={photoBusyId !== null} onPress={() => void removeFindingPhoto(item.suggestionId)} style={[styles.removePhoto, { borderColor: colors.border }]}><Trash2 color={colors.danger} size={19} /><Text style={{ color: colors.danger, fontWeight: "800" }}>Fotoğrafı kaldır</Text></Pressable> : null}
+          {findingPhotos(item).length >= MAX_FINDING_PHOTOS ? <Text style={{ color: colors.muted, fontSize: 13 }}>Bu bulgu için 4 fotoğraf sınırına ulaşıldı.</Text> : null}
         </View>
         <Field label="Bulgu açıklaması" value={item.findingDescription} onChange={(value) => patch(item.suggestionId, { findingDescription: value })} />
         <Field label="Risk açıklaması" value={item.riskDescription} onChange={(value) => patch(item.suggestionId, { riskDescription: value })} />
@@ -345,7 +360,7 @@ export default function AiCapaPreview() {
       </Card>
       {selected.map((item, index) => <Card key={item.suggestionId}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>{index + 1}. {item.findingDescription}</Text>
-        {item.evidencePhoto ? <Image accessibilityLabel={`${index + 1}. bulgu fotoğrafı önizlemesi`} source={{ uri: item.evidencePhoto.localUri }} style={styles.photo} /> : null}
+        {findingPhotos(item).length ? <View style={styles.photoGrid}>{findingPhotos(item).map((photo, photoIndex) => <Image key={photo.id} accessibilityLabel={`${index + 1}. bulgu ${photoIndex + 1}. fotoğrafı önizlemesi`} source={{ uri: photo.localUri }} style={styles.previewThumb} />)}</View> : null}
         <Summary label="Sorumlu" value={people.find((person) => person.user_id === item.assignedUserId)?.full_name || "—"} />
         <Summary label="Termin" value={new Date(`${item.deadline}T12:00:00`).toLocaleDateString("tr-TR")} />
         <Summary label="Öncelik" value={item.suggestedPriority} />
@@ -422,7 +437,11 @@ const styles = StyleSheet.create({
   findingPhotoSection: { gap: 9 },
   photoActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   photoAction: { flexGrow: 1, flexBasis: 150 },
-  removePhoto: { minHeight: 44, borderWidth: 1, borderRadius: radius.md, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 },
+  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  photoThumbWrap: { width: "48%", minWidth: 120, aspectRatio: 1.25, borderWidth: 1, borderRadius: radius.md, overflow: "hidden", position: "relative" },
+  photoThumb: { width: "100%", height: "100%" },
+  previewThumb: { width: "48%", minWidth: 120, aspectRatio: 1.25, borderRadius: radius.md },
+  thumbRemove: { position: "absolute", top: 5, right: 5, width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   field: { gap: 6 },
   fieldLabel: { fontSize: 12, fontWeight: "800", textTransform: "uppercase" },
   input: { minHeight: 76, borderWidth: 1, borderRadius: radius.md, padding: 12, fontSize: 16, textAlignVertical: "top" },

@@ -89,13 +89,25 @@ describe("AI DÖF sözleşmesi", () => {
     for (const phrase of ["manual-capa", "p_batch_client_mutation_id::text", "capa-evidence", "image/jpeg", "5242880", "storage://capa-evidence/"]) expect(sql.toLowerCase()).toContain(phrase.toLowerCase());
     expect(sql).not.toContain("manual_photo_requires_analysis");
   });
-  it("her bulgu için ayrı fotoğraf yolu gönderir ve backend kapsamını doğrular", async () => {
+  it("her bulgu için en fazla dört ayrı fotoğraf yolu gönderir ve backend kapsamını doğrular", async () => {
     const fs = await import("node:fs/promises");
     const service = await fs.readFile(new URL("../services/aiCapaService.ts", import.meta.url), "utf8");
     const photoService = await fs.readFile(new URL("../services/aiCapaPhotoService.ts", import.meta.url), "utf8");
-    const sql = await fs.readFile(new URL("../../supabase/migrations/20261108170000_ai_capa_per_finding_evidence.sql", import.meta.url), "utf8");
-    expect(service).toContain("evidencePhotoPath");
+    const screen = await fs.readFile(new URL("../app/(app)/dof/ai-olustur/onizleme.tsx", import.meta.url), "utf8");
+    const sql = await fs.readFile(new URL("../../supabase/migrations/20261108183000_ai_capa_multiple_finding_evidence.sql", import.meta.url), "utf8");
+    expect(service).toContain("evidencePhotoPaths");
     expect(photoService).toContain("uploadFindingCapaPhoto");
-    for (const phrase of ["evidencePhotoPath", "v_evidence_photo", "manual-capa", "p_batch_client_mutation_id::text", "5242880", "storage://capa-evidence/"]) expect(sql).toContain(phrase);
+    expect(screen).toContain("MAX_FINDING_PHOTOS = 4");
+    for (const phrase of ["evidencePhotoPaths", "jsonb_array_length(v_evidence_photos)>4", "v_evidence_photo", "manual-capa", "p_batch_client_mutation_id::text", "5242880", "storage://capa-evidence/"]) expect(sql).toContain(phrase);
+  });
+  it("web DÖF fotoğraf akışı expo-file-system yüklemeden çalışır", async () => {
+    const fs = await import("node:fs/promises");
+    const webAdapter = await fs.readFile(new URL("../lib/aiCapaFiles.web.ts", import.meta.url), "utf8");
+    const photoService = await fs.readFile(new URL("../services/aiCapaPhotoService.ts", import.meta.url), "utf8");
+    const draftService = await fs.readFile(new URL("../services/aiCapaDraftService.ts", import.meta.url), "utf8");
+    expect(webAdapter).not.toContain("expo-file-system");
+    expect(photoService).not.toContain("expo-file-system");
+    expect(draftService).not.toContain("expo-file-system");
+    expect(webAdapter).toContain("readAsDataURL");
   });
 });

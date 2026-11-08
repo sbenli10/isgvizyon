@@ -30,6 +30,8 @@ export type EditableAiCapaSuggestion = AiCapaSuggestion & {
   assignedUserId: string;
   deadline: string;
   isManual?: boolean;
+  evidencePhotos?: DraftPhoto[];
+  /** Eski tek fotoğraflı taslakların geriye uyumluluğu için okunur. */
   evidencePhoto?: DraftPhoto | null;
 };
 

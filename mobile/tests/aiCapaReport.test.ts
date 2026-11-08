@@ -27,9 +27,11 @@ describe("AI DÖF raporu", () => {
     expect(getVerifiedLegalBasis("Yangın tüpü eksik", "Yangın riski", "depo")).toContain("Binaların Yangından Korunması");
   });
 
-  it("her bulgunun kendi fotoğraf kanıtını rapora ekler", () => {
-    const html = buildAiCapaReportHtml({ reportDate: "08.11.2026", preparerName: "A", companyName: "B", items: [{ findingDescription: "Bulgu", riskDescription: "Risk", correctiveAction: "Önlem", priority: "Orta", assigneeName: "S", deadline: "15.11.2026", photoDataUri: "data:image/jpeg;base64,abc" }] });
-    expect(html).toContain("1. bulgu fotoğraf kanıtı");
+  it("her bulgunun birden fazla fotoğraf kanıtını rapora ekler", () => {
+    const html = buildAiCapaReportHtml({ reportDate: "08.11.2026", preparerName: "A", companyName: "B", items: [{ findingDescription: "Bulgu", riskDescription: "Risk", correctiveAction: "Önlem", priority: "Orta", assigneeName: "S", deadline: "15.11.2026", photoDataUris: ["data:image/jpeg;base64,abc", "data:image/jpeg;base64,def"] }] });
+    expect(html).toContain("1. bulgu — fotoğraf 1");
+    expect(html).toContain("1. bulgu — fotoğraf 2");
     expect(html).toContain("data:image/jpeg;base64,abc");
+    expect(html).toContain("data:image/jpeg;base64,def");
   });
 });
