@@ -29,10 +29,11 @@ Deno.serve(async (req) => {
     const supabase = createServiceClient();
     const participants = Array.isArray(payload.participants) ? payload.participants : [];
 
+    let selectedCompany: { organization_id?: string | null; user_id?: string | null; logo_url?: string | null } | null = null;
     if (payload.company_id) {
       const { data: company } = await security.serviceClient
         .from("companies")
-        .select("organization_id, user_id")
+        .select("organization_id, user_id, logo_url")
         .eq("id", payload.company_id)
         .maybeSingle();
       if (!company) {
@@ -45,6 +46,7 @@ Deno.serve(async (req) => {
           return securityErrorResponse(req, error);
         }
       }
+      selectedCompany = company;
     }
 
     const companyName = normalizeRequiredText(payload.company_name);
@@ -52,7 +54,7 @@ Deno.serve(async (req) => {
     const trainingDate = normalizeRequiredText(payload.training_date);
     const trainingDuration = normalizeRequiredText(payload.training_duration);
     const validityDate = normalizeText(payload.validity_date);
-    const logoUrl = normalizeText(payload.logo_url);
+    const logoUrl = normalizeText(payload.logo_url) ?? normalizeText(selectedCompany?.logo_url);
     const companyAddress = normalizeText(payload.company_address);
     const companyPhone = normalizeText(payload.company_phone);
     const notes = normalizeText(payload.notes);

@@ -76,6 +76,20 @@ export type TrainingAttendanceRecord = {
   updatedAt?: string;
 };
 
+export type TrainingHazardClass = Company["hazard_class"];
+
+export const trainingHoursByHazardClass: Record<TrainingHazardClass, number> = {
+  "Az Tehlikeli": 8,
+  Tehlikeli: 12,
+  "Çok Tehlikeli": 16,
+};
+
+export const recommendedTrainingDaysByHazardClass: Record<TrainingHazardClass, 2 | 3 | 4> = {
+  "Az Tehlikeli": 2,
+  Tehlikeli: 3,
+  "Çok Tehlikeli": 4,
+};
+
 export type TrainingHistoryItem = Pick<
   TrainingAttendanceRecord,
   "id" | "companyId" | "companyName" | "title" | "trainingDate" | "durationHours" | "status" | "updatedAt"
@@ -442,6 +456,97 @@ export function emptyTrainingDay(dayNumber = 1, date = new Date().toISOString().
   };
 }
 
+function addCalendarDays(value: string, amount: number) {
+  const base = value ? new Date(`${value}T12:00:00`) : new Date();
+  base.setDate(base.getDate() + amount);
+  return base.toISOString().slice(0, 10);
+}
+
+function timeAfterMinutes(startTime: string, minutes: number) {
+  const [hours, minute] = startTime.split(":").map(Number);
+  const total = (Number.isFinite(hours) ? hours : 9) * 60 + (Number.isFinite(minute) ? minute : 0) + minutes;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+export function getTrainingHoursForHazardClass(hazardClass?: string | null) {
+  return trainingHoursByHazardClass[hazardClass as TrainingHazardClass] || 8;
+}
+
+export function getRecommendedTrainingDayCount(hazardClass?: string | null): 2 | 3 | 4 {
+  return recommendedTrainingDaysByHazardClass[hazardClass as TrainingHazardClass] || 2;
+}
+
+export function getTrainingDayDurationMinutes(day: TrainingDay) {
+  const topicMinutes = day.topics.reduce((sum, topic) => sum + Number(topic.durationMinutes || 0), 0);
+  return topicMinutes || Number(day.durationMinutes || 0);
+}
+
+export function setTrainingStartDate(days: TrainingDay[], trainingDate: string) {
+  return days.map((day, index) => ({
+    ...day,
+    dayNumber: index + 1,
+    trainingDate: addCalendarDays(trainingDate, index),
+  }));
+}
+
+export function redistributeTrainingDays(
+  sourceDays: TrainingDay[],
+  dayCount: number,
+  durationHours: number,
+  trainingDate: string,
+  trainerName = "",
+): TrainingDay[] {
+  const normalizedDayCount = Math.min(4, Math.max(1, Math.round(dayCount)));
+  const totalMinutes = Math.max(60, Math.round(durationHours * 60));
+  const sourceTopics = sourceDays.flatMap((day) => day.topics).map((topic) => ({ ...topic }));
+  const topics = sourceTopics.length
+    ? sourceTopics
+    : emptyTrainingDay(1, trainingDate).topics;
+  const currentMinutes = topics.reduce((sum, topic) => sum + Math.max(0, Number(topic.durationMinutes || 0)), 0);
+  const baseMinutes = currentMinutes || topics.length;
+  let assignedMinutes = 0;
+  const normalizedTopics = topics.map((topic, index) => {
+    const isLast = index === topics.length - 1;
+    const scaled = isLast
+      ? totalMinutes - assignedMinutes
+      : Math.max(1, Math.round((Math.max(1, Number(topic.durationMinutes || 0)) / baseMinutes) * totalMinutes));
+    assignedMinutes += scaled;
+    return { ...topic, durationMinutes: scaled };
+  });
+
+  if (assignedMinutes !== totalMinutes && normalizedTopics.length) {
+    normalizedTopics[normalizedTopics.length - 1].durationMinutes += totalMinutes - assignedMinutes;
+  }
+
+  const topicBuckets = Array.from({ length: normalizedDayCount }, () => [] as TrainingTopic[]);
+  const bucketMinutes = Array.from({ length: normalizedDayCount }, () => 0);
+  normalizedTopics.forEach((topic) => {
+    const targetIndex = bucketMinutes.indexOf(Math.min(...bucketMinutes));
+    topicBuckets[targetIndex].push({ ...topic });
+    bucketMinutes[targetIndex] += topic.durationMinutes;
+  });
+
+  return topicBuckets.map((dayTopics, index) => {
+    const existing = sourceDays[index];
+    const durationMinutes = bucketMinutes[index] || Math.floor(totalMinutes / normalizedDayCount);
+    const startTime = existing?.startTime || "09:00";
+    const dayTrainer = existing?.trainerName || trainerName;
+    return {
+      id: existing?.id || createClientId("day"),
+      dayNumber: index + 1,
+      trainingDate: existing?.trainingDate || addCalendarDays(trainingDate, index),
+      startTime,
+      endTime: timeAfterMinutes(startTime, durationMinutes),
+      durationMinutes,
+      trainerName: dayTrainer,
+      topics: dayTopics.map((topic) => ({
+        ...topic,
+        trainerName: topic.trainerName || dayTrainer,
+      })),
+    };
+  });
+}
+
 export function getTrainingTitlePreset(title: string) {
   return trainingTitlePresets.find((preset) => preset.title === title) || null;
 }
@@ -451,15 +556,17 @@ export function createTrainingDaysFromPreset(
   date = new Date().toISOString().slice(0, 10),
   trainerName = "",
   location = "",
+  durationHours = 8,
+  dayCount = 1,
 ): TrainingDay[] {
   const preset = getTrainingTitlePreset(title);
   if (!preset) return [emptyTrainingDay(1, date)];
 
-  const totalMinutes = 480;
+  const totalMinutes = Math.max(60, Math.round(durationHours * 60));
   const baseDuration = Math.floor(totalMinutes / Math.max(preset.topics.length, 1));
   const remainder = totalMinutes - baseDuration * preset.topics.length;
 
-  return [
+  const initialDays = [
     {
       id: createClientId("day"),
       dayNumber: 1,
@@ -479,6 +586,8 @@ export function createTrainingDaysFromPreset(
       })),
     },
   ];
+
+  return redistributeTrainingDays(initialDays, dayCount, durationHours, date, trainerName);
 }
 
 export function createEmptyTrainingRecord(profile?: { organization_id?: string | null; full_name?: string | null }): TrainingAttendanceRecord {
@@ -558,9 +667,10 @@ export function validateTrainingForPdf(record: TrainingAttendanceRecord) {
   if (!record.durationHours || record.durationHours <= 0) errors.push("Eğitim süresi sıfırdan büyük olmalı.");
   if (!record.days.length) errors.push("En az bir eğitim günü eklenmeli.");
   if (!record.days.some((day) => day.topics.length > 0)) errors.push("En az bir eğitim konusu eklenmeli.");
-  if (!record.participants.length) errors.push("PDF oluşturmak için en az bir katılımcı eklenmeli.");
+  if (!record.participants.length) errors.push("Katılım formu çıktısı için en az bir katılımcı eklenmeli.");
 
   record.days.forEach((day) => {
+    if (!day.trainingDate) errors.push(`${day.dayNumber}. gün için eğitim tarihi zorunlu.`);
     if (day.startTime && day.endTime && day.endTime <= day.startTime) {
       errors.push(`${day.dayNumber}. gün için bitiş saati başlangıçtan sonra olmalı.`);
     }
@@ -975,9 +1085,17 @@ export async function generateTrainingAttendancePdf(record: TrainingAttendanceRe
   const leftLabelWidth = 45;
   const rightWidth = formWidth - leftLabelWidth;
   const topicLines = record.days.flatMap((day) => day.topics.map((topic) => topic.title));
-  const topicText = topicLines.map((topic, topicIndex) => `${topicIndex + 1}. ${topic}`).join("\n");
+  const topicText = record.days
+    .map((day, dayIndex) => {
+      const date = formatTrainingDate(day.trainingDate);
+      const topics = day.topics.map((topic, topicIndex) => `${topicIndex + 1}. ${topic.title}`).join("\n");
+      return `${dayIndex + 1}. GÜN - ${date} (${day.startTime || "-"} / ${day.endTime || "-"})\n${topics}`;
+    })
+    .join("\n");
   const firstDay = record.days[0];
-  const dateText = formatTrainingDate(record.trainingDate || firstDay?.trainingDate);
+  const dateText = record.days
+    .map((day, index) => `${index + 1}. gün: ${formatTrainingDate(day.trainingDate)} ${day.startTime || ""}-${day.endTime || ""}`.trim())
+    .join(" | ");
   const trainingSequence = record.trainingType ? record.trainingType.replace("İlk eğitim", "1. Eğitim") : "1. Eğitim";
   const signatureTitle = record.days.length > 1 ? "EĞİTİM İMZA" : "1. EĞİTİM İMZA";
   const participants = record.participants;

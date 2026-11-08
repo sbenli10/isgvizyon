@@ -141,6 +141,7 @@ export async function submitAiCapaBatch(draft: AiCapaDraft) {
       deadline: suggestion.deadline,
       manual: draft.entryMode === "manual" || suggestion.isManual === true,
       sourcePhotoPath: suggestion.sourcePhotoPath === "manual-entry" ? null : suggestion.sourcePhotoPath,
+      evidencePhotoPath: suggestion.evidencePhoto?.uploadedPath ?? null,
     })),
   });
   if (error) throw toAppError(error, "AI DÖF kayıtları oluşturulamadı. Hiçbir kayıt oluşturulmadı.");

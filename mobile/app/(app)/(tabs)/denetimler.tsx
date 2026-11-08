@@ -121,7 +121,7 @@ export default function InspectionsScreen() {
             />
           )
         }
-        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator /> : null}
+        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator /> : undefined}
         renderItem={({ item }) => (
           <Pressable onPress={() => router.push(`/(app)/denetimler/${item.id}` as never)}>
             <Card>

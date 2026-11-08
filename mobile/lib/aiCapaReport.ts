@@ -5,6 +5,7 @@ export type AiCapaReportItem = {
   priority: string;
   assigneeName: string;
   deadline: string;
+  photoDataUri?: string;
 };
 
 export type AiCapaReportInput = {
@@ -55,6 +56,7 @@ export function buildAiCapaReportHtml(input: AiCapaReportInput) {
     const legalBasis = getVerifiedLegalBasis(item.findingDescription, item.riskDescription, area);
     return `<section class="finding">
       <h2>${index + 1}. ${escapeReportText(area.toLocaleUpperCase("tr-TR"))}</h2>
+      ${item.photoDataUri ? `<figure class="item-photo"><img src="${escapeReportText(item.photoDataUri)}" alt="${index + 1}. bulgu fotoğrafı"/><figcaption>${index + 1}. bulgu fotoğraf kanıtı</figcaption></figure>` : ""}
       <table class="finding-table">
         <thead><tr><th>TESPİT EDİLEN UYGUNSUZLUK</th><th>RİSK ANALİZİ</th><th>MEVZUAT DAYANAĞI</th><th>ÖNERİLEN DÖF (AKSİYON)</th></tr></thead>
         <tbody><tr>

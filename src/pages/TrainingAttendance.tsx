@@ -47,9 +47,11 @@ import {
   deleteTrainingRecord,
   downloadTrainingExcelTemplate,
   employeeToParticipant,
-  emptyTrainingDay,
   exportTrainingParticipantsToExcel,
   generateTrainingAttendancePdf,
+  getRecommendedTrainingDayCount,
+  getTrainingDayDurationMinutes,
+  getTrainingHoursForHazardClass,
   loadCompanyEmployees,
   loadTrainingCompanies,
   loadTrainingHistory,
@@ -58,6 +60,8 @@ import {
   maskNationalId,
   parseTrainingParticipantsExcel,
   participantKey,
+  redistributeTrainingDays,
+  setTrainingStartDate,
   saveTrainingRecord,
   topicCatalog,
   trainingTitleOptions,
@@ -146,6 +150,9 @@ export default function TrainingAttendance() {
     () => companies.find((company) => company.id === record.companyId) || null,
     [companies, record.companyId],
   );
+  const selectedHazardClass = selectedCompany?.hazard_class || null;
+  const requiredTrainingHours = getTrainingHoursForHazardClass(selectedHazardClass);
+  const recommendedDayCount = getRecommendedTrainingDayCount(selectedHazardClass);
 
   const departments = useMemo(
     () => Array.from(new Set(employees.map((employee) => employee.department).filter(Boolean))) as string[],
@@ -181,15 +188,21 @@ export default function TrainingAttendance() {
 
   const handleTrainingTitleChange = (title: string) => {
     if (title === manualTrainingTitle) {
-      patchRecord({ title: "", days: [emptyTrainingDay(1, record.trainingDate)] });
+      patchRecord({ title: "" });
       return;
     }
 
     const trainerName = record.trainerNames[0] || "";
     patchRecord({
       title,
-      durationHours: 8,
-      days: createTrainingDaysFromPreset(title, record.trainingDate, trainerName, record.location),
+      days: createTrainingDaysFromPreset(
+        title,
+        record.trainingDate,
+        trainerName,
+        record.location,
+        record.durationHours,
+        record.days.length,
+      ),
     });
   };
 
@@ -232,10 +245,14 @@ export default function TrainingAttendance() {
     }
 
     const company = companies.find((item) => item.id === companyId);
+    const durationHours = getTrainingHoursForHazardClass(company?.hazard_class);
+    const dayCount = getRecommendedTrainingDayCount(company?.hazard_class);
     patchRecord({
       companyId,
       companyName: company ? companyDisplayName(company) : "",
       location: company ? companyAddress(company) : "",
+      durationHours,
+      days: redistributeTrainingDays(record.days, dayCount, durationHours, record.trainingDate, record.trainerNames[0] || ""),
       participants: [],
     });
     setSelectedEmployeeIds([]);
@@ -408,15 +425,22 @@ export default function TrainingAttendance() {
     patchRecord({ status: "PDF hazır" });
   };
 
-  const downloadPdf = async () => {
+  const downloadWord = async () => {
     const errors = validateTrainingForPdf(record);
     if (errors.length) {
       toast.error(errors[0]);
       patchRecord({ status: "Eksik bilgi var" });
       return;
     }
-    await generateTrainingAttendancePdf(record, true);
-    await saveRecord("PDF hazır");
+
+    try {
+      const { generateTrainingAttendanceWord } = await import("@/lib/trainingAttendanceWordExport");
+      await generateTrainingAttendanceWord(record, selectedHazardClass);
+      await saveRecord("Kaydedildi");
+      toast.success("Eğitim katılım formu Word olarak indirildi.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Word çıktısı oluşturulamadı.");
+    }
   };
 
   const handleExcelFile = async (file?: File) => {
@@ -489,7 +513,7 @@ export default function TrainingAttendance() {
   }
 
   return (
-    <div className="min-h-screen space-y-5 p-4 lg:p-6">
+    <div className="min-h-screen min-w-0 space-y-5 overflow-x-hidden p-4 lg:p-6">
       <Card className="overflow-hidden border-border/60 bg-card/80 shadow-sm">
         <CardContent className="flex flex-col gap-5 p-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex min-w-0 items-start gap-4">
@@ -518,11 +542,11 @@ export default function TrainingAttendance() {
             </Button>
             <Button variant="outline" onClick={() => void previewPdf()} className="gap-2">
               <Eye className="h-4 w-4" />
-              Önizle
+              PDF Önizleme
             </Button>
-            <Button onClick={() => void downloadPdf()} className="gap-2">
-              <Download className="h-4 w-4" />
-              Formu İndir
+            <Button onClick={() => void downloadWord()} className="gap-2">
+              <FileText className="h-4 w-4" />
+              Word İndir
             </Button>
             <Button onClick={() => void sendToCertificates()} className="gap-2 bg-emerald-600 text-white hover:bg-emerald-500">
               <Award className="h-4 w-4" />
@@ -537,7 +561,7 @@ export default function TrainingAttendance() {
       </Card>
 
       <div className="grid grid-cols-12 gap-5">
-        <main className="col-span-12 space-y-5 xl:col-span-9">
+        <main className="col-span-12 min-w-0 space-y-5 xl:col-span-9">
           <Card className="border-border/60 bg-card/80">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -595,7 +619,7 @@ export default function TrainingAttendance() {
                     onChange={(e) =>
                       patchRecord({
                         trainingDate: e.target.value,
-                        days: record.days.map((day, index) => (index === 0 ? { ...day, trainingDate: e.target.value } : day)),
+                        days: setTrainingStartDate(record.days, e.target.value),
                       })
                     }
                   />
@@ -603,7 +627,22 @@ export default function TrainingAttendance() {
 
                 <div className="space-y-2">
                   <Label>Eğitim süresi</Label>
-                  <Select value={String(record.durationHours)} onValueChange={(value) => patchRecord({ durationHours: Number(value) })}>
+                  <Select
+                    value={String(record.durationHours)}
+                    onValueChange={(value) => {
+                      const durationHours = Number(value);
+                      patchRecord({
+                        durationHours,
+                        days: redistributeTrainingDays(
+                          record.days,
+                          record.days.length,
+                          durationHours,
+                          record.trainingDate,
+                          record.trainerNames[0] || "",
+                        ),
+                      });
+                    }}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -615,6 +654,44 @@ export default function TrainingAttendance() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {selectedHazardClass
+                      ? `${selectedHazardClass} için temel eğitim en az ${requiredTrainingHours} ders saatidir.`
+                      : "Firma seçildiğinde tehlike sınıfına göre süre otomatik belirlenir."}
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Tehlike sınıfı</Label>
+                  <div className="flex h-10 items-center rounded-md border border-input bg-background px-3 text-sm font-semibold">
+                    {selectedHazardClass || "Firma seçilmedi"}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Eğitimi günlere böl</Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([2, 3, 4] as const).map((count) => (
+                      <Button
+                        key={count}
+                        type="button"
+                        variant={record.days.length === count ? "default" : "outline"}
+                        onClick={() => patchRecord({
+                          days: redistributeTrainingDays(
+                            record.days,
+                            count,
+                            record.durationHours,
+                            record.trainingDate,
+                            record.trainerNames[0] || "",
+                          ),
+                        })}
+                        className="h-10 px-2"
+                      >
+                        {count} gün
+                      </Button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Önerilen dağılım: {recommendedDayCount} gün</p>
                 </div>
 
                 <div className="space-y-2">
@@ -712,14 +789,7 @@ export default function TrainingAttendance() {
                   <Badge variant={durationMismatch ? "destructive" : "secondary"}>
                     {selectedTopicMinutes} / {expectedMinutes} dk
                   </Badge>
-                  <Button
-                    variant="outline"
-                    onClick={() => patchRecord({ days: [...record.days, emptyTrainingDay(record.days.length + 1, record.trainingDate)] })}
-                    className="gap-2"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Gün Ekle
-                  </Button>
+                  <Badge variant="outline">{record.days.length} gün planlandı</Badge>
                 </div>
               </div>
             </CardHeader>
@@ -744,8 +814,22 @@ export default function TrainingAttendance() {
                         className="h-8 w-[150px] border-slate-300/80 bg-slate-950/50 text-xs font-semibold text-white"
                       />
                       <div className="flex h-8 items-center rounded-md border border-slate-300/80 bg-slate-950/50 px-3 text-xs font-bold">
-                        {Math.round(day.durationMinutes / 60)} Saat
+                        {Math.round((getTrainingDayDurationMinutes(day) / 60) * 10) / 10} Saat
                       </div>
+                      <Input
+                        type="time"
+                        value={day.startTime}
+                        onChange={(e) => updateDay(day.id, { startTime: e.target.value })}
+                        aria-label={`${dayIndex + 1}. gün başlangıç saati`}
+                        className="h-8 w-[112px] border-slate-300/80 bg-slate-950/50 text-xs font-semibold text-white"
+                      />
+                      <Input
+                        type="time"
+                        value={day.endTime}
+                        onChange={(e) => updateDay(day.id, { endTime: e.target.value })}
+                        aria-label={`${dayIndex + 1}. gün bitiş saati`}
+                        className="h-8 w-[112px] border-slate-300/80 bg-slate-950/50 text-xs font-semibold text-white"
+                      />
                       <Input
                         value={record.location}
                         onChange={(e) => patchRecord({ location: e.target.value })}
@@ -1119,7 +1203,7 @@ export default function TrainingAttendance() {
         <DialogContent className="h-[90vh] max-w-5xl">
           <DialogHeader>
             <DialogTitle>PDF Önizleme</DialogTitle>
-            <DialogDescription>Belgeyi kontrol edip ardından indirebilirsiniz.</DialogDescription>
+            <DialogDescription>Belgeyi kontrol edin. Düzenlenebilir çıktı için ana ekrandaki Word İndir komutunu kullanın.</DialogDescription>
           </DialogHeader>
           {previewUrl ? <iframe title="Eğitim katılım PDF önizleme" src={previewUrl} className="h-full min-h-0 w-full rounded-xl border" /> : null}
         </DialogContent>

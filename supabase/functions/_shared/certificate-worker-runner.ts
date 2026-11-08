@@ -183,6 +183,30 @@ export async function runCertificateWorker(jobId: string, concurrency = 2, optio
   }
 
   const certificate = job.certificates;
+  if (!normalizeText(certificate.logo_url) && certificate.company_id) {
+    const { data: company, error: companyError } = await supabase
+      .from("companies")
+      .select("logo_url")
+      .eq("id", certificate.company_id)
+      .maybeSingle();
+    if (companyError) {
+      console.error("worker company logo fallback failed", { certificateId: certificate.id, companyId: certificate.company_id, companyError });
+    } else {
+      const companyLogoUrl = normalizeText(company?.logo_url);
+      if (!companyLogoUrl) {
+        console.warn("worker company logo is empty", { certificateId: certificate.id, companyId: certificate.company_id });
+      } else {
+        certificate.logo_url = companyLogoUrl;
+        const { error: persistLogoError } = await supabase
+          .from("certificates")
+          .update({ logo_url: certificate.logo_url })
+          .eq("id", certificate.id);
+        if (persistLogoError) {
+          console.error("worker certificate logo fallback persist failed", { certificateId: certificate.id, persistLogoError });
+        }
+      }
+    }
+  }
   const totalFiles = Number(job.total_files) || 0;
 
   await requeueStaleCertificateItems(supabase, jobId);

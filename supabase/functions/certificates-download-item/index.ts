@@ -115,6 +115,20 @@ Deno.serve(async (req) => {
     const certificateNumber =
       normalizeText(participant.certificate_no) || buildCertificateNumber(item.certificate_id, participantIndex);
 
+    if (!normalizeText(certificate.logo_url) && certificate.company_id) {
+      const { data: company, error: companyError } = await supabase
+        .from("companies")
+        .select("logo_url")
+        .eq("id", certificate.company_id)
+        .maybeSingle();
+      if (companyError) throw companyError;
+      const companyLogoUrl = normalizeText(company?.logo_url);
+      if (companyLogoUrl) {
+        certificate.logo_url = companyLogoUrl;
+        await supabase.from("certificates").update({ logo_url: certificate.logo_url }).eq("id", certificate.id);
+      }
+    }
+
     const pdf = await generateCertificatePdf({
       certificate,
       participant: {

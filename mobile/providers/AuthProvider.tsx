@@ -83,7 +83,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const signOut = useCallback(async () => {
     bootId.current += 1;
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) throw toAppError(error, "Oturum kapatılamadı. Lütfen tekrar deneyin.");
     queryClient.clear();
     await activeOrganizationStorage.clear();
     setState({ ...initial, phase: "unauthenticated" });

@@ -307,6 +307,25 @@ async function getFontBytes(cacheKey: string, base64: string) {
   return bytes;
 }
 
+function parseSupabaseStorageReference(value: string) {
+  try {
+    const url = new URL(value);
+    const match = url.pathname.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+)$/i);
+    if (!match) return null;
+    return { bucket: decodeURIComponent(match[1]), path: decodeURIComponent(match[2]) };
+  } catch {
+    return null;
+  }
+}
+
+async function downloadStorageAsset(bucket: string, path: string) {
+  if (!bucket || !path) return null;
+  const supabase = createServiceClient();
+  const { data, error } = await supabase.storage.from(bucket).download(path.replace(/^\/+/, ""));
+  if (error || !data) return null;
+  return new Uint8Array(await data.arrayBuffer());
+}
+
 async function fetchLogoBytes(logoUrl?: string | null) {
   if (!logoUrl) return null;
   if (assetCache.has(logoUrl)) return assetCache.get(logoUrl)!;
@@ -325,26 +344,32 @@ async function fetchLogoBytes(logoUrl?: string | null) {
     }
 
     if (!/^https?:\/\//i.test(logoUrl)) {
-      const supabase = createServiceClient();
-      const companyLogoDownload = await supabase.storage.from("company-logos").download(logoUrl);
-      if (!companyLogoDownload.error && companyLogoDownload.data) {
-        const bytes = new Uint8Array(await companyLogoDownload.data.arrayBuffer());
+      const companyLogoBytes = await downloadStorageAsset("company-logos", logoUrl);
+      if (companyLogoBytes) {
+        const bytes = companyLogoBytes;
         assetCache.set(logoUrl, bytes);
         return bytes;
       }
 
-      const certificateLogoDownload = await supabase.storage.from("certificate-files").download(logoUrl);
-      if (certificateLogoDownload.error || !certificateLogoDownload.data) {
+      const certificateLogoBytes = await downloadStorageAsset("certificate-files", logoUrl);
+      if (!certificateLogoBytes) {
         console.error("certificate pdf asset storage download failed", {
           logoUrl,
-          companyLogoError: companyLogoDownload.error,
-          certificateLogoError: certificateLogoDownload.error,
         });
         return null;
       }
-      const bytes = new Uint8Array(await certificateLogoDownload.data.arrayBuffer());
+      const bytes = certificateLogoBytes;
       assetCache.set(logoUrl, bytes);
       return bytes;
+    }
+
+    const storageReference = parseSupabaseStorageReference(logoUrl);
+    if (storageReference) {
+      const storageBytes = await downloadStorageAsset(storageReference.bucket, storageReference.path);
+      if (storageBytes) {
+        assetCache.set(logoUrl, storageBytes);
+        return storageBytes;
+      }
     }
 
     const response = await fetch(logoUrl);

@@ -34,4 +34,19 @@ describe("Faz 1 güvenli çekirdek", () => {
     expect(source).toContain("notificationChannelSequence");
     expect(source).toContain("organizationId");
   });
+  it("çıkış cihaz oturumunu kapatır, cache'i temizler ve giriş ekranına yönlendirir", async () => {
+    const fs = await import("node:fs/promises");
+    const authSource = await fs.readFile(new URL("../providers/AuthProvider.tsx", import.meta.url), "utf8");
+    const profileSource = await fs.readFile(new URL("../app/(app)/(tabs)/profil.tsx", import.meta.url), "utf8");
+    expect(authSource).toContain('signOut({ scope: "local" })');
+    expect(authSource).toContain("queryClient.clear()");
+    expect(authSource).toContain("activeOrganizationStorage.clear()");
+    expect(profileSource).toContain('router.replace("/(auth)/giris"');
+  });
+  it("ortak geri butonu güvenli bir fallback route kullanır", async () => {
+    const source = await import("node:fs/promises").then((fs) => fs.readFile(new URL("../components/ui.tsx", import.meta.url), "utf8"));
+    expect(source).toContain("export function BackButton");
+    expect(source).toContain("router.canGoBack()");
+    expect(source).toContain("router.replace(fallback");
+  });
 });

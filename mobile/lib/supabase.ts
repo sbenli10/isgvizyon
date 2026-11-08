@@ -1,5 +1,5 @@
 import "react-native-url-polyfill/auto";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState } from "react-native";
 import { createClient } from "@supabase/supabase-js";
 import { secureStorage } from "./secureStorage";
 
@@ -27,7 +27,7 @@ export const supabase = createClient(safeUrl, safeKey, {
 let appStateSubscription: { remove: () => void } | null = null;
 export function startAuthRefreshLifecycle() {
   if (appStateSubscription) return () => undefined;
-  const update = (state: AppStateStatus) => {
+  const update = (state: string | null | undefined) => {
     if (state === "active") supabase.auth.startAutoRefresh();
     else supabase.auth.stopAutoRefresh();
   };

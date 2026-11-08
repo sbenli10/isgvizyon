@@ -65,7 +65,7 @@ describe("AI DÖF sözleşmesi", () => {
   it("fotoğraf servisi JPEG üretip EXIF bilgisini kapatır", async () => {
     const source = await import("node:fs/promises").then((fs) => fs.readFile(new URL("../services/aiCapaPhotoService.ts", import.meta.url), "utf8"));
     expect(source).toContain("SaveFormat.JPEG");
-    expect(source).toContain("exif:false");
+    expect(source).toMatch(/exif:\s*false/);
     expect(source).toContain("manual-capa");
   });
   it("AI isteği taze oturum ve kontrollü zaman aşımı kullanır", async () => {
@@ -88,5 +88,14 @@ describe("AI DÖF sözleşmesi", () => {
     const sql = await import("node:fs/promises").then((fs) => fs.readFile(new URL("../../supabase/migrations/20261018123000_allow_manual_capa_evidence.sql", import.meta.url), "utf8"));
     for (const phrase of ["manual-capa", "p_batch_client_mutation_id::text", "capa-evidence", "image/jpeg", "5242880", "storage://capa-evidence/"]) expect(sql.toLowerCase()).toContain(phrase.toLowerCase());
     expect(sql).not.toContain("manual_photo_requires_analysis");
+  });
+  it("her bulgu için ayrı fotoğraf yolu gönderir ve backend kapsamını doğrular", async () => {
+    const fs = await import("node:fs/promises");
+    const service = await fs.readFile(new URL("../services/aiCapaService.ts", import.meta.url), "utf8");
+    const photoService = await fs.readFile(new URL("../services/aiCapaPhotoService.ts", import.meta.url), "utf8");
+    const sql = await fs.readFile(new URL("../../supabase/migrations/20261108170000_ai_capa_per_finding_evidence.sql", import.meta.url), "utf8");
+    expect(service).toContain("evidencePhotoPath");
+    expect(photoService).toContain("uploadFindingCapaPhoto");
+    for (const phrase of ["evidencePhotoPath", "v_evidence_photo", "manual-capa", "p_batch_client_mutation_id::text", "5242880", "storage://capa-evidence/"]) expect(sql).toContain(phrase);
   });
 });

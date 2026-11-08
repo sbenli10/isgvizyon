@@ -3,7 +3,7 @@ import { FlatList, Image, Modal, Platform, Pressable, StyleSheet, Text, TextInpu
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { randomUUID } from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
-import { Check, ChevronRight, FileText, Search, Trash2, UserRound, X } from "lucide-react-native";
+import { Camera, Check, ChevronRight, FileText, ImagePlus, Search, Trash2, UserRound, X } from "lucide-react-native";
 import { Card, PrimaryButton, Screen, StatusView, Title } from "@/components/ui";
 import { radius, useTheme } from "@/constants/theme";
 import { useAuth } from "@/providers/AuthProvider";
@@ -11,9 +11,9 @@ import { useNetwork } from "@/providers/NetworkProvider";
 import { queryClient } from "@/lib/query";
 import { aiConfidenceLabel, applyCommonAssignment, dateAfterDays, hasValidSelectedSuggestions } from "@/lib/aiCapaUx";
 import { validFutureDeadline } from "@/lib/riskCapaRules";
-import { deleteAiCapaDraft, getAiCapaDraft, saveAiCapaDraft } from "@/services/aiCapaDraftService";
+import { deleteAiCapaDraft, deleteAiCapaLocalPhoto, getAiCapaDraft, saveAiCapaDraft } from "@/services/aiCapaDraftService";
 import { getAiCapaSetup, submitAiCapaBatch, type AiCapaSetup } from "@/services/aiCapaService";
-import { removeAiCapaPhoto, uploadManualCapaPhoto } from "@/services/aiCapaPhotoService";
+import { removeAiCapaPhoto, selectAiCapaPhoto, uploadFindingCapaPhoto, uploadManualCapaPhoto } from "@/services/aiCapaPhotoService";
 import { toAppError } from "@/lib/errors";
 import { createAndShareAiCapaReport } from "@/services/aiCapaReportService";
 import type { AiCapaDraft, AiCapaPriority, EditableAiCapaSuggestion } from "@/types/aiCapa";
@@ -33,6 +33,7 @@ export default function AiCapaPreview() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
+  const [photoBusyId, setPhotoBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [step, setStep] = useState<Step>("findings");
   const [commonAssignee, setCommonAssignee] = useState("");
@@ -86,7 +87,10 @@ export default function AiCapaPreview() {
     setDraft((current) => current ? { ...current, suggestions: current.suggestions.map((item) => item.suggestionId === suggestionId ? { ...item, ...value } : item) } : current);
   }
 
-  function remove(suggestionId: string) {
+  async function remove(suggestionId: string) {
+    const photo = draft?.suggestions.find((item) => item.suggestionId === suggestionId)?.evidencePhoto;
+    deleteAiCapaLocalPhoto(photo?.localUri);
+    await removeAiCapaPhoto(photo?.uploadedPath);
     setDraft((current) => current ? { ...current, suggestions: current.suggestions.filter((item) => item.suggestionId !== suggestionId) } : current);
     setOverrides((current) => { const next = new Set(current); next.delete(suggestionId); return next; });
   }
@@ -110,6 +114,31 @@ export default function AiCapaPreview() {
         isManual: true,
       }],
     } : current);
+  }
+
+  async function pickFindingPhoto(suggestionId: string, camera: boolean) {
+    if (!draft || photoBusyId) return;
+    setPhotoBusyId(suggestionId); setError("");
+    try {
+      const next = await selectAiCapaPhoto(draft.id, camera);
+      if (!next) return;
+      const previous = draft.suggestions.find((item) => item.suggestionId === suggestionId)?.evidencePhoto;
+      deleteAiCapaLocalPhoto(previous?.localUri);
+      await removeAiCapaPhoto(previous?.uploadedPath);
+      patch(suggestionId, { evidencePhoto: next });
+    } catch (cause) {
+      setError(toAppError(cause, "Bulgu fotoğrafı eklenemedi.").message);
+    } finally {
+      setPhotoBusyId(null);
+    }
+  }
+
+  async function removeFindingPhoto(suggestionId: string) {
+    if (photoBusyId) return;
+    const photo = draft?.suggestions.find((item) => item.suggestionId === suggestionId)?.evidencePhoto;
+    deleteAiCapaLocalPhoto(photo?.localUri);
+    await removeAiCapaPhoto(photo?.uploadedPath);
+    patch(suggestionId, { evidencePhoto: null });
   }
 
   function applyCommon(nextAssignee = commonAssignee, nextDeadline = commonDeadline, nextPriority = commonPriority) {
@@ -169,26 +198,39 @@ export default function AiCapaPreview() {
     sending.current = true;
     setBusy(true);
     setError("");
+    const transientUploads: string[] = [];
+    let uploadsPersisted = false;
     try {
       let submission = draft;
       const previousAiPhotoPath = draft.entryMode === "manual" && draft.photo?.uploadedPath?.includes("/ai-capa/")
         ? draft.photo.uploadedPath
         : null;
       if (draft.entryMode === "manual" && draft.photo) {
+        const wasUploaded = Boolean(draft.photo.uploadedPath);
         const sourcePhotoPath = await uploadManualCapaPhoto(
           draft.photo,
           draft.userId,
           draft.workspaceId,
           draft.batchClientMutationId,
         );
+        if (!wasUploaded) transientUploads.push(sourcePhotoPath);
         submission = {
           ...draft,
           photo: { ...draft.photo, uploadedPath: sourcePhotoPath },
           suggestions: draft.suggestions.map((item) => ({ ...item, sourcePhotoPath })),
         };
-        submission = await saveAiCapaDraft(submission);
-        setDraft(submission);
       }
+      const suggestions: EditableAiCapaSuggestion[] = [];
+      for (const item of submission.suggestions) {
+        if (!item.selected || !item.evidencePhoto) { suggestions.push(item); continue; }
+        const wasUploaded = Boolean(item.evidencePhoto.uploadedPath);
+        const uploadedPath = await uploadFindingCapaPhoto(item.evidencePhoto, submission.userId, submission.workspaceId, submission.batchClientMutationId, item.suggestionId);
+        if (!wasUploaded) transientUploads.push(uploadedPath);
+        suggestions.push({ ...item, evidencePhoto: { ...item.evidencePhoto, uploadedPath } });
+      }
+      submission = await saveAiCapaDraft({ ...submission, suggestions });
+      uploadsPersisted = true;
+      setDraft(submission);
       const response = await submitAiCapaBatch(submission);
       setResult(response);
       await deleteAiCapaDraft(submission.id, submission.userId, submission.workspaceId);
@@ -196,6 +238,7 @@ export default function AiCapaPreview() {
       await queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === "mobile" && query.queryKey[1] === "capas" });
       setStep("success");
     } catch (cause) {
+      if (!uploadsPersisted) await Promise.all(transientUploads.map((path) => removeAiCapaPhoto(path)));
       setError(toAppError(cause).message);
     } finally {
       sending.current = false;
@@ -221,7 +264,7 @@ export default function AiCapaPreview() {
           assigneeName: people.find((person) => person.user_id === item.assignedUserId)?.full_name || "Belirlenecek",
           deadline: item.deadline ? new Date(`${item.deadline}T12:00:00`).toLocaleDateString("tr-TR") : "Belirlenecek",
         })),
-      }, draft.photo?.localUri);
+      }, draft.photo?.localUri, selected.map((item) => item.evidencePhoto?.localUri));
     } catch (cause) {
       setError(toAppError(cause, "DÖF raporu oluşturulamadı.").message);
     } finally {
@@ -242,9 +285,18 @@ export default function AiCapaPreview() {
         <View style={styles.cardTop}>
           <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: item.selected }} onPress={() => patch(item.suggestionId, { selected: !item.selected })} style={[styles.check, { borderColor: item.selected ? colors.primary : colors.border, backgroundColor: item.selected ? colors.primary : "transparent" }]}>{item.selected ? <Check color="#fff" size={18} /> : null}</Pressable>
           <View style={styles.grow}><Text style={[styles.cardTitle, { color: colors.text }]}>Bulgu {index + 1}</Text><View style={styles.badges}>{!item.isManual ? <><Badge text="AI önerisi" /><Badge text={aiConfidenceLabel(item.confidence)} /></> : <Badge text="Manuel bulgu" />}</View></View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Bulguyu kaldır" onPress={() => remove(item.suggestionId)} style={styles.iconButton}><Trash2 color={colors.danger} size={21} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Bulguyu kaldır" onPress={() => void remove(item.suggestionId)} style={styles.iconButton}><Trash2 color={colors.danger} size={21} /></Pressable>
         </View>
-        {draft.photo ? <Image source={{ uri: draft.photo.localUri }} style={styles.photo} /> : null}
+        {draft.photo && !item.evidencePhoto ? <><Text style={[styles.fieldLabel, { color: colors.muted }]}>Ortak kaynak fotoğrafı</Text><Image source={{ uri: draft.photo.localUri }} style={styles.photo} /></> : null}
+        <View style={styles.findingPhotoSection}>
+          <Text style={[styles.fieldLabel, { color: colors.muted }]}>Bu bulgunun fotoğrafı</Text>
+          {item.evidencePhoto ? <Image accessibilityLabel={`${index + 1}. bulgu fotoğrafı`} source={{ uri: item.evidencePhoto.localUri }} style={styles.photo} /> : <Text style={{ color: colors.muted }}>Bu bulguya özel fotoğraf eklenmedi.</Text>}
+          <View style={styles.photoActions}>
+            <View style={styles.photoAction}><PrimaryButton title={item.evidencePhoto ? "Yeniden çek" : "Kamera"} loading={photoBusyId === item.suggestionId} disabled={photoBusyId !== null} onPress={() => void pickFindingPhoto(item.suggestionId, true)} /></View>
+            <View style={styles.photoAction}><PrimaryButton title={item.evidencePhoto ? "Galeriden değiştir" : "Galeri"} disabled={photoBusyId !== null} onPress={() => void pickFindingPhoto(item.suggestionId, false)} /></View>
+          </View>
+          {item.evidencePhoto ? <Pressable accessibilityRole="button" accessibilityLabel={`${index + 1}. bulgu fotoğrafını kaldır`} disabled={photoBusyId !== null} onPress={() => void removeFindingPhoto(item.suggestionId)} style={[styles.removePhoto, { borderColor: colors.border }]}><Trash2 color={colors.danger} size={19} /><Text style={{ color: colors.danger, fontWeight: "800" }}>Fotoğrafı kaldır</Text></Pressable> : null}
+        </View>
         <Field label="Bulgu açıklaması" value={item.findingDescription} onChange={(value) => patch(item.suggestionId, { findingDescription: value })} />
         <Field label="Risk açıklaması" value={item.riskDescription} onChange={(value) => patch(item.suggestionId, { riskDescription: value })} />
         <Field label="Düzeltici faaliyet" value={item.correctiveAction} onChange={(value) => patch(item.suggestionId, { correctiveAction: value })} />
@@ -293,6 +345,7 @@ export default function AiCapaPreview() {
       </Card>
       {selected.map((item, index) => <Card key={item.suggestionId}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>{index + 1}. {item.findingDescription}</Text>
+        {item.evidencePhoto ? <Image accessibilityLabel={`${index + 1}. bulgu fotoğrafı önizlemesi`} source={{ uri: item.evidencePhoto.localUri }} style={styles.photo} /> : null}
         <Summary label="Sorumlu" value={people.find((person) => person.user_id === item.assignedUserId)?.full_name || "—"} />
         <Summary label="Termin" value={new Date(`${item.deadline}T12:00:00`).toLocaleDateString("tr-TR")} />
         <Summary label="Öncelik" value={item.suggestedPriority} />
@@ -366,6 +419,10 @@ const styles = StyleSheet.create({
   badge: { overflow: "hidden", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, fontSize: 12, fontWeight: "800" },
   iconButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   photo: { width: "100%", height: 180, borderRadius: radius.md },
+  findingPhotoSection: { gap: 9 },
+  photoActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  photoAction: { flexGrow: 1, flexBasis: 150 },
+  removePhoto: { minHeight: 44, borderWidth: 1, borderRadius: radius.md, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 },
   field: { gap: 6 },
   fieldLabel: { fontSize: 12, fontWeight: "800", textTransform: "uppercase" },
   input: { minHeight: 76, borderWidth: 1, borderRadius: radius.md, padding: 12, fontSize: 16, textAlignVertical: "top" },

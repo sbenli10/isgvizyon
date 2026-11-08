@@ -30,6 +30,7 @@ export type EditableAiCapaSuggestion = AiCapaSuggestion & {
   assignedUserId: string;
   deadline: string;
   isManual?: boolean;
+  evidencePhoto?: DraftPhoto | null;
 };
 
 export type AiCapaDraft = {
