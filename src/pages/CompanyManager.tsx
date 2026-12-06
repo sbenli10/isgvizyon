@@ -1125,18 +1125,12 @@ export default function CompanyManager() {
 
     try {
       const existingCompany = companies.find((company) => company.id === companyId);
-      const { data: deletedCompany, error } = await (supabase as any)
-        .from("companies")
-        .update({
-          is_active: false,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", companyId)
-        .select("id")
-        .maybeSingle();
+      const { data: deleteResult, error } = await supabase.rpc("hard_delete_company" as never, {
+        p_company_id: companyId,
+      } as never);
 
       if (error) throw error;
-      if (!deletedCompany?.id) {
+      if (!(deleteResult as { success?: boolean } | null)?.success) {
         throw new Error("Firma silinemedi veya bu işlem için yetkiniz bulunmuyor.");
       }
 
@@ -1157,7 +1151,7 @@ export default function CompanyManager() {
         }
       }
 
-      toast.success(`✅ "${companyName}" firması silindi`);
+      toast.success(`✅ "${companyName}" firması ve bağlı kayıtları kalıcı olarak silindi`);
       void loadCompanies();
     } catch (error: any) {
       console.error("Delete company error:", error);

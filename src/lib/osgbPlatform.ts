@@ -3498,19 +3498,13 @@ export const upsertOsgbManagedCompany = async (
 };
 
 export const deleteOsgbManagedCompany = async (organizationId: string, companyId: string, deletedBy?: string | null) => {
-  const { error } = await (supabase as any)
-    .from("isgkatip_companies")
-    .update({
-      is_osgb_managed: false,
-      is_deleted: true,
-      deleted_at: new Date().toISOString(),
-      deleted_by: deletedBy || null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", companyId)
-    .eq("org_id", organizationId);
+  void deletedBy;
+  const { data, error } = await supabase.rpc("hard_delete_isgkatip_company" as never, {
+    p_company_id: companyId,
+  } as never);
 
   if (error) throw error;
+  if (!(data as { success?: boolean } | null)?.success) throw new Error("Firma kalıcı olarak silinemedi.");
   await refreshOsgbMonthlyCompliance(organizationId);
 };
 

@@ -17,6 +17,7 @@ import {
   FileText,
   GraduationCap,
   ListChecks,
+  Loader2,
   MapPin,
   Plus,
   Search,
@@ -821,6 +822,7 @@ export function ProfileCompaniesTab() {
   const [companyEmployees, setCompanyEmployees] = useState<EmployeeRow[]>([]);
   const [bulkCompanyOpen, setBulkCompanyOpen] = useState(false);
   const [bulkCompanyUploading, setBulkCompanyUploading] = useState(false);
+  const [purgingInactiveCompanies, setPurgingInactiveCompanies] = useState(false);
   const companyFileInputRef = useRef<HTMLInputElement | null>(null);
   const [savingCompany, setSavingCompany] = useState(false);
   const [companyForm, setCompanyForm] = useState({
@@ -955,13 +957,41 @@ export function ProfileCompaniesTab() {
   };
 
   const archiveCompany = async (company: CompanyRow) => {
+    if (!window.confirm(`"${company.name}" firması ve firmaya bağlı tüm kayıtlar kalıcı olarak silinsin mi?\n\nBu işlem geri alınamaz.`)) {
+      return;
+    }
+
     try {
-      const { error } = await db.from("companies").update({ is_active: false }).eq("id", company.id);
+      const { data, error } = await supabase.rpc("hard_delete_company" as never, {
+        p_company_id: company.id,
+      } as never);
       if (error) throw error;
-      toast.success("Firma arşivlendi.");
+      if (!(data as { success?: boolean } | null)?.success) throw new Error("Firma silme işlemi tamamlanamadı.");
+      toast.success("Firma ve bağlı kayıtları kalıcı olarak silindi.");
       loadCompanies();
     } catch (error: any) {
-      toast.error("Firma arşivlenemedi.", { description: error.message });
+      toast.error("Firma silinemedi.", { description: error.message });
+    }
+  };
+
+  const purgeInactiveCompanies = async () => {
+    if (!window.confirm("Daha önce pasife alınmış tüm firmalar ve bu firmalara bağlı kayıtlar kalıcı olarak silinsin mi?\n\nBu işlem geri alınamaz.")) {
+      return;
+    }
+
+    setPurgingInactiveCompanies(true);
+    try {
+      const { data, error } = await supabase.rpc("purge_inactive_companies" as never);
+      if (error) throw error;
+      const result = data as { deletedCompanies?: number; deletedRelatedRecords?: number } | null;
+      toast.success(`${result?.deletedCompanies || 0} pasif firma kalıcı olarak silindi.`, {
+        description: `${result?.deletedRelatedRecords || 0} bağlı kayıt temizlendi.`,
+      });
+      loadCompanies();
+    } catch (error: any) {
+      toast.error("Pasif firma kayıtları temizlenemedi.", { description: error.message });
+    } finally {
+      setPurgingInactiveCompanies(false);
     }
   };
 
@@ -1209,6 +1239,16 @@ export function ProfileCompaniesTab() {
       </Toolbar>
       <div className="mb-4 flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => setBulkCompanyOpen(true)} className="rounded-xl border-slate-800 bg-slate-900"><Upload className="mr-2 h-4 w-4" />Toplu Yükle</Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={purgingInactiveCompanies}
+          onClick={() => void purgeInactiveCompanies()}
+          className="rounded-xl border-rose-500/30 bg-rose-500/5 text-rose-200 hover:bg-rose-500/10"
+        >
+          {purgingInactiveCompanies ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+          Pasif kayıtları temizle
+        </Button>
         <p className="text-xs text-slate-500">Firmaların üzerine tıklayarak ayrıntılara ulaşabilirsiniz.</p>
       </div>
       {filtered.length === 0 ? (

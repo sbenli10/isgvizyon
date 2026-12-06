@@ -275,15 +275,15 @@ export default function ISGBotDashboard() {
     try {
       console.log("🗑️ Deleting company:", company.id);
 
-      const { error } = await supabase.rpc("soft_delete_isgkatip_company", {
+      const { data, error } = await supabase.rpc("hard_delete_isgkatip_company" as never, {
         p_company_id: company.id,
-        p_deletion_reason: "Kullanıcı tarafından silindi",
-      });
+      } as never);
 
       if (error) throw error;
+      if (!(data as { success?: boolean } | null)?.success) throw new Error("Firma kalıcı olarak silinemedi.");
 
-      toast.success(`${company.company_name} silindi`, {
-        description: "Firma silme geçmişinden geri getirilebilir",
+      toast.success(`${company.company_name} kalıcı olarak silindi`, {
+        description: "Firma ve bağlı kayıtlar artık müşteriye gösterilmeyecek",
       });
 
       setCompanyToDelete(null);
