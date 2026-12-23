@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
@@ -174,10 +174,11 @@ async function runVisionOcr({
 }
 
 serve(async (request) => {
+  bindCorsRequest(request);
   const requestId = crypto.randomUUID().slice(0, 8);
 
   if (request.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(request) });
   }
 
   try {
@@ -249,7 +250,7 @@ serve(async (request) => {
     console.error(`[extract-pdf-ocr][${requestId}] OCR hatası`, error);
     return jsonResponse(500, {
       error: "ocr_failed",
-      message: error instanceof Error ? error.message : "OCR işlemi başarısız oldu.",
+      message: "İşlem tamamlanamadı.",
     });
   }
 });

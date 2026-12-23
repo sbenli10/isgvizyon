@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
-import jsPDF from "jspdf";
 import {
   AlignmentType,
   BorderStyle,
@@ -65,7 +64,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
 import { cn } from "@/lib/utils";
-import { addInterFontsToJsPDF } from "@/utils/fonts";
 import WorkPermitForm from "./WorkPermitForm";
 
 type InstructionCategory =
@@ -1739,8 +1737,12 @@ const createInstructionText = (instruction: WorkInstructionTemplate) => {
   return lines.join("\n");
 };
 
-const exportInstructionPdf = (instruction: WorkInstructionTemplate) => {
+const exportInstructionPdf = async (instruction: WorkInstructionTemplate) => {
   try {
+    const [{ default: jsPDF }, { addInterFontsToJsPDF }] = await Promise.all([
+      import("jspdf"),
+      import("@/utils/fonts"),
+    ]);
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
     const interLoaded = addInterFontsToJsPDF(doc);
     const pdfFontFamily = interLoaded ? "Inter" : "helvetica";

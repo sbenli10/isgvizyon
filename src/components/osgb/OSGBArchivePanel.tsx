@@ -201,9 +201,9 @@ export function OSGBArchivePanel({ refreshKey }: { refreshKey: number }) {
                 <List className="h-4 w-4" />
               </Button>
             </div>
-            <Button type="button" variant="outline" className="h-10 rounded-xl border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white" onClick={() => toast.info("Otomatik arşivleme yakında aktif olacak.")}>
+            <Button type="button" variant="outline" disabled className="h-10 rounded-xl border-slate-700 bg-slate-800/80 text-slate-500" title="Otomatik arşivleme bu sürümde kapalıdır">
               <Eye className="mr-2 h-4 w-4" />
-              Oto. Arşiv
+              Oto. Arşiv kapalı
             </Button>
             <Button type="button" className="h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-500" onClick={() => setUploadOpen(true)}>
               <Upload className="mr-2 h-4 w-4" />

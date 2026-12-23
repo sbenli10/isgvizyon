@@ -1,5 +1,5 @@
 // supabase\functions\risk-library-generate\index.ts
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
@@ -167,9 +167,10 @@ JSON ornegi:
 
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   console.log(`[HTTP REQUEST] Gelen İstek Metodu: ${req.method} | URL: ${req.url}`);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -233,7 +234,7 @@ Deno.serve(async (req) => {
     if (error instanceof GeminiHttpError) {
       return jsonResponse(error.status, {
         success: false,
-        error: { code: error.code, message: error.message, details: error.details },
+        error: { code: error.code, message: "İşlem tamamlanamadı.", details: error.details },
       });
     }
 

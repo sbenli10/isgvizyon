@@ -1,11 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
+import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 
 interface CompanyData {
   sgkNo: string;
@@ -50,6 +47,7 @@ interface OperationContext {
 }
 
 serve(async (req: Request) => {
+  bindCorsRequest(req);
   const requestUrl = req.url;
   const requestMethod = req.method;
   let serviceClient: SupabaseClient | null = null;
@@ -60,7 +58,7 @@ serve(async (req: Request) => {
 
   if (requestMethod === "OPTIONS") {
     console.log("[ISG-KATIP-SYNC] [CORS_OPTIONS] OPTIONS isteği alındı, CORS başlıkları dönülüyor.");
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -130,7 +128,7 @@ serve(async (req: Request) => {
     await finishOperationLog(serviceClient, operation, "success", summarizeOutput(action, response as Record<string, unknown> | undefined));
     console.log(`[ISG-KATIP-SYNC] [REQUEST_SUCCESS] Aksiyon "${action}" başarıyla tamamlandı. Yanıt gönderiliyor.`);
     return new Response(JSON.stringify(response), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
     const err = error as StatusError;
@@ -146,7 +144,7 @@ serve(async (req: Request) => {
       }),
       {
         status: err?.status || 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
   }

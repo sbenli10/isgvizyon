@@ -33,6 +33,7 @@ export type HealthWorkflowStatus = "active" | "warning" | "overdue" | "completed
 interface EmployeeRelation {
   first_name: string | null;
   last_name: string | null;
+  full_name?: string | null;
 }
 
 interface CompanyRelation {
@@ -77,6 +78,7 @@ interface EmployeeRow {
   company_id: string;
   first_name: string;
   last_name: string;
+  full_name?: string | null;
   job_title: string;
   department: string | null;
   is_active: boolean | null;
@@ -111,7 +113,7 @@ export interface HealthSurveillanceRecord {
   status: HealthWorkflowStatus;
   created_at: string;
   updated_at: string;
-  employee: { first_name: string | null; last_name: string | null } | null;
+  employee: { first_name: string | null; last_name: string | null; full_name?: string | null } | null;
   company: { name: string | null } | null;
 }
 
@@ -195,7 +197,7 @@ const mapFile = (row: HealthFileRow): HealthSurveillanceFileRecord => ({
 export const listHealthSurveillanceRecords = async (userId: string): Promise<HealthSurveillanceRecord[]> => {
   const { data, error } = await db
     .from("health_surveillance_records")
-    .select("*, employee:employees(first_name,last_name), company:companies(name)")
+    .select("*, employee:employees(first_name,last_name,full_name), company:companies(name)")
     .eq("user_id", userId)
     .order("next_exam_date", { ascending: true });
 
@@ -212,7 +214,7 @@ export const listHealthSurveillanceRecordsPage = async (
   const to = from + pageSize - 1;
   let query = (supabase as any)
     .from("health_surveillance_records")
-    .select("*, employee:employees(first_name,last_name), company:companies(name)", { count: "exact" })
+    .select("*, employee:employees(first_name,last_name,full_name), company:companies(name)", { count: "exact" })
     .eq("user_id", userId);
 
   if (status && status !== "ALL") {
@@ -261,7 +263,7 @@ export const upsertHealthSurveillanceRecord = async (
     ? db.from("health_surveillance_records").update(payload).eq("id", recordId)
     : db.from("health_surveillance_records").insert(payload);
 
-  const { data, error } = await query.select("*, employee:employees(first_name,last_name), company:companies(name)").single();
+  const { data, error } = await query.select("*, employee:employees(first_name,last_name,full_name), company:companies(name)").single();
   if (error) throw error;
   return mapRecord(ensureHealthRow(data));
 };
@@ -323,7 +325,7 @@ export const deleteHealthSurveillanceFile = async (file: HealthSurveillanceFileR
 
 export const listHealthEmployeeOptions = async (): Promise<HealthEmployeeOption[]> => {
   const [{ data: employeeData, error: employeeError }, { data: companyData, error: companyError }] = await Promise.all([
-    db.from("employees").select("id, company_id, first_name, last_name, job_title, department, is_active").order("first_name", { ascending: true }),
+    db.from("employees").select("id, company_id, first_name, last_name, full_name, job_title, department, is_active").order("first_name", { ascending: true }),
     db.from("companies").select("id, name").order("name", { ascending: true }),
   ]);
   if (employeeError) throw employeeError;
@@ -338,7 +340,7 @@ export const listHealthEmployeeOptions = async (): Promise<HealthEmployeeOption[
     const employee = ensureEmployeeRow(row);
     return {
       id: employee.id,
-      fullName: `${employee.first_name} ${employee.last_name}`.trim(),
+      fullName: `${employee.first_name || ""} ${employee.last_name || ""}`.trim() || employee.full_name || "Çalışan",
       companyId: employee.company_id,
       companyName: companyMap.get(employee.company_id) ?? null,
       jobTitle: employee.job_title,

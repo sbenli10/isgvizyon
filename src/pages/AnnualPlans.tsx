@@ -1146,7 +1146,7 @@ export default function AnnualPlans() {
       toast.success("Yıllık değerlendirme raporu PDF olarak oluşturuldu");
     } catch (error) {
       console.error("Annual evaluation report generation failed:", error);
-      alert("Yıllık değerlendirme raporu oluşturulurken bir hata oluştu.");
+      toast.error("Yıllık değerlendirme raporu oluşturulurken bir hata oluştu.");
     } finally {
       setGeneratingAnnualEvaluationReport(false);
     }
@@ -1164,7 +1164,7 @@ export default function AnnualPlans() {
       toast.success("İSG yıllık eğitim planı oluşturuldu");
     } catch (error) {
       console.error("İSG yıllık eğitim planı oluşturma hatası:", error);
-      alert("İSG yıllık eğitim planı oluşturulurken bir hata oluştu.");
+      toast.error("İSG yıllık eğitim planı oluşturulurken bir hata oluştu.");
     } finally {
       setGeneratingAnnualTrainingPlan(false);
     }
@@ -1182,7 +1182,7 @@ export default function AnnualPlans() {
       toast.success("İSG yıllık eğitim planı PDF olarak oluşturuldu");
     } catch (error) {
       console.error("İSG yıllık eğitim planı PDF oluşturma hatası:", error);
-      alert("İSG yıllık eğitim planı PDF oluşturulurken bir hata oluştu.");
+      toast.error("İSG yıllık eğitim planı PDF oluşturulurken bir hata oluştu.");
     } finally {
       setGeneratingAnnualTrainingPdf(false);
     }

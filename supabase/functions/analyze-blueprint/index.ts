@@ -7,13 +7,8 @@ import {
 } from "../_shared/gemini.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
+import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, accept",
-  "Access-Control-Max-Age": "86400",
-};
 
 interface ProjectInfo {
   area_type: string;
@@ -339,8 +334,9 @@ analysis_status kurali:
 - Gorsel okunamiyorsa veya karar vermek mumkun degilse "needs_review".`;
 
 serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders });
+    return new Response(null, { status: 204, headers: getCorsHeaders(req) });
   }
 
   try {
@@ -361,7 +357,7 @@ serve(async (req) => {
     if (!image) {
       return new Response(JSON.stringify({ error: "Kroki gorseli zorunludur" }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
 
@@ -373,7 +369,7 @@ serve(async (req) => {
         }),
         {
           status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
         },
       );
     }
@@ -454,7 +450,7 @@ serve(async (req) => {
       }),
       {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
   } catch (error: any) {
@@ -467,14 +463,14 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        error: error?.message || "Kroki analizi sirasinda beklenmeyen bir hata olustu",
+        error: "İşlem tamamlanamadı.", code: "internal_error",
         request_id: requestId,
         duration_ms: errorDuration,
         timestamp: new Date().toISOString(),
       }),
       {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
   }

@@ -1,13 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { corsHeaders } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders } from "../_shared/cors.ts";
 import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const jsonResponse = (status: number, payload: unknown) =>
   new Response(JSON.stringify(payload), {
     status,
     headers: {
-      ...corsHeaders,
+      ...getCorsHeaders(),
       "Content-Type": "application/json; charset=utf-8",
     },
   });
@@ -21,8 +21,9 @@ const sanitizeName = (name: string) =>
     .toLowerCase();
 
 serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -149,6 +150,7 @@ serve(async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return jsonResponse(500, { success: false, error: message });
+    console.error("osgb-client-portal-upload failed", message);
+    return jsonResponse(500, { success: false, error: "Portal yüklemesi tamamlanamadı.", code: "internal_error" });
   }
 });

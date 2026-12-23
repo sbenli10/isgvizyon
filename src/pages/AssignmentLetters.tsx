@@ -545,13 +545,32 @@ export default function AssignmentLetters() {
   }
 
   async function loadHistory() {
-    const { data, error } = await (supabase as any)
+    let query = (supabase as any)
       .from("assignment_letters")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(20);
 
-    if (error) throw error;
+    if (profile?.organization_id) {
+      query = query.or(`user_id.eq.${user?.id},organization_id.eq.${profile.organization_id}`);
+    } else if (user?.id) {
+      query = query.eq("user_id", user.id);
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      const missingOwnerColumn = String(error.message || "").toLocaleLowerCase("tr-TR").includes("user_id")
+        || String(error.message || "").toLocaleLowerCase("tr-TR").includes("organization_id");
+      if (!missingOwnerColumn) throw error;
+      const fallback = await (supabase as any)
+        .from("assignment_letters")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (fallback.error) throw fallback.error;
+      setHistoryRows(fallback.data || []);
+      return;
+    }
     setHistoryRows(data || []);
   }
 
@@ -1021,26 +1040,42 @@ export default function AssignmentLetters() {
         start_date: form.start_date,
         duration: Number(form.duration),
         weekly_hours: Number(form.weekly_hours),
+        user_id: user?.id ?? null,
+        organization_id: profile?.organization_id ?? null,
       };
 
       let savedRow: AssignmentLetterRow | null = null;
 
-      if (editingId) {
-        const { data, error } = await (supabase as any)
+      const persistLetter = async (nextPayload: Record<string, unknown>) => {
+        if (editingId) {
+          return (supabase as any)
+            .from("assignment_letters")
+            .update(nextPayload)
+            .eq("id", editingId)
+            .select("*")
+            .single();
+        }
+        return (supabase as any)
           .from("assignment_letters")
-          .update(payload)
-          .eq("id", editingId)
+          .insert(nextPayload)
           .select("*")
           .single();
+      };
 
+      if (editingId) {
+        let { data, error } = await persistLetter(payload);
+        if (error && String(error.message || "").includes("user_id")) {
+          const { user_id, organization_id, ...legacyPayload } = payload;
+          ({ data, error } = await persistLetter(legacyPayload));
+        }
         if (error) throw error;
         savedRow = data as AssignmentLetterRow;
       } else {
-        const { data, error } = await (supabase as any)
-          .from("assignment_letters")
-          .insert(payload)
-          .select("*")
-          .single();
+        let { data, error } = await persistLetter(payload);
+        if (error && String(error.message || "").includes("user_id")) {
+          const { user_id, organization_id, ...legacyPayload } = payload;
+          ({ data, error } = await persistLetter(legacyPayload));
+        }
 
         if (error) throw error;
         savedRow = data as AssignmentLetterRow;

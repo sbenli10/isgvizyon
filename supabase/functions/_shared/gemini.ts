@@ -75,8 +75,16 @@ async function logGeminiInvocation(entry: {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    const metadataUserId =
+      typeof entry.metadata?.user_id === "string"
+        ? entry.metadata.user_id
+        : typeof entry.metadata?.userId === "string"
+          ? entry.metadata.userId
+          : null;
+
     await supabase.from("ai_function_logs").insert({
       function_name: entry.functionName,
+      user_id: metadataUserId,
       request_label: entry.requestLabel ?? null,
       status: entry.status,
       resolved_model: entry.resolvedModel ?? null,
@@ -289,7 +297,7 @@ export async function callGeminiWithRetryAndFallback({
             attempt,
             status: error.status,
             code: error.code,
-            message: error.message,
+            message: "İşlem tamamlanamadı.",
             details: error.details,
           });
         }

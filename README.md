@@ -148,9 +148,11 @@ npm run test:e2e:headed
 
 ## Supabase (Backend)
 
-Supabase proje ayarları `supabase/config.toml` altında tutulur. Edge Functions örnekleri:
+Supabase proje ayarları `supabase/config.toml` altında tutulur. Dosyadaki `project_id` yerel CLI içindir (`zjzuzpaiiftigpiejqui`). Canlı proje ayrıdır: `elmdzekyyoepdrpnfppn`. Üretim migration/deploy için `supabase link --project-ref elmdzekyyoepdrpnfppn` kullanın; yerel `project_id` değerini değiştirmeyin.
+
+Edge Functions örnekleri:
 - `functions/analyze-image` (JWT verify açık)
-- `functions/analyze-hazard` (JWT verify kapalı)
+- `functions/analyze-hazard` (JWT verify açık)
 
 Edge Functions için genel yaklaşım:
 1. Supabase CLI kur ve login ol

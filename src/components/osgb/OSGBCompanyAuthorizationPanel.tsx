@@ -69,8 +69,6 @@ const generatePassword = () => {
   return `ISG-${letters}${digits}`;
 };
 
-const maskPassword = (value: string | null) => (value ? "•".repeat(Math.max(8, Math.min(value.length, 12))) : "••••••••");
-
 function makeUniqueUsername(companyName: string, accounts: OsgbCompanyPortalAccountRecord[], currentAccountId?: string) {
   const base = slugifyCompanyName(companyName);
   const existing = new Set(
@@ -222,7 +220,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
   const [statusFilter, setStatusFilter] = useState<AuthorizationFilter>("all");
   const [hazardFilter, setHazardFilter] = useState("all");
   const [personnelFilter, setPersonnelFilter] = useState("all");
-  const [shownPasswords, setShownPasswords] = useState<Set<string>>(new Set());
+  const [oneTimePassword, setOneTimePassword] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [renewOpen, setRenewOpen] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<OsgbWorkspaceCompanyOption | null>(null);
@@ -328,7 +326,8 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
       });
       setAccounts((current) => [created, ...current.filter((account) => account.id !== created.id)]);
       setCreateOpen(false);
-      toast.success("Firma portal hesabı oluşturuldu.");
+      setOneTimePassword(formPassword);
+      toast.success("Firma portal hesabı oluşturuldu. Şifreyi şimdi kaydedin; tekrar gösterilmez.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Hesap oluşturulamadı.");
     } finally {
@@ -343,7 +342,8 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
       const updated = await updateOsgbCompanyPortalAccount(selectedAccount.id, { passwordPlain: formPassword });
       setAccounts((current) => current.map((account) => (account.id === updated.id ? updated : account)));
       setRenewOpen(false);
-      toast.success("Firma portal şifresi yenilendi.");
+      setOneTimePassword(formPassword);
+      toast.success("Firma portal şifresi yenilendi. Yeni şifreyi şimdi kaydedin; tekrar gösterilmez.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Şifre yenilenemedi.");
     } finally {
@@ -379,7 +379,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
   };
 
   const handleCopy = async (company: OsgbWorkspaceCompanyOption, account: OsgbCompanyPortalAccountRecord) => {
-    const text = [`Firma Portal Girişi`, `Giriş adresi: ${companyLoginUrl}`, `Firma: ${company.companyName}`, `Kullanıcı adı: ${account.username}`, `Şifre: ${account.passwordPlain || "(şifre kayıtlı değil)"}`].join("\n");
+    const text = [`Firma Portal Girişi`, `Giriş adresi: ${companyLoginUrl}`, `Firma: ${company.companyName}`, `Kullanıcı adı: ${account.username}`, oneTimePassword ? `Şifre: ${oneTimePassword}` : "Şifre: güvenlik nedeniyle kayıtlı şifre gösterilmez. Gerekirse şifreyi yenileyin."].join("\n");
     try {
       await navigator.clipboard.writeText(text);
       toast.success("Firma giriş bilgileri kopyalandı.");
@@ -395,15 +395,6 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
     } catch {
       toast.error("Firma girişi adresi kopyalanamadı.");
     }
-  };
-
-  const togglePassword = (accountId: string) => {
-    setShownPasswords((current) => {
-      const next = new Set(current);
-      if (next.has(accountId)) next.delete(accountId);
-      else next.add(accountId);
-      return next;
-    });
   };
 
   if (!organizationId) {
@@ -519,7 +510,6 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
               ) : (
                 filteredCompanies.map((company) => {
                   const account = accountByCompany.get(company.id);
-                  const showPassword = Boolean(account && shownPasswords.has(account.id));
                   return (
                     <tr key={company.id} className="h-14 border-t border-slate-800/70 transition hover:bg-slate-800/30">
                       <td className="px-4 py-3">
@@ -530,10 +520,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
                       <td className="px-4 py-3">
                         {account ? (
                           <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
-                            <span>{showPassword ? account.passwordPlain || "Şifre yok" : maskPassword(account.passwordPlain)}</span>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => togglePassword(account.id)} className="h-7 w-7 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
-                              {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                            </Button>
+                            <span>{account.hasPassword ? "Şifre kayıtlı" : "Şifre yok"}</span>
                           </div>
                         ) : "—"}
                       </td>
@@ -587,6 +574,16 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
         }}
         onSubmit={() => void handleCreateAccount()}
       />
+
+      {oneTimePassword ? (
+        <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-50">
+          <p className="font-bold">Şifre yalnızca bir kez gösterilir</p>
+          <p className="mt-1 font-mono text-base">{oneTimePassword}</p>
+          <Button type="button" variant="outline" className="mt-3 border-amber-300/40 bg-transparent text-amber-50" onClick={() => setOneTimePassword(null)}>
+            Anladım, gizle
+          </Button>
+        </div>
+      ) : null}
 
       <PortalAccountDialog
         open={renewOpen}

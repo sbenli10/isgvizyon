@@ -127,6 +127,7 @@ export default function OSGBModule() {
   }, [location.search]);
 
   const managementOpen = manualManagementOpen || Boolean(requestedPanel);
+  const hideMarketingShell = Boolean(requestedPanel);
 
   const handleManagementOpenChange = (open: boolean) => {
     setManualManagementOpen(open);
@@ -145,6 +146,12 @@ export default function OSGBModule() {
 
   return (
     <div className="w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      {hideMarketingShell ? (
+        <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-700/60 bg-slate-900/70 text-sm text-slate-300">
+          OSGB paneli açılıyor...
+        </div>
+      ) : (
+      <>
       <section className="overflow-hidden rounded-2xl border border-blue-500/30 bg-gradient-to-br from-blue-700/40 via-purple-700/35 to-fuchsia-700/30 p-6 shadow-2xl shadow-slate-950/40 lg:p-8">
         <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
           <div className="space-y-6">
@@ -265,6 +272,9 @@ export default function OSGBModule() {
           </Button>
         </div>
       </section>
+
+      </>
+      )}
 
       {managementOpen ? (
         <Suspense fallback={null}>

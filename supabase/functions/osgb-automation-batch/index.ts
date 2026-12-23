@@ -6,7 +6,7 @@ import {
   requireUserSecurity,
   securityErrorResponse,
 } from "../_shared/security.ts";
-import { corsHeaders } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders } from "../_shared/cors.ts";
 
 type AutomationAction = {
   kind: "field_visit" | "document" | "finance";
@@ -23,7 +23,7 @@ const jsonResponse = (status: number, payload: unknown) =>
   new Response(JSON.stringify(payload), {
     status,
     headers: {
-      ...corsHeaders,
+      ...getCorsHeaders(),
       "Content-Type": "application/json; charset=utf-8",
     },
   });
@@ -211,8 +211,9 @@ const ensureTask = async (
 };
 
 serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   const incomingSecret = req.headers.get("x-cron-secret");
@@ -295,6 +296,7 @@ serve(async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return jsonResponse(500, { success: false, error: message });
+    console.error("osgb-automation-batch failed", message);
+    return jsonResponse(500, { success: false, error: "OSGB otomasyon işlemi tamamlanamadı.", code: "internal_error" });
   }
 });

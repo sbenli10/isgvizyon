@@ -1,4 +1,4 @@
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
@@ -993,6 +993,7 @@ async function callImagenGenerateImage(params: {
 // Main
 // --------------------------------------------------
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   console.info("Yeni istek alindi:", {
     method: req.method,
     url: req.url,
@@ -1002,7 +1003,7 @@ Deno.serve(async (req) => {
 
   if (req.method === "OPTIONS") {
     console.info("OPTIONS istek tipi icin CORS header donduruluyor.");
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -1274,7 +1275,7 @@ COK ONEMLI:
         success: false,
         error: {
           code: error.code,
-          message: error.message,
+          message: "İşlem tamamlanamadı.",
           details: error.details,
         },
       });

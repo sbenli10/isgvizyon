@@ -245,7 +245,7 @@ export default function PrivacyPolicy() {
           {sections.map((section) => {
             const Icon = section.icon;
             return (
-              <Card key={section.id} className="border-border/60 bg-card/70">
+              <Card key={section.id} id={section.id} className="scroll-mt-24 border-border/60 bg-card/70">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-3 text-lg">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
@@ -263,6 +263,36 @@ export default function PrivacyPolicy() {
             );
           })}
         </div>
+
+        <Card id="kvkk" className="mb-8 scroll-mt-24 border-border/60 bg-card/70">
+          <CardHeader>
+            <CardTitle>KVKK Aydınlatma Metni</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+            <p>İSGVizyon, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusudur. Kimlik, iletişim, iş ve işlem güvenliği verileri; hizmet sunumu, yasal yükümlülük ve meşru menfaat hukuki sebeplerine dayanılarak işlenir.</p>
+            <p>KVKK Madde 11 kapsamındaki haklarınızı kullanmak için kvkk@isgvizyon.com adresine başvurabilir veya Veri Haklarım sayfasını kullanabilirsiniz.</p>
+          </CardContent>
+        </Card>
+
+        <Card id="cerez" className="mb-8 scroll-mt-24 border-border/60 bg-card/70">
+          <CardHeader>
+            <CardTitle>Çerez Politikası</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+            <p>Platform; oturumun sürdürülmesi, güvenlik ve tercihlerin hatırlanması için zorunlu çerezler kullanır. İsteğe bağlı analitik çerezler yalnızca açık onayınızla çalışır.</p>
+            <p>Çerez tercihinizi dilediğiniz zaman tarayıcı ayarlarından veya sitedeki çerez bildiriminden güncelleyebilirsiniz.</p>
+          </CardContent>
+        </Card>
+
+        <Card id="kullanim" className="mb-8 scroll-mt-24 border-border/60 bg-card/70">
+          <CardHeader>
+            <CardTitle>Kullanım Koşulları</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+            <p>İSGVizyon hesabı; yürürlükteki İSG mevzuatı, platform kuralları ve abonelik planı kapsamında kullanılmalıdır. Hesap bilgileri üçüncü kişilerle paylaşılmamalıdır.</p>
+            <p>Platformdaki içerik ve çıktılar uzman değerlendirmesine yardımcı olur; nihai İSG kararları yetkili kişiler tarafından verilmelidir.</p>
+          </CardContent>
+        </Card>
 
         <div className="my-8 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-6 text-center">
           <h4 className="mb-2 text-base font-semibold text-foreground">

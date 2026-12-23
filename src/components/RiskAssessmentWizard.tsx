@@ -335,10 +335,10 @@ const WIZARD_STEPS: WizardStep[] = [
   },
   {
     id: "risk-method",
-    label: "Risk Kaynagi",
+    label: "Risk Kaynağı",
     title: "Risk Ekleme Yöntemi",
     description:
-      "Riskleri AI, kütüphane, sablon veya kayitli degerlendirmeler üzerinden ekleyin.",
+      "Riskleri AI, kütüphane, şablon veya kayıtlı değerlendirmeler üzerinden ekleyin.",
     icon: <Sparkles className="h-5 w-5" />,
   },
   {
@@ -346,7 +346,7 @@ const WIZARD_STEPS: WizardStep[] = [
     label: "Risk Tablosu",
     title: "Risk Değerlendirme Tablosu",
     description:
-      "Eklenen riskleri, puanlari, önlemleri, sorumlulari ve terminleri düzenleyin.",
+      "Eklenen riskleri, puanları, önlemleri, sorumluları ve terminleri düzenleyin.",
     icon: <AlertTriangle className="h-5 w-5" />,
   },
   {
@@ -354,7 +354,7 @@ const WIZARD_STEPS: WizardStep[] = [
     label: "Rapor",
     title: "Kontrol ve Rapor Oluşturma",
     description:
-      "Özeti kontrol edin; taslagi saklayin ve Word/PDF çıktısını olusturun.",
+      "Özeti kontrol edin; taslağı saklayın ve Word/PDF çıktısını oluşturun.",
     icon: <Eye className="h-5 w-5" />,
   },
 ];
@@ -407,7 +407,7 @@ const emptyTeamInfo = (): RiskWizardTeamInfo => ({
 });
 
 const FIXED_METHOD_DESCRIPTION =
-  "Risk puani = Olasilik x Siddet. Risk düzeyleri: 1-4 Düşük, 5-9 Orta, 10-15 Yüksek, 16-25 Çok Yüksek olarak kabul edilmistir. Kontrol tedbirlerinde öncelik sirasi; tehlikeyi ortadan kaldirma, ikame, mühendislik kontrolü, idari kontrol ve kisisel koruyucu donanim seklindedir.";
+  "Risk puanı = Olasılık x Şiddet. Risk düzeyleri: 1-4 Düşük, 5-9 Orta, 10-15 Yüksek, 16-25 Çok Yüksek olarak kabul edilmiştir. Kontrol tedbirlerinde öncelik sırası; tehlikeyi ortadan kaldırma, ikame, mühendislik kontrolü, idari kontrol ve kişisel koruyucu donanım şeklindedir.";
 
 const emptyScopeInfo = (): RiskWizardScopeInfo => ({
   evaluatedSections: "",
@@ -416,11 +416,11 @@ const emptyScopeInfo = (): RiskWizardScopeInfo => ({
 
 const emptyConclusionInfo = (): RiskWizardConclusionInfo => ({
   generalConclusion:
-    "Bu risk degerlendirmesi, isyerinde beyan edilen faaliyet kapsami ve mevcut çalışma kosullari dikkate alinarak hazirlanmistir. Belirlenen ilave tedbirlerin uygulanmasi ve tamamlanan faaliyetler sonrasi risk seviyelerinin yeniden degerlendirilmesi önerilir.",
+    "Bu risk değerlendirmesi, işyerinde beyan edilen faaliyet kapsamı ve mevcut çalışma koşulları dikkate alınarak hazırlanmıştır. Belirlenen ilave tedbirlerin uygulanması ve tamamlanan faaliyetler sonrası risk seviyelerinin yeniden değerlendirilmesi önerilir.",
   conclusionItems: [
-    "Bu risk degerlendirmesi, isyerinde beyan edilen faaliyet kapsami ve mevcut çalışma kosullari dikkate alinarak hazirlanmistir.",
-    "Belirlenen ilave tedbirlerin uygulanmasi ve tamamlanan faaliyetler sonrasi risk seviyelerinin yeniden degerlendirilmesi önerilir.",
-    "Risk degerlendirmesi, isyerinde Önemli degisiklik olmasi veya mevzuat geregi yenilenmesi gereken durumlarda güncellenmelidir.",
+    "Bu risk değerlendirmesi, işyerinde beyan edilen faaliyet kapsamı ve mevcut çalışma koşulları dikkate alınarak hazırlanmıştır.",
+    "Belirlenen ilave tedbirlerin uygulanması ve tamamlanan faaliyetler sonrası risk seviyelerinin yeniden değerlendirilmesi önerilir.",
+    "Risk değerlendirmesi, işyerinde Önemli değişiklik olması veya mevzuat gereği yenilenmesi gereken durumlarda güncellenmelidir.",
   ],
   approvalNote: "",
   preparedBy: "",
@@ -1218,7 +1218,7 @@ export default function RiskAssessmentWizard() {
 
   const [currentStep, setCurrentStep] = useState(0);
   const [companies, setCompanies] = useState<WizardCompanyOption[]>([]);
-  const [companiesLoading, setCompaniesLoading] = useState(false);
+  const [companiesLoading, setCompaniesLoading] = useState(true);
   const [companySearch, setCompanySearch] = useState("");
   const [debouncedCompanySearch, setDebouncedCompanySearch] = useState("");
   const [companyListLimited, setCompanyListLimited] = useState(false);
@@ -1400,7 +1400,7 @@ export default function RiskAssessmentWizard() {
       setRiskTemplates((data || []) as RiskAssessmentTemplateRecord[]);
     } catch (error) {
       console.error("Risk wizard template fetch error", error);
-      toast.error("Risk sablonlari yüklenemedi.");
+      toast.error("Risk şablonları yüklenemedi.");
     } finally {
       setLoadingRiskTemplates(false);
     }
@@ -1445,7 +1445,26 @@ export default function RiskAssessmentWizard() {
         if (error) throw error;
         if (!active) return;
 
-        const companyRows = (data || []) as Array<Record<string, unknown>>;
+        let companyRows = (data || []) as Array<Record<string, unknown>>;
+        if (companyRows.length === 0 && profile?.organization_id) {
+          let osgbQuery = supabase
+            .from("isgkatip_companies")
+            .select("id, company_name, employee_count, hazard_class")
+            .eq("org_id", profile.organization_id)
+            .eq("is_deleted", false)
+            .order("company_name", { ascending: true })
+            .limit(COMPANY_PAGE_SIZE);
+          if (debouncedCompanySearch) {
+            osgbQuery = osgbQuery.ilike("company_name", `%${debouncedCompanySearch}%`);
+          }
+          const osgbResponse = await osgbQuery;
+          if (!osgbResponse.error) {
+            companyRows = ((osgbResponse.data || []) as Array<Record<string, unknown>>).map((row) => ({
+              ...row,
+              name: row.company_name,
+            }));
+          }
+        }
         let organizationInfo: OrganizationForRisk | null = null;
         setCompanyListLimited(companyRows.length >= COMPANY_PAGE_SIZE);
 
@@ -1752,7 +1771,7 @@ export default function RiskAssessmentWizard() {
     setExpandedManualCategories({});
     setShowAllRiskRows(false);
     setTouched({});
-    toast.success("Risk degerlendirme taslagi temizlendi.");
+    toast.success("Risk değerlendirme taslağı temizlendi.");
   };
 
   const touchField = (key: string) =>
@@ -1821,14 +1840,14 @@ export default function RiskAssessmentWizard() {
 
     if (missingFields.length > 0) {
       toast.warning(
-        "Firma bilgileri aktarildi; risk degerlendirme ekibinde eksik alanlar var.",
+        "Firma bilgileri aktarıldı; risk değerlendirme ekibinde eksik alanlar var.",
         {
           description: missingFields.map(([label]) => label).join(", "),
         },
       );
     } else {
       toast.success(
-        "Firma ve risk degerlendirme ekibi bilgileri otomatik dolduruldu.",
+        "Firma ve risk değerlendirme ekibi bilgileri otomatik dolduruldu.",
       );
     }
   };
@@ -1851,7 +1870,7 @@ export default function RiskAssessmentWizard() {
       REQUIRED_COMPANY_FIELDS.forEach((field) => touchField(String(field)));
       toast.error(
         validation.message ||
-          "Bu adimda kontrol edilmesi gereken alanlar bulunuyor.",
+          "Bu adımda kontrol edilmesi gereken alanlar bulunuyor.",
       );
       return;
     }
@@ -2020,7 +2039,7 @@ export default function RiskAssessmentWizard() {
     );
     if (!sector) {
       toast.error(
-        "AI ile risk üretmek için sektör, faaliyet kapsami veya kisa bir isyeri açıklaması girin.",
+        "AI ile risk üretmek için sektör, faaliyet kapsamı veya kisa bir işyeri açıklaması girin.",
       );
       return;
     }
@@ -2058,7 +2077,7 @@ export default function RiskAssessmentWizard() {
       setRiskAdditionMethod("ai");
       setCurrentStep(RISK_TABLE_STEP_INDEX);
       toast.success(
-        `${completedRows.length} risk maddesi Risk Degerlendirme Tablosu’na eklendi.`,
+        `${completedRows.length} risk maddesi Risk Değerlendirme Tablosu’na eklendi.`,
       );
     } catch (error) {
       console.error("Risk wizard AI generation error", error);
@@ -2083,7 +2102,7 @@ export default function RiskAssessmentWizard() {
     appendRiskItems(mappedItems);
     setRiskAdditionMethod("manual");
     toast.success(
-      `${mappedItems.length} risk maddesi Risk Degerlendirme Tablosu’na eklendi.`,
+      `${mappedItems.length} risk maddesi Risk Değerlendirme Tablosu’na eklendi.`,
     );
   };
 
@@ -2285,7 +2304,7 @@ export default function RiskAssessmentWizard() {
     if (riskItems.length === 0) return;
     setRiskItems([]);
     setShowAllRiskRows(false);
-    toast.success("Risk degerlendirme tablosu temizlendi.");
+    toast.success("Risk değerlendirme tablosu temizlendi.");
   };
 
   const addCorrectiveAction = () => {
@@ -2315,7 +2334,7 @@ export default function RiskAssessmentWizard() {
 
   const regenerateSignaturesFromTeam = () => {
     setSignatureRows(buildSignatureRowsFromTeam(teamInfo));
-    toast.success("Imza satirlari ekip bilgilerinden yeniden olusturuldu.");
+    toast.success("Imza satırları ekip bilgilerinden yeniden oluşturuldu.");
   };
 
   const addSignatureRow = () => {
@@ -2347,12 +2366,12 @@ export default function RiskAssessmentWizard() {
     if (!file) return;
     const validTypes = ["image/png", "image/jpeg", "image/jpg"];
     if (!validTypes.includes(file.type)) {
-      toast.error("Sadece PNG veya JPG formatinda logo yükleyebilirsiniz.");
+      toast.error("Sadece PNG veya JPG formatında logo yükleyebilirsiniz.");
       event.target.value = "";
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error("Logo dosyasi en fazla 2 MB olabilir.");
+      toast.error("Logo dosyası en fazla 2 MB olabilir.");
       event.target.value = "";
       return;
     }
@@ -2371,7 +2390,7 @@ export default function RiskAssessmentWizard() {
 
   const importRiskItemsFromAssessment = async () => {
     if (!user?.id) {
-      toast.error("Kayitli riskleri aktarmak için oturum bulunamadi.");
+      toast.error("Kayıtlı riskleri aktarmak için oturum bulunamadı.");
       return;
     }
     setImportingRiskItems(true);
@@ -2390,19 +2409,19 @@ export default function RiskAssessmentWizard() {
         );
         setRiskItems(mappedItems);
         toast.success(
-          `${mappedItems.length} risk maddesi editörden aktarildi.`,
+          `${mappedItems.length} risk maddesi editörden aktarıldı.`,
         );
       } else {
         const savedRisks = await listSavedRiskItems(user.id);
         const mappedItems = savedRisks.map(mapSavedRiskItemToWizardRow);
         setRiskItems(mappedItems);
-        toast.success(`${mappedItems.length} kayitli risk maddesi aktarildi.`);
+        toast.success(`${mappedItems.length} kayıtlı risk maddesi aktarıldı.`);
       }
       setRiskAdditionMethod("saved");
       setCurrentStep(RISK_TABLE_STEP_INDEX);
     } catch (error) {
       console.error("Risk wizard import error", error);
-      toast.error("Risk maddeleri aktarilamadi.");
+      toast.error("Risk maddeleri aktarılamadı.");
     } finally {
       setImportingRiskItems(false);
     }
@@ -2415,7 +2434,7 @@ export default function RiskAssessmentWizard() {
       ? template.payload.items
       : [];
     if (templateItems.length === 0) {
-      toast.error("Seçilen sablonda aktarilacak risk maddesi bulunamadi.");
+      toast.error("Seçilen şablonda aktarılacak risk maddesi bulunamadı.");
       return;
     }
 
@@ -2427,14 +2446,14 @@ export default function RiskAssessmentWizard() {
     setCurrentStep(RISK_TABLE_STEP_INDEX);
     setRiskTemplateDialogOpen(false);
     toast.success(
-      `"${template.name}" sablonundan ${mappedItems.length} risk maddesi tabloya aktarildi.`,
+      `"${template.name}" şablonundan ${mappedItems.length} risk maddesi tabloya aktarıldı.`,
     );
   };
 
   const handleSaveDraft = () => {
     toast.success("Taslak kaydedildi.", {
       description:
-        "Girilen bilgiler adimlar arasinda ve tekrar giriste korunacaktir.",
+        "Girilen bilgiler adımlar arasında ve tekrar girişte korunacaktır.",
     });
   };
 
@@ -2539,15 +2558,15 @@ export default function RiskAssessmentWizard() {
     setExportingProcedureWord(true);
     try {
       await generateRiskProcedureTemplateDoc(payload);
-      toast.success("Sablon dolduruldu, rapor indirildi.");
+      toast.success("Şablon dolduruldu, rapor indirildi.");
     } catch (error) {
       console.error("Risk procedure template export error", error);
       const message =
-        error instanceof Error ? error.message : "Rapor olusturulamadi.";
+        error instanceof Error ? error.message : "Rapor oluşturulamadı.";
       toast.error(
-        message.includes("Sablon")
-          ? "Sablon bulunamadi."
-          : "Rapor olusturulamadi.",
+        message.includes("Şablon")
+          ? "Şablon bulunamadı."
+          : "Rapor oluşturulamadı.",
       );
     } finally {
       setExportingProcedureWord(false);
@@ -2561,7 +2580,7 @@ export default function RiskAssessmentWizard() {
       return;
     }
     if (!wordTemplateAvailable) {
-      toast.error("Sablon bulunamadi.");
+      toast.error("Şablon bulunamadı.");
       return;
     }
     const payload = buildRiskTemplatePayload(summaryItems);
@@ -2573,11 +2592,11 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk wizard PDF error", error);
       const message =
-        error instanceof Error ? error.message : "PDF raporu olusturulamadi.";
+        error instanceof Error ? error.message : "PDF raporu oluşturulamadı.";
       toast.error(
-        message.includes("Sablon")
-          ? "Sablon bulunamadi."
-          : "PDF raporu olusturulamadi.",
+        message.includes("Şablon")
+          ? "Şablon bulunamadı."
+          : "PDF raporu oluşturulamadı.",
       );
     } finally {
       setExportingPdf(false);
@@ -2591,7 +2610,7 @@ export default function RiskAssessmentWizard() {
       return;
     }
     if (!wordTemplateAvailable) {
-      toast.error("Sablon bulunamadi.");
+      toast.error("Şablon bulunamadı.");
       return;
     }
     const payload = buildRiskTemplatePayload(summaryItems);
@@ -2599,15 +2618,15 @@ export default function RiskAssessmentWizard() {
     setExportingWord(true);
     try {
       await generateRiskAnalysisTemplateDocx(payload);
-      toast.success("Rapor basariyla olusturuldu.");
+      toast.success("Rapor başarıyla oluşturuldu.");
     } catch (error) {
       console.error("Risk analysis template DOCX error", error);
       const message =
-        error instanceof Error ? error.message : "Rapor olusturulamadi.";
+        error instanceof Error ? error.message : "Rapor oluşturulamadı.";
       toast.error(
-        message.includes("Sablon")
-          ? "Sablon bulunamadi."
-          : "Rapor olusturulamadi.",
+        message.includes("Şablon")
+          ? "Şablon bulunamadı."
+          : "Rapor oluşturulamadı.",
       );
     } finally {
       setExportingWord(false);
@@ -2702,7 +2721,7 @@ export default function RiskAssessmentWizard() {
         />
         {isError ? (
           <p className="text-xs text-red-500">
-            Bu alani bos birakabilirsiniz; yalnizca çıktı bilgisini etkiler.
+            Bu alanı boş bırakabilirsiniz; yalnızca çıktı bilgisini etkiler.
           </p>
         ) : null}
       </div>
@@ -2716,8 +2735,8 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-6">
             <div className="rounded-xl border border-cyan-200 bg-cyan-50 dark:border-cyan-800 dark:bg-cyan-950/30 p-4">
               <p className="text-sm leading-relaxed text-cyan-800 dark:text-cyan-200">
-                Firma bilgileri profil kayitlarindan otomatik getirilir. Bu
-                ekranda yaptiginiz degisiklikler yalnizca risk degerlendirme
+                Firma bilgileri profil kayıtlarından otomatik getirilir. Bu
+                ekranda yaptığınız değişiklikler yalnızca risk değerlendirme
                 taslagina kaydedilir.
               </p>
             </div>
@@ -2729,8 +2748,8 @@ export default function RiskAssessmentWizard() {
                   Profilimdeki Firmadan Doldur
                 </CardTitle>
                 <CardDescription className="text-slate-500 dark:text-slate-400">
-                  Firma seçildiginde kapak bilgileri ve Risk Degerlendirme Ekibi
-                  alanlari Profilim &gt; Firmalar kaydindan otomatik aktarilir.
+                  Firma seçildiginde kapak bilgileri ve Risk Değerlendirme Ekibi
+                  alanları Profilim &gt; Firmalar kaydından otomatik aktarılır.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -2786,11 +2805,11 @@ export default function RiskAssessmentWizard() {
                 selectedCompanyMissingTeamFields.length > 0 ? (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
                     <p className="font-bold">
-                      Risk Degerlendirme Ekibi bilgileri eksik.
+                      Risk Değerlendirme Ekibi bilgileri eksik.
                     </p>
                     <p className="mt-1 text-amber-700 dark:text-amber-200/90">
                       Eksik alanlar:{" "}
-                      {selectedCompanyMissingTeamFields.join(", ")}. Bu alanlari
+                      {selectedCompanyMissingTeamFields.join(", ")}. Bu alanları
                       Profilim &gt; Firmalar sekmesindeki Atamalar bölümünden
                       doldurabilirsiniz.
                     </p>
@@ -2803,10 +2822,10 @@ export default function RiskAssessmentWizard() {
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-cyan-900 dark:text-cyan-100">
                   <FileText className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />
-                  Risk Degerlendirme Süreci
+                  Risk Değerlendirme Süreci
                 </CardTitle>
                 <CardDescription className="text-cyan-800/80 dark:text-cyan-200/80">
-                  Firma ve ekip bilgileri ile prosedür raporu olusturun.
+                  Firma ve ekip bilgileri ile prosedür raporu oluşturun.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -2821,7 +2840,7 @@ export default function RiskAssessmentWizard() {
                   ) : (
                     <FileText className="mr-2 h-4 w-4" />
                   )}
-                  Risk Degerlendirme Süreci Raporu Indir
+                  Risk Değerlendirme Süreci Raporu Indir
                 </Button>
               </CardContent>
             </Card>
@@ -2891,7 +2910,7 @@ export default function RiskAssessmentWizard() {
                 },
               )}
               {renderInput(
-                "Degerlendirme Tarihi",
+                "Değerlendirme Tarihi",
                 companyInfo.assessmentDate,
                 (value) => updateCompanyInfo("assessmentDate", value),
                 {
@@ -2909,7 +2928,7 @@ export default function RiskAssessmentWizard() {
               )}
               <div className="space-y-2">
                 <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Risk Degerlendirme Yöntemi
+                  Risk Değerlendirme Yöntemi
                 </Label>
                 <Select
                   value={companyInfo.riskMethod}
@@ -2957,7 +2976,7 @@ export default function RiskAssessmentWizard() {
                 className="min-h-[90px] rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Bos birakilirsa çıktıda Not alani hiç gösterilmez.
+                Boş birakilirsa çıktıda Not alani hiç gösterilmez.
               </p>
             </div>
 
@@ -3020,18 +3039,18 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-5">
             <div className="rounded-xl border border-cyan-200 bg-cyan-50 dark:border-cyan-800 dark:bg-cyan-950/30 p-4 text-sm leading-relaxed text-cyan-800 dark:text-cyan-200">
               {hasTeamInfoData(teamInfo)
-                ? "Bu bilgiler firma profilinden otomatik getirildi. Bu ekranda yaptiginiz degisiklikler risk degerlendirme taslagina kaydedilir."
-                : "Firma profilinde kayitli ekip bilgisi bulunamadi. Alanlari manuel doldurabilir veya bos birakabilirsiniz."}
+                ? "Bu bilgiler firma profilinden otomatik getirildi. Bu ekranda yaptığınız değişiklikler risk değerlendirme taslağına kaydedilir."
+                : "Firma profilinde kayıtlı ekip bilgisi bulunamadı. Alanları manuel doldurabilir veya boş bırakabilirsiniz."}
             </div>
 
             <Card className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base text-slate-900 dark:text-slate-100">
-                  Risk Degerlendirme Ekibi
+                  Risk Değerlendirme Ekibi
                 </CardTitle>
                 <CardDescription className="text-slate-500 dark:text-slate-400">
-                  Alanlar zorunlu degildir. Bos birakilan bilgiler çıktıda bos
-                  alan olarak kalir.
+                  Alanlar zorunlu değildir. Boş bırakılan bilgiler çıktıda boş
+                  alan olarak kalır.
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4 md:grid-cols-2">
@@ -3145,7 +3164,7 @@ export default function RiskAssessmentWizard() {
                     },
                   )}
                   {renderInput(
-                    "Sertifika Sinifi",
+                    "Sertifika Sınıfı",
                     teamInfo.safetyExpert.certificateClass || "",
                     (value) =>
                       updateTeamPerson(
@@ -3154,7 +3173,7 @@ export default function RiskAssessmentWizard() {
                         value,
                       ),
                     {
-                      placeholder: "A/B/C sinifi veya ek bilgi",
+                      placeholder: "A/B/C sınıfı veya ek bilgi",
                     },
                   )}
                 </div>
@@ -3266,7 +3285,7 @@ export default function RiskAssessmentWizard() {
                 Adım 3
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Degerlendirme kapsamini madde madde girin. Risk puanlama yöntemi
+                Değerlendirme kapsamini madde madde girin. Risk puanlama yöntemi
                 bölümünde PDF’te her zaman sabit 5x5 tablo basilir.
               </p>
             </div>
@@ -3312,7 +3331,7 @@ export default function RiskAssessmentWizard() {
                       onChange={(event) =>
                         updateScopeItem(index, event.target.value)
                       }
-                      placeholder="Degerlendirme kapsami maddesi"
+                      placeholder="Değerlendirme kapsamı maddesi"
                       className="min-h-[90px] rounded-2xl border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
@@ -3340,8 +3359,8 @@ export default function RiskAssessmentWizard() {
                 </CardTitle>
                 <CardDescription className="text-slate-400">
                   Kapakta seçtiğiniz yöntem yazmaya devam eder; ancak resmi
-                  sablon geregi bu raporda sabit 5x5 puanlama açıklaması ve
-                  tablosu kullanilir.
+                  şablon gereği bu raporda sabit 5x5 puanlama açıklaması ve
+                  tablosu kullanılır.
                 </CardDescription>
               </CardHeader>
               <CardContent className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -3359,8 +3378,8 @@ export default function RiskAssessmentWizard() {
                 Adım 4
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Riskleri tek merkezden ekleyin: AI ile üretin, manuel satir
-                açın, sablonlardan aktarin veya kayitli risklerinizi tabloya
+                Riskleri tek merkezden ekleyin: AI ile üretin, manuel satır
+                açın, şablonlardan aktarın veya kayıtlı risklerinizi tabloya
                 tasiyin.
               </p>
             </div>
@@ -3371,51 +3390,51 @@ export default function RiskAssessmentWizard() {
                   id: "ai" as const,
                   title: "Yapay Zeka Sohbeti ile Risk Üret",
                   description:
-                    "AI önce isyeriniz hakkinda baglam alir, sonra sektör odakli riskleri tabloya ekler.",
+                    "AI önce işyeriniz hakkında bağlam alır, sonra sektör odaklı riskleri tabloya ekler.",
                   icon: <Sparkles className="h-6 w-6" />,
                   accent: "from-fuchsia-500 to-violet-600",
                   badge: "ÖNERİLEN",
                   items: [
-                    "Sektör ve faaliyet odakli Üretim",
-                    "Hazir risk paketiyle güvenli yedek",
-                    "Tabloya tek tikla aktarim",
+                    "Sektör ve faaliyet odaklı Üretim",
+                    "Hazır risk paketiyle güvenli yedek",
+                    "Tabloya tek tıkla aktarım",
                   ],
                 },
                 {
                   id: "manual" as const,
                   title: "Manuel Seçim",
                   description:
-                    "Risk kütüphanesinden veya kendi saha notlarinizdan satirlari kendiniz girin.",
+                    "Risk kütüphanesinden veya kendi saha notlarınızdan satırları kendiniz girin.",
                   icon: <BookOpen className="h-6 w-6" />,
                   accent: "from-emerald-500 to-teal-600",
                   items: [
-                    "Bos risk satiri olusturma",
+                    "Boş risk satırı oluşturma",
                     "Tam kontrol",
                     "Anında düzenleme",
                   ],
                 },
                 {
                   id: "templates" as const,
-                  title: "Sablonlar & Paylasilanlar",
+                  title: "Şablonlar & Paylasilanlar",
                   description:
-                    "Kayitli sablonlarinizi veya paylasilan risk paketlerini hizlica kullanin.",
+                    "Kayıtlı şablonlarınızı veya paylaşılan risk paketlerini hızlıca kullanın.",
                   icon: <Archive className="h-6 w-6" />,
                   accent: "from-amber-500 to-orange-600",
                   items: [
-                    "Sablon kütüphanesi",
-                    "Tek tikla aktarma",
+                    "Şablon kütüphanesi",
+                    "Tek tıkla aktarma",
                     "Sektör paketleri",
                   ],
                 },
                 {
                   id: "saved" as const,
-                  title: "Kayitli Risklerim",
+                  title: "Kayıtlı Risklerim",
                   description:
-                    "Daha önce olusturdugunuz risk maddelerini mevcut rapora aktarin.",
+                    "Daha önce oluşturduğunuz risk maddelerini mevcut rapora aktarın.",
                   icon: <FolderOpen className="h-6 w-6" />,
                   accent: "from-blue-500 to-cyan-600",
                   items: [
-                    "Mevcut degerlendirmeden aktarim",
+                    "Mevcut değerlendirmeden aktarım",
                     "Arama ve filtreleme için hazir yapi",
                     "Toplu ekleme",
                   ],
@@ -3476,7 +3495,7 @@ export default function RiskAssessmentWizard() {
                           Manuel Risk Seçimi
                         </CardTitle>
                         <CardDescription className="mt-1 text-slate-400">
-                          Sablondaki {MANUAL_RISK_LIBRARY.length} risk maddesini
+                          Şablondaki {MANUAL_RISK_LIBRARY.length} risk maddesini
                           kategorilere göre seçip tabloya ekleyin.
                         </CardDescription>
                       </div>
@@ -3571,7 +3590,7 @@ export default function RiskAssessmentWizard() {
                                         </div>
                                         <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                                           {item.hazardSource ||
-                                            "Tehlike kaynagi belirtilmedi"}
+                                            "Tehlike kaynağı belirtilmedi"}
                                         </p>
                                         <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                                           {item.riskConsequence ||
@@ -3606,7 +3625,7 @@ export default function RiskAssessmentWizard() {
 
                   <div className="flex flex-col gap-3 border-t border-slate-800/80 pt-4 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
                     <span>
-                      Eklenen maddeler bir sonraki adimda düzenlenebilir veya
+                      Eklenen maddeler bir sonraki adımda düzenlenebilir veya
                       silinebilir.
                     </span>
                     <Button
@@ -3931,8 +3950,8 @@ export default function RiskAssessmentWizard() {
                   </div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                      Sonraki adimda olusturulan tüm risk maddelerini
-                      düzenleyebilir, silebilir veya yeni satir
+                      Sonraki adımda oluşturulan tüm risk maddelerini
+                      düzenleyebilir, silebilir veya yeni satır
                       ekleyebilirsiniz.
                     </p>
                     <Button
@@ -3965,8 +3984,8 @@ export default function RiskAssessmentWizard() {
                 Adım 5
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Risk tablosu yalnizca eklediginiz veya aktardiginiz satirlar
-                kadar olusturulur. Bos sablon satiri basilmaz.
+                Risk tablosu yalnızca eklediginiz veya aktardiginiz satırlar
+                kadar oluşturulur. Boş şablon satırı basilmaz.
               </p>
             </div>
 
@@ -3990,7 +4009,7 @@ export default function RiskAssessmentWizard() {
                 ) : (
                   <FileDown className="mr-2 h-4 w-4" />
                 )}
-                Risk Sablonundan Ekle
+                Risk Şablonundan Ekle
               </Button>
               <Button
                 type="button"
@@ -4027,17 +4046,17 @@ export default function RiskAssessmentWizard() {
             </div>
             {!importAssessmentId ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Kayitli riskler Profilim &gt; Risklerim kütüphanenizden
-                aktarilir; mevcut degerlendirme üzerinden açıldıysa editör
-                satirlari da desteklenir.
+                Kayıtlı riskler Profilim &gt; Risklerim kütüphanenizden
+                aktarılır; mevcut değerlendirme üzerinden açıldıysa editör
+                satırlari da desteklenir.
               </p>
             ) : null}
 
             <div className="space-y-4">
               {riskItems.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-6 text-sm text-slate-400">
-                  Henüz risk maddesi eklenmedi. Isterseniz manuel satir ekleyin,
-                  AI ile üretin veya kayitli riskleri aktarin.
+                  Henüz risk maddesi eklenmedi. Isterseniz manuel satır ekleyin,
+                  AI ile üretin veya kayıtlı riskleri aktarın.
                 </div>
               ) : (
                 <>
@@ -4084,7 +4103,7 @@ export default function RiskAssessmentWizard() {
                           updateRiskItem(item.id, "departmentActivity", value),
                       )}
                       {renderInput(
-                        "Tehlike Kaynagi",
+                        "Tehlike Kaynağı",
                         item.hazardSource,
                         (value) =>
                           updateRiskItem(item.id, "hazardSource", value),
@@ -4169,7 +4188,7 @@ export default function RiskAssessmentWizard() {
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-7">
                         {renderInput(
-                          "Olasilik (O)",
+                          "Olasılık (O)",
                           item.probability,
                           (value) =>
                             updateRiskItem(item.id, "probability", value),
@@ -4183,7 +4202,7 @@ export default function RiskAssessmentWizard() {
                           { type: "number" },
                         )}
                         {renderInput(
-                          "Siddet (S)",
+                          "Şiddet (S)",
                           item.severity,
                           (value) => updateRiskItem(item.id, "severity", value),
                           { type: "number" },
@@ -4233,7 +4252,7 @@ export default function RiskAssessmentWizard() {
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                         {renderInput(
-                          "Olasilik (O)",
+                          "Olasılık (O)",
                           item.postProbability,
                           (value) =>
                             updateRiskItem(item.id, "postProbability", value),
@@ -4247,7 +4266,7 @@ export default function RiskAssessmentWizard() {
                           { type: "number" },
                         )}
                         {renderInput(
-                          "Siddet (S)",
+                          "Şiddet (S)",
                           item.postSeverity,
                           (value) =>
                             updateRiskItem(item.id, "postSeverity", value),
@@ -4284,8 +4303,8 @@ export default function RiskAssessmentWizard() {
                 Adım 6
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Faaliyet plani tablosu yalnizca eklediginiz satirlardan olusur.
-                Bos satirlar çıktıdan tamamen çıkarılır.
+                Faaliyet plani tablosu yalnızca eklediginiz satırlardan olusur.
+                Boş satırlar çıktıdan tamamen çıkarılır.
               </p>
             </div>
 
@@ -4303,7 +4322,7 @@ export default function RiskAssessmentWizard() {
             {correctiveActions.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-6 text-sm text-slate-400">
                 Henüz faaliyet eklenmedi. Isterseniz bu adimi bos
-                birakabilirsiniz.
+                bırakabilirsiniz.
               </div>
             ) : (
               <div className="space-y-4">
@@ -4362,8 +4381,8 @@ export default function RiskAssessmentWizard() {
                 Adım 7
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Genel sonuç maddelerini ekleyin ve imza satirlarini ekip
-                üyelerinden otomatik olusturun veya elle yönetin.
+                Genel sonuç maddelerini ekleyin ve imza satırlarini ekip
+                üyelerinden otomatik oluşturun veya elle yönetin.
               </p>
             </div>
 
@@ -4466,7 +4485,7 @@ export default function RiskAssessmentWizard() {
 
             {previewSignatureRows.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-6 text-sm text-slate-400">
-                Henüz imza satiri eklenmedi.
+                Henüz imza satırı eklenmedi.
               </div>
             ) : (
               <div className="space-y-4">
@@ -4513,7 +4532,7 @@ export default function RiskAssessmentWizard() {
                 Adım 8
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Resmî sablondaki bölüm sirasina göre olusturulacak rapor Özetini
+                Resmî şablondaki bölüm sırasına göre oluşturulacak rapor Özetini
                 kontrol edin.
               </p>
             </div>
@@ -4521,18 +4540,18 @@ export default function RiskAssessmentWizard() {
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {[
                 ["Firma Unvani", companyInfo.companyTitle || "Belirtilmedi"],
-                ["Tehlike Sinifi", companyInfo.hazardClass || "Belirtilmedi"],
+                ["Tehlike Sınıfı", companyInfo.hazardClass || "Belirtilmedi"],
                 ["Çalışan Sayısı", companyInfo.employeeCount || "Belirtilmedi"],
                 [
                   "Faaliyet Kapsami",
                   companyInfo.activityScope || "Belirtilmedi",
                 ],
                 [
-                  "Degerlendirme Tarihi",
+                  "Değerlendirme Tarihi",
                   formatDisplayDate(companyInfo.assessmentDate),
                 ],
                 [
-                  "Risk Degerlendirme Yöntemi",
+                  "Risk Değerlendirme Yöntemi",
                   companyInfo.riskMethod || "Belirtilmedi",
                 ],
                 ["Risk Madde Sayisi", String(previewRiskItems.length)],
@@ -4557,10 +4576,10 @@ export default function RiskAssessmentWizard() {
             <Card className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
               <CardHeader>
                 <CardTitle className="text-base text-slate-900 dark:text-slate-100">
-                  Word Sablonu Durumu
+                  Word Şablonu Durumu
                 </CardTitle>
                 <CardDescription className="text-slate-400">
-                  Resmî sablon dosyasi erisimi kontrol edildi. Sablon
+                  Resmî şablon dosyası erişimi kontrol edildi. Şablon
                   bulundugunda resmi Word çıktısı ayni veri setiyle
                   indirilebilir.
                 </CardDescription>
@@ -4578,13 +4597,13 @@ export default function RiskAssessmentWizard() {
                     {checkingTemplate
                       ? "Kontrol ediliyor"
                       : wordTemplateAvailable
-                        ? "Sablon bulundu"
-                        : "Sablona erisilemedi"}
+                        ? "Şablon bulundu"
+                        : "Şablona erisilemedi"}
                   </Badge>
                   <span>
                     {wordTemplateAvailable
-                      ? "Word sablonu indirilmeye hazir."
-                      : "Word sablon dosyasina erisilemiyor."}
+                      ? "Word şablonu indirilmeye hazir."
+                      : "Word şablon dosyasına erisilemiyor."}
                   </span>
                 </div>
               </CardContent>
@@ -4596,8 +4615,8 @@ export default function RiskAssessmentWizard() {
                   Rapor çıktılari
                 </CardTitle>
                 <CardDescription className="text-slate-500 dark:text-slate-400">
-                  Bos, kismen dolu veya tamamen dolu risk degerlendirme çıktısı
-                  olusturabilirsiniz.
+                  Boş, kısmen dolu veya tamamen dolu risk değerlendirme çıktısı
+                  oluşturabilirsiniz.
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -4659,7 +4678,7 @@ export default function RiskAssessmentWizard() {
                   İSGVizyon Risk Yönetimi
                 </Badge>
                 <Badge className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">
-                  8 adımlı profesyonel oluşturucu
+                  {WIZARD_STEPS.length} adımlı profesyonel oluşturucu
                 </Badge>
               </div>
               <h1 className="max-w-4xl text-2xl font-black tracking-tight sm:text-3xl lg:text-4xl">
@@ -4693,7 +4712,7 @@ export default function RiskAssessmentWizard() {
                 />
               </div>
               <p className="mt-3 text-xs leading-5 text-slate-400">
-                Taslak otomatik korunur. Zorunlu alan bulunmadigindan bilgileri
+                Taslak otomatik korunur. Zorunlu alan bulunmadığından bilgileri
                 daha sonra tamamlayabilirsiniz.
               </p>
             </div>
@@ -4705,7 +4724,7 @@ export default function RiskAssessmentWizard() {
             {
               label: "Seçili Firma",
               value: companyInfo.companyTitle || "Firma seçilmedi",
-              detail: companyInfo.hazardClass || "Tehlike sinifi belirtilmedi",
+              detail: companyInfo.hazardClass || "Tehlike sınıfı belirtilmedi",
               icon: <Building2 className="h-5 w-5" />,
               iconClass:
                 "bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
@@ -4714,8 +4733,8 @@ export default function RiskAssessmentWizard() {
               label: "Risk Maddeleri",
               value: String(previewRiskItems.length),
               detail: riskAdditionMethod
-                ? "Risk kaynagi seçildi"
-                : "Henüz risk kaynagi seçilmedi",
+                ? "Risk kaynağı seçildi"
+                : "Henüz risk kaynağı seçilmedi",
               icon: <AlertTriangle className="h-5 w-5" />,
               iconClass:
                 "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
@@ -4723,21 +4742,21 @@ export default function RiskAssessmentWizard() {
             {
               label: "Faaliyet Plani",
               value: String(previewActions.length),
-              detail: `${previewSignatureRows.length} imza satiri`,
+              detail: `${previewSignatureRows.length} imza satırı`,
               icon: <CheckCircle2 className="h-5 w-5" />,
               iconClass:
                 "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
             },
             {
-              label: "Rapor Sablonu",
+              label: "Rapor Şablonu",
               value: checkingTemplate
                 ? "Kontrol ediliyor"
                 : wordTemplateAvailable
-                  ? "Hazir"
+                  ? "Hazır"
                   : "Erisilemiyor",
               detail: wordTemplateAvailable
-                ? "Word ve PDF çıktısı alinabilir"
-                : "Sablon dosyasini kontrol edin",
+                ? "Word ve PDF çıktısı alınabilir"
+                : "Şablon dosyasıni kontrol edin",
               icon: <FileText className="h-5 w-5" />,
               iconClass: wordTemplateAvailable
                 ? "bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
@@ -5018,29 +5037,29 @@ export default function RiskAssessmentWizard() {
       >
         <DialogContent className="max-w-3xl border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
           <DialogHeader>
-            <DialogTitle>Risk Sablonlari</DialogTitle>
+            <DialogTitle>Risk Şablonlari</DialogTitle>
             <DialogDescription className="text-slate-400">
-              Kayitli risk sablonlarindan birini tek tikla Risk Degerlendirme
-              Tablosu’na aktarin.
+              Kayıtlı risk şablonlarından birini tek tıkla Risk Değerlendirme
+              Tablosu’na aktarın.
             </DialogDescription>
           </DialogHeader>
 
           <div className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
             {!profile?.organization_id ? (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-6 text-sm text-slate-400">
-                Risk sablonlarini kullanmak için organizasyon bilgisi
+                Risk şablonlarını kullanmak için organizasyon bilgisi
                 bulunmalidir.
               </div>
             ) : loadingRiskTemplates ? (
               <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-6 text-sm text-slate-600 dark:text-slate-300">
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Sablonlar yükleniyor...
+                  Şablonlar yükleniyor...
                 </div>
               </div>
             ) : riskTemplates.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-6 text-sm text-slate-400">
-                Kayitli risk sablonu bulunamadi.
+                Kayıtlı risk şablonu bulunamadi.
               </div>
             ) : (
               riskTemplates.map((template) => {

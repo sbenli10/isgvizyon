@@ -1,4 +1,4 @@
-import { corsHeaders, jsonResponse } from "../_shared/certificate-utils.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/certificate-utils.ts";
 import { normalizeWorkerConcurrency, runCertificateWorker } from "../_shared/certificate-worker-runner.ts";
 import { requireCronSecurity, securityErrorResponse } from "../_shared/security.ts";
 
@@ -9,8 +9,9 @@ function normalizeText(value: unknown) {
 }
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -32,6 +33,6 @@ Deno.serve(async (req) => {
     return jsonResponse(result);
   } catch (error) {
     console.error("certificates-worker failed", error);
-    return jsonResponse({ error: error instanceof Error ? error.message : "Unknown error" }, 500);
+    return jsonResponse({ error: "İşlem tamamlanamadı.", code: "internal_error" }, 500);
   }
 });

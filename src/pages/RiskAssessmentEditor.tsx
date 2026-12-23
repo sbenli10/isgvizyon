@@ -1516,8 +1516,11 @@ useEffect(() => {
       setAiRisks(completedRiskSet);
       setShowAiDialog(true);
 
+      const templateAugmentedCount = completedRiskSet.filter((item) => String(item.id).includes("fallback") || String(item.id).includes("fill")).length;
       toast.success(`${completedRiskSet.length} risk maddesi oluşturuldu`, {
-        description: "Sunucu tarafında güvenli AI analizi ile oluşturuldu.",
+        description: templateAugmentedCount > 0
+          ? `${completedRiskSet.length - templateAugmentedCount} madde AI analizi, ${templateAugmentedCount} madde sektör şablonundan tamamlandı.`
+          : "Sunucu tarafında güvenli AI analizi ile oluşturuldu.",
         duration: 5000
       });
     } catch (error: any) {

@@ -301,9 +301,12 @@ export default function Inspections() {
   }, [activeFilter, activeUserId, debouncedSearch, page, listCacheKey]);
 
   const fetchSummary = useCallback(async () => {
-    if (!activeUserId) return;
+    if (!activeUserId) {
+      setSummaryLoading(false);
+      return;
+    }
 
-    setSummaryLoading(true);
+    setSummaryLoading((current) => current && !summary);
     try {
       const nextSummary = await getInspectionSummary(activeUserId);
       setSummary(nextSummary);
@@ -758,7 +761,7 @@ export default function Inspections() {
       icon: <AlertTriangle className="h-5 w-5" />,
       color: "from-red-500 to-red-600",
       trend:
-        summaryLoading
+        summaryLoading && !summary
           ? "Yükleniyor..."
           : summary && summary.criticalOrHighCount > 0
             ? "Öncelikli aksiyon gerekiyor"
@@ -770,7 +773,7 @@ export default function Inspections() {
       icon: <Clock className="h-5 w-5" />,
       color: "from-orange-500 to-orange-600",
       trend:
-        summaryLoading ? "Yükleniyor..." : summary && summary.openCount > 0 ? "Takip bekleyen kayıt var" : "Açık kayıt görünmüyor",
+        summaryLoading && !summary ? "Yükleniyor..." : summary && summary.openCount > 0 ? "Takip bekleyen kayıt var" : "Açık kayıt görünmüyor",
     },
   ];
 
@@ -781,11 +784,11 @@ export default function Inspections() {
   const operationalHighlights = [
     {
       label: "Bugün odak",
-      value: summaryLoading ? "Analiz hazırlanıyor" : (summary?.criticalOrHighCount ?? 0) > 0 ? `${summary?.criticalOrHighCount ?? 0} kayıt öncelikli` : "Kritik kayıt görünmüyor",
+      value: summaryLoading && !summary ? "Analiz hazırlanıyor" : (summary?.criticalOrHighCount ?? 0) > 0 ? `${summary?.criticalOrHighCount ?? 0} kayıt öncelikli` : "Kritik kayıt görünmüyor",
     },
     {
       label: "Sistem görünümü",
-      value: summaryLoading ? "Senkronize ediliyor" : `${summary?.openCount ?? 0} açık denetim izleniyor`,
+      value: summaryLoading && !summary ? "Senkronize ediliyor" : `${summary?.openCount ?? 0} açık denetim izleniyor`,
     },
     {
       label: "Arama bağlamı",
@@ -861,7 +864,7 @@ export default function Inspections() {
     return acc;
   }, {});
   const topCompanyTrend = Object.entries(topCompanyEntries).sort((a, b) => b[1] - a[1])[0];
-  const topRiskLabel = summaryLoading
+  const topRiskLabel = summaryLoading && !summary
     ? "Trend hazırlanıyor"
     : topCompanyTrend
       ? `${topCompanyTrend[0]} • ${topCompanyTrend[1]} kayıt`

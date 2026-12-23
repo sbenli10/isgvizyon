@@ -8,11 +8,8 @@ import {
   getGoogleLiteModel,
   getRequiredGoogleApiKey,
 } from "../_shared/gemini.ts";
+import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 
 type ADEPModule =
   | "scenario"
@@ -235,8 +232,9 @@ function getTableName(module: ADEPModule) {
 }
 
 serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   let security;
@@ -338,7 +336,7 @@ serve(async (req) => {
       }),
       {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
   } catch (error) {
@@ -350,14 +348,15 @@ serve(async (req) => {
         success: false,
         insertedCount: 0,
         module: "unknown",
-        error: errorMessage,
+        error: "ADEP analizi tamamlanamadı.",
+        code: "internal_error",
         metadata: {
           processingTimeMs: duration,
         },
       }),
       {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
   }

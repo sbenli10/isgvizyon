@@ -15,16 +15,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { Suspense, useEffect } from "react";
 import { Loader2 } from "lucide-react";
-import Index from '@/pages/Index';
-import LandingProduct from '@/pages/LandingProduct';
-import LandingFeatures from '@/pages/LandingFeatures';
-import LandingFlow from '@/pages/LandingFlow';
-import LandingTrust from '@/pages/LandingTrust';
-import LandingPricing from '@/pages/LandingPricing';
-import LandingIntegrations from '@/pages/LandingIntegrations';
-import LandingReferences from '@/pages/LandingReferences';
 import { useAuth } from "@/contexts/AuthContext";
 import CookieConsent from "@/components/CookieConsent";
+import { RouteSeo } from "@/components/RouteSeo";
 import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { SentryRuntimeContext } from "@/components/SentryRuntimeContext";
 import { OverlayPortalProvider } from "@/components/overlay/OverlayPortalProvider";
@@ -92,6 +85,15 @@ const OSGBDocuments = lazyWithRetry("osgb-documents", () => import("./pages/Obli
 const OSGBTasks = lazyWithRetry("osgb-tasks", () => import("./pages/OSGBTasks"));
 const OSGBNotes = lazyWithRetry("osgb-notes", () => import("./pages/OSGBNotes"));
 const OSGBAnalytics = lazyWithRetry("osgb-analytics", () => import("./pages/OSGBAnalytics"));
+const OSGBBatchLogs = lazyWithRetry("osgb-batch-logs", () => import("./pages/OSGBBatchLogs"));
+const Index = lazyWithRetry("landing-home", () => import("./pages/Index"));
+const LandingProduct = lazyWithRetry("landing-product", () => import("./pages/LandingProduct"));
+const LandingFeatures = lazyWithRetry("landing-features", () => import("./pages/LandingFeatures"));
+const LandingFlow = lazyWithRetry("landing-flow", () => import("./pages/LandingFlow"));
+const LandingTrust = lazyWithRetry("landing-trust", () => import("./pages/LandingTrust"));
+const LandingPricing = lazyWithRetry("landing-pricing", () => import("./pages/LandingPricing"));
+const LandingIntegrations = lazyWithRetry("landing-integrations", () => import("./pages/LandingIntegrations"));
+const LandingReferences = lazyWithRetry("landing-references", () => import("./pages/LandingReferences"));
 const OsgbKatipSyncCenter = lazyWithRetry("osgb-katip-center", () => import("./pages/OsgbKatipSyncCenter"));
 const OsgbAutomationCenter = lazyWithRetry("osgb-automation-center", () => import("./pages/OsgbAutomationCenter"));
 const OsgbClientPortal = lazyWithRetry("osgb-client-portal", () => import("./pages/OsgbClientPortal"));
@@ -274,7 +276,7 @@ const ProtectedShell = () => {
             <Route path="/incidents" element={<IncidentManagement />} />
             <Route path="/incident-reports" element={<IncidentInvestigationReport />} />
             <Route path="/osgb" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB modülü OSGB paketinde açılır" description="OSGB dashboard, kapasite, finans, görev, belge ve ekip operasyonları yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBModule /></OsgbAccessGate></FeatureAccessGate>} />
-            <Route path="/osgb/dashboard" element={<OSGBDashboard />} />
+            <Route path="/osgb/dashboard" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB dashboard OSGB paketinde açılır" description="OSGB dashboard yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBDashboard /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/personnel" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB personel ekranı OSGB paketinde açılır" description="OSGB personel planlama, uzman dağılımı ve ekip takibi yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBPersonnel /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/assignments" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB görevlendirme ekranı OSGB paketinde açılır" description="OSGB görevlendirme, uzman atama ve takip akışları yalnızca OSGB üyelikte kullanılabilir."><OsgbAccessGate><OSGBAssignments /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/company-tracking" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB firma takibi OSGB paketinde açılır" description="Çoklu firma takibi, sözleşme ve portföy yönetimi yalnızca OSGB modülüne dahildir."><OsgbAccessGate><OSGBCompanyTracking /></OsgbAccessGate></FeatureAccessGate>} />
@@ -286,7 +288,8 @@ const ProtectedShell = () => {
             <Route path="/osgb/isgkatip" element={<FeatureAccessGate featureKey="osgb.access" title="İSG-KATİP merkezi OSGB paketinde açılır" description="Senkronizasyon, uyum bayrakları ve kaynak firma görünümü yalnızca OSGB modülüne dahildir."><OsgbAccessGate><OsgbKatipSyncCenter /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/automation" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB otomasyon merkezi OSGB paketinde açılır" description="Görev, bildirim ve operasyon otomasyonları yalnızca OSGB modülünde yer alır."><OsgbAccessGate><OsgbAutomationCenter /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/client-portal" element={<FeatureAccessGate featureKey="osgb.access" title="Müşteri portalı OSGB paketinde açılır" description="Firma ile paylaşılan portal linkleri ve dış görünüm yalnızca OSGB modülüne dahildir."><OsgbAccessGate><OsgbClientPortal /></OsgbAccessGate></FeatureAccessGate>} />
-            <Route path="/osgb/how-to" element={<OsgbHowTo />} />
+            <Route path="/osgb/how-to" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB rehberi OSGB paketinde açılır" description="OSGB kullanım rehberi yalnızca OSGB paketine dahildir."><OsgbAccessGate><OsgbHowTo /></OsgbAccessGate></FeatureAccessGate>} />
+            <Route path="/osgb/batch-logs" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB sistem logları OSGB paketinde açılır" description="OSGB toplu işlem logları yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBBatchLogs /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/tasks" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB görev takibi OSGB paketinde açılır" description="OSGB görev takibi, iş dağılımı ve ekip operasyonları yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBTasks /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/notes" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB notları OSGB paketinde açılır" description="OSGB not akışları ve operasyon içi koordinasyon ekranı yalnızca OSGB üyelikle kullanılabilir."><OsgbAccessGate><OSGBNotes /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/analytics" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB analitik ekranı OSGB paketinde açılır" description="OSGB performans, kapasite ve portföy analitikleri yalnızca OSGB modülüne dahildir."><OsgbAccessGate><OSGBAnalytics /></OsgbAccessGate></FeatureAccessGate>} />
@@ -312,7 +315,7 @@ const ProtectedShell = () => {
             {/* ISG BOT */}
             {/* ============================================ */}
             <Route path="/isg-bot" element={<FeatureAccessGate featureKey="isg_bot.access" title="ISG Bot ücretli planda açılır" description="ISG Bot komutları, AI iş akışları ve danışmanlık otomasyonları Premium, OSGB ve demo erişimlerinde kullanılabilir."><ISGBot /></FeatureAccessGate>} />
-            <Route path="/isg-bot-deleted" element={<ISGBotDeleted />} />
+            <Route path="/isg-bot-deleted" element={<FeatureAccessGate featureKey="isg_bot.access" title="ISG Bot ücretli planda açılır" description="Silinen İSG-KATİP firmaları yalnızca ISG Bot erişimi olan hesaplarda görüntülenebilir."><ISGBotDeleted /></FeatureAccessGate>} />
             <Route path="/isg-bot/:tab" element={<FeatureAccessGate featureKey="isg_bot.access" title="ISG Bot ücretli planda açılır" description="ISG Bot sekmeleri ve AI akışları Premium, OSGB ve demo erişimlerinde kullanılabilir."><ISGBot /></FeatureAccessGate>} />
             <Route path="/docs/isg-bot-setup" element={<FeatureAccessGate featureKey="isg_bot.access" title="ISG Bot kurulumu ücretli planda açılır" description="ISG Bot kurulum rehberi ve yönetim akışları Premium, OSGB ve demo erişimlerinde kullanılabilir."><ISGBotSetup /></FeatureAccessGate>} />
 
@@ -487,6 +490,7 @@ const App = () => {
             >
               <AuthProvider>
                 <SentryRuntimeContext />
+                <RouteSeo />
                 <SupabaseServiceStatusOverlay />
                 <RouteTimingObserver />
                 <RouteStatePersistence />
@@ -496,14 +500,14 @@ const App = () => {
               <Route path="/admin-login" element={<Auth />} />
               <Route path="/admin/login" element={<Auth />} />
               <Route path="/admin" element={<Auth />} />
-              <Route path="/landing" element={<Index />} />
-              <Route path="/landing/product" element={<LandingProduct />} />
-              <Route path="/landing/features" element={<LandingFeatures />} />
-              <Route path="/landing/flow" element={<LandingFlow />} />
-              <Route path="/landing/trust" element={<LandingTrust />} />
-              <Route path="/landing/pricing" element={<LandingPricing />} />
-              <Route path="/landing/integrations" element={<LandingIntegrations />} />
-              <Route path="/landing/references" element={<LandingReferences />} />
+              <Route path="/landing" element={<Suspense fallback={<PageLoader />}><Index /></Suspense>} />
+              <Route path="/landing/product" element={<Suspense fallback={<PageLoader />}><LandingProduct /></Suspense>} />
+              <Route path="/landing/features" element={<Suspense fallback={<PageLoader />}><LandingFeatures /></Suspense>} />
+              <Route path="/landing/flow" element={<Suspense fallback={<PageLoader />}><LandingFlow /></Suspense>} />
+              <Route path="/landing/trust" element={<Suspense fallback={<PageLoader />}><LandingTrust /></Suspense>} />
+              <Route path="/landing/pricing" element={<Suspense fallback={<PageLoader />}><LandingPricing /></Suspense>} />
+              <Route path="/landing/integrations" element={<Suspense fallback={<PageLoader />}><LandingIntegrations /></Suspense>} />
+              <Route path="/landing/references" element={<Suspense fallback={<PageLoader />}><LandingReferences /></Suspense>} />
               <Route
                 path="/firma-girisi"
                 element={

@@ -245,7 +245,7 @@ export function AppSidebar() {
   const { hasAccess } = usePlanLimits();
   const canAccessOsgbModule = hasAccess("osgb_module").allowed;
   const canAccessIsgBot = hasAccess("isg_bot").allowed;
-  const canManagePlatform = Boolean((profile?.is_platform_admin || profile?.role === "platform_admin" || profile?.role === "owner") && hasPlatformAdminSession());
+  const canManagePlatform = Boolean(profile?.is_platform_admin && hasPlatformAdminSession());
 
   const navigate = useNavigate();
   const location = useLocation();

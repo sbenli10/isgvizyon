@@ -232,13 +232,21 @@ export type PpeZimmetListItem = {
   ppe_items: unknown;
 };
 
+function isMissingRelationError(error: { code?: string; message?: string } | null) {
+  const message = String(error?.message || "").toLocaleLowerCase("tr-TR");
+  return error?.code === "PGRST205" || error?.code === "42P01" || message.includes("ppe_zimmet_records") || message.includes("schema cache");
+}
+
 export async function loadPpeZimmetRecords(): Promise<PpeZimmetListItem[]> {
   const { data, error } = await db
     .from("ppe_zimmet_records")
     .select("id,form_no,company_name,delivery_date,periodic_control_date,delivered_by,created_at,employees,ppe_items")
     .order("created_at", { ascending: false })
     .limit(200);
-  if (error) throw error;
+  if (error) {
+    if (isMissingRelationError(error)) return [];
+    throw error;
+  }
   return (data || []) as PpeZimmetListItem[];
 }
 

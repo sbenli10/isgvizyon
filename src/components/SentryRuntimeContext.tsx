@@ -21,14 +21,9 @@ export function SentryRuntimeContext() {
     if (typeof window === "undefined") return;
 
     const handleResize = () => setObservationTick((current) => current + 1);
-    const intervalId = window.setInterval(() => {
-      setObservationTick((current) => current + 1);
-    }, 4000);
-
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
-      window.clearInterval(intervalId);
     };
   }, []);
 

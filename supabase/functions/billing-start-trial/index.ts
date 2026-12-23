@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { createUserSupabaseClient, requireBillingContext } from "../_shared/billing.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
@@ -18,17 +18,18 @@ function logTrialError(requestId: string, step: string, error: unknown, details:
       requestId,
       step,
       ...details,
-      error: error instanceof Error ? { name: error.name, message: error.message, stack: error.stack } : error,
+      error: error instanceof Error ? { name: error.name, message: "İşlem tamamlanamadı.", stack: error.stack } : error,
     }),
   );
 }
 
 serve(async (req): Promise<Response> => {
+  bindCorsRequest(req);
   const requestId = createRequestId();
 
   if (req.method === "OPTIONS") {
     logTrialEvent(requestId, "options");
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -95,7 +96,7 @@ serve(async (req): Promise<Response> => {
         return jsonResponse(400, {
           success: false,
           requestId,
-          error: { message: error.message || "Deneme suresi baslatilamadi." },
+          error: { message: "İşlem tamamlanamadı." || "Deneme suresi baslatilamadi." },
         });
       }
 
@@ -180,7 +181,7 @@ serve(async (req): Promise<Response> => {
       success: false,
       requestId,
       error: {
-        message: error instanceof Error ? error.message : "Deneme suresi baslatilamadi.",
+        message: "İşlem tamamlanamadı.",
       },
     });
   }

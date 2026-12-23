@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import pdfWorkerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
+import { useSubscription } from "@/hooks/useSubscription";
 
 // ✅ PDF.js worker setup
 
@@ -180,6 +181,11 @@ export default function Reports() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
+  const { plan, isPaidPlan, isOsgbPlan, getFeatureEntitlement } = useSubscription();
+  const analysisEntitlement = getFeatureEntitlement("ai.image_analysis_monthly") || getFeatureEntitlement("ai.risk_generation_monthly");
+  const analysisLimit = analysisEntitlement?.limitValue ?? (isOsgbPlan ? 200 : isPaidPlan ? 50 : 3);
+  const analysisUsed = analysisEntitlement?.currentUsage ?? 0;
+  const remainingAnalysis = analysisLimit == null ? null : Math.max(analysisLimit - analysisUsed, 0);
   const imagePickerRef = useRef<HTMLInputElement | null>(null);
   const cameraCaptureRef = useRef<HTMLInputElement | null>(null);
   const documentPickerRef = useRef<HTMLInputElement | null>(null);
@@ -806,13 +812,19 @@ Yasal Atıf: ${analysis.legalReference}`,
                 Saha fotoğrafından eksik KKD ve tehlikeleri saniyeler içinde tespit et, tek tıkla DÖF&apos;e dönüştür
               </p>
               <p className="mt-4 text-sm font-bold text-blue-200">
-                Ücretsiz planda ayda 3 analiz — Uzman pakette ayda 50, OSGB pakette ayda 200.
+                {isOsgbPlan
+                  ? "OSGB pakette aylık analiz kotası aktiftir."
+                  : isPaidPlan
+                    ? "Ücretli planda aylık analiz kotası aktiftir."
+                    : "Ücretsiz planda ayda 3 analiz — Uzman pakette ayda 50, OSGB pakette ayda 200."}
               </p>
             </div>
           </div>
 
           <div className="w-fit rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-fuchsia-950/25">
-            Kalan Analiz Kredisi: 3/3
+            {remainingAnalysis == null
+              ? "Analiz kredisi: sınırsız"
+              : `Kalan Analiz Kredisi: ${remainingAnalysis}/${analysisLimit}`}
           </div>
         </div>
       </section>
