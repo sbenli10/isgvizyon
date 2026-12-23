@@ -174,7 +174,7 @@ export default function Profile() {
   };
 
   const activeTabConfig = PROFILE_TABS.find((tab) => tab.id === activeTab) ?? PROFILE_TABS[0];
-  const profileName = profile?.full_name || user?.email?.split("@")[0] || "ISGVizyon kullanıcısı";
+  const profileName = profile?.full_name || user?.email?.split("@")[0] || "İSGVizyon kullanıcısı";
   const planLabel = isPaidSubscriptionActive ? "Aktif paket" : demoState.isActive ? "Demo aktif" : "Standart erişim";
   const workspaceLabel = profile?.organization_id ? "Organizasyon bağlı" : "Kişisel çalışma alanı";
   const quickStats = [
@@ -195,7 +195,7 @@ export default function Profile() {
           <div className="min-w-0">
             <Badge className="rounded-full border border-cyan-300/30 bg-cyan-400/12 px-3 py-1 text-cyan-100 shadow-lg shadow-cyan-950/20">
               <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-              ISGVizyon Yönetim Merkezi
+              İSGVizyon Yönetim Merkezi
             </Badge>
             <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600 to-cyan-400 shadow-xl shadow-blue-950/25">

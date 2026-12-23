@@ -5,7 +5,7 @@ export default function LandingFlow() {
   return (
     <LandingLayout
       eyebrow="Akış"
-      title="ISGVizyon ile süreç nasıl işler?"
+      title="İSGVizyon ile süreç nasıl işler?"
       description="Saha verisi toplanır, yapay zeka analiz eder, riskler önceliklendirilir ve aksiyonlar izlenebilir hale gelir."
     >
       <section className="grid gap-4 xl:grid-cols-4">

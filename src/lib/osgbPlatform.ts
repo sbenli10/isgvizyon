@@ -2944,13 +2944,7 @@ export const normalizeOsgbCompanyDocumentProfile = (value: unknown): OsgbCompany
   };
 };
 
-export const getOsgbCompanyDocumentProfile = async (
-  organizationId: string,
-  companyId: string,
-): Promise<OsgbCompanyDocumentProfileRecord> => {
-  const { data, error } = await (supabase as any)
-    .from("isgkatip_companies")
-    .select(`
+const OSGB_DOCUMENT_PROFILE_SELECT = `
       id,
       company_name,
       sgk_no,
@@ -2964,10 +2958,38 @@ export const getOsgbCompanyDocumentProfile = async (
       work_period,
       osgb_document_profile,
       osgb_document_profile_updated_at
-    `)
-    .eq("org_id", organizationId)
-    .eq("id", companyId)
-    .maybeSingle();
+    `;
+
+const OSGB_DOCUMENT_PROFILE_FALLBACK_SELECT = `
+      id,
+      company_name,
+      sgk_no,
+      tax_number,
+      hazard_class,
+      employee_count,
+      address,
+      phone,
+      email,
+      nace_code,
+      work_period
+    `;
+
+export const getOsgbCompanyDocumentProfile = async (
+  organizationId: string,
+  companyId: string,
+): Promise<OsgbCompanyDocumentProfileRecord> => {
+  const runSelect = (select: string) =>
+    (supabase as any)
+      .from("isgkatip_companies")
+      .select(select)
+      .eq("org_id", organizationId)
+      .eq("id", companyId)
+      .maybeSingle();
+
+  let { data, error } = await runSelect(OSGB_DOCUMENT_PROFILE_SELECT);
+  if (error && (error.code === "42703" || String(error.message || "").includes("osgb_document_profile"))) {
+    ({ data, error } = await runSelect(OSGB_DOCUMENT_PROFILE_FALLBACK_SELECT));
+  }
 
   if (error) throw error;
   if (!data) throw new Error("Firma evrak profili bulunamadı.");

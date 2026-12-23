@@ -1,6 +1,6 @@
 import { Menu, MessageCircle, Rocket, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -29,9 +29,9 @@ export function LandingLayout({
   const navLinks = useMemo(
     () => [
       { label: "Özellikler", path: "/landing/features" },
-      { label: "Entegrasyonlar", path: "/landing/product" },
+      { label: "Entegrasyonlar", path: "/landing/integrations" },
       { label: "Fiyatlar", path: "/landing/pricing" },
-      { label: "Referanslar", path: "/landing/trust" },
+      { label: "Referanslar", path: "/landing/references" },
       { label: "Araçlar", path: "/landing/flow" },
       { label: "Kurumsal", path: "/landing/trust" },
     ],
@@ -46,7 +46,7 @@ export function LandingLayout({
           <div className="flex items-center gap-3">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-3.5 text-[11px] font-black text-white shadow-lg shadow-cyan-950/30">
               <Rocket className="h-3 w-3" />
-              ISGVizyon ile tanış
+              İSGVizyon ile tanış
             </span>
             <span className="hidden font-bold text-white md:inline">İSG süreçlerini tek panelden yönetin</span>
           </div>
@@ -69,11 +69,11 @@ export function LandingLayout({
           <button
             type="button"
             onClick={() => navigate("/landing")}
-            aria-label="ISGVizyon landing sayfasına git"
+            aria-label="İSGVizyon landing sayfasına git"
             className="flex min-w-0 shrink-0 items-center text-left"
           >
             <span className="leading-tight">
-              <span className="isgvizyon-brand-word block whitespace-nowrap text-[26px] font-black tracking-[-0.055em]">ISGVizyon</span>
+              <span className="isgvizyon-brand-word block whitespace-nowrap text-[26px] font-black tracking-[-0.055em]">İSGVizyon</span>
             </span>
           </button>
 
@@ -81,10 +81,9 @@ export function LandingLayout({
             {navLinks.map((link) => {
               const isActive = activePath === link.path;
               return (
-                <button
+                <Link
                   key={`${link.path}-${link.label}`}
-                  type="button"
-                  onClick={() => navigate(link.path)}
+                  to={link.path}
                   className={[
                     "isgvizyon-marketing-nav-item group relative inline-flex h-[72px] items-center gap-1.5 px-0 text-sm font-semibold transition-all",
                     "outline-none focus-visible:ring-2 focus-visible:ring-blue-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
@@ -94,7 +93,7 @@ export function LandingLayout({
                   ].join(" ")}
                 >
                   {link.label}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -133,13 +132,10 @@ export function LandingLayout({
               {navLinks.map((link) => {
                 const isActive = activePath === link.path;
                 return (
-                  <button
+                  <Link
                     key={`${link.path}-${link.label}-mobile`}
-                    type="button"
-                    onClick={() => {
-                      navigate(link.path);
-                      setMobileMenuOpen(false);
-                    }}
+                    to={link.path}
+                    onClick={() => setMobileMenuOpen(false)}
                     className={[
                       "rounded-2xl border px-4 py-3 text-left text-sm font-bold transition-all",
                       isActive
@@ -148,7 +144,7 @@ export function LandingLayout({
                     ].join(" ")}
                   >
                     {link.label}
-                  </button>
+                  </Link>
                 );
               })}
             </div>

@@ -14,7 +14,7 @@ export function FinalCTASection({ onRequestDemo }: FinalCTASectionProps) {
           İSG süreçlerinizi daha görünür ve yönetilebilir hale getirin
         </h2>
         <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">
-          ISGVizyon'u firmanızın operasyon yapısına göre birlikte inceleyelim.
+          İSGVizyon'u firmanızın operasyon yapısına göre birlikte inceleyelim.
         </p>
         <div className="mt-8 flex justify-center">
           <Button

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,9 +31,11 @@ import {
   generatePpeZimmetPdf,
   loadPpeCompanies,
   loadPpeEmployees,
+  loadPpeZimmetRecords,
   ppeCategories,
   savePpeZimmetRecord,
   type PpeZimmetEmployee,
+  type PpeZimmetListItem,
 } from "@/lib/ppeZimmet";
 import type { Company } from "@/types/companies";
 
@@ -66,6 +69,11 @@ function saveTemplates(templates: SavedTemplate[]) {
 
 export default function PPEManagement() {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const showForm = searchParams.get("form") === "kkd";
+  const [records, setRecords] = useState<PpeZimmetListItem[]>([]);
+  const [loadingRecords, setLoadingRecords] = useState(true);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [employees, setEmployees] = useState<PpeZimmetEmployee[]>([]);
   const [formNo, setFormNo] = useState(() => createPpeFormNo());
@@ -88,6 +96,18 @@ export default function PPEManagement() {
   const [loadingCompanies, setLoadingCompanies] = useState(true);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (showForm) return;
+    setLoadingRecords(true);
+    loadPpeZimmetRecords()
+      .then(setRecords)
+      .catch((error) => {
+        toast.error(error instanceof Error ? error.message : "KKD zimmet kayıtları yüklenemedi.");
+        setRecords([]);
+      })
+      .finally(() => setLoadingRecords(false));
+  }, [showForm]);
 
   useEffect(() => {
     setTemplates(loadTemplates());
@@ -269,6 +289,64 @@ export default function PPEManagement() {
       setSaving(false);
     }
   };
+
+  if (!showForm) {
+    return (
+      <main className="min-h-screen bg-slate-950 px-5 py-6 text-slate-100">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6">
+          <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 p-7 shadow-2xl shadow-emerald-950/30">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+              <div>
+                <h1 className="text-3xl font-black tracking-tight text-white">KKD Zimmet Takibi</h1>
+                <p className="mt-1 text-sm font-medium text-emerald-50">Teslim edilen kişisel koruyucu donanımları kayıt bazında izleyin.</p>
+              </div>
+              <Button className="bg-white text-emerald-800 hover:bg-emerald-50" onClick={() => navigate("/ppe-management?form=kkd")}>
+                <Plus className="mr-2 h-4 w-4" />
+                KKD Formu Aç
+              </Button>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-700/80 bg-slate-800/80 p-5 shadow-xl shadow-black/10">
+            {loadingRecords ? (
+              <p className="text-sm text-slate-400">Zimmet kayıtları yükleniyor...</p>
+            ) : records.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-600 p-8 text-center">
+                <p className="text-lg font-black text-white">Henüz zimmet kaydı yok</p>
+                <p className="mt-2 text-sm text-slate-400">Yeni teslim belgesi oluşturmak için KKD formunu açın.</p>
+                <Button className="mt-4" onClick={() => navigate("/ppe-management?form=kkd")}>KKD Formu Aç</Button>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="text-slate-400">
+                    <tr>
+                      <th className="px-3 py-2">Form No</th>
+                      <th className="px-3 py-2">Firma</th>
+                      <th className="px-3 py-2">Teslim Tarihi</th>
+                      <th className="px-3 py-2">Teslim Eden</th>
+                      <th className="px-3 py-2">Çalışan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.map((record) => (
+                      <tr key={record.id} className="border-t border-slate-700">
+                        <td className="px-3 py-3 font-mono text-slate-100">{record.form_no || "-"}</td>
+                        <td className="px-3 py-3">{record.company_name || "-"}</td>
+                        <td className="px-3 py-3">{record.delivery_date || "-"}</td>
+                        <td className="px-3 py-3">{record.delivered_by || "-"}</td>
+                        <td className="px-3 py-3">{Array.isArray(record.employees) ? record.employees.length : 0}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-6 text-slate-100">

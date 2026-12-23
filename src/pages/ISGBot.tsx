@@ -5670,7 +5670,7 @@ export default function ISGBot() {
           label: "Eklenti bağlı",
           description:
             response.systemStatus ||
-            "Eklenti kurulu ve yanıt veriyor; ISGVizyon oturumu veya İSG-KATİP oturumu tamamlanınca canlı işlemler kullanılabilir.",
+            "Eklenti kurulu ve yanıt veriyor; İSGVizyon oturumu veya İSG-KATİP oturumu tamamlanınca canlı işlemler kullanılabilir.",
           installed: true,
           authenticated: Boolean(response.authenticated ?? response.isAuthenticated),
           isgKatipReady: Boolean(response.isReady || response.isKatipSessionActive || response.isgKatip?.state === "ready"),
@@ -5733,7 +5733,7 @@ export default function ISGBot() {
         ...commonStatus,
         state: "installed_no_auth",
         label: "Eklenti bağlı",
-        description: "Eklenti kurulu ancak ISGVizyon oturumu uzantıya aktarılmamış. Lütfen eklenti üzerinden giriş yapın.",
+        description: "Eklenti kurulu ancak İSGVizyon oturumu uzantıya aktarılmamış. Lütfen eklenti üzerinden giriş yapın.",
         authenticated: false,
         isgKatipReady,
       });
@@ -6021,7 +6021,7 @@ export default function ISGBot() {
         : null;
 
     if (status === "not_installed") {
-      const message = "Yeni senkron için ISGVizyon tarayıcı eklentisini kurmanız gerekir.";
+      const message = "Yeni senkron için İSGVizyon tarayıcı eklentisini kurmanız gerekir.";
       setRuntime("company-import", { loading: false, error: null, success: null, info: message });
       toast.info("Eklenti gerekli", { description: message });
       await finishClientOperation(operation, "partial", { guidance_only: true, reason: "extension_not_installed" });
@@ -6031,7 +6031,7 @@ export default function ISGBot() {
     }
 
     if (status === "installed_no_auth") {
-      const message = "Eklenti bağlı ancak ISGVizyon oturumu uzantıya aktarılmamış. Lütfen eklenti panelinden giriş durumunu kontrol edin.";
+      const message = "Eklenti bağlı ancak İSGVizyon oturumu uzantıya aktarılmamış. Lütfen eklenti panelinden giriş durumunu kontrol edin.";
       setRuntime("company-import", { loading: false, error: null, success: null, info: message });
       toast.info("Eklenti oturumu gerekli", { description: message });
       await checkExtensionStatus();
@@ -6248,7 +6248,7 @@ export default function ISGBot() {
 
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) {
-        throw new Error("ISGVizyon oturumu bulunamadı. Lütfen çıkış yapıp tekrar giriş yapın.");
+        throw new Error("İSGVizyon oturumu bulunamadı. Lütfen çıkış yapıp tekrar giriş yapın.");
       }
 
       const { data, error } = await supabase.functions.invoke("isgkatip-sync", {

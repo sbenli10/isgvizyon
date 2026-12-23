@@ -19,7 +19,7 @@ export function ProductScreensSection() {
       <LandingSectionHeading
         eyebrow="Ürün Ekranları"
         title="Operasyonu gör, takip et, raporla"
-        description="ISGVizyon, saha ve ofis süreçlerini aynı panelde birleştirir. Her ekran yalnızca veri göstermeye değil, sonraki operasyon adımını hızlandırmaya çalışır."
+        description="İSGVizyon, saha ve ofis süreçlerini aynı panelde birleştirir. Her ekran yalnızca veri göstermeye değil, sonraki operasyon adımını hızlandırmaya çalışır."
       />
 
       <Tabs defaultValue={landingProductScreenTabs[0].id} className="space-y-6">

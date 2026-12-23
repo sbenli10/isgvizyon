@@ -108,6 +108,7 @@ const osgbDialogTabs = new Set<OsgbManagementTab>([
   "portalUploads",
   "archive",
   "katip",
+  "partners",
 ]);
 
 export default function OSGBModule() {

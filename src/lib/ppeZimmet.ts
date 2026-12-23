@@ -220,6 +220,28 @@ export async function loadPpeEmployees(companyId: string): Promise<PpeZimmetEmpl
   }));
 }
 
+export type PpeZimmetListItem = {
+  id: string;
+  form_no: string | null;
+  company_name: string | null;
+  delivery_date: string | null;
+  periodic_control_date: string | null;
+  delivered_by: string | null;
+  created_at: string | null;
+  employees: unknown;
+  ppe_items: unknown;
+};
+
+export async function loadPpeZimmetRecords(): Promise<PpeZimmetListItem[]> {
+  const { data, error } = await db
+    .from("ppe_zimmet_records")
+    .select("id,form_no,company_name,delivery_date,periodic_control_date,delivered_by,created_at,employees,ppe_items")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return (data || []) as PpeZimmetListItem[];
+}
+
 export async function savePpeZimmetRecord(record: PpeZimmetRecord, userId: string, organizationId?: string | null) {
   const { error } = await db.from("ppe_zimmet_records").insert({
     user_id: userId,

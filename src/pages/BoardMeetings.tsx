@@ -34,6 +34,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import type { MeetingStatus } from "@/types/boardMeeting";
 
+function formatMeetingTime(value?: string | null) {
+  if (!value) return "";
+  return value.slice(0, 5);
+}
+
 interface Company {
   id: string;
   name: string;
@@ -483,7 +488,7 @@ export default function BoardMeetings() {
                         <Calendar className="h-4 w-4" />
                         <span>
                           {new Date(meeting.meeting_date).toLocaleDateString("tr-TR")}
-                          {meeting.meeting_time && ` - ${meeting.meeting_time}`}
+                          {meeting.meeting_time && ` - ${formatMeetingTime(meeting.meeting_time)}`}
                         </span>
                       </div>
 

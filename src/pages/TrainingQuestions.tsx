@@ -70,6 +70,7 @@ function employeeName(employee: Employee) {
 export default function TrainingQuestions() {
   const { user, profile } = useAuth();
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const loadRequestRef = useRef(0);
   const [record, setRecord] = useState<TrainingQuestionSet>(() => createEmptyQuestionSet());
   const [companies, setCompanies] = useState<Company[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -107,24 +108,28 @@ export default function TrainingQuestions() {
   };
 
   const loadBaseData = async () => {
+    const requestId = ++loadRequestRef.current;
     setLoading(true);
     try {
       const [companyRows, historyRows] = await Promise.all([
         loadQuestionCompanies(profile?.organization_id || null),
         loadQuestionHistory().catch(() => []),
       ]);
+      if (requestId !== loadRequestRef.current) return;
       setCompanies(companyRows);
       setHistory(historyRows);
     } catch (error) {
+      if (requestId !== loadRequestRef.current) return;
       toast.error(error instanceof Error ? error.message : "Eğitim soruları ekranı yüklenemedi.");
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   };
 
   useEffect(() => {
+    if (!user?.id) return;
     void loadBaseData();
-  }, [profile?.organization_id]);
+  }, [profile?.organization_id, user?.id]);
 
   const handleCompanyChange = async (companyId: string) => {
     const company = companies.find((item) => item.id === companyId);

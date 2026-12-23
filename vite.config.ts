@@ -43,13 +43,6 @@ export default defineConfig(({ mode }) => ({
             'lucide-react',
             'sonner'
           ],
-          'document-vendor': [
-            'jspdf',
-            'jspdf-autotable',
-            'docx',
-            'mammoth',
-            'file-saver'
-          ],
           'charts-vendor': [
             'recharts',
             'd3-scale',

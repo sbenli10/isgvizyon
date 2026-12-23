@@ -2,34 +2,32 @@
 <html lang="tr" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <script>
-      (function () {
-        try {
-          localStorage.setItem("denetron-theme", "dark");
-          document.documentElement.classList.remove("light");
-          document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = "dark";
-        } catch (error) {
-          document.documentElement.classList.add("dark");
-        }
-      })();
-    </script>
+    <script src="/theme-boot.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>İSGVizyon — İSG ve Saha Denetim Platformu</title>
-    
-    <link rel="icon" href="data:,">
-    
-    <meta name="description" content="Professional occupational health & safety management with AI-powered reporting and digital inspection forms." />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="canonical" href="https://www.isgvizyon.com/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
+
+    <meta name="description" content="İSGVizyon; risk değerlendirme, saha denetimi, DÖF, eğitim, OSGB operasyonları ve yasal İSG dokümanlarını tek panelden yönetmenizi sağlayan iş sağlığı ve güvenliği platformudur." />
     <meta name="author" content="İSGVizyon" />
 
     <meta property="og:title" content="İSGVizyon — İSG ve Saha Denetim Platformu" />
-    <meta property="og:description" content="Professional occupational health & safety management with AI-powered reporting and digital inspection forms." />
+    <meta property="og:description" content="İSG süreçlerinizi tek panelden yönetin: risk, denetim, DÖF, eğitim, OSGB ve saha operasyonları." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.isgvizyon.com/" />
+    <meta property="og:image" content="https://www.isgvizyon.com/og-image.jpg" />
+    <meta property="og:locale" content="tr_TR" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="İSGVizyon — İSG ve Saha Denetim Platformu" />
-    <meta name="twitter:description" content="Professional occupational health & safety management with AI-powered reporting." />
-    </head>
+    <meta name="twitter:description" content="İSG süreçlerinizi tek panelden yönetin: risk, denetim, DÖF, eğitim, OSGB ve saha operasyonları." />
+    <meta name="twitter:image" content="https://www.isgvizyon.com/og-image.jpg" />
+  </head>
 
   <body>
     <div id="root"></div>

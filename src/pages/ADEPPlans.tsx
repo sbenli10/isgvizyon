@@ -691,7 +691,7 @@ export default function ADEPPlans() {
                 </div>
 
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-slate-300">
-                  Kullanıcı burada hazırlanan tüm ADEP planlarını aynı dilde görür, PDF hazır durumunu ayırt eder ve hızlıca düzenleme veya inceleme akışına geçer.
+                  Hazırlanan tüm acil durum planlarını burada görüntüleyebilir, PDF durumunu kontrol edebilir ve planı düzenleyebilir veya inceleyebilirsiniz.
                 </div>
               </div>
             </div>

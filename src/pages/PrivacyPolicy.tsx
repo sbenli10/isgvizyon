@@ -10,7 +10,7 @@ const sections = [
     id: "sorumlu",
     title: "1. Veri Sorumlusu",
     icon: Users,
-    content: `ISGVizyon İSG Platformu ("Platform") veri sorumlusu olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında kişisel verilerinizi aşağıda açıklanan şekilde işlemektedir.
+    content: `İSGVizyon İSG Platformu ("Platform") veri sorumlusu olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında kişisel verilerinizi aşağıda açıklanan şekilde işlemektedir.
 
 İletişim:
 • E-posta: kvkk@isgvizyon.com
@@ -109,11 +109,11 @@ Son güncelleme: 13.05.2026`,
     id: "isgbot",
     title: "9. ISGBot Chrome Uzantısı Hakkında",
     icon: Shield,
-    content: `ISGBot Chrome uzantısı, ISGVizyon kullanıcılarının kendi yetkili İSG-KATİP oturumlarında görüntüleyebildikleri aktif atama, firma, işyeri ve sözleşme bilgilerini, kullanıcının açık onayıyla İSGVizyon hesabına aktarmaya yardımcı olan bir tarayıcı uzantısıdır.
+    content: `ISGBot Chrome uzantısı, İSGVizyon kullanıcılarının kendi yetkili İSG-KATİP oturumlarında görüntüleyebildikleri aktif atama, firma, işyeri ve sözleşme bilgilerini, kullanıcının açık onayıyla İSGVizyon hesabına aktarmaya yardımcı olan bir tarayıcı uzantısıdır.
 
 Uzantı, resmi İSG-KATİP, e-Devlet veya herhangi bir kamu kurumu ürünü değildir. İSG-KATİP adına işlem yapmaz; yalnızca kullanıcının kendi yetkili oturumunda ekranda görüntüleyebildiği bilgileri, kullanıcı tarafından başlatılan ve onaylanan aktarım işlemi kapsamında işler.
 
-ISGBot'un temel amacı, kullanıcının kendi yetkili oturumunda gördüğü bilgileri manuel veri girişini azaltacak şekilde ISGVizyon hesabına taşımak, aktarım sonucunu kullanıcıya göstermek ve ISGVizyon hesabındaki ilgili İSG süreçlerinin yönetimini desteklemektir.
+ISGBot'un temel amacı, kullanıcının kendi yetkili oturumunda gördüğü bilgileri manuel veri girişini azaltacak şekilde İSGVizyon hesabına taşımak, aktarım sonucunu kullanıcıya göstermek ve İSGVizyon hesabındaki ilgili İSG süreçlerinin yönetimini desteklemektir.
 
 Resmi İSG-KATİP, e-Devlet veya kamu kurumu ürünü değildir. Şifre, çerez veya kamu sistemi oturum bilgisi toplanmaz. Aktarım kullanıcı tarafından başlatılır ve kullanıcı onayı olmadan yapılmaz.`,
   },
@@ -124,7 +124,7 @@ Resmi İSG-KATİP, e-Devlet veya kamu kurumu ürünü değildir. Şifre, çerez 
     content: `ISGBot kapsamında, uzantının açıklanan amacını yerine getirmek için aşağıdaki veri türleri işlenebilir:
 
 • Kullanıcı hesap bilgileri: ad, soyad, e-posta adresi
-• Oturum bilgileri: ISGVizyon giriş durumu, erişim belirteçleri ve temel kimlik doğrulama bilgileri
+• Oturum bilgileri: İSGVizyon giriş durumu, erişim belirteçleri ve temel kimlik doğrulama bilgileri
 • Organizasyon/firma bilgileri: kullanıcının bağlı olduğu organizasyon, firma özetleri ve yetkili olduğu kayıtlar
 • İSG-KATİP ekranında görüntülenen aktif atama, firma, işyeri ve sözleşme bilgileri
 • Firma/işyeri unvanı
@@ -178,7 +178,7 @@ Aktarım kullanıcı tarafından başlatılır ve kullanıcı onayı olmadan yap
     icon: Eye,
     content: `ISGBot tarafından işlenen kullanıcı verileri satılmaz, kiralanmaz veya reklam, yeniden pazarlama, kullanıcı profilleme, kredi değerlendirmesi ya da borç verme amacıyla kullanılmaz.
 
-Kullanıcı verileri yalnızca uzantının açıklanan tek amacını yerine getirmek için kullanılır: kullanıcının kendi yetkili İSG-KATİP oturumunda görüntüleyebildiği bilgileri, kullanıcının açık onayıyla İSGVizyon hesabına aktarmak, aktarım sonucunu kullanıcıya göstermek ve ISGVizyon hesabındaki ilgili İSG süreçlerini yönetmek.
+Kullanıcı verileri yalnızca uzantının açıklanan tek amacını yerine getirmek için kullanılır: kullanıcının kendi yetkili İSG-KATİP oturumunda görüntüleyebildiği bilgileri, kullanıcının açık onayıyla İSGVizyon hesabına aktarmak, aktarım sonucunu kullanıcıya göstermek ve İSGVizyon hesabındaki ilgili İSG süreçlerini yönetmek.
 
 Veriler yalnızca hizmetin çalışması için gerekli altyapı sağlayıcılarıyla işlenebilir. Veriler reklam ağlarıyla, veri brokerlarıyla veya bağımsız pazarlama taraflarıyla paylaşılmaz. Supabase veya benzeri altyapı sağlayıcıları yalnızca barındırma, kimlik doğrulama, veri tabanı, loglama ve güvenlik amacıyla kullanılır.`,
   },
@@ -198,10 +198,10 @@ export default function PrivacyPolicy() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = "ISGVizyon Gizlilik Politikası";
+    document.title = "İSGVizyon Gizlilik Politikası";
     setMetaTag(
       "description",
-      "ISGVizyon Gizlilik Politikası, KVKK aydınlatma bilgileri ve ISGBot Chrome uzantısı veri kullanım açıklamaları.",
+      "İSGVizyon Gizlilik Politikası, KVKK aydınlatma bilgileri ve ISGBot Chrome uzantısı veri kullanım açıklamaları.",
     );
   }, []);
 
@@ -234,7 +234,7 @@ export default function PrivacyPolicy() {
         <Card className="mb-8 border-primary/20 bg-primary/5">
           <CardContent className="p-6">
             <p className="text-sm leading-relaxed text-foreground/90">
-              ISGVizyon İSG Platformu olarak, kişisel verilerinizin güvenliği en yüksek önceliklerimizden biridir.
+              İSGVizyon İSG Platformu olarak, kişisel verilerinizin güvenliği en yüksek önceliklerimizden biridir.
               Bu politika, hangi verilerin toplandığını, nasıl kullanıldığını, ISGBot Chrome uzantısının hangi
               sınırlı amaçla veri işlediğini ve KVKK kapsamındaki haklarınızı açıklar.
             </p>
@@ -281,7 +281,7 @@ export default function PrivacyPolicy() {
             Veri Haklarım Sayfasına Git
           </Button>
           <p className="text-xs text-muted-foreground">
-            Bu gizlilik politikası, ISGVizyon İSG Platformu kullanıcılarını bilgilendirmek amacıyla
+            Bu gizlilik politikası, İSGVizyon İSG Platformu kullanıcılarını bilgilendirmek amacıyla
             6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında hazırlanmıştır.
           </p>
         </div>

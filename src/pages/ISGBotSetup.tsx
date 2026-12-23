@@ -47,7 +47,7 @@ export default function ISGBotSetup() {
           <p className="mx-auto max-w-3xl text-lg leading-8 text-muted-foreground">
             ISG-Bot, İSG-KATİP verinizi okuyup size yapılacak işleri, eksikleri ve öncelikli
             aksiyonları gösterir. Bu sayfa kurulum içindir; veri girişi eklentiden, yorumlama ve iş
-            akışı ise ISGVizyon içinden yürür.
+            akışı ise İSGVizyon içinden yürür.
           </p>
         </div>
       </div>
@@ -80,7 +80,7 @@ export default function ISGBotSetup() {
         <Shield className="h-4 w-4" />
         <AlertTitle>Önce bunu netleştirelim</AlertTitle>
         <AlertDescription className="mt-2 space-y-2">
-          <p>ISG-Bot bir veri giriş ekranı değildir. İSG-KATİP verisini okur, ISGVizyon içinde iş diline çevirir.</p>
+          <p>ISG-Bot bir veri giriş ekranı değildir. İSG-KATİP verisini okur, İSGVizyon içinde iş diline çevirir.</p>
           <p>Bireysel uzman için günlük yönlendirme sağlar. Ekipli portföy ve çok kullanıcılı operasyon için OSGB modülü kullanılır.</p>
         </AlertDescription>
       </Alert>
@@ -118,7 +118,7 @@ export default function ISGBotSetup() {
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                Tarayıcınızda ISGVizyon ISG-Bot kısayolu görünür.
+                Tarayıcınızda İSGVizyon ISG-Bot kısayolu görünür.
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
@@ -126,7 +126,7 @@ export default function ISGBotSetup() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                Verileriniz ISGVizyon içinde durum, uyum ve aksiyon ekranlarına taşınır.
+                Verileriniz İSGVizyon içinde durum, uyum ve aksiyon ekranlarına taşınır.
               </li>
             </ul>
           </div>
@@ -198,7 +198,7 @@ export default function ISGBotSetup() {
               <div className="inline-flex rounded-xl bg-red-100 px-6 py-3 font-semibold text-red-700">
                 E-Devlet Girişi
               </div>
-              <p className="text-sm text-muted-foreground">Bu adımda tarayıcı tarafında giriş yapılır, veri aktarımı ISGVizyon içinde görünür.</p>
+              <p className="text-sm text-muted-foreground">Bu adımda tarayıcı tarafında giriş yapılır, veri aktarımı İSGVizyon içinde görünür.</p>
             </div>
           </div>
         </CardContent>
@@ -213,7 +213,7 @@ export default function ISGBotSetup() {
             <div>
               <CardTitle className="text-2xl">İlk senkronu tamamlayın</CardTitle>
               <CardDescription className="text-base">
-                İşyeri listesi açıldığında eklenti veriyi okur ve ISGVizyon’a taşır.
+                İşyeri listesi açıldığında eklenti veriyi okur ve İSGVizyon’a taşır.
               </CardDescription>
             </div>
           </div>

@@ -60,7 +60,13 @@ export function SolutionSection() {
                   </div>
 
                   <p className="text-sm font-bold leading-6 !text-emerald-950">
-                    Aynı veri yapısında ilerleyen, izlenebilir operasyon akışı
+                    {card.title === "Denetim Yönetimi"
+                      ? "Saha bulgusu, sorumlu ve termin aynı denetim kaydında izlenir."
+                      : card.title === "Çalışan Yönetimi"
+                        ? "Firma bazlı çalışan havuzu evrak ve durum takibini besler."
+                        : card.title === "Kurul ve Evrak Süreçleri"
+                          ? "Kurul kararları ve atama yazıları tek doküman akışında toplanır."
+                          : "Risk maddeleri ve acil durum planları güncel saha verisine bağlanır."}
                   </p>
                 </div>
               </article>

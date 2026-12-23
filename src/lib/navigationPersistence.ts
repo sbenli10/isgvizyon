@@ -80,5 +80,12 @@ const normalizeProfileHomeRoute = (path: string | null) => {
   return path;
 };
 
-export const resolvePostAuthRoute = (fallback = "/profile") =>
-  normalizeProfileHomeRoute(consumeIntendedRoute()) || normalizeProfileHomeRoute(readLastSafeRoute()) || normalizeProfileHomeRoute(fallback);
+export const resolvePostAuthRoute = (fallback = "/profile") => {
+  const intended = consumeIntendedRoute();
+  if (intended) return normalizeProfileHomeRoute(intended);
+
+  const lastSafe = readLastSafeRoute();
+  if (lastSafe) return normalizeProfileHomeRoute(lastSafe);
+
+  return normalizeProfileHomeRoute(fallback);
+};

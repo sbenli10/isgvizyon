@@ -319,7 +319,8 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, profile } = useAuth();
-  const { plan, isPaidPlan } = useSubscription();
+  const { plan, isPaidPlan, currentPeriodEnd } = useSubscription();
+  const hasUnlimitedPaidPlan = Boolean(isPaidPlan && (plan === "osgb" || !currentPeriodEnd));
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats>({
     companies: 0,
@@ -358,11 +359,17 @@ export default function Dashboard() {
 
       const userFilter = (query: any) => (userId ? query.eq("user_id", userId) : query);
 
-      const [companyRows, employeeCount, documentCount, trainingCount, riskCount, visitRows, osgbRows] = await Promise.all([
-        safeRows<DashboardCompany>("companies", "id,name,hazard_class,employee_count,visit_frequency,created_at", 120, (query) =>
+      const [companyRows, employeeCount, osgbEmployeeCount, osgbCompanyCount, documentCount, trainingCount, riskCount, visitRows, osgbRows] = await Promise.all([
+        safeRows<DashboardCompany>("companies", "id,name,hazard_class,employee_count,visit_frequency,created_at", 500, (query) =>
           companyFilter(query).order("created_at", { ascending: false }),
         ),
         safeCount("employees", (query) => query.eq("is_active", true)),
+        orgId
+          ? safeCount("osgb_company_employees", (query) => query.eq("organization_id", orgId))
+          : Promise.resolve(0),
+        orgId
+          ? safeCount("isgkatip_companies", (query) => query.eq("org_id", orgId).eq("is_deleted", false))
+          : Promise.resolve(0),
         safeCount("company_documents", userFilter),
         safeCount("trainings", userFilter),
         safeCount("saved_risk_items", userFilter),
@@ -372,13 +379,22 @@ export default function Dashboard() {
 
       if (!active) return;
 
+      const ownCompanyCount = companyRows.length;
+      const combinedCompanyCount = Math.max(ownCompanyCount, osgbCompanyCount, osgbRows.length);
+      const combinedEmployeeCount = Math.max(
+        employeeCount,
+        osgbEmployeeCount,
+        companyRows.reduce((sum, company) => sum + (typeof company.employee_count === "number" ? company.employee_count : 0), 0),
+        osgbRows.reduce((sum, company) => sum + (typeof company.employeeCount === "number" ? company.employeeCount : 0), 0),
+      );
+
       setCompanies(companyRows);
       setOsgbCompanies(osgbRows);
       setVisitSource(osgbRows.length > 0 ? "osgb" : "own");
       setVisits(visitRows);
       setStats({
-        companies: companyRows.length,
-        employees: employeeCount,
+        companies: combinedCompanyCount,
+        employees: combinedEmployeeCount,
         documents: documentCount,
         trainings: trainingCount,
         risks: riskCount,
@@ -503,12 +519,20 @@ export default function Dashboard() {
     return Math.max(0, Math.min(100, Math.round(documentWeight + employeeWeight + trainingWeight + riskWeight)));
   }, [loading, stats]);
 
-  const trendPoints = useMemo(() => {
-    const values = [0, stats.companies, stats.employees, stats.documents, stats.trainings, stats.risks].map((value) =>
-      Math.min(8, Math.max(0, Number(value) || 0)),
+  const trendSeries = useMemo(() => {
+    const raw = [stats.visits, stats.companies, stats.employees, stats.documents, stats.trainings, stats.risks].map((value) =>
+      Math.max(0, Number(value) || 0),
     );
-    return values.map((value, index) => `${index * 58},${96 - value * 9}`).join(" ");
+    const maxValue = Math.max(...raw, 1);
+    return raw.map((value, index) => ({
+      x: 18 + index * 52,
+      y: 96 - (value / maxValue) * 72,
+      value,
+    }));
   }, [stats]);
+  const trendPoints = trendSeries.map((point) => `${point.x},${point.y}`).join(" ");
+  const trendArea = `18,100 ${trendPoints} ${trendSeries[trendSeries.length - 1]?.x ?? 278},100`;
+  const hasTrendData = trendSeries.some((point) => point.value > 0);
 
   const latestCompanies = companies.slice(0, 3);
 
@@ -530,6 +554,7 @@ export default function Dashboard() {
               <MapPin className="mr-1.5 h-3.5 w-3.5" />
               Firma Ziyareti Bildir
             </Button>
+            {hasUnlimitedPaidPlan ? null : (
             <Button
               type="button"
               size="sm"
@@ -539,6 +564,7 @@ export default function Dashboard() {
               <Rocket className="mr-1.5 h-3.5 w-3.5" />
               Şimdi Satın Al
             </Button>
+            )}
             <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-xs text-white shadow-inner">
               <p className="font-black uppercase tracking-[0.12em] text-white/70">Mevcut Abonelik</p>
               <p className="mt-1 text-lg font-black">{getSubscriptionLabel(plan, isPaidPlan)}</p>
@@ -647,12 +673,22 @@ export default function Dashboard() {
                   <Badge key={item} className={cn("rounded-full", ["bg-indigo-500", "bg-rose-500", "bg-emerald-500", "bg-amber-500"][index])}>{item}</Badge>
                 ))}
               </div>
-              <svg viewBox="0 0 300 110" className="h-36 w-full overflow-visible">
+              {hasTrendData ? (
+              <svg viewBox="0 0 300 110" className="h-36 w-full overflow-visible" role="img" aria-label="Aktivite trendi">
                 {[20, 40, 60, 80, 100].map((y) => (
                   <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgba(148,163,184,0.16)" strokeDasharray="3 4" />
                 ))}
-                <polyline points={trendPoints} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <polygon points={trendArea} fill="rgba(99,102,241,0.18)" />
+                <polyline points={trendPoints} fill="none" stroke="#818cf8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                {trendSeries.map((point) => (
+                  <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="3.5" fill="#c7d2fe" />
+                ))}
               </svg>
+              ) : (
+                <div className="grid h-36 place-items-center rounded-xl border border-dashed border-slate-700 bg-slate-900/40 text-center text-xs text-slate-400">
+                  Henüz trend oluşturacak firma, çalışan veya operasyon kaydı yok.
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

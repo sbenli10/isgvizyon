@@ -15,20 +15,14 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { Suspense, useEffect } from "react";
 import { Loader2 } from "lucide-react";
-import BoardMeetings from "@/pages/BoardMeetings";
-import BoardMeetingForm from "@/pages/BoardMeetingForm";
-import BoardMeetingView from "@/pages/BoardMeetingView";
-import BoardMeetingsGuide from "@/pages/BoardMeetingsGuide";
-import NotificationCenter from "@/pages/NotificationCenter";
-import AuthCallback from '@/pages/AuthCallback';
 import Index from '@/pages/Index';
 import LandingProduct from '@/pages/LandingProduct';
 import LandingFeatures from '@/pages/LandingFeatures';
 import LandingFlow from '@/pages/LandingFlow';
 import LandingTrust from '@/pages/LandingTrust';
 import LandingPricing from '@/pages/LandingPricing';
-import ISGBotDeleted from "./pages/ISGBotDeleted";
-import EmailHistory from "@/pages/EmailHistory";
+import LandingIntegrations from '@/pages/LandingIntegrations';
+import LandingReferences from '@/pages/LandingReferences';
 import { useAuth } from "@/contexts/AuthContext";
 import CookieConsent from "@/components/CookieConsent";
 import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
@@ -60,7 +54,16 @@ const DocumentAnalysis = lazyWithRetry("document-analysis", loadDocumentAnalysis
 const CAPA = lazyWithRetry("capa", loadCapaPage);
 const BulkCAPA = lazyWithRetry("bulk-capa", loadBulkCapaPage);
 const BulkCAPAHowTo = lazyWithRetry("bulk-capa-how-to", loadBulkCapaHowToPage);
-const IncidentManagement = lazyWithRetry("incident-management", () => import("./pages/IncidentInvestigationReport"));
+const IncidentManagement = lazyWithRetry("incident-management", () => import("./pages/IncidentManagement"));
+const IncidentInvestigationReport = lazyWithRetry("incident-investigation-report", () => import("./pages/IncidentInvestigationReport"));
+const BoardMeetings = lazyWithRetry("board-meetings", () => import("./pages/BoardMeetings"));
+const BoardMeetingForm = lazyWithRetry("board-meeting-form", () => import("./pages/BoardMeetingForm"));
+const BoardMeetingView = lazyWithRetry("board-meeting-view", () => import("./pages/BoardMeetingView"));
+const BoardMeetingsGuide = lazyWithRetry("board-meetings-guide", () => import("./pages/BoardMeetingsGuide"));
+const NotificationCenter = lazyWithRetry("notification-center", () => import("./pages/NotificationCenter"));
+const AuthCallback = lazyWithRetry("auth-callback", () => import("./pages/AuthCallback"));
+const ISGBotDeleted = lazyWithRetry("isg-bot-deleted", () => import("./pages/ISGBotDeleted"));
+const EmailHistory = lazyWithRetry("email-history", () => import("./pages/EmailHistory"));
 const SafetyLibrary = lazyWithRetry("safety-library", () => import("./pages/SafetyLibrary"));
 const SafetyLibraryGuide = lazyWithRetry("safety-library-guide", () => import("./pages/SafetyLibraryGuide"));
 const TrainingQuestions = lazyWithRetry("training-questions", () => import("./pages/TrainingQuestions"));
@@ -269,6 +272,7 @@ const ProtectedShell = () => {
             <Route path="/tespit-oneri-defteri" element={<SuggestionLedger />} />
             <Route path="/ceza-teblig-tutanagi" element={<DisciplinaryNotice />} />
             <Route path="/incidents" element={<IncidentManagement />} />
+            <Route path="/incident-reports" element={<IncidentInvestigationReport />} />
             <Route path="/osgb" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB modülü OSGB paketinde açılır" description="OSGB dashboard, kapasite, finans, görev, belge ve ekip operasyonları yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBModule /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/dashboard" element={<OSGBDashboard />} />
             <Route path="/osgb/personnel" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB personel ekranı OSGB paketinde açılır" description="OSGB personel planlama, uzman dağılımı ve ekip takibi yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBPersonnel /></OsgbAccessGate></FeatureAccessGate>} />
@@ -498,6 +502,8 @@ const App = () => {
               <Route path="/landing/flow" element={<LandingFlow />} />
               <Route path="/landing/trust" element={<LandingTrust />} />
               <Route path="/landing/pricing" element={<LandingPricing />} />
+              <Route path="/landing/integrations" element={<LandingIntegrations />} />
+              <Route path="/landing/references" element={<LandingReferences />} />
               <Route
                 path="/firma-girisi"
                 element={

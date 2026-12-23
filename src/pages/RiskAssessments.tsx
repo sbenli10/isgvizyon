@@ -100,7 +100,7 @@ export default function RiskAssessments() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Tum Risk Degerlendirmeleri</CardTitle>
+            <CardTitle>Tüm Risk Değerlendirmeleri</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="py-12 text-center text-muted-foreground">
@@ -111,7 +111,7 @@ export default function RiskAssessments() {
               </p>
               <Button onClick={() => navigate(`/risk-wizard${contextSuffix}`)} className="gap-2">
                 <Plus className="h-4 w-4" />
-                Ilk Risk Degerlendirmesini Olustur
+                İlk Risk Değerlendirmesini Oluştur
               </Button>
             </div>
           </CardContent>

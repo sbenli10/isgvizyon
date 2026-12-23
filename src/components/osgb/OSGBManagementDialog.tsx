@@ -71,7 +71,8 @@ export type OsgbManagementTab =
   | "visits"
   | "portalUploads"
   | "archive"
-  | "katip";
+  | "katip"
+  | "partners";
 
 const tabs: Array<{
   id: OsgbManagementTab;
@@ -90,6 +91,7 @@ const tabs: Array<{
   { id: "portalUploads", label: "Müşteri Gönderimleri", icon: Inbox },
   { id: "archive", label: "Arşiv", icon: Archive },
   { id: "katip", label: "İSG-KATİP Senkronize", icon: Link },
+  { id: "partners", label: "Çözüm Ortağı Ağı", icon: Users },
 ];
 
 const formatNumber = (value: number) => new Intl.NumberFormat("tr-TR").format(Math.round(value || 0));
@@ -608,6 +610,18 @@ function renderTab(tab: OsgbManagementTab, refreshKey: number) {
       return <OSGBArchivePanel refreshKey={refreshKey} />;
     case "katip":
       return <OsgbKatipSyncCenter />;
+    case "partners":
+      return (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-4">
+            <p className="text-sm font-black text-white">Çözüm Ortağı Ağı</p>
+            <p className="mt-1 text-sm text-slate-300">
+              Yetkilendirdiğiniz firmaları, portal erişimlerini ve çözüm ortaklığı bağlantılarını bu ekrandan yönetin.
+            </p>
+          </div>
+          <OSGBCompanyAuthorizationPanel refreshKey={refreshKey} />
+        </div>
+      );
     default:
       return <OSGBDialogDashboard refreshKey={refreshKey} />;
   }
@@ -630,7 +644,7 @@ export function OSGBManagementDialog({ open, onOpenChange, initialTab }: OSGBMan
         className="z-[90] flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border border-slate-700/60 bg-slate-950 p-0 text-slate-50 shadow-2xl shadow-black/70 sm:h-[90vh] sm:max-h-[90vh] sm:w-[96vw] sm:max-w-[1800px] sm:rounded-2xl [&>button.absolute]:hidden"
       >
         <DialogTitle className="sr-only">OSGB Yönetim Paneli</DialogTitle>
-        <DialogDescription className="sr-only">OSGB operasyonlarını tablarla yöneten büyük panel dialogu.</DialogDescription>
+        <DialogDescription className="sr-only">OSGB firma, personel, finans ve evrak operasyonlarını tek panelden yönetin.</DialogDescription>
 
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/95 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">

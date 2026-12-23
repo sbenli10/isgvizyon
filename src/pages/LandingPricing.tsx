@@ -207,7 +207,13 @@ export default function LandingPricing() {
           .from("platform_plan_comparison_rows")
           .select("feature_key,feature_label,free_value,premium_value,osgb_value,sort_order")
           .eq("is_active", true)
-          .order("sort_order", { ascending: true }),
+          .order("sort_order", { ascending: true })
+          .then((result: { data: unknown; error: { code?: string; message?: string } | null }) => {
+            if (result.error && (result.error.code === "PGRST205" || String(result.error.message || "").includes("platform_plan_comparison_rows"))) {
+              return { data: [], error: null };
+            }
+            return result;
+          }),
       ]);
 
       if (!isMounted) return;
@@ -259,7 +265,7 @@ export default function LandingPricing() {
     <LandingLayout
       eyebrow="Fiyatlandırma"
       title="İhtiyacınıza uygun akıllı fiyatlandırma"
-      description="ISGVizyon'u ekip büyüklüğünüze, saha operasyonlarınıza ve OSGB süreçlerinize göre seçin. OSGB paketi çoklu firma yönetimi için öne çıkarıldı."
+      description="İSGVizyon'u ekip büyüklüğünüze, saha operasyonlarınıza ve OSGB süreçlerinize göre seçin. OSGB paketi çoklu firma yönetimi için öne çıkarıldı."
     >
       <section className="text-center text-slate-950">
         <h2 className="text-3xl font-black tracking-[-0.05em] text-slate-950 md:text-5xl">

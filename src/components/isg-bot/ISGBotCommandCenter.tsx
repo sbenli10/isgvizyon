@@ -946,7 +946,7 @@ export default function ISGBotCommandCenter() {
       doc.rect(0, 0, 210, 28, "F");
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(20);
-      doc.text("ISGVizyon Yonetici Ozet Raporu", 16, 17);
+      doc.text("İSGVizyon Yonetici Ozet Raporu", 16, 17);
 
       doc.setTextColor(15, 23, 42);
       if (fontsLoaded) {
@@ -1177,7 +1177,7 @@ export default function ISGBotCommandCenter() {
             <ShieldAlert className="h-4 w-4 text-blue-500" />
             Resmi Bilgilendirme ve Oturum Güvenliği
           </div>
-          <p>ISGVizyon İSG Bot resmi bir kamu kurumu ürünü değildir. Bu komuta merkezi, yalnızca kendi yetkili İSG-KATİP oturumunuzda izin verdiğiniz verilerden üretilen akıllı analizleri gösterir.</p>
+          <p>İSGVizyon İSG Bot resmi bir kamu kurumu ürünü değildir. Bu komuta merkezi, yalnızca kendi yetkili İSG-KATİP oturumunuzda izin verdiğiniz verilerden üretilen akıllı analizleri gösterir.</p>
         </CardContent>
       </Card>
 

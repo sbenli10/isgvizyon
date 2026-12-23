@@ -7,7 +7,7 @@ export function AudienceSection() {
       <LandingSectionHeading
         eyebrow="Kullanım Alanı"
         title="Kimler için uygun?"
-        description="ISGVizyon, sahası, ekibi ve operasyon yoğunluğu farklı olan İSG yapıları için tasarlanır."
+        description="İSGVizyon, sahası, ekibi ve operasyon yoğunluğu farklı olan İSG yapıları için tasarlanır."
       />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
