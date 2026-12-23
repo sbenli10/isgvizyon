@@ -6,12 +6,8 @@ import {
 } from "../_shared/gemini.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
+import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
 
 const MAX_PHOTOS = 3;
 const TIMEOUT_MS = 55000;
@@ -21,8 +17,8 @@ const MAX_INCOMPLETE_RESPONSE_RETRIES = 2;
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const getModelCandidates = () => {
-  const primaryModel = getGoogleLiteModel("gemini-1.5-flash");
-  const robustModel = getGoogleRobustModel("gemini-1.5-pro");
+  const primaryModel = getGoogleLiteModel("gemini-2.5-flash");
+  const robustModel = getGoogleRobustModel("gemini-2.5-pro");
   const fallbackModel = getGoogleFallbackModel("gemini-2.5-flash");
 
   return [primaryModel, robustModel, fallbackModel].filter(
@@ -421,8 +417,9 @@ function parseAIResponse(contentText: string, requestId: string): any {
   }
 }
 serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -451,7 +448,7 @@ serve(async (req) => {
       console.error(`❌ [${requestId}] Validasyon hatası: Boş istek`);
       return new Response(
         JSON.stringify({ error: "Tehlike açıklaması veya görsel zorunludur." }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
       );
     }
 
@@ -461,7 +458,7 @@ serve(async (req) => {
         JSON.stringify({ 
           error: `⚠️ Maksimum ${MAX_PHOTOS} fotoğraf yüklenebilir.` 
         }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
       );
     }
 
@@ -623,7 +620,7 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
 
       return new Response(JSON.stringify(parsedResult), {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
 
@@ -752,7 +749,7 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
         hint: "Fotoğrafların net olduğundan ve tehlike içerdiğinden emin olun."
       }), {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
 
@@ -774,7 +771,7 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
 
     return new Response(JSON.stringify(responseData), {
       status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
 
   } catch (e: any) {
@@ -791,7 +788,7 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
         : "Lütfen tekrar deneyin veya destek ekibiyle iletişime geçin."
     }), { 
       status: 500, 
-      headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } 
     });
   }
 });

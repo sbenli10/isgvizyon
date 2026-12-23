@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { requirePlatformAdmin, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const SOURCE_URL = "https://portal.myk.gov.tr/index.php?option=com_yeterlilik&view=arama&belge_zorunlu=1";
@@ -128,8 +128,9 @@ async function parseMykHtml(html: string): Promise<MykRecord[]> {
 }
 
 serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -216,7 +217,8 @@ serve(async (req) => {
 
     return jsonResponse(500, {
       success: false,
-      error: message,
+      error: "MYK senkronizasyonu tamamlanamadı.",
+      code: "internal_error",
       sourceUrl: SOURCE_URL,
     });
   }

@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
@@ -440,8 +440,9 @@ async function updateSessionStatus(
 }
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -708,14 +709,14 @@ ${generatedEntries
       console.error("bulk-capa-analyze gemini error:", {
         status: error.status,
         code: error.code,
-        message: error.message,
+        message: "İşlem tamamlanamadı.",
         details: error.details,
       });
       return jsonResponse(error.status, {
         success: false,
         error: {
           code: error.code,
-          message: error.message,
+          message: "İşlem tamamlanamadı.",
           details: error.details,
         },
       });

@@ -61,6 +61,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getBulkCapaLegalBasis } from "@/lib/bulkCapaLegalBasis";
 import { uploadFileOptimized } from "@/lib/storageHelper";
+import { resolveStampUrl } from "@/lib/stampStorage";
 import type {
   BulkCapaOfficialCompany,
   BulkCapaOfficialEntry,
@@ -2488,13 +2489,22 @@ export function BulkCAPAContent() {
       };
     }
 
-    const intervalId = window.setInterval(() => {
-      void loadSessionState();
-    }, 3000);
+    let delayMs = 8000;
+    let timeoutId = 0;
+    const schedule = () => {
+      timeoutId = window.setTimeout(() => {
+        if (document.visibilityState === "visible") {
+          void loadSessionState();
+        }
+        delayMs = Math.min(delayMs * 1.5, 30000);
+        schedule();
+      }, delayMs);
+    };
+    schedule();
 
     return () => {
       cancelled = true;
-      window.clearInterval(intervalId);
+      window.clearTimeout(timeoutId);
     };
   }, [activeSessionId, processingSessionStatus, user?.id]);
 
@@ -3826,7 +3836,7 @@ ${bulkPhotoAnalysisMode === "grouped"
           full_name: profile?.full_name ?? null,
           position: profile?.position ?? null,
           avatar_url: profile?.avatar_url ?? null,
-          stamp_url: profile?.stamp_url ?? null,
+          stamp_url: (await resolveStampUrl(profile?.stamp_url)) ?? profile?.stamp_url ?? null,
         };
         setProfileContext(nextProfileContext);
 

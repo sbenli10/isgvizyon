@@ -12,11 +12,22 @@ function isAllowedOrigin(origin: string) {
   return (
     ALLOWED_ORIGINS.includes(origin) ||
     /^http:\/\/localhost(?::\d+)?$/.test(origin) ||
-    /^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin)
+    /^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin) ||
+    /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
   );
 }
 
-export function getCorsHeaders(origin: string | null) {
+let activeRequest: Request | null = null;
+
+export function bindCorsRequest(req: Request) {
+  activeRequest = req;
+}
+
+export function getCorsHeaders(originOrRequest: string | Request | null = null) {
+  const origin =
+    typeof originOrRequest === "string"
+      ? originOrRequest
+      : originOrRequest?.headers.get("origin") ?? activeRequest?.headers.get("origin") ?? null;
   const allowOrigin = origin && isAllowedOrigin(origin) ? origin : ALLOWED_ORIGINS[0] ?? "";
   return {
     "Access-Control-Allow-Origin": allowOrigin,
@@ -26,10 +37,7 @@ export function getCorsHeaders(origin: string | null) {
 }
 
 /** @deprecated Use getCorsHeaders(req.headers.get("origin")) instead */
-export const corsHeaders: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+export const corsHeaders: Record<string, string> = getCorsHeaders("https://www.isgvizyon.com");
 
 export type CertificateRecord = {
   id: string;

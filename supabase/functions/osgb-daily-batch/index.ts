@@ -1,11 +1,8 @@
 ﻿import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { requireCronSecurity, securityErrorResponse } from "../_shared/security.ts";
+import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
-};
 
 type DocumentRecord = {
   id: string;
@@ -54,8 +51,9 @@ const roleLabel = (role: PersonnelRecord["role"]) => {
 };
 
 serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -205,7 +203,7 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ success: true, created, skipped, total: actionableDocuments.length }), {
       status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "SecurityError") return securityErrorResponse(req, error);
@@ -229,9 +227,9 @@ serve(async (req) => {
     } catch {
       // ignore secondary logging errors
     }
-    return new Response(JSON.stringify({ success: false, error: message }), {
+    return new Response(JSON.stringify({ success: false, error: "OSGB günlük toplu işlem tamamlanamadı.", code: "internal_error" }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   }
 });

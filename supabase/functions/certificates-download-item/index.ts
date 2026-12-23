@@ -1,10 +1,8 @@
-import {
-  buildCertificateNumber,
+import { bindCorsRequest, buildCertificateNumber,
   createServiceClient,
   getCorsHeaders,
   jsonResponse,
-  requireAuthUser,
-} from "../_shared/certificate-utils.ts";
+  requireAuthUser, } from "../_shared/certificate-utils.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import { generateCertificatePdf } from "../_shared/certificate-pdf.ts";
 
@@ -39,6 +37,7 @@ async function createSignedUrlIfExists(supabase: ReturnType<typeof createService
 }
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req.headers.get("origin")) });
   }
@@ -192,6 +191,6 @@ Deno.serve(async (req) => {
     );
   } catch (error) {
     console.error("certificates-download-item failed", error);
-    return jsonResponse({ error: error instanceof Error ? error.message : "Unknown error" }, 500, req);
+    return jsonResponse({ error: "İşlem tamamlanamadı.", code: "internal_error" }, 500, req);
   }
 });

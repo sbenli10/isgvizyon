@@ -142,6 +142,13 @@ function highlightContent(text: string) {
   });
 }
 
+function formatJobPostRelativeDate(date: string | null) {
+  if (!date) return "Tarih yok";
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "Tarih yok";
+  return formatDistanceToNow(parsed, { addSuffix: true, locale: tr });
+}
+
 function formatDate(date: string | null) {
   if (!date) return "-";
   return new Intl.DateTimeFormat("tr-TR", {
@@ -468,7 +475,7 @@ export default function ISGJobBoard() {
                     <MessageCircle className="h-4 w-4" />
                     <span className="text-sky-300">@{post.source_name || "İSGVizyon"}</span>
                     <span>•</span>
-                    <span>{formatDistanceToNow(new Date(post.published_at || post.created_at), { addSuffix: true, locale: tr })}</span>
+                    <span>{formatJobPostRelativeDate(post.published_at || post.created_at)}</span>
                     <Badge className="ml-auto border-slate-600 bg-slate-900 text-slate-200">{post.city}</Badge>
                   </div>
 
@@ -497,7 +504,7 @@ export default function ISGJobBoard() {
                       {email && (
                         <a href={`mailto:${email}`} className="inline-flex items-center rounded-lg bg-emerald-600/40 px-3 py-2 text-sm font-bold text-emerald-100 transition hover:bg-emerald-600">
                           <Mail className="mr-2 h-4 w-4" />
-                          {email}
+                          E-posta gönder
                         </a>
                       )}
                         </>

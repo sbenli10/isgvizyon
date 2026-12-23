@@ -1,10 +1,11 @@
-﻿import { corsHeaders, createServiceClient, jsonResponse } from "../_shared/certificate-utils.ts";
+﻿import { bindCorsRequest, getCorsHeaders, corsHeaders, createServiceClient, jsonResponse } from "../_shared/certificate-utils.ts";
 
 import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -68,6 +69,6 @@ Deno.serve(async (req) => {
       verified: true,
     });
   } catch (error) {
-    return jsonResponse({ error: error instanceof Error ? error.message : "Unknown error" }, 500);
+    return jsonResponse({ error: "İşlem tamamlanamadı.", code: "internal_error" }, 500);
   }
 });

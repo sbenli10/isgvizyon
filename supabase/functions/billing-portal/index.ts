@@ -1,11 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { buildAppUrl, createStripeClient, getPublicAppUrl, requireBillingContext } from "../_shared/billing.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 serve(async (req): Promise<Response> => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -66,10 +67,9 @@ serve(async (req): Promise<Response> => {
     });
   } catch (error) {
     console.error("billing-portal error", error);
-    const message = error instanceof Error ? error.message : "Stripe portal oturumu acilamadi.";
     return jsonResponse(500, {
       success: false,
-      error: { message },
+      error: { message: "Stripe portal oturumu açılamadı.", code: "internal_error" },
     });
   }
 });

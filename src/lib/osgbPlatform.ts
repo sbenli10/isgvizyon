@@ -131,6 +131,7 @@ export interface OsgbCompanyPortalAccountRecord {
   username: string;
   passwordPlain: string | null;
   passwordHash: string | null;
+  hasPassword: boolean;
   isActive: boolean;
   lastLoginAt: string | null;
   createdAt: string;
@@ -751,8 +752,9 @@ const mapOsgbCompanyPortalAccount = (row: any): OsgbCompanyPortalAccountRecord =
   companyId: row.company_id,
   companyName: row.company?.company_name || "Firma",
   username: row.username,
-  passwordPlain: row.password_plain || null,
-  passwordHash: row.password_hash || null,
+  passwordPlain: null,
+  passwordHash: null,
+  hasPassword: Boolean(row.has_password ?? row.password_hash ?? true),
   isActive: Boolean(row.is_active),
   lastLoginAt: row.last_login_at || null,
   createdAt: row.created_at,
@@ -765,8 +767,6 @@ const osgbCompanyPortalAccountSelect = `
   organization_id,
   company_id,
   username,
-  password_plain,
-  password_hash,
   is_active,
   last_login_at,
   created_at,
@@ -790,13 +790,35 @@ export const listOsgbCompanyPortalAccounts = async (
 export const createOsgbCompanyPortalAccount = async (
   input: OsgbCompanyPortalAccountInput,
 ): Promise<OsgbCompanyPortalAccountRecord> => {
+  const password = input.passwordPlain?.trim() || "";
+  const rpcResponse = await (supabase as any).rpc("create_osgb_company_portal_account", {
+    p_organization_id: input.organizationId,
+    p_company_id: input.companyId,
+    p_username: input.username.trim(),
+    p_password: password,
+    p_is_active: input.isActive ?? true,
+  });
+
+  if (!rpcResponse.error && rpcResponse.data) {
+    const listed = await listOsgbCompanyPortalAccounts(input.organizationId);
+    const created = listed.find((account) => account.id === rpcResponse.data.id);
+    if (created) return created;
+    return mapOsgbCompanyPortalAccount({
+      ...rpcResponse.data,
+      company: { company_name: "Firma" },
+    });
+  }
+
+  const rpcMissing = String(rpcResponse.error?.message || "").toLocaleLowerCase("tr-TR").includes("could not find the function");
+  if (rpcResponse.error && !rpcMissing) throw rpcResponse.error;
+
+  // Fallback while the hash RPC is still rolling out: the DB trigger hashes password_plain.
   const payload = {
     user_id: input.userId,
     organization_id: input.organizationId,
     company_id: input.companyId,
     username: input.username.trim(),
-    password_plain: input.passwordPlain?.trim() || null,
-    password_hash: input.passwordHash || null,
+    password_plain: password || null,
     is_active: input.isActive ?? true,
   };
 
@@ -817,9 +839,17 @@ export const updateOsgbCompanyPortalAccount = async (
   const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
   if (updates.username !== undefined) payload.username = updates.username.trim();
-  if (updates.passwordPlain !== undefined) payload.password_plain = updates.passwordPlain?.trim() || null;
-  if (updates.passwordHash !== undefined) payload.password_hash = updates.passwordHash;
   if (updates.isActive !== undefined) payload.is_active = updates.isActive;
+
+  if (updates.passwordPlain !== undefined && updates.passwordPlain?.trim()) {
+    const rpcResponse = await (supabase as any).rpc("set_osgb_company_portal_password", {
+      p_account_id: id,
+      p_password: updates.passwordPlain.trim(),
+    });
+    const rpcMissing = String(rpcResponse.error?.message || "").toLocaleLowerCase("tr-TR").includes("could not find the function");
+    if (rpcResponse.error && !rpcMissing) throw rpcResponse.error;
+    if (rpcMissing) payload.password_plain = updates.passwordPlain.trim();
+  }
 
   const { data, error } = await (supabase as any)
     .from("osgb_company_portal_accounts")

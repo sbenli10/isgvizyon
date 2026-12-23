@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
+import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -9,10 +10,6 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
 const VERIFIED_FROM_EMAIL = "noreply@isgvizyon.com";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 
 interface SendReportEmailRequest {
   recipient_email: string;
@@ -100,12 +97,13 @@ const resolveReportUrl = async (supabase: ReturnType<typeof createClient>, value
 };
 
 serve(async (req: Request) => {
+  bindCorsRequest(req);
   const requestId = crypto.randomUUID();
   const log = (...args: unknown[]) =>
     console.log(`[send-report-email][${requestId}]`, ...args);
 
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   let security;
@@ -314,17 +312,17 @@ ISO 45001 • KVKK • AES-256
     return new Response(
       JSON.stringify({ success: true, email_id: emailResult?.id ?? null, request_id: requestId }),
       {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
         status: 200,
       }
     );
   } catch (error: any) {
     console.error(`[send-report-email][${requestId}] fatal error:`, error);
     return new Response(
-      JSON.stringify({ success: false, error: error?.message || "Unknown error", request_id: requestId }),
+      JSON.stringify({ success: false, error: "İşlem tamamlanamadı.", code: "internal_error", request_id: requestId }),
       {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       }
     );
   }

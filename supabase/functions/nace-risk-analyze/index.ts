@@ -1,4 +1,4 @@
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
@@ -55,7 +55,7 @@ function safeError(error: unknown) {
       name: error.name,
       status: error.status,
       code: error.code,
-      message: error.message,
+      message: "İşlem tamamlanamadı.",
       details: error.details,
       stack: error.stack,
     };
@@ -64,7 +64,7 @@ function safeError(error: unknown) {
   if (error instanceof Error) {
     return {
       name: error.name,
-      message: error.message,
+      message: "İşlem tamamlanamadı.",
       stack: error.stack,
     };
   }
@@ -301,6 +301,7 @@ function buildFallbackRisks(
 }
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   const requestId = createRequestId();
   const startedAt = Date.now();
 
@@ -316,7 +317,7 @@ Deno.serve(async (req) => {
     logInfo(requestId, "request:options", {
       durationMs: Date.now() - startedAt,
     });
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -467,7 +468,7 @@ Deno.serve(async (req) => {
         logWarn(requestId, "gemini:call_failed_using_fallback", {
           status: error.status,
           code: error.code,
-          message: error.message,
+          message: "İşlem tamamlanamadı.",
           details: error.details,
           durationMs: Date.now() - startedAt,
         });
@@ -508,7 +509,7 @@ Deno.serve(async (req) => {
         logWarn(requestId, "gemini:parse_failed_using_fallback", {
           status: error.status,
           code: error.code,
-          message: error.message,
+          message: "İşlem tamamlanamadı.",
           details: error.details,
           textLength: text.length,
           textPreview: text.slice(0, 800),
@@ -551,7 +552,7 @@ Deno.serve(async (req) => {
       return jsonResponse(error.status, {
         success: false,
         requestId,
-        error: { code: error.code, message: error.message, details: error.details },
+        error: { code: error.code, message: "İşlem tamamlanamadı.", details: error.details },
       });
     }
 

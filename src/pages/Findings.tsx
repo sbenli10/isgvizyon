@@ -1,85 +1,179 @@
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Search, Plus, ArrowLeft } from "lucide-react";
+import { Search, Plus, ArrowLeft, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+
+type FindingRow = {
+  id: string;
+  description: string;
+  priority: string | null;
+  is_resolved: boolean | null;
+  due_date: string | null;
+  created_at: string | null;
+  inspection_id: string;
+  action_required: string | null;
+};
 
 export default function Findings() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<FindingRow[]>([]);
+  const [detail, setDetail] = useState<FindingRow | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!user?.id) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      try {
+        if (id) {
+          const { data, error } = await supabase
+            .from("findings")
+            .select("id, description, priority, is_resolved, due_date, created_at, inspection_id, action_required")
+            .eq("id", id)
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (error) throw error;
+          if (active) setDetail((data as FindingRow | null) ?? null);
+        } else {
+          const { data, error } = await supabase
+            .from("findings")
+            .select("id, description, priority, is_resolved, due_date, created_at, inspection_id, action_required")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(200);
+          if (error) throw error;
+          if (active) setRows((data || []) as FindingRow[]);
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Bulgular yüklenemedi.");
+        if (active) {
+          setRows([]);
+          setDetail(null);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [id, user?.id]);
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {id && (
-            <Button variant="ghost" size="icon" onClick={() => navigate('/findings')}>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/findings")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
           <Search className="h-8 w-8 text-blue-500" />
           <div>
-            <h1 className="text-3xl font-bold">
-              {id ? 'Bulgu Detayı' : 'Saha Bulguları'}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Teftiş bulguları ve düzeltici faaliyetler
-            </p>
+            <h1 className="text-3xl font-bold">{id ? "Bulgu Detayı" : "Saha Bulguları"}</h1>
+            <p className="text-sm text-muted-foreground">Denetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler</p>
           </div>
         </div>
 
         {!id && (
-          <Button onClick={() => navigate('/inspections')} className="gap-2">
+          <Button onClick={() => navigate("/inspections")} className="gap-2">
             <Plus className="h-4 w-4" />
             Yeni Denetim
           </Button>
         )}
       </div>
 
-      {/* Detail View */}
-      {id && (
-        <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-950/20">
+      {loading ? (
+        <div className="flex min-h-[240px] items-center justify-center text-muted-foreground">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+          Bulgular yükleniyor...
+        </div>
+      ) : id ? (
+        <Card>
           <CardHeader>
-            <CardTitle className="text-blue-600 dark:text-blue-400">
-              Bulgu ID: {id}
-            </CardTitle>
+            <CardTitle>{detail ? detail.description : "Bulgu bulunamadı"}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Durum</p>
-              <p className="text-lg font-semibold">Çözülmedi (Termin Geçmiş)</p>
+            {detail ? (
+              <>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Durum</p>
+                  <p className="text-lg font-semibold">{detail.is_resolved ? "Çözüldü" : "Açık"}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Öncelik</p>
+                  <p>{detail.priority || "Belirtilmedi"}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Termin</p>
+                  <p>{detail.due_date || "Belirtilmedi"}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Gerekli aksiyon</p>
+                  <p>{detail.action_required || detail.description}</p>
+                </div>
+              </>
+            ) : (
+              <p>Bu bulgu kaydı bulunamadı veya görüntüleme yetkiniz yok.</p>
+            )}
+            <div className="flex gap-2">
+              <Button onClick={() => navigate("/capa")}>DÖF Kayıtlarına Git</Button>
+              <Button variant="outline" onClick={() => navigate("/inspections")}>
+                Denetimlere Git
+              </Button>
             </div>
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Açıklama</p>
-              <p>Bulgu detay sayfası yapım aşamasında. Bildirim sistemi başarıyla çalışıyor.</p>
-            </div>
-            <Button onClick={() => navigate('/inspections')}>
-              Denetimlere Git
-            </Button>
           </CardContent>
         </Card>
-      )}
-
-      {/* List View */}
-      {!id && (
+      ) : rows.length === 0 ? (
         <Card>
           <CardHeader>
             <CardTitle>Tüm Saha Bulguları</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-center py-12 text-muted-foreground">
-              <Search className="h-16 w-16 mx-auto mb-4 opacity-20" />
-              <p className="text-lg mb-2">Henüz bulgu yok</p>
-              <p className="text-sm mb-6">
-                Denetimlerden gelen bulgular burada listelenecek
-              </p>
-              <Button onClick={() => navigate('/inspections')} className="gap-2">
+            <div className="py-12 text-center text-muted-foreground">
+              <Search className="mx-auto mb-4 h-16 w-16 opacity-20" />
+              <p className="mb-2 text-lg">Henüz bulgu yok</p>
+              <p className="mb-6 text-sm">Denetimlerden gelen bulgular burada listelenir.</p>
+              <Button onClick={() => navigate("/inspections")} className="gap-2">
                 <Plus className="h-4 w-4" />
                 Yeni Denetim Başlat
               </Button>
             </div>
           </CardContent>
         </Card>
+      ) : (
+        <div className="space-y-3">
+          {rows.map((row) => (
+            <button
+              key={row.id}
+              type="button"
+              onClick={() => navigate(`/findings/${row.id}`)}
+              className="w-full rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary/40"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-semibold">{row.description}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {row.priority || "Öncelik yok"} · {row.is_resolved ? "Çözüldü" : "Açık"}
+                  </p>
+                </div>
+                <span className="text-xs text-muted-foreground">{row.due_date || "Termin yok"}</span>
+              </div>
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

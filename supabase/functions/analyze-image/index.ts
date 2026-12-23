@@ -1,6 +1,7 @@
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.24.0";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
+import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
 interface AnalysisResult {
   description: string;
@@ -15,16 +16,12 @@ interface RequestBody {
   context: string;
 }
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   // CORS preflight
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -114,18 +111,18 @@ Always respond with valid JSON only. Do not add any markdown formatting.`,
     const analysis: AnalysisResult = JSON.parse(jsonText);
 
     return new Response(JSON.stringify({ analysis }), {
-      headers: { "Content-Type": "application/json", ...corsHeaders },
+      headers: { "Content-Type": "application/json", ...getCorsHeaders(req) },
     });
   } catch (error) {
     console.error("Analysis error:", error);
 
     return new Response(
       JSON.stringify({
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: "İşlem tamamlanamadı.", code: "internal_error",
       }),
       {
         status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { "Content-Type": "application/json", ...getCorsHeaders(req) },
       }
     );
   }

@@ -1,4 +1,4 @@
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
@@ -148,7 +148,8 @@ function parseQuestions(raw: string): TrainingQuestion[] {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  bindCorsRequest(req);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
 
   try {
     await requireUserSecurity(req, { functionName: "training-questions-generate", maxBodyBytes: 128 * 1024, rateLimit: 20 });
@@ -202,7 +203,7 @@ Deno.serve(async (req) => {
     if (error instanceof GeminiHttpError) {
       return jsonResponse(error.status, {
         success: false,
-        error: { code: error.code, message: error.message, details: error.details },
+        error: { code: error.code, message: "İşlem tamamlanamadı.", details: error.details },
       });
     }
 

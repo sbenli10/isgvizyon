@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import {
   AlertTriangle,
   Archive,
@@ -51,6 +49,8 @@ import {
 } from "@/lib/companyArchive";
 import { buildStorageObjectRef, parseStorageObjectRef } from "@/lib/storageObject";
 import { useSubscription } from "@/hooks/useSubscription";
+import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
+import type { jsPDF } from "jspdf";
 
 type CompanyRow = {
   id: string;
@@ -726,10 +726,11 @@ export function ProfileOverview() {
       const userId = user?.id;
       const userFilter = (query: any) => (userId ? query.eq("user_id", userId) : query);
 
-      const [companyRows, employeeRows, capa, controls, meetings, reports, trainings, documents] =
+      const [companyRows, employeeRows, workspaceStats, capa, controls, meetings, reports, trainings, documents] =
         await Promise.all([
           loadProfileCompanies(orgId, userId, 1000),
           loadProfileEmployees(1000),
+          loadWorkspaceCompanyStats(orgId, userId),
           safeCount("capa_records", userFilter),
           safeCount("periodic_controls", userFilter),
           safeCount("board_meetings", userFilter),
@@ -739,7 +740,16 @@ export function ProfileOverview() {
         ]);
 
       if (!active) return;
-      setStats({ companies: companyRows.length, employees: employeeRows.length, capa, controls, meetings, reports, trainings, documents });
+      setStats({
+        companies: Math.max(companyRows.length, workspaceStats.companies),
+        employees: Math.max(employeeRows.length, workspaceStats.employees),
+        capa,
+        controls,
+        meetings,
+        reports,
+        trainings,
+        documents,
+      });
       setRecentCompanies(companyRows.slice(0, 5));
       setRecentEmployees(employeeRows.slice(0, 5));
       setLoading(false);
@@ -1126,12 +1136,16 @@ export function ProfileCompaniesTab() {
     }));
   };
 
-  const downloadCompanyReport = (reportTitle: string) => {
+  const downloadCompanyReport = async (reportTitle: string) => {
     if (!editingCompany) {
       toast.error("Rapor için önce firmayı kaydedin.");
       return;
     }
 
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const fileBase = `${reportTitle.toLocaleLowerCase("tr-TR").replace(/[^a-z0-9ğüşöçıİĞÜŞÖÇ]+/gi, "-")}-${companyForm.name || "firma"}`;
     doc.setFontSize(15);

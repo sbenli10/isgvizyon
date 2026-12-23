@@ -1,5 +1,6 @@
 import type { IBorderOptions } from "docx";
 import { getBulkCapaLegalBasis as resolveBulkCapaLegalBasis } from "@/lib/bulkCapaLegalBasis";
+import { resolveStampBytes } from "@/lib/stampStorage";
 
 export interface BulkCapaOfficialEntry {
   id: string;
@@ -253,7 +254,7 @@ export async function generateBulkCapaOfficialDocx(input: BulkCapaOfficialDocxIn
   const companyLogoSource = generalInfo.companyLogoUrl || selectedCompany?.logo_url || null;
   const [companyLogoBytes, stampBytes, providerLogoBytes, photoEvidence] = await Promise.all([
     companyLogoSource ? fetchImageBytes(companyLogoSource) : Promise.resolve(null),
-    entries.some((entry) => entry.includeStamp) && profileContext?.stamp_url ? fetchImageBytes(profileContext.stamp_url) : Promise.resolve(null),
+    entries.some((entry) => entry.includeStamp) && profileContext?.stamp_url ? resolveStampBytes(profileContext.stamp_url) : Promise.resolve(null),
     generalInfo.providerLogoUrl || orgData?.logo_url
       ? fetchImageBytes(generalInfo.providerLogoUrl || orgData?.logo_url || "")
       : Promise.resolve(null),

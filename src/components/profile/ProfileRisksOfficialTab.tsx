@@ -546,7 +546,7 @@ export function ProfileRisksTab() {
           <Button type="button" onClick={downloadSavedRiskTemplate} className="rounded-xl bg-fuchsia-600 text-white hover:bg-fuchsia-500">
             <Sparkles className="mr-2 h-4 w-4" />Excel'den AI Şablon
           </Button>
-          <Button type="button" onClick={() => toast.info("Paylaşılan şablon galerisi yakında bu alana bağlanacak.")} className="rounded-xl bg-sky-600 text-white hover:bg-sky-500">
+          <Button type="button" disabled className="rounded-xl bg-sky-600/40 text-white" title="Paylaşılan şablon galerisi bu sürümde kapalıdır">
             <Share2 className="mr-2 h-4 w-4" />Paylaşılan Şablonlar
           </Button>
           <Button type="button" onClick={openCreate} className="rounded-xl bg-amber-500 text-white hover:bg-amber-400">

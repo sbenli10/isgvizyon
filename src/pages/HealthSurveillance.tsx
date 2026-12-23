@@ -439,7 +439,7 @@ function HealthSurveillanceList() {
                   <TableRow key={record.id}>
                     <TableCell>
                       <div>
-                        <p className="font-medium text-white">{`${record.employee?.first_name || ''} ${record.employee?.last_name || ''}`.trim() || 'Çalışan'}</p>
+                        <p className="font-medium text-white">{`${record.employee?.first_name || ""} ${record.employee?.last_name || ""}`.trim() || record.employee?.full_name || employees.find((item) => item.id === record.employee_id)?.fullName || "Çalışan"}</p>
                         <p className="text-xs text-slate-400">{record.company?.name || '-'}</p>
                       </div>
                     </TableCell>

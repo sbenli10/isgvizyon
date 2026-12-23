@@ -1,0 +1,77 @@
+import { supabase } from "@/integrations/supabase/client";
+
+const db = supabase as any;
+
+export type WorkspaceCompanyStats = {
+  companies: number;
+  employees: number;
+};
+
+async function safeCount(table: string, apply?: (query: any) => any) {
+  try {
+    let query = db.from(table).select("id", { count: "exact", head: true });
+    if (apply) query = apply(query);
+    const { count, error } = await query;
+    if (error) throw error;
+    return count || 0;
+  } catch (error) {
+    console.warn(`[workspaceCompanyStats] ${table} sayısı alınamadı`, error);
+    return 0;
+  }
+}
+
+async function safeEmployeeCount(companyIds: string[]) {
+  if (companyIds.length === 0) return 0;
+  try {
+    const { count, error } = await db
+      .from("employees")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", true)
+      .in("company_id", companyIds);
+    if (error) throw error;
+    return count || 0;
+  } catch (error) {
+    console.warn("[workspaceCompanyStats] çalışan sayısı alınamadı", error);
+    return 0;
+  }
+}
+
+export async function loadWorkspaceCompanyStats(
+  orgId?: string | null,
+  userId?: string | null,
+): Promise<WorkspaceCompanyStats> {
+  const ownCompaniesQuery = async () => {
+    try {
+      let query = db.from("companies").select("id,employee_count").eq("is_active", true).limit(1000);
+      if (orgId) query = query.eq("organization_id", orgId);
+      else if (userId) query = query.eq("user_id", userId);
+      const { data, error } = await query;
+      if (error) throw error;
+      return (data || []) as Array<{ id: string; employee_count?: number | null }>;
+    } catch (error) {
+      console.warn("[workspaceCompanyStats] companies alınamadı", error);
+      return [];
+    }
+  };
+
+  const [ownCompanies, osgbCompanyCount, osgbEmployeeCount] = await Promise.all([
+    ownCompaniesQuery(),
+    orgId
+      ? safeCount("isgkatip_companies", (query) => query.eq("org_id", orgId).eq("is_deleted", false))
+      : Promise.resolve(0),
+    orgId
+      ? safeCount("osgb_company_employees", (query) => query.eq("organization_id", orgId))
+      : Promise.resolve(0),
+  ]);
+
+  const ownEmployeeCount = await safeEmployeeCount(ownCompanies.map((company) => company.id));
+  const ownCompanyEmployeeSum = ownCompanies.reduce(
+    (sum, company) => sum + (typeof company.employee_count === "number" ? company.employee_count : 0),
+    0,
+  );
+
+  return {
+    companies: Math.max(ownCompanies.length, osgbCompanyCount),
+    employees: Math.max(ownEmployeeCount, osgbEmployeeCount, ownCompanyEmployeeSum),
+  };
+}

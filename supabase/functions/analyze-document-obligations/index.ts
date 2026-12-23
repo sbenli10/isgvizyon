@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
@@ -391,7 +391,7 @@ ${rawResponse.slice(0, 12000)}
   const repairResponse = await callGeminiWithRetryAndFallback({
     apiKey,
     modelPreference: "fallback",
-    models: ["gemini-1.5-pro", "gemini-1.5-flash"],
+    models: ["gemini-2.5-pro", "gemini-2.5-flash"],
     requestLabel: "analyze-document-obligations:repair",
     maxAttemptsPerModel: 1,
     body: {
@@ -432,8 +432,8 @@ async function analyzeChunk({
     modelPreference: "fallback",
     models: [
       getGoogleFallbackModel("gemini-2.5-flash"),
-      getGoogleLiteModel("gemini-1.5-flash"),
-      getGoogleRobustModel("gemini-1.5-pro"),
+      getGoogleLiteModel("gemini-2.5-flash"),
+      getGoogleRobustModel("gemini-2.5-pro"),
     ].filter((model, index, list): model is string => Boolean(model) && list.indexOf(model) === index),
     requestLabel: "analyze-document-obligations",
     maxAttemptsPerModel: 2,
@@ -476,10 +476,11 @@ async function analyzeChunk({
 }
 
 serve(async (request) => {
+  bindCorsRequest(request);
   const requestId = crypto.randomUUID().slice(0, 8);
 
   if (request.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(request) });
   }
 
   try {
@@ -549,12 +550,7 @@ serve(async (request) => {
   } catch (error) {
     console.error(`[analyze-document-obligations][${requestId}] hata`, error);
 
-    const message =
-      error instanceof GeminiHttpError
-        ? error.message
-        : error instanceof Error
-          ? error.message
-          : "Belge analizi başarısız oldu.";
+    const message = "Belge analizi başarısız oldu.";
 
     return jsonResponse(500, {
       success: false,

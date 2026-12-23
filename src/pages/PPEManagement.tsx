@@ -111,13 +111,18 @@ export default function PPEManagement() {
 
   useEffect(() => {
     setTemplates(loadTemplates());
+    if (!showForm) {
+      setLoadingCompanies(false);
+      return;
+    }
+    setLoadingCompanies(true);
     loadPpeCompanies()
       .then(setCompanies)
       .catch((error) => {
         toast.error(error instanceof Error ? error.message : "Firma listesi yüklenemedi.");
       })
       .finally(() => setLoadingCompanies(false));
-  }, []);
+  }, [showForm]);
 
   useEffect(() => {
     setEmployees([]);

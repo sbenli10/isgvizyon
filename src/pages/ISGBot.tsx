@@ -1,5 +1,4 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from "react";
-import jsPDF from "jspdf";
 import {
   AlertCircle,
   Bot,
@@ -56,7 +55,6 @@ import {
 import { importOsgbCompaniesFromKatip } from "@/lib/osgbPlatform";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
-import { addInterFontsToJsPDF } from "@/utils/fonts";
 import {
   buildMultiAssignmentPlan,
   parsePersonnelText,
@@ -85,6 +83,14 @@ import {
   validateAssignmentSurface,
   validateDurationSurface,
 } from "@/lib/isgbot/extensionApply";
+
+const loadPdfTools = async () => {
+  const [{ default: jsPDF }, { addInterFontsToJsPDF }] = await Promise.all([
+    import("jspdf"),
+    import("@/utils/fonts"),
+  ]);
+  return { jsPDF, addInterFontsToJsPDF };
+};
 
 type FeatureId =
   | "multi-assignment"
@@ -1248,13 +1254,14 @@ const downloadCsv = (fileName: string, rows: Array<Record<string, string | numbe
   URL.revokeObjectURL(url);
 };
 
-const drawContractReportPdf = (rows: IsgkatipCompanyRow[]) => {
+const drawContractReportPdf = async (rows: IsgkatipCompanyRow[]) => {
   if (rows.length === 0) {
     toast.error("PDF oluşturmak için en az bir firma seçin.");
     return;
   }
 
   try {
+    const { jsPDF, addInterFontsToJsPDF } = await loadPdfTools();
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
     const interLoaded = addInterFontsToJsPDF(doc);
     const fontFamily = interLoaded ? "Inter" : "helvetica";
@@ -1463,13 +1470,14 @@ const drawContractReportPdf = (rows: IsgkatipCompanyRow[]) => {
   }
 };
 
-const drawContractStatusReportPdf = (rows: ContractStatusReportRow[]) => {
+const drawContractStatusReportPdf = async (rows: ContractStatusReportRow[]) => {
   if (rows.length === 0) {
     toast.error("Rapor oluşturmak için filtrelere uyan firma bulunamadı.");
     return;
   }
 
   try {
+    const { jsPDF, addInterFontsToJsPDF } = await loadPdfTools();
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
     const interLoaded = addInterFontsToJsPDF(doc);
     const fontFamily = interLoaded ? "Inter" : "helvetica";
@@ -1641,13 +1649,14 @@ const drawContractStatusReportPdf = (rows: ContractStatusReportRow[]) => {
   }
 };
 
-const drawDurationAnalysisPdf = (rows: DurationAnalysisRow[]) => {
+const drawDurationAnalysisPdf = async (rows: DurationAnalysisRow[]) => {
   if (rows.length === 0) {
     toast.error("Süre analizi raporu oluşturmak için firma verisi bulunamadı.");
     return;
   }
 
   try {
+    const { jsPDF, addInterFontsToJsPDF } = await loadPdfTools();
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
     const interLoaded = addInterFontsToJsPDF(doc);
     const fontFamily = interLoaded ? "Inter" : "helvetica";
@@ -1815,13 +1824,14 @@ const drawDurationAnalysisPdf = (rows: DurationAnalysisRow[]) => {
   }
 };
 
-const drawExcessDurationAnalysisPdf = (preview: ExcessDurationPreview) => {
+const drawExcessDurationAnalysisPdf = async (preview: ExcessDurationPreview) => {
   if (preview.summary.analyzed_company_count === 0) {
     toast.error("Fazla süre analizi raporu için firma verisi bulunamadı.");
     return;
   }
 
   try {
+    const { jsPDF, addInterFontsToJsPDF } = await loadPdfTools();
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
     const interLoaded = addInterFontsToJsPDF(doc);
     const fontFamily = interLoaded ? "Inter" : "helvetica";

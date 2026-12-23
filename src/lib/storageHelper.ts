@@ -23,7 +23,7 @@ export const uploadFileOptimized = async (
 
   // Private bucket'larda public URL dönmek yanlış olur.
   // Bu durumda storage path'i döndürüp signed URL üretimini ayrı akışa bırakıyoruz.
-  if (bucket === "certificate-files") {
+  if (bucket === "certificate-files" || bucket === "dof-images") {
     return filePath;
   }
 

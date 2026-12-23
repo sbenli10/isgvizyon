@@ -42,6 +42,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
 
 type DashboardCompany = {
   id: string;
@@ -198,7 +199,10 @@ function formatDate(value?: string | null) {
 }
 
 function getTodayInputValue() {
-  return new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 function getCurrentTimeInputValue() {
@@ -319,7 +323,9 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, profile } = useAuth();
-  const { plan, isPaidPlan, currentPeriodEnd } = useSubscription();
+  const { plan, isPaidPlan, currentPeriodEnd, trialEndsAt } = useSubscription();
+  const subscriptionStart = profile?.subscription_started_at || null;
+  const subscriptionEnd = currentPeriodEnd || trialEndsAt || (profile?.subscription_expires_at ? new Date(profile.subscription_expires_at) : null);
   const hasUnlimitedPaidPlan = Boolean(isPaidPlan && (plan === "osgb" || !currentPeriodEnd));
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats>({
@@ -359,31 +365,25 @@ export default function Dashboard() {
 
       const userFilter = (query: any) => (userId ? query.eq("user_id", userId) : query);
 
-      const [companyRows, employeeCount, osgbEmployeeCount, osgbCompanyCount, documentCount, trainingCount, riskCount, visitRows, osgbRows] = await Promise.all([
+      const today = getTodayInputValue();
+      const [companyRows, workspaceStats, documentCount, trainingCount, riskCount, visitRows, osgbRows] = await Promise.all([
         safeRows<DashboardCompany>("companies", "id,name,hazard_class,employee_count,visit_frequency,created_at", 500, (query) =>
           companyFilter(query).order("created_at", { ascending: false }),
         ),
-        safeCount("employees", (query) => query.eq("is_active", true)),
-        orgId
-          ? safeCount("osgb_company_employees", (query) => query.eq("organization_id", orgId))
-          : Promise.resolve(0),
-        orgId
-          ? safeCount("isgkatip_companies", (query) => query.eq("org_id", orgId).eq("is_deleted", false))
-          : Promise.resolve(0),
+        loadWorkspaceCompanyStats(orgId, userId),
         safeCount("company_documents", userFilter),
         safeCount("trainings", userFilter),
         safeCount("saved_risk_items", userFilter),
-        safeRows<DashboardVisit>("company_visits", "*", 8, (query) => userFilter(query).order("visit_date", { ascending: true })),
+        safeRows<DashboardVisit>("company_visits", "*", 20, (query) => userFilter(query).order("visit_date", { ascending: true })),
         loadAssignedOsgbCompanies(userId),
       ]);
 
       if (!active) return;
 
-      const ownCompanyCount = companyRows.length;
-      const combinedCompanyCount = Math.max(ownCompanyCount, osgbCompanyCount, osgbRows.length);
+      const todaysVisits = visitRows.filter((visit) => String(visit.visit_date || visit.next_visit_date || "").slice(0, 10) === today);
+      const combinedCompanyCount = Math.max(workspaceStats.companies, companyRows.length, osgbRows.length);
       const combinedEmployeeCount = Math.max(
-        employeeCount,
-        osgbEmployeeCount,
+        workspaceStats.employees,
         companyRows.reduce((sum, company) => sum + (typeof company.employee_count === "number" ? company.employee_count : 0), 0),
         osgbRows.reduce((sum, company) => sum + (typeof company.employeeCount === "number" ? company.employeeCount : 0), 0),
       );
@@ -391,14 +391,14 @@ export default function Dashboard() {
       setCompanies(companyRows);
       setOsgbCompanies(osgbRows);
       setVisitSource(osgbRows.length > 0 ? "osgb" : "own");
-      setVisits(visitRows);
+      setVisits(todaysVisits);
       setStats({
         companies: combinedCompanyCount,
         employees: combinedEmployeeCount,
         documents: documentCount,
         trainings: trainingCount,
         risks: riskCount,
-        visits: visitRows.length,
+        visits: todaysVisits.length,
       });
       setLoading(false);
     };
@@ -568,7 +568,11 @@ export default function Dashboard() {
             <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-xs text-white shadow-inner">
               <p className="font-black uppercase tracking-[0.12em] text-white/70">Mevcut Abonelik</p>
               <p className="mt-1 text-lg font-black">{getSubscriptionLabel(plan, isPaidPlan)}</p>
-              <p className="mt-1 text-[10px] text-white/75">Başlangıç: - · Bitiş: Süresiz</p>
+              <p className="mt-1 text-[10px] text-white/75">
+                {subscriptionStart ? `Başlangıç: ${formatDate(subscriptionStart)}` : "Başlangıç tarihi yok"}
+                {" · "}
+                {subscriptionEnd ? `Bitiş: ${formatDate(subscriptionEnd.toISOString())}` : "Bitiş: Süresiz"}
+              </p>
             </div>
           </div>
         </div>

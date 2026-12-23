@@ -501,23 +501,9 @@ export function usePersistentFormDraft<T>({
     [debugLog, isDirty, value],
   );
 
-  // EKLENEN KOD BAŞLANGICI
-  useEffect(() => {
-    return () => {
-      // Bileşen DOM'dan silinirken (unmount), mevcut URL formun URL'sinden farklıysa
-      // (Yani kullanıcı sayfayı yenilemedi, bilerek başka bir modüle / sayfaya geçtiyse)
-      if (isBrowser() && window.location.pathname !== routeIdentity) {
-        debugLog("Sayfadan çıkıldı, taslak temizleniyor", {
-          from: routeIdentity,
-          to: window.location.pathname
-        });
-        
-        // Taslağı kalıcı olarak sil
-        void clearDraft();
-      }
-    };
-  }, [routeIdentity, clearDraft, debugLog]);
-  // EKLENEN KOD BİTİŞİ
+  // Drafts stay until submit/discard/TTL. Clearing on unmount dropped in-progress
+  // work during remounts and MemoryRouter navigations where window.location
+  // does not match the form route.
 
   return {
     draftKey: effectiveStorageKey,

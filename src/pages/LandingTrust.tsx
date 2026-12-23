@@ -43,8 +43,8 @@ export default function LandingTrust() {
           </Badge>
           <div className="mt-5 space-y-3">
             {trustUseCases.map((item) => (
-              <div key={item} className="rounded-[22px] border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-950 shadow-sm">
-                {item}
+              <div key={item.title} className="rounded-[22px] border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-950 shadow-sm">
+                {item.title}
               </div>
             ))}
           </div>

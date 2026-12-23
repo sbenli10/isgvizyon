@@ -267,10 +267,22 @@ export const trustMetrics = [
 ];
 
 export const trustUseCases = [
-  "Kurum içi İSG ekipleri",
-  "OSGB operasyon ekipleri",
-  "Birden fazla firma yöneten profesyoneller",
-  "Saha denetimi yoğun yapılar",
+  {
+    title: "Kurum içi İSG ekipleri",
+    description: "Fabrika ve tesis İSG birimleri denetim formlarını, kurul kararlarını ve eğitim kayıtlarını tek sicilde tutar; vardiya değişse de açık aksiyonlar kaybolmaz.",
+  },
+  {
+    title: "OSGB operasyon ekipleri",
+    description: "OSGB’ler onlarca işyerinin ziyaret, evrak, görevlendirme ve tahsilat takibini aynı panelden yürütür; uzman kapasitesi ile sözleşme yükümlülüğü birlikte görünür.",
+  },
+  {
+    title: "Birden fazla firma yöneten profesyoneller",
+    description: "Birden fazla işverene hizmet veren uzmanlar her firmanın risk, KKD ve periyodik kontrol dosyasını ayrı tutar, raporları firma bağlamını kaybetmeden üretir.",
+  },
+  {
+    title: "Saha denetimi yoğun yapılar",
+    description: "Saha ekipleri fotoğraflı denetim, DÖF ve ziyaret kanıtını yerinde kaydeder; ofise dönmeden termin ve sorumlu ataması tamamlanır.",
+  },
 ];
 
 export const pricingPlans = [
@@ -612,10 +624,10 @@ export const landingFooterGroups = [
   {
     title: "Yasal",
     links: [
-      { label: "KVKK", href: "/privacy-policy" },
+      { label: "KVKK", href: "/privacy-policy#kvkk" },
       { label: "Gizlilik", href: "/privacy-policy" },
-      { label: "Çerez Tercihleri", href: "/privacy-policy" },
-      { label: "Kullanım Koşulları", href: "/privacy-policy" },
+      { label: "Çerez Politikası", href: "/privacy-policy#cerez" },
+      { label: "Kullanım Koşulları", href: "/privacy-policy#kullanim" },
     ],
   },
 ];

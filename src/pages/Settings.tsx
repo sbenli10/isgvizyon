@@ -44,6 +44,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { backfillMyFeatureUsage, openBillingPortal } from "@/lib/billing";
 import { uploadFileOptimized } from "@/lib/storageHelper";
+import { resolveStampUrl } from "@/lib/stampStorage";
 import { terminateSession, recordSession } from "@/utils/sessionManager";
 import type { BillingHistory, BillingPeriod, SubscriptionPlan, UserSession } from "@/types/subscription";
 import { TwoFactorSetupModal } from '@/components/TwoFactorSetupModal';
@@ -286,7 +287,8 @@ useEffect(() => {
         setTrustedDevices(trustedDevicesData);
       }
 
-      setProfileData(profileData as ProfileData);
+      const resolvedStampUrl = await resolveStampUrl((profileData as ProfileData).stamp_url);
+      setProfileData({ ...(profileData as ProfileData), stamp_url: resolvedStampUrl || (profileData as ProfileData).stamp_url });
       setTwoFactorEnabled(profileData.two_factor_enabled || false);
       setFormData({
         fullName: profileData.full_name || "",
@@ -492,19 +494,20 @@ useEffect(() => {
     try {
       const fileExt = file.name.split(".").pop() || "png";
       const fileName = `stamps/${user.id}/${Date.now()}.${fileExt}`;
-      const publicUrl = await uploadFileOptimized("dof-images", fileName, file);
+      const storedPath = await uploadFileOptimized("dof-images", fileName, file);
+      const previewUrl = (await resolveStampUrl(storedPath)) || storedPath;
 
       const { error: updateError } = await supabase
         .from("profiles")
         .update({
-          stamp_url: publicUrl,
+          stamp_url: storedPath,
           updated_at: new Date().toISOString(),
         })
         .eq("id", user.id);
 
       if (updateError) throw updateError;
 
-      setProfileData((prev) => (prev ? { ...prev, stamp_url: publicUrl } : prev));
+      setProfileData((prev) => (prev ? { ...prev, stamp_url: previewUrl } : prev));
       toast.success("İSG uzmanı kaşesi güncellendi");
     } catch (err: any) {
       console.error("Stamp upload error:", err);
@@ -2242,9 +2245,8 @@ const handleForceReset2FA = async () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => {
-                                  toast.info("Yedek kodlar özelliği yakında eklenecek");
-                                }}
+                                disabled
+                                title="Yedek kodlar bu sürümde kullanılamıyor"
                                 className="border-blue-500/30 bg-blue-500/10 text-blue-100 hover:bg-blue-500/20 hover:text-white"
                               >
                                 <Download className="h-4 w-4 mr-2" />
@@ -2319,10 +2321,8 @@ const handleForceReset2FA = async () => {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => {
-                                // Show backup codes modal
-                                toast.info("Yedek kodlar özelliği yakında eklenecek");
-                              }}
+                              disabled
+                              title="Yedek kodlar bu sürümde kullanılamıyor"
                               className="border-blue-500/30 bg-blue-500/10 text-blue-100 hover:bg-blue-500/20 hover:text-white"
                             >
                               <Download className="h-4 w-4 mr-2" />

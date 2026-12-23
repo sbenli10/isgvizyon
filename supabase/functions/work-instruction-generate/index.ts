@@ -1,4 +1,4 @@
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
@@ -191,8 +191,9 @@ function parseGeneratedInstruction(rawText: string, workName: string): Generated
 }
 
 Deno.serve(async (req) => {
+  bindCorsRequest(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
@@ -262,7 +263,7 @@ Deno.serve(async (req) => {
         success: false,
         error: {
           code: error.code,
-          message: error.message,
+          message: "İşlem tamamlanamadı.",
           details: error.details,
         },
       });
@@ -272,7 +273,7 @@ Deno.serve(async (req) => {
       success: false,
       error: {
         code: "unexpected_error",
-        message: error instanceof Error ? error.message : "Talimat oluşturulurken beklenmeyen bir hata oluştu.",
+        message: "İşlem tamamlanamadı.",
       },
     });
   }

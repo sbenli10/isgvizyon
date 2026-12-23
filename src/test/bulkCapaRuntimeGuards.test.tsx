@@ -189,6 +189,10 @@ describe("BulkCAPA runtime draft guards", () => {
       </MemoryRouter>,
     );
 
+    expect(await screen.findByRole("button", { name: "DÖF Oluştur" })).toBeInTheDocument();
+    await act(async () => {
+      screen.getByRole("button", { name: "DÖF Oluştur" }).click();
+    });
     expect(await screen.findByDisplayValue("Taslak açıklama")).toBeInTheDocument();
 
     act(() => {
