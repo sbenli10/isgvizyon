@@ -360,7 +360,7 @@ function normalizePlanFeatureRows(payload: unknown): PlatformPlanFeatureRow[] {
         feature_key: String(row.feature_key || ""),
         limit_value: row.limit_value === null || row.limit_value === undefined ? "" : String(row.limit_value),
         is_enabled: row.is_enabled !== false,
-        period: period === "monthly" || period === "lifetime" ? period : "",
+        period: (period === "monthly" || period === "lifetime" ? period : "") as PlatformPlanFeatureRow["period"],
       };
     })
     .filter((row) => row.feature_key)

@@ -625,6 +625,12 @@ async function loadCompanyCertificatePeople(company: Company) {
   }
 }
 
+async function uploadCertificateAsset(file: File) {
+  const fileName = `logos/${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`;
+  await uploadFileOptimized("certificate-files", fileName, file);
+  return fileName;
+}
+
 async function uploadInlineCertificateAssetIfNeeded(value: string | undefined | null, fileName: string) {
   const source = (value || "").trim();
   if (!source || (!source.startsWith("data:") && !source.startsWith("blob:"))) return source;
@@ -1156,12 +1162,6 @@ export default function CertificatesDashboard() {
 
   function removeParticipant(index: number) {
     setParticipants((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
-  }
-
-  async function uploadCertificateAsset(file: File) {
-    const fileName = `logos/${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`;
-    await uploadFileOptimized("certificate-files", fileName, file);
-    return fileName;
   }
 
   async function handleExcelUpload(file: File) {

@@ -191,7 +191,7 @@ export const RISK_SECTORS = RISK_SECTOR_CATALOG.map((sector) => ({
   keywords: [sector.name.toLocaleLowerCase("tr-TR"), sector.group.toLocaleLowerCase("tr-TR")],
   itemCount: sector.itemCount,
   group: sector.group,
-})) as const;
+}));
 
 export type SectorId = typeof RISK_SECTORS[number]["id"];
 

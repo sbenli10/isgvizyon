@@ -887,7 +887,7 @@ export default function Auth() {
 
                 <div>
                   {notice && mode !== "register" ? (
-                    <div className={cn("mb-5", mode === "register" && "mb-3")}>
+                    <div className="mb-5">
                       <Notice type={notice.type} title={notice.title} description={notice.description} />
                     </div>
                   ) : null}

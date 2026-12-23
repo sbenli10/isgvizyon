@@ -96,7 +96,7 @@ serve(async (req): Promise<Response> => {
         return jsonResponse(400, {
           success: false,
           requestId,
-          error: { message: "İşlem tamamlanamadı." || "Deneme suresi baslatilamadi." },
+          error: { message: "İşlem tamamlanamadı." },
         });
       }
 

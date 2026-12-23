@@ -284,10 +284,10 @@ export async function generateIncidentInvestigationPdf(record: IncidentInvestiga
   const pageHeight = doc.internal.pageSize.getHeight();
   const marginX = 18;
   const contentWidth = pageWidth - marginX * 2;
-  const red = [185, 28, 28] as const;
-  const orange = [217, 119, 6] as const;
-  const teal = [13, 148, 136] as const;
-  const paleYellow = [254, 249, 195] as const;
+  const red = [185, 28, 28] as [number, number, number];
+  const orange = [217, 119, 6] as [number, number, number];
+  const teal = [13, 148, 136] as [number, number, number];
+  const paleYellow = [254, 249, 195] as [number, number, number];
 
   const formatDateOnly = (value?: string | null) => {
     if (!value) return "-";

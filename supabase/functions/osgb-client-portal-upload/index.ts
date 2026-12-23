@@ -15,7 +15,7 @@ const jsonResponse = (status: number, payload: unknown) =>
 const sanitizeName = (name: string) =>
   name
     .normalize("NFKD")
-    .replace(/[^\w.\-]+/g, "-")
+    .replace(/[^\w.-]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();

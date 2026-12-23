@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Bu sertifikaya erişim yetkiniz yok." }, 403, req);
     }
 
-    let { data: job, error: jobError } = await supabase
+    const { data: job, error: jobError } = await supabase
       .from("certificate_jobs")
       .select("*")
       .eq("certificate_id", certificateId)
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
 
     await requeueStaleCertificateItems(supabase, job.id);
 
-    let { data: items, error: itemError } = await supabase
+    const { data: items, error: itemError } = await supabase
       .from("certificate_job_items")
       .select("*, certificate_participants(name)")
       .eq("job_id", job.id)

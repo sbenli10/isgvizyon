@@ -192,7 +192,7 @@ export async function generateADEPPDF(data: ADEPData): Promise<Blob> {
   doc.setTextColor(255, 255, 255);
 
 
-  let metaY = 205; 
+  const metaY = 205; 
   const lineSpacing = 7;
 
   doc.text(`📅 Hazırlanma Tarihi: ${format(new Date(), 'dd MMMM yyyy', { locale: tr })}`, pageWidth / 2, metaY, { align: 'center' });

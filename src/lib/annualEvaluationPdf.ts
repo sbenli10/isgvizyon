@@ -14,13 +14,13 @@ export interface AnnualEvaluationPdfPayload {
 }
 
 const COLORS = {
-  title: [15, 23, 42] as const,
-  text: [51, 65, 85] as const,
-  muted: [100, 116, 139] as const,
-  border: [203, 213, 225] as const,
-  soft: [248, 250, 252] as const,
-  blue: [0, 102, 204] as const,
-  white: [255, 255, 255] as const,
+  title: [15, 23, 42] as [number, number, number],
+  text: [51, 65, 85] as [number, number, number],
+  muted: [100, 116, 139] as [number, number, number],
+  border: [203, 213, 225] as [number, number, number],
+  soft: [248, 250, 252] as [number, number, number],
+  blue: [0, 102, 204] as [number, number, number],
+  white: [255, 255, 255] as [number, number, number],
 };
 
 const sanitizeFileName = (value: string) =>

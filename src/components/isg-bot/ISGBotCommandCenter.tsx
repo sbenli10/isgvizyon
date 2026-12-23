@@ -1075,7 +1075,7 @@ export default function ISGBotCommandCenter() {
       toast.error("Yonetici PDF ozeti olusturulamadi", {
         description: getUserFacingErrorDescription(error),
       });
-    } companions: {
+    } finally {
       setExportingCompanyPdf(false);
     }
   };

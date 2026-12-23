@@ -130,7 +130,7 @@ const normalizeAlert = (row: any): OsgbAlertRecord => ({
 });
 
 const deriveCompanyComplianceStatus = (item: {
-  assignmentApprovalStatus: string;
+  assignmentApprovalStatus?: string | null;
   totalAssignedMinutes: number;
   totalRequiredMinutes: number;
 }) => {

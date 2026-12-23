@@ -491,7 +491,7 @@ export default function PeriodicControls() {
           continue;
         }
         if (companyName && !companyId) {
-          errors.push(`Satir ${index + 2}: \"${companyName}\" adina eslesen firma bulunamadi.`);
+          errors.push(`Satir ${index + 2}: "${companyName}" adina eslesen firma bulunamadi.`);
           continue;
         }
         if (!allowedStatuses.has(statusValue)) {

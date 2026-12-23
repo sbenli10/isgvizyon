@@ -411,7 +411,10 @@ const riskLabelForTemplate = (level: string | undefined, score: string | undefin
 
 const sanitizeFileName = (value: string) =>
   cleanText(value)
-    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, " ")
+    .replace(/[<>:"/\\|?*]/g, " ")
+    .split("")
+    .map((char) => (char.charCodeAt(0) < 32 ? " " : char))
+    .join("")
     .replace(/\s+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 120) || "FIRMA";

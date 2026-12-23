@@ -54,7 +54,7 @@ function safeCleanAndRepairJson(text: string): string {
 
   // LLM bazen \"5S\" string basar, onları düzeltelim
   cleaned = cleaned.replace(/\\"/g, "'");
-  //  “ ve ” gibi tipografik double quotes düzeltmesi
+  // “ ve ” gibi tipografik double quotes düzeltmesi
   cleaned = cleaned.replace(/[“”]/g, "'");
   // Gereksiz ters slashları
   cleaned = cleaned.replace(/\\'/g, "'");

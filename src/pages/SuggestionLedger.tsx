@@ -487,36 +487,6 @@ export default function SuggestionLedger() {
               })
             )}
           </div>
-        ) : false ? (
-          <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base text-white">Yazılan Defter Kayıtları</CardTitle>
-              <CardDescription className="text-xs text-slate-400">Daha önce kaydedilen tespit ve öneri defteri kayıtları.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {history.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">Henüz defter kaydı yok.</p>
-              ) : (
-                history.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="w-full rounded-2xl border border-slate-700/70 bg-slate-950/45 p-3 text-left transition hover:border-orange-400/35 hover:bg-slate-950/65"
-                    onClick={() => {
-                      setActiveTab("ledger");
-                      void openHistoryRecord(item.id);
-                    }}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-white">{item.companyName}</span>
-                      <Badge className="border-slate-600 bg-slate-800 text-slate-200">{item.entryCount} madde</Badge>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500">{item.recordDate} • {item.status}</p>
-                  </button>
-                ))
-              )}
-            </CardContent>
-          </Card>
         ) : (
           <>
         <div className="grid gap-3 md:grid-cols-3">

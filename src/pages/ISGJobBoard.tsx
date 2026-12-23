@@ -184,7 +184,8 @@ export default function ISGJobBoard() {
   const unreadAnnouncementCount = announcements.filter((item) => !readAnnouncementIds.includes(item.id)).length;
 
   const loadData = async (soft = false) => {
-    soft ? setRefreshing(true) : setLoading(true);
+    if (soft) setRefreshing(true);
+    else setLoading(true);
     try {
       const [{ data: postsData, error: postsError }, { data: announcementsData, error: announcementsError }] = await Promise.all([
         supabase
@@ -297,7 +298,7 @@ export default function ISGJobBoard() {
       const { error } = await supabase.from("isg_job_posts").insert({
         user_id: user.id,
         source_type: "user",
-        source_name: profile?.display_name || user.email || "İSGVizyon Kullanıcısı",
+        source_name: profile?.full_name || user.email || "İSGVizyon Kullanıcısı",
         title: newPost.title.trim(),
         content,
         city: newPost.city,
@@ -332,7 +333,7 @@ export default function ISGJobBoard() {
       const { error } = await supabase.from("isg_job_comments").insert({
         job_post_id: commentDialogPost.id,
         user_id: user.id,
-        author_name: newComment.anonymous ? "Anonim" : profile?.display_name || user.email || "Kullanıcı",
+        author_name: newComment.anonymous ? "Anonim" : profile?.full_name || user.email || "Kullanıcı",
         is_anonymous: newComment.anonymous,
         comment: newComment.comment.trim(),
         status: "pending",

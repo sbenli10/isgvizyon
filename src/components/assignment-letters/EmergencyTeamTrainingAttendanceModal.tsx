@@ -84,6 +84,12 @@ const namedParticipants = (
     .filter((person) => person.fullName.trim())
     .map((person) => ({ fullName: person.fullName.trim(), tcNo: person.tcNo || "", team }));
 
+const namedParticipant = (fullName: string, team: string): EmergencyTeamTrainingParticipant | null => {
+  const trimmed = fullName.trim();
+  if (!trimmed) return null;
+  return { fullName: trimmed, tcNo: "", team };
+};
+
 export function EmergencyTeamTrainingAttendanceModal({
   open,
   companies,

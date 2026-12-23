@@ -198,6 +198,7 @@ export async function generateWorkAccidentWord(data: WorkAccidentReportData) {
               alignment: AlignmentType.CENTER,
               children: [
                 new ImageRun({
+                  type: "png",
                   data: photo.bytes,
                   transformation: { width: 420, height: 280 },
                 }),

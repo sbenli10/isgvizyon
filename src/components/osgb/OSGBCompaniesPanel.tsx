@@ -490,7 +490,10 @@ function BulkCompanyUploadDialog({ open, onOpenChange, userId, organizationId, o
         contractStart: contractStart.value || null,
         contractEnd: contractEnd.value || null,
         monthlyFee: parseMoney(getCell(row, "monthlyFee")),
-        assignmentApprovalStatus: normalizeAssignmentStatus(getCell(row, "assignmentApprovalStatus")) === "automatic" ? null : normalizeAssignmentStatus(getCell(row, "assignmentApprovalStatus")),
+        assignmentApprovalStatus: (() => {
+          const status = normalizeAssignmentStatus(getCell(row, "assignmentApprovalStatus"));
+          return status === "automatic" ? null : status;
+        })(),
         visitFrequency: normalizeVisitFrequency(getCell(row, "visitFrequency")),
         notes: getCell(row, "notes") || null,
         managementSource: "import",

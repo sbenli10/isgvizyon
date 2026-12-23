@@ -475,7 +475,7 @@ const buildDocumentEntries = async (companyId: string, companyName: string) => {
         createdAt: String(row.created_at || ""),
         downloadUrl,
         sourceLabel: "Kaynak Belge",
-        description: Boolean(row.archived_to_library)
+        description: row.archived_to_library
           ? "Belge analizi kayna\u011f\u0131 (ar\u015fivlenmi\u015f)"
           : "Belge analizi kayna\u011f\u0131",
       });

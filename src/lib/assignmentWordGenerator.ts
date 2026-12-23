@@ -146,7 +146,7 @@ export async function generateAssignmentWord(data: AssignmentLetterDocumentData)
   const references = getLegalReferences(data.assignmentType);
   const bodyParagraphs = getBodyParagraphs(data);
   const institutionTitle = safeText(data.institutionTitle, "T.C.");
-  const institutionSubtitle = safeText(data.institutionSubtitle, data.companyName.toUpperCase("tr-TR"));
+  const institutionSubtitle = safeText(data.institutionSubtitle, data.companyName.toLocaleUpperCase("tr-TR"));
   const documentCode = safeText(data.documentCode, "ISG-BLG-ATM");
   const publishNumber = safeText(data.publishNumber, "Yayın 00");
   const revisionDate = formatDate(data.revisionDate || data.createdAt);
@@ -219,6 +219,7 @@ export async function generateAssignmentWord(data: AssignmentLetterDocumentData)
                             children: logoBytes
                               ? [
                                   new ImageRun({
+                                    type: "png",
                                     data: logoBytes,
                                     transformation: { width: 72, height: 72 },
                                   }),
@@ -237,12 +238,12 @@ export async function generateAssignmentWord(data: AssignmentLetterDocumentData)
                           }),
                           new Paragraph({
                             alignment: AlignmentType.CENTER,
-                            children: [new TextRun({ text: institutionSubtitle.toUpperCase("tr-TR"), bold: true, color: headerRed, size: 18 })],
+                            children: [new TextRun({ text: institutionSubtitle.toLocaleUpperCase("tr-TR"), bold: true, color: headerRed, size: 18 })],
                           }),
                           new Paragraph({
                             alignment: AlignmentType.CENTER,
                             spacing: { before: 80 },
-                            children: [new TextRun({ text: data.assignmentTitle.toUpperCase("tr-TR"), bold: true, color: headerBlue, size: 22 })],
+                            children: [new TextRun({ text: data.assignmentTitle.toLocaleUpperCase("tr-TR"), bold: true, color: headerBlue, size: 22 })],
                           }),
                         ],
                       }),

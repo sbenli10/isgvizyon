@@ -281,7 +281,7 @@ export function loadTemplateQuestions(sector: string, difficulty: QuestionDiffic
     correctAnswer: "B",
     explanation: `${difficulty} seviyesinde temel güvenli çalışma davranışı ölçülür.`,
     index,
-  })).map(({ index: _index, ...item }) => item);
+  })).map(({ index: _index, ...item }) => item as TrainingQuestion);
 }
 
 function isMissingColumnError(error: { message?: string; code?: string } | null | undefined, column: string) {
