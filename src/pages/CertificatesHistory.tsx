@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getCertificateDownload } from "@/lib/certificateApi";
 import type { CertificateJobRecord, CertificateRecord } from "@/types/certificates";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type CertificateHistoryRow = CertificateRecord & {
   latestJob: CertificateJobRecord | null;
@@ -141,7 +142,7 @@ export default function CertificatesHistory() {
       }
       window.open(payload.downloadUrl, "_blank", "noopener,noreferrer");
     } catch (error: any) {
-      toast.error(`ZIP indirilemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   }
 

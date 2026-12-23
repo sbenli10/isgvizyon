@@ -50,6 +50,7 @@ import {
   type OsgbManagedCompanyRecord,
   type OsgbWorkspacePersonnelRecord,
 } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type CompanyStatusFilter = "all" | "approved" | "pending_personnel" | "pending_workplace" | "zero_employees" | "missing_contract" | "planned";
 type ViewMode = "list" | "grid";
@@ -417,7 +418,7 @@ function CompanyDialog({ open, onOpenChange, company, userId, organizationId, on
       onSaved();
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -508,7 +509,7 @@ function BulkCompanyUploadDialog({ open, onOpenChange, userId, organizationId, o
       onSaved();
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Toplu firma yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setUploading(false);
     }
@@ -585,7 +586,7 @@ export function OSGBCompaniesPanel({ refreshKey }: { refreshKey: number }) {
       });
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OSGB firmaları yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -636,7 +637,7 @@ export function OSGBCompaniesPanel({ refreshKey }: { refreshKey: number }) {
       invalidateOsgbQueryCache(`managed-company-options:${organizationId}`);
       void loadData();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma silinemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 

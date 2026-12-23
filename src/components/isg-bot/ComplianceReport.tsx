@@ -60,6 +60,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 // ====================================================
 // TYPES
@@ -202,7 +203,7 @@ export default function ComplianceReport() {
     } catch (error: any) {
         console.error("❌ Load error:", error);
         toast.error("Rapor yüklenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
         });
     } finally {
         setLoading(false);
@@ -239,7 +240,7 @@ export default function ComplianceReport() {
       setSelectedFlag(null);
       await loadComplianceReport();
     } catch (error: any) {
-      toast.error("İşlem başarısız", { description: error.message });
+      toast.error("İşlem başarısız", { description: getUserFacingErrorDescription(error) });
     }
   };
 

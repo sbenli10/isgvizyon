@@ -1,4 +1,5 @@
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 export interface RiskHazard {
   hazard: string;
@@ -50,7 +51,7 @@ function mapNaceError(error: unknown) {
     return "Yapay zeka servisi su anda yogun. Biraz sonra tekrar deneyin.";
   }
 
-  return error instanceof Error ? error.message : "NACE risk analizi basarisiz oldu.";
+  return getUserFacingErrorDescription(error);
 }
 
 const getDefaultNumbers = (hazardClass: string) => {

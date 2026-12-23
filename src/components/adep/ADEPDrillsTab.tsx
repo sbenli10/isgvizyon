@@ -64,6 +64,7 @@ import type { Drill } from "@/types/adep-ai";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface ADEPDrillsTabProps {
   planId: string | undefined;
@@ -191,7 +192,7 @@ export default function ADEPDrillsTab({ planId }: ADEPDrillsTabProps) {
     } catch (error: any) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
-        description: error.message || "Bilinmeyen hata",
+        description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
       });
     } finally {
       setSaving(false);
@@ -409,7 +410,7 @@ export default function ADEPDrillsTab({ planId }: ADEPDrillsTabProps) {
     } catch (error: any) {
       console.error("Bulk insert error:", error);
       toast.error("Toplu ekleme hatası", {
-        description: error.message || "Bilinmeyen hata",
+        description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
       });
     } finally {
       setUploading(false);

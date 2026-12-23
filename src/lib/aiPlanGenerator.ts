@@ -1,4 +1,5 @@
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 export interface AIPlanRoom {
   id?: string;
@@ -49,7 +50,7 @@ function mapEvacuationError(error: unknown) {
     return "Yapay zeka servisi su anda yogun. Biraz sonra tekrar deneyin.";
   }
 
-  return error instanceof Error ? error.message : "Tahliye plani olusturulamadi.";
+  return getUserFacingErrorDescription(error);
 }
 
 export async function generateEvacuationPlan(prompt: string): Promise<AIEvacuationPlan> {

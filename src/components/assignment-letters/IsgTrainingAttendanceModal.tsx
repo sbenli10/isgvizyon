@@ -16,6 +16,7 @@ import {
   type TrainingAttendanceSession,
 } from "@/lib/isgTrainingAttendanceExport";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const PARTICIPANT_LIMIT = 13;
 
@@ -172,7 +173,7 @@ export function IsgTrainingAttendanceModal({
       });
       toast.success("İSG eğitim katılım listesi Word çıktısı hazırlandı.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Eğitim katılım listesi oluşturulamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error(message);
     } finally {
       setExporting(false);

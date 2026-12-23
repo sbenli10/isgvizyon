@@ -322,11 +322,7 @@ async function requireAuthContext(
     throw profileError;
   }
 
-  const organizationId =
-    profile?.organization_id ||
-    user.user_metadata?.organization_id ||
-    user.app_metadata?.organization_id ||
-    null;
+  const organizationId = profile?.organization_id || null;
 
   if (!organizationId) {
     console.error(`[ISG-KATIP-SYNC] [AUTH_FORBIDDEN] Kullanıcı sisteme giriş yaptı fakat herhangi bir organizasyon (organization_id) bağı bulunamadı!`);

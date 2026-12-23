@@ -319,8 +319,8 @@ export default function SafetyLibrary() {
     try {
       const [{ data: collectionRows, error: collectionError }, { data: itemRows, error: itemError }, { data: hazardRows, error: hazardError }] = await Promise.all([
         supabase.from("library_collections").select("*").order("sort_order"),
-        supabase.from("library_items").select("*").order("is_featured", { ascending: false }).order("published_year", { ascending: false }),
-        supabase.from("safety_library").select("*"),
+        supabase.from("library_items").select("*").order("is_featured", { ascending: false }).order("published_year", { ascending: false }).limit(500),
+        supabase.from("safety_library").select("*").limit(500),
       ]);
 
       if (collectionError || itemError) throw collectionError || itemError;

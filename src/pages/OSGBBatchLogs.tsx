@@ -30,6 +30,7 @@ import {
 import { listOsgbBatchLogs, type OsgbBatchLogRecord } from "@/lib/osgbOperations";
 import { readOsgbPageCache, writeOsgbPageCache } from "@/lib/osgbPageCache";
 import { downloadCsv } from "@/lib/csvExport";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const CACHE_TTL_MS = 3 * 60 * 1000;
 const getCacheKey = (userId: string) => `batch-logs:${userId}`;
@@ -63,7 +64,7 @@ export default function OSGBBatchLogs() {
       writeOsgbPageCache(getCacheKey(user.id), rows);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Batch logları yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }

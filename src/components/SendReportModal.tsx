@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Mail, Loader2, Send, MessageCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { resolveStorageObjectUrl } from "@/lib/storageObject";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface SendReportModalProps {
   open: boolean;
@@ -123,7 +124,7 @@ export function SendReportModal({
     } catch (error: any) {
       console.error("Email send error:", error);
       toast.error("❌ E-posta gönderilemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setEmailSending(false);

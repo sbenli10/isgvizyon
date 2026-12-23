@@ -3,6 +3,7 @@ import {
   listOsgbManagedCompanyOptions,
   type OsgbManagedCompanyOption,
 } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 export const useOsgbManagedCompanies = (organizationId: string | null) => {
   const [companies, setCompanies] = useState<OsgbManagedCompanyOption[]>([]);
@@ -23,7 +24,7 @@ export const useOsgbManagedCompanies = (organizationId: string | null) => {
       setCompanies(rows);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Firma havuzu yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }

@@ -63,6 +63,7 @@ import AIGenerateButton from "@/components/adep/AIGenerateButton";
 import type { LegalReference } from "@/types/adep-ai";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface ADEPLegalReferencesTabProps {
   planId: string | undefined;
@@ -183,7 +184,7 @@ export default function ADEPLegalReferencesTab({
     } catch (error: any) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
-        description: error.message || "Bilinmeyen hata",
+        description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
       });
     } finally {
       setSaving(false);
@@ -394,7 +395,7 @@ export default function ADEPLegalReferencesTab({
     } catch (error: any) {
       console.error("Bulk insert error:", error);
       toast.error("Toplu ekleme hatası", {
-        description: error.message || "Bilinmeyen hata",
+        description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
       });
     } finally {
       setUploading(false);

@@ -75,6 +75,7 @@ import {
   type TrainingParticipant,
   type TrainingTopic,
 } from "@/lib/trainingAttendance";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const trainingTypes = ["İlk eğitim", "Yenileme", "İlave eğitim", "İşe başlama", "Uzaktan eğitim", "Diğer"];
 const methods = ["Yüz yüze", "Çevrim içi", "Hibrit"];
@@ -212,7 +213,7 @@ export default function TrainingAttendance() {
       const companyRows = await loadTrainingCompanies();
       setCompanies(companyRows);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma verileri yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     }
 
     try {
@@ -260,7 +261,7 @@ export default function TrainingAttendance() {
     try {
       setEmployees(await loadCompanyEmployees(companyId));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma çalışanları yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
       setEmployees([]);
     }
   };
@@ -405,7 +406,7 @@ export default function TrainingAttendance() {
       toast.success("Eğitim katılım kaydı kaydedildi.");
       return saved;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Eğitim kaydı kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
       return null;
     } finally {
       setSaving(false);
@@ -439,7 +440,7 @@ export default function TrainingAttendance() {
       await saveRecord("Kaydedildi");
       toast.success("Eğitim katılım formu Word olarak indirildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Word çıktısı oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -465,7 +466,7 @@ export default function TrainingAttendance() {
       setHistoryOpen(false);
       if (loaded.companyId) setEmployees(await loadCompanyEmployees(loaded.companyId));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Kayıt açılamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 

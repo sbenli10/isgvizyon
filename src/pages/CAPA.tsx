@@ -54,6 +54,7 @@ import { withTemporaryBodyChild } from "@/lib/safeDom";
 import { resolveStorageObjectUrl } from "@/lib/storageObject";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type CAPAStatus = "Açık" | "Devam Ediyor" | "Tamamlandı";
 type CAPAPriority = "Düşük" | "Orta" | "Yüksek" | "Kritik";
@@ -874,7 +875,7 @@ export default function CAPA() {
 
     } catch (error: any) {
       console.error("CAPA yükleme hatası:", error);
-      toast.error(`Veriler çekilirken sorun oluştu: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }

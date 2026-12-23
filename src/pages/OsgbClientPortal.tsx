@@ -25,6 +25,7 @@ import {
   type OsgbClientPortalUploadRecord,
   type OsgbClientPortalWorkspace,
 } from "@/lib/osgbOrchestration";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type FormState = {
   companyId: string;
@@ -107,7 +108,7 @@ export default function OsgbClientPortal() {
       setUploads(uploadRows);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Musteri portali yuklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -169,7 +170,7 @@ export default function OsgbClientPortal() {
       await loadData();
       await copyLink(`/portal/company/${created.access_token}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Portal linki olusturulamadi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setSaving(false);
     }
@@ -182,7 +183,7 @@ export default function OsgbClientPortal() {
       await loadData();
       toast.success("Portal durumu guncellendi.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Portal durumu guncellenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -194,7 +195,7 @@ export default function OsgbClientPortal() {
       await loadData();
       toast.success(status === "approved" ? "Dosya onaylandi." : "Dosya reddedildi.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya durumu guncellenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setReviewingId(null);
     }
@@ -206,7 +207,7 @@ export default function OsgbClientPortal() {
       if (!signedUrl) throw new Error("Dosya linki olusturulamadi.");
       window.open(signedUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya acilamadi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 

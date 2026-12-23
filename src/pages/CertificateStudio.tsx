@@ -14,6 +14,7 @@ import { CertificatePreviewCard } from "@/components/certificates/CertificatePre
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import type { CertificateDesignConfig, CertificateFormValues, CertificateSignatureConfig, CertificateTemplateType } from "@/types/certificates";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const templateCards: Array<{ value: CertificateTemplateType; title: string; text: string }> = [
   { value: "classic", title: "Prestij Klasik", text: "Geleneksel çift çerçeve ve resmi belge dengesi." },
@@ -230,7 +231,7 @@ export default function CertificateStudio({
 
       toast.success("Görsel yüklendi ve çıktıya hazırlandı");
     } catch (error) {
-      toast.error(`Görsel yüklenemedi: ${error instanceof Error ? error.message : "Bilinmeyen hata"}`);
+      toast.error(`Görsel yüklenemedi: ${getUserFacingErrorDescription(error)}`);
     } finally {
       URL.revokeObjectURL(objectUrl);
       setUploadingAsset(false);

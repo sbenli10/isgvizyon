@@ -57,6 +57,7 @@ import {
 } from "@/lib/disciplinaryNotice";
 import { cn } from "@/lib/utils";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const tabItems = [
   { id: "employee", label: "Çalışana Ceza Tutanağı", icon: ShieldAlert },
@@ -188,7 +189,7 @@ export default function DisciplinaryNotice() {
       try {
         setCompanies(await loadDisciplinaryNoticeCompanies());
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Firma listesi yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       } finally {
         setLoading(false);
       }
@@ -224,7 +225,7 @@ export default function DisciplinaryNotice() {
     try {
       setEmployees(await loadDisciplinaryNoticeEmployees(company.id));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma çalışanları yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setEmployeesLoading(false);
     }
@@ -397,7 +398,7 @@ export default function DisciplinaryNotice() {
       setRecord(saved);
       toast.success(activeTab === "employer" ? "İşverene İPC tebliği kaydedildi." : "Ceza ve tebliğ tutanağı kaydedildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Tutanak kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -419,7 +420,7 @@ export default function DisciplinaryNotice() {
       }
       toast.success("PDF çıktı hazırlandı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "PDF oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPdfLoading(false);
     }

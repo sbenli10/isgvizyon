@@ -59,6 +59,7 @@ import { readOsgbPageCache, writeOsgbPageCache } from "@/lib/osgbPageCache";
 import { useAccessRole } from "@/hooks/useAccessRole";
 import { useOsgbManagedCompanies } from "@/hooks/useOsgbManagedCompanies";
 import { downloadCsv } from "@/lib/csvExport";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type DocumentFormState = {
   companyId: string;
@@ -194,7 +195,7 @@ export default function OSGBDocuments() {
       });
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OSGB evrak kayıtları yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -366,7 +367,7 @@ export default function OSGBDocuments() {
       clearDocumentDraft();
       toast.success(editing ? "Evrak kaydı güncellendi." : "Evrak kaydı oluşturuldu.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Evrak kaydı kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setSaving(false);
     }
@@ -383,7 +384,7 @@ export default function OSGBDocuments() {
       await loadData(true);
       toast.success("Evrak kaydı silindi.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Evrak kaydı silinemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -404,7 +405,7 @@ export default function OSGBDocuments() {
         toast.success(`${result.created} görev oluşturuldu. ${result.skipped} kayıt zaten görevdeydi.`);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Otomatik evrak görevleri üretilemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setCreatingTasks(false);
     }

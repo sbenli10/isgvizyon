@@ -29,7 +29,7 @@ function resolveOrigin(originOrRequest: string | Request | null | undefined) {
 export function getCorsHeaders(originOrRequest: string | Request | null = null) {
   const origin = resolveOrigin(originOrRequest);
   return {
-    "Access-Control-Allow-Origin": origin && isAllowedOrigin(origin) ? origin : configuredOrigins[0] ?? "https://isgvizyon.com",
+    "Access-Control-Allow-Origin": origin && isAllowedOrigin(origin) ? origin : "null",
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-cron-secret, stripe-signature",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

@@ -37,6 +37,7 @@ import {
   type OsgbRequiredDocumentsWorkspaceData,
 } from "@/lib/osgbPlatform";
 import { cn } from "@/lib/utils";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type RiskLabel = "Düşük" | "Orta" | "Yüksek" | "Kritik";
 type StatusKey = "missing" | "planned" | "inProgress" | "completed" | "exempt";
@@ -353,7 +354,7 @@ export default function OSGBCompanyTracking({ refreshKey = 0 }: { refreshKey?: n
       setFinance(financeData);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Firma takibi verileri yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -404,7 +405,7 @@ export default function OSGBCompanyTracking({ refreshKey = 0 }: { refreshKey?: n
       });
       toast.success(created ? "Hatırlatma görevi oluşturuldu." : "Bu hatırlatma için açık görev zaten var.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Hatırlatma oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 

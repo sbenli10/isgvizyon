@@ -47,6 +47,7 @@ import {
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 // ====================================================
 // TYPES
@@ -137,7 +138,7 @@ export default function DeletedCompanies() {
     } catch (error: any) {
       console.error("❌ Load deleted companies error:", error);
       toast.error("Silinmiş firmalar yüklenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setLoading(false);
@@ -178,7 +179,7 @@ export default function DeletedCompanies() {
     } catch (error: any) {
       console.error("❌ Restore error:", error);
       toast.error("Firma geri getirilemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setRestoring(null);
@@ -221,7 +222,7 @@ export default function DeletedCompanies() {
     } catch (error: any) {
       console.error("❌ Permanent delete error:", error);
       toast.error("Firma kalıcı olarak silinemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setPermanentlyDeleting(null);

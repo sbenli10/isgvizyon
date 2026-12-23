@@ -112,15 +112,8 @@ export async function trustCurrentDevice(userId: string): Promise<boolean> {
     
     console.log('💚 Trusting device:', fingerprint);
     
-    // Get IP
-    let ip = 'Unknown';
-    try {
-      const ipResponse = await fetch('https://api.ipify.org?format=json');
-      const ipData = await ipResponse.json();
-      ip = ipData.ip;
-    } catch (e) {
-      console.warn('IP fetch failed');
-    }
+    // IP is resolved server-side when available. Client-side third-party lookup violates CSP.
+    const ip = 'Unknown';
     
     const { error } = await supabase
       .from('trusted_devices')

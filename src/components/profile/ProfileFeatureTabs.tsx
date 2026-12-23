@@ -51,6 +51,7 @@ import { buildStorageObjectRef, parseStorageObjectRef } from "@/lib/storageObjec
 import { useSubscription } from "@/hooks/useSubscription";
 import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
 import type { jsPDF } from "jspdf";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type CompanyRow = {
   id: string;
@@ -960,7 +961,7 @@ export function ProfileCompaniesTab() {
       setDialogOpen(false);
       loadCompanies();
     } catch (error: any) {
-      toast.error("Firma kaydedilemedi.", { description: error.message });
+      toast.error("Firma kaydedilemedi.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setSavingCompany(false);
     }
@@ -980,7 +981,7 @@ export function ProfileCompaniesTab() {
       toast.success("Firma ve bağlı kayıtları kalıcı olarak silindi.");
       loadCompanies();
     } catch (error: any) {
-      toast.error("Firma silinemedi.", { description: error.message });
+      toast.error("Firma silinemedi.", { description: getUserFacingErrorDescription(error) });
     }
   };
 
@@ -999,7 +1000,7 @@ export function ProfileCompaniesTab() {
       });
       loadCompanies();
     } catch (error: any) {
-      toast.error("Pasif firma kayıtları temizlenemedi.", { description: error.message });
+      toast.error("Pasif firma kayıtları temizlenemedi.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setPurgingInactiveCompanies(false);
     }
@@ -1077,7 +1078,7 @@ export function ProfileCompaniesTab() {
       setBulkCompanyOpen(false);
       loadCompanies();
     } catch (error: any) {
-      toast.error("Toplu firma yükleme başarısız.", { description: error.message });
+      toast.error("Toplu firma yükleme başarısız.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setBulkCompanyUploading(false);
       if (companyFileInputRef.current) companyFileInputRef.current.value = "";
@@ -1893,7 +1894,7 @@ export function ProfileEmployeesTab() {
       toast.success("Çalışan pasife alındı.");
       loadEmployees();
     } catch (error: any) {
-      toast.error("Çalışan pasife alınamadı.", { description: error.message });
+      toast.error("Çalışan pasife alınamadı.", { description: getUserFacingErrorDescription(error) });
     }
   };
 
@@ -2220,7 +2221,7 @@ export function ProfileTrainingsTab() {
       setForm({ title: "", starts_at: "", ends_at: "", valid_until: "", duration: "", description: "" });
       setSelectedEmployees([]);
     } catch (error: any) {
-      toast.error("Eğitim kaydı oluşturulamadı.", { description: error.message });
+      toast.error("Eğitim kaydı oluşturulamadı.", { description: getUserFacingErrorDescription(error) });
     }
   };
 
@@ -2297,7 +2298,7 @@ export function ProfileDocumentsTab() {
     }
     const { error } = await db.from("company_documents").insert({ ...form, user_id: user?.id, status: "valid" });
     if (error) {
-      toast.error("Evrak kaydedilemedi.", { description: error.message });
+      toast.error("Evrak kaydedilemedi.", { description: getUserFacingErrorDescription(error) });
       return;
     }
     toast.success("Evrak kaydedildi.");
@@ -2375,7 +2376,7 @@ export function ProfileDocumentsTab() {
       setBulkOpen(false);
       void load();
     } catch (error: any) {
-      toast.error("Toplu evrak yükleme başarısız.", { description: error.message });
+      toast.error("Toplu evrak yükleme başarısız.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setBulkUploading(false);
       if (documentFileInputRef.current) documentFileInputRef.current.value = "";
@@ -2488,7 +2489,7 @@ function SimpleRecordsTab({ title, description, table, addLabel, fields }: { tit
   useEffect(() => { void load(); }, [user?.id, table]);
   const save = async () => {
     const { error } = await db.from(table).insert({ ...form, user_id: user?.id });
-    if (error) return toast.error("Kayıt oluşturulamadı.", { description: error.message });
+    if (error) return toast.error("Kayıt oluşturulamadı.", { description: getUserFacingErrorDescription(error) });
     toast.success("Kayıt oluşturuldu.");
     setOpen(false);
     setForm({});
@@ -2707,7 +2708,7 @@ export function ProfileCompanyFollowTab() {
       resetForm();
       void loadTracking();
     } catch (error: any) {
-      toast.error("Takip kaydı kaydedilemedi.", { description: error.message });
+      toast.error("Takip kaydı kaydedilemedi.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setSaving(false);
     }
@@ -2719,7 +2720,7 @@ export function ProfileCompanyFollowTab() {
       completed_at: status === "completed" ? new Date().toISOString() : null,
     }).eq("id", row.id);
     if (error) {
-      toast.error("Durum güncellenemedi.", { description: error.message });
+      toast.error("Durum güncellenemedi.", { description: getUserFacingErrorDescription(error) });
       return;
     }
     toast.success(status === "completed" ? "Takip tamamlandı." : "Takip durumu güncellendi.");
@@ -2729,7 +2730,7 @@ export function ProfileCompanyFollowTab() {
   const deleteFollowUp = async (row: CompanyFollowUpRow) => {
     const { error } = await db.from("company_follow_ups").delete().eq("id", row.id);
     if (error) {
-      toast.error("Takip kaydı silinemedi.", { description: error.message });
+      toast.error("Takip kaydı silinemedi.", { description: getUserFacingErrorDescription(error) });
       return;
     }
     toast.success("Takip kaydı silindi.");
@@ -3330,7 +3331,7 @@ export function ProfileRisksTab() {
     setSaving(false);
 
     if (error) {
-      toast.error("Risk maddesi kaydedilemedi.", { description: error.message });
+      toast.error("Risk maddesi kaydedilemedi.", { description: getUserFacingErrorDescription(error) });
       return;
     }
 
@@ -3400,7 +3401,7 @@ export function ProfileRisksTab() {
 
       const { error } = await db.from("saved_risk_items").insert(payload);
       if (error) {
-        toast.error("Risk maddeleri yüklenemedi.", { description: error.message });
+        toast.error("Risk maddeleri yüklenemedi.", { description: getUserFacingErrorDescription(error) });
         return;
       }
 

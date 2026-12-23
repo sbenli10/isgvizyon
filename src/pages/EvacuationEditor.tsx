@@ -54,6 +54,7 @@ import { ISO7010_SYMBOLS } from "@/components/evacuation-editor/SymbolLibrary";
 import type { LegendEntry } from "@/components/evacuation-editor/LegendPanel";
 import type { LayerItem } from "@/components/evacuation-editor/LayerPanel";
 import { Button } from "@/components/ui/button";
+import { readJsonStorage, safeJsonParse } from "@/lib/safeJson";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -858,7 +859,7 @@ export default function EvacuationEditor() {
       const pendingId = localStorage.getItem(LOAD_KEY);
       if (pendingId) {
         localStorage.removeItem(LOAD_KEY);
-        const projects: SavedProject[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const projects: SavedProject[] = readJsonStorage(localStorage, STORAGE_KEY, []);
         const pending = projects.find((item) => item.id === pendingId);
         if (pending) {
           void loadSavedProject(pending);
@@ -1175,7 +1176,7 @@ export default function EvacuationEditor() {
       thumbnail_data_url: canvas.toDataURL({ format: "png", multiplier: 0.8 } as any),
     };
 
-    const existing: SavedProject[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const existing: SavedProject[] = readJsonStorage(localStorage, STORAGE_KEY, []);
     localStorage.setItem(STORAGE_KEY, JSON.stringify([payload, ...existing]));
     toast.success("Kroki kaydedildi. Geçmis ekranindan tekrar yükleyebilirsiniz.");
   };
@@ -1213,7 +1214,11 @@ export default function EvacuationEditor() {
     }
 
     try {
-      const parsed = JSON.parse(stored) as DraftPayload;
+      const parsed = safeJsonParse<DraftPayload | null>(stored, null);
+      if (!parsed) {
+        toast.error("Taslak okunamadı. Kayıt bozulmuş olabilir.");
+        return;
+      }
       setProjectName(parsed.projectName || "Yeni Kroki");
       setFloors(parsed.floors?.length ? parsed.floors : [initialFloor]);
       setActiveFloorId(parsed.activeFloorId || parsed.floors?.[0]?.id || initialFloor.id);

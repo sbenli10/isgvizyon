@@ -20,6 +20,7 @@ import {
   type OsgbWorkspaceNoteRecord,
   upsertOsgbNoteWorkspace,
 } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const emptyForm = {
   companyId: "",
@@ -86,7 +87,7 @@ export default function OSGBNotes() {
       setRecords(noteRows);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Notlar yüklənemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -165,7 +166,7 @@ export default function OSGBNotes() {
       setForm(emptyForm);
       clearNoteDraft();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Not kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 

@@ -47,6 +47,7 @@ import {
 } from "@/lib/incidentInvestigation";
 import { cn } from "@/lib/utils";
 import type { Company } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const steps = [
   { title: "Genel Bilgiler", icon: ClipboardList, color: "from-blue-500 to-indigo-600" },
@@ -233,7 +234,7 @@ export default function IncidentInvestigationReport() {
         const [companyRows] = await Promise.all([loadIncidentInvestigationCompanies(), refreshHistory()]);
         setCompanies(companyRows);
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Firma ve rapor verileri yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       } finally {
         setLoading(false);
       }
@@ -364,7 +365,7 @@ export default function IncidentInvestigationReport() {
       toast.success(status === "Tamamlandı" ? "Rapor tamamlandı." : "Taslak kaydedildi.");
       return saved;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Rapor kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
       return null;
     } finally {
       setSaving(false);
@@ -382,7 +383,7 @@ export default function IncidentInvestigationReport() {
       await generateIncidentInvestigationPdf(record);
       toast.success("PDF indirildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "PDF oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPdfLoading(false);
     }

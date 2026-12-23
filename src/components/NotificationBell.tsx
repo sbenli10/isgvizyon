@@ -125,7 +125,8 @@ export default function NotificationBell() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative h-10 w-10 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm transition hover:bg-accent/60"
+          aria-label="Bildirimler"
+          className="relative h-11 w-11 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm transition hover:bg-accent/60"
         >
           <Bell className="h-4.5 w-4.5 text-foreground" />
 

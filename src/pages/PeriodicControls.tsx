@@ -58,6 +58,7 @@ import {
   upsertPeriodicControl,
   uploadPeriodicControlReport,
 } from "@/lib/periodicControlOperations";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type ControlFormState = {
   companyId: string;
@@ -548,7 +549,7 @@ export default function PeriodicControls() {
       }
     } catch (error) {
       console.error(error);
-      toast.error(error instanceof Error ? error.message : "Excel ice aktarma tamamlanamadi.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 

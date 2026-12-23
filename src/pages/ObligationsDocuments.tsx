@@ -25,6 +25,7 @@ import {
   type OsgbRequiredDocumentsWorkspaceData,
 } from "@/lib/osgbPlatform";
 import { cn } from "@/lib/utils";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const statusLabels: Record<OsgbRequiredDocumentRecord["status"], string> = {
   missing: "Eksik",
@@ -98,7 +99,7 @@ export default function ObligationsDocuments() {
       setSelectedId((current) => current || data.documents[0]?.id || null);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Yasal evraklar yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -133,7 +134,7 @@ export default function ObligationsDocuments() {
       await loadData();
       toast.success(`Evrak durumu "${statusLabels[status]}" olarak güncellendi.`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Evrak durumu güncellenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -143,7 +144,7 @@ export default function ObligationsDocuments() {
       const created = await createOsgbRequiredDocumentTask(user.id, organizationId, document);
       toast.success(created ? "Takip görevi oluşturuldu." : "Bu evrak için zaten açık bir görev var.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Görev oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 

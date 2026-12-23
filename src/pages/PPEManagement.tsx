@@ -38,6 +38,7 @@ import {
   type PpeZimmetListItem,
 } from "@/lib/ppeZimmet";
 import type { Company } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const templateStorageKey = "isgvizyon-ppe-zimmet-templates";
 
@@ -103,7 +104,7 @@ export default function PPEManagement() {
     loadPpeZimmetRecords()
       .then(setRecords)
       .catch((error) => {
-        toast.error(error instanceof Error ? error.message : "KKD zimmet kayıtları yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
         setRecords([]);
       })
       .finally(() => setLoadingRecords(false));
@@ -119,7 +120,7 @@ export default function PPEManagement() {
     loadPpeCompanies()
       .then(setCompanies)
       .catch((error) => {
-        toast.error(error instanceof Error ? error.message : "Firma listesi yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       })
       .finally(() => setLoadingCompanies(false));
   }, [showForm]);
@@ -132,7 +133,7 @@ export default function PPEManagement() {
     loadPpeEmployees(selectedCompanyId)
       .then(setEmployees)
       .catch((error) => {
-        toast.error(error instanceof Error ? error.message : "Firma çalışanları yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       })
       .finally(() => setLoadingEmployees(false));
   }, [selectedCompanyId]);
@@ -289,7 +290,7 @@ export default function PPEManagement() {
       setFormNo(createPpeFormNo());
       toast.success("KKD zimmet formu oluşturuldu.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "KKD zimmet formu oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }

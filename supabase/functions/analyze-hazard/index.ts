@@ -7,6 +7,7 @@ import {
 import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
+import { logEdgeError } from "../_shared/errorLog.ts";
 
 
 const MAX_PHOTOS = 3;
@@ -748,7 +749,7 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
         error: "Hiçbir fotoğraf analiz edilemedi. Lütfen farklı fotoğraflar deneyin veya tekrar deneyin.",
         hint: "Fotoğrafların net olduğundan ve tehlike içerdiğinden emin olun."
       }), {
-        status: 500,
+        status: 422,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
@@ -775,17 +776,12 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
     });
 
   } catch (e: any) {
-    console.error(`\n💥 [${requestId}] ===== SUNUCU HATASI =====`);
-    console.error(`📛 [${requestId}] Hata Tipi:`, e.name);
-    console.error(`📄 [${requestId}] Hata Mesajı:`, e.message);
-    console.error(`🔍 [${requestId}] Stack Trace:`, e.stack);
+    logEdgeError("analyze-hazard", requestId, e);
 
     return new Response(JSON.stringify({ 
-      error: e.message || "Bilinmeyen bir hata oluştu",
+      error: "Analiz şu anda tamamlanamadı.",
       requestId,
-      hint: e.message?.includes("API Key") 
-        ? "Lütfen Google AI Studio'dan (aistudio.google.com) yeni bir API Key oluşturun."
-        : "Lütfen tekrar deneyin veya destek ekibiyle iletişime geçin."
+      hint: "Lütfen tekrar deneyin veya destek ekibiyle iletişime geçin."
     }), { 
       status: 500, 
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } 

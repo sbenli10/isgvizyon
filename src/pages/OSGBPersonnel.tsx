@@ -56,6 +56,7 @@ import {
   type OsgbRole,
 } from "@/lib/osgbPlatform";
 import { cn } from "@/lib/utils";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type PersonnelFormState = {
   fullName: string;
@@ -248,7 +249,7 @@ export default function OSGBPersonnel({ refreshKey = 0 }: { refreshKey?: number 
       });
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Personel havuzu yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -342,7 +343,7 @@ export default function OSGBPersonnel({ refreshKey = 0 }: { refreshKey?: number 
       invalidateOsgbQueryCache(`personnel-page:${organizationId}`);
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Personel kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setSaving(false);
     }
@@ -359,7 +360,7 @@ export default function OSGBPersonnel({ refreshKey = 0 }: { refreshKey?: number 
       invalidateOsgbQueryCache(`personnel-page:${organizationId}`);
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Personel silinemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -430,7 +431,7 @@ export default function OSGBPersonnel({ refreshKey = 0 }: { refreshKey?: number 
       setBulkOpen(true);
       if (!preview.length) toast.error("Excel içinde aktarılabilecek personel bulunamadı.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Excel dosyası okunamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -448,7 +449,7 @@ export default function OSGBPersonnel({ refreshKey = 0 }: { refreshKey?: number 
       invalidateOsgbQueryCache(`personnel-page:${organizationId}`);
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Toplu personel aktarımı tamamlanamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setBulkSaving(false);
     }

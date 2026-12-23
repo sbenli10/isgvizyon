@@ -66,6 +66,7 @@ import type {
   CertificateRecord,
 } from "@/types/certificates";
 import type { Company } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 // ====================================================
 // ✅ FIX: local type for signatures (prevents TS2552)
@@ -1049,7 +1050,7 @@ export default function CertificatesDashboard() {
       setEmployeeLoadMessage(
         "Çalışanlar otomatik yüklenemedi. Katılımcıları manuel ekleyebilir veya Excel ile yükleyebilirsiniz.",
       );
-      toast.error(`Çalışanlar yüklenemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   }
 
@@ -1169,7 +1170,7 @@ export default function CertificatesDashboard() {
       setParticipants(parsed);
       toast.success(`${parsed.length} katılımcı yüklendi`);
     } catch (error: any) {
-      toast.error(`Excel okunamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   }
 
@@ -1184,7 +1185,7 @@ export default function CertificatesDashboard() {
       toast.success("Logo yüklendi");
     } catch (error: any) {
       setLogoPreviewUrl("");
-      toast.error(`Logo yüklenemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       URL.revokeObjectURL(localPreviewUrl);
       setUploadingLogo(false);
@@ -1208,7 +1209,7 @@ export default function CertificatesDashboard() {
       toast.success("OSGB logosu yüklendi");
     } catch (error: any) {
       setOsgbLogoPreviewUrl("");
-      toast.error(`OSGB logosu yüklenemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       URL.revokeObjectURL(localPreviewUrl);
       setUploadingLogo(false);
@@ -1276,7 +1277,7 @@ export default function CertificatesDashboard() {
       toast.success("Sertifika işi oluşturuldu");
       return response;
     } catch (error: any) {
-      toast.error(`Kayıt oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
       return null;
     } finally {
       setSubmitting(false);
@@ -1303,7 +1304,7 @@ export default function CertificatesDashboard() {
       await refreshJobStatus(certificate.id);
       toast.success("Sertifika üretimi başlatıldı");
     } catch (error: any) {
-      toast.error(`Üretim başlatılamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSubmitting(false);
     }
@@ -1322,7 +1323,7 @@ export default function CertificatesDashboard() {
       }
       window.open(payload.downloadUrl, "_blank", "noopener,noreferrer");
     } catch (error: any) {
-      toast.error(`ZIP indirilemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   }
 
@@ -1356,7 +1357,7 @@ export default function CertificatesDashboard() {
         await refreshJobStatus(activeCertificate.id);
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : "PDF bağlantısı oluşturulamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error("PDF dosyası açılamadı", {
         description:
           message ||
@@ -1421,7 +1422,7 @@ export default function CertificatesDashboard() {
 
       toast.success("Sertifika kaydı silindi");
     } catch (error: any) {
-      toast.error(`Sertifika kaydı silinemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDeletingCertificateId(null);
     }

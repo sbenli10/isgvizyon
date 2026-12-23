@@ -49,6 +49,7 @@ import {
 } from "@/lib/suggestionLedger";
 import { cn } from "@/lib/utils";
 import type { Company } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const tabItems = [
   { id: "ledger", label: "Öneriler / Defter Oluştur", icon: ClipboardCheck },
@@ -171,7 +172,7 @@ export default function SuggestionLedger() {
         setCompanies(companyRows);
         await refreshHistory();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Firma ve defter verileri yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       } finally {
         setLoading(false);
       }
@@ -240,7 +241,7 @@ export default function SuggestionLedger() {
       await refreshHistory();
       toast.success("Tespit ve öneri defteri kaydedildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Defter kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -257,7 +258,7 @@ export default function SuggestionLedger() {
       await generateSuggestionLedgerPdf(record);
       toast.success("PDF çıktı hazırlandı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "PDF çıktısı oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPdfLoading(false);
     }
@@ -269,7 +270,7 @@ export default function SuggestionLedger() {
       setRecord(await loadSuggestionLedgerRecord(id));
       toast.success("Kayıt açıldı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Kayıt açılamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }
@@ -297,7 +298,7 @@ export default function SuggestionLedger() {
         return next;
       });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Defter ayrıntıları yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setHistoryLoadingCompany(null);
     }
@@ -314,7 +315,7 @@ export default function SuggestionLedger() {
       await refreshHistory();
       toast.success("Kayıt silindi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Kayıt silinemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }

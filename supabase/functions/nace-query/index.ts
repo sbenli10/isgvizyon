@@ -44,7 +44,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: "NACE code is required",
+          error: "NACE kodu gerekli.",
         } as NaceQueryResponse),
         {
           status: 400,
@@ -83,7 +83,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: "NACE code not found",
+          error: "NACE kodu bulunamadı.",
         } as NaceQueryResponse),
         {
           status: 404,

@@ -15,6 +15,7 @@ import {
   type EmergencyTeamTrainingParticipant,
 } from "@/lib/emergencyTeamTrainingAttendanceExport";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const PARTICIPANT_LIMIT = 22;
 
@@ -189,7 +190,7 @@ export function EmergencyTeamTrainingAttendanceModal({
       });
       toast.success("Acil durum ekipleri eğitim katılım formu Word çıktısı hazırlandı.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Acil durum ekipleri eğitim katılım formu oluşturulamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error(message);
     } finally {
       setExporting(false);

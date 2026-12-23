@@ -95,6 +95,7 @@ import {
   NACE_RISK_WIZARD_TRANSFER_KEY,
   type NaceRiskWizardTransferPayload,
 } from "@/lib/naceRiskTransfer";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type HazardClass = "Az Tehlikeli" | "Tehlikeli" | "Çok Tehlikeli" | "";
 type RiskMethod = "5x5 Matris" | "Fine-Kinney" | "L Tipi Matris" | "Diger";
@@ -2562,7 +2563,7 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk procedure template export error", error);
       const message =
-        error instanceof Error ? error.message : "Rapor oluşturulamadı.";
+        getUserFacingErrorDescription(error);
       toast.error(
         message.includes("Şablon")
           ? "Şablon bulunamadı."
@@ -2592,7 +2593,7 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk wizard PDF error", error);
       const message =
-        error instanceof Error ? error.message : "PDF raporu oluşturulamadı.";
+        getUserFacingErrorDescription(error);
       toast.error(
         message.includes("Şablon")
           ? "Şablon bulunamadı."
@@ -2622,7 +2623,7 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk analysis template DOCX error", error);
       const message =
-        error instanceof Error ? error.message : "Rapor oluşturulamadı.";
+        getUserFacingErrorDescription(error);
       toast.error(
         message.includes("Şablon")
           ? "Şablon bulunamadı."

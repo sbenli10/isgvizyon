@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { classifyError } from "@/lib/httpErrors";
 
 export type UserFacingErrorDetails = {
   title: string;
@@ -43,6 +44,8 @@ const TECHNICAL_TEXT_PATTERNS = [
   /supabase/i,
   /postgrest/i,
   /edge function/i,
+  /internal server error/i,
+  /nace code/i,
 ];
 
 function getErrorText(error: unknown) {
@@ -74,7 +77,7 @@ function getErrorText(error: unknown) {
 }
 
 function normalize(text: string) {
-  return text.toLocaleLowerCase("tr-TR");
+  return text.toLowerCase();
 }
 
 function matches(text: string, patterns: string[]) {
@@ -85,32 +88,53 @@ function isTechnicalText(text: string) {
   return TECHNICAL_TEXT_PATTERNS.some((pattern) => pattern.test(text.trim()));
 }
 
-function getStatus(error: unknown) {
-  const status = Number(
-    (error as { status?: unknown; statusCode?: unknown })?.status ||
-      (error as { statusCode?: unknown })?.statusCode,
-  );
-  return Number.isFinite(status) ? status : null;
+function looksEnglishTechnical(text: string) {
+  if (!text) return false;
+  if (/[çğıöşüÇĞİÖŞÜ]/.test(text)) return false;
+  return /^[A-Za-z0-9 ,.'"_\-:;/()]+$/.test(text) && /\b(error|failed|invalid|required|denied|exception)\b/i.test(text);
 }
 
 export function getUserFacingError(error: unknown): UserFacingErrorDetails {
-  const rawText = getErrorText(error);
-  const text = normalize(rawText);
-  const status = getStatus(error);
+  const rawTextEarly = getErrorText(error);
+  const textEarly = normalize(rawTextEarly);
 
-  if (!rawText) return DEFAULT_ERROR;
-
-  if (status === 400 || matches(text, ["bad request", "invalid input", "invalid payload", "validation"])) {
+  if (matches(textEarly, ["invalid login credentials", "invalid credentials", "invalid grant", "wrong password"])) {
     return {
-      title: "Bilgileri kontrol edin",
-      description: "Gönderilen bilgiler beklenen formatta değil.",
-      action: "Eksik veya hatalı alanları düzeltip tekrar deneyin.",
+      title: "Giriş bilgileri doğrulanamadı",
+      description: "E-posta veya şifre eşleşmedi.",
+      action: "Bilgilerinizi kontrol edin. Şifrenizi unuttuysanız şifre sıfırlama bağlantısını kullanın.",
       severity: "warning",
-      code: "validation",
+      code: "invalid_credentials",
     };
   }
 
-  if (status === 401 || matches(text, ["invalid login credentials", "invalid credentials", "invalid grant", "wrong password"])) {
+  if (matches(textEarly, ["email not confirmed", "e-posta doğrulanmamış", "email confirmation"])) {
+    return {
+      title: "E-posta doğrulaması gerekli",
+      description: "Hesabınız oluşturulmuş olabilir ancak e-posta onayı bekleniyor.",
+      action: "Gelen kutunuzu ve spam klasörünü kontrol edin. Gerekirse doğrulama e-postasını yeniden gönderin.",
+      severity: "warning",
+      code: "email_not_confirmed",
+    };
+  }
+
+  const classified = classifyError(error);
+  if (classified.kind !== "unknown") {
+    return {
+      title: classified.userTitle,
+      description: classified.userDescription,
+      action: classified.userAction,
+      severity: classified.retryable || classified.kind === "validation" || classified.kind === "unprocessable" ? "warning" : "error",
+      code: classified.code,
+    };
+  }
+
+  const rawText = getErrorText(error);
+  const text = normalize(rawText);
+
+  if (!rawText) return DEFAULT_ERROR;
+
+  if (matches(text, ["invalid login credentials", "invalid credentials", "invalid grant", "wrong password"])) {
     return {
       title: "Giriş bilgileri doğrulanamadı",
       description: "E-posta veya şifre eşleşmedi.",
@@ -130,16 +154,6 @@ export function getUserFacingError(error: unknown): UserFacingErrorDetails {
     };
   }
 
-  if (status === 403 || matches(text, ["permission denied", "not allowed", "forbidden", "insufficient", "unauthorized"])) {
-    return {
-      title: "Bu işlem için yetkiniz yok",
-      description: "Hesabınız bu işlemi yapmaya yetkili değil veya gerekli erişim tanımlanmamış.",
-      action: "Rol ve yetki ayarlarınızı kontrol edin. Gerekirse organizasyon yöneticisinden erişim isteyin.",
-      severity: "warning",
-      code: "permission",
-    };
-  }
-
   if (matches(text, ["row-level security", "violates row-level security policy", "rls"])) {
     return {
       title: "Bu kayıt için erişim izni yok",
@@ -150,83 +164,13 @@ export function getUserFacingError(error: unknown): UserFacingErrorDetails {
     };
   }
 
-  if (status === 404 || matches(text, ["not found", "bulunamadı", "does not exist", "no rows"])) {
-    return {
-      title: "İlgili kayıt bulunamadı",
-      description: "İşlem yapılmak istenen veri silinmiş, taşınmış veya erişilemez durumda olabilir.",
-      action: "Listeyi yenileyin ve doğru kayıt üzerinde işlem yaptığınızdan emin olun.",
-      severity: "warning",
-      code: "not_found",
-    };
-  }
-
-  if (status === 409 || matches(text, ["already exists", "duplicate", "zaten", "unique constraint", "duplicate key"])) {
-    return {
-      title: "Aynı kayıt zaten mevcut",
-      description: "Aynı bilgilerle daha önce oluşturulmuş bir kayıt bulundu.",
-      action: "Mevcut kaydı kontrol edin; gerekiyorsa yeni kayıt yerine güncelleme yapın.",
-      severity: "warning",
-      code: "duplicate",
-    };
-  }
-
-  if (status === 413 || matches(text, ["payload too large", "file too large", "dosya boyutu", "too large"])) {
+  if (matches(text, ["payload too large", "file too large", "dosya boyutu", "too large"])) {
     return {
       title: "Dosya çok büyük",
       description: "Seçilen dosya izin verilen boyut sınırını aşıyor.",
       action: "Dosyayı küçültüp tekrar yükleyin veya daha küçük parçalar halinde deneyin.",
       severity: "warning",
       code: "file_too_large",
-    };
-  }
-
-  if (status === 429 || matches(text, ["too many requests", "rate limit", "quota"])) {
-    return {
-      title: "Çok fazla deneme yapıldı",
-      description: "Sistem güvenliği için kısa süreli istek sınırına ulaşıldı.",
-      action: "30-60 saniye bekleyin ve tekrar deneyin.",
-      severity: "warning",
-      code: "rate_limit",
-    };
-  }
-
-  if (status && status >= 500) {
-    return {
-      title: "Sistem şu anda yanıt veremiyor",
-      description: "Kayıtlar, oturum bilgileri veya rapor ekranları geçici olarak açılamıyor.",
-      action: "Birkaç dakika sonra yeniden deneyin. Sorun devam ederse destek ekibine bildirin.",
-      severity: "error",
-      code: "server_error",
-    };
-  }
-
-  if (matches(text, ["network", "failed to fetch", "load failed", "internet", "networkerror", "connection", "bağlantı"])) {
-    return {
-      title: "Bağlantı sorunu oluştu",
-      description: "Sunucuya erişim sırasında ağ bağlantısı kesildi veya yanıt alınamadı.",
-      action: "İnternet bağlantınızı kontrol edin. VPN kullanıyorsanız kapatıp tekrar deneyin.",
-      severity: "warning",
-      code: "network",
-    };
-  }
-
-  if (matches(text, ["jwt", "session", "oturum", "refresh token", "not authenticated", "auth session missing"])) {
-    return {
-      title: "Oturum doğrulanamadı",
-      description: "Oturum süreniz dolmuş olabilir veya güvenli erişim anahtarı yenilenemedi.",
-      action: "Çıkış yapıp yeniden giriş yapın. Sorun devam ederse sayfayı yenileyin.",
-      severity: "warning",
-      code: "session",
-    };
-  }
-
-  if (matches(text, ["timeout", "timed out", "deadline exceeded"])) {
-    return {
-      title: "İşlem zaman aşımına uğradı",
-      description: "Sunucu beklenen sürede yanıt vermedi.",
-      action: "Biraz sonra tekrar deneyin. Büyük dosya veya yoğun işlem varsa daha küçük parçalar halinde deneyin.",
-      severity: "warning",
-      code: "timeout",
     };
   }
 
@@ -260,7 +204,17 @@ export function getUserFacingError(error: unknown): UserFacingErrorDetails {
     };
   }
 
-  if (isTechnicalText(rawText)) return DEFAULT_ERROR;
+  if (matches(text, ["failed to fetch dynamically imported module", "chunkloaderror", "loading chunk"])) {
+    return {
+      title: "Uygulama güncellemesi gerekli",
+      description: "Yeni bir sürüm yayınlandıktan sonra eski sayfa dosyaları yüklenemedi.",
+      action: "Sayfayı yenileyerek güncel sürüme geçin.",
+      severity: "warning",
+      code: "chunk_load",
+    };
+  }
+
+  if (isTechnicalText(rawText) || looksEnglishTechnical(rawText)) return DEFAULT_ERROR;
 
   return {
     title: "İşlem tamamlanamadı",

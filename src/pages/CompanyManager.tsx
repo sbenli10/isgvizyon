@@ -73,6 +73,7 @@ import { useRouteOverlayCleanup } from "@/hooks/useRouteOverlayCleanup";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { ensureCompanyArchiveStructure } from "@/lib/companyArchive";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface NACEVirtualListProps {
   items: NACECode[];
@@ -618,7 +619,8 @@ export default function CompanyManager() {
         .from("companies")
         .select("*")
         .eq("is_active", true)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(1000);
 
       if (organizationId) {
         query = query.eq("organization_id", organizationId);
@@ -995,7 +997,7 @@ export default function CompanyManager() {
         cancelEmployeeEdit();
       }
     } catch (error: any) {
-      toast.error(`Çalışan silinemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDeletingEmployeeId(null);
     }
@@ -1042,7 +1044,7 @@ export default function CompanyManager() {
       toast.success("Firma logosu yüklendi");
     } catch (error: any) {
       setLogoPreviewUrl("");
-      toast.error(`Firma logosu yüklenemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       URL.revokeObjectURL(localPreview);
       setUploadingLogo(false);
@@ -1155,7 +1157,7 @@ export default function CompanyManager() {
       void loadCompanies();
     } catch (error: any) {
       console.error("Delete company error:", error);
-      toast.error(`❌ Firma silinemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -1186,7 +1188,7 @@ export default function CompanyManager() {
       setParsedEmployees(employees);
       toast.success(`✅ ${employees.length} çalışan bulundu`);
     } catch (error: any) {
-      toast.error(`❌ ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
       setEmployeeFile(null);
     }
   };
@@ -1272,7 +1274,7 @@ export default function CompanyManager() {
       setBulkImportFileName(file.name);
       toast.success(`${rows.length} firma satırı hazırlandı`);
     } catch (error: any) {
-      toast.error(`Firma dosyası okunamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 

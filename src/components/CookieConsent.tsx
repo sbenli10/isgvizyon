@@ -39,7 +39,7 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 shadow-lg backdrop-blur-md animate-in slide-in-from-bottom-4 duration-300">
+    <div className="fixed bottom-0 left-0 right-0 z-[60] border-t border-border bg-card/95 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-md" role="dialog" aria-labelledby="cookie-consent-title">
       <div className="mx-auto max-w-5xl px-4 py-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -47,7 +47,7 @@ export default function CookieConsent() {
               <Cookie className="h-4 w-4 text-primary" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-medium text-foreground">Çerez ve Veri Bildirimi</p>
+              <p id="cookie-consent-title" className="text-sm font-medium text-foreground">Çerez ve Veri Bildirimi</p>
               <p className="text-xs text-muted-foreground">
                 Platformumuz, deneyiminizi iyileştirmek ve hizmetlerimizi sunmak için çerezler kullanmaktadır.
                 KVKK kapsamında verilerinizin işlenmesini kabul edebilir veya reddedebilirsiniz.{" "}
@@ -62,10 +62,10 @@ export default function CookieConsent() {
           </div>
 
           <div className="flex items-center gap-2 sm:shrink-0">
-            <Button variant="outline" size="sm" onClick={() => persist("rejected")} className="text-xs">
+            <Button variant="outline" onClick={() => persist("rejected")} className="min-h-11">
               Reddet
             </Button>
-            <Button size="sm" onClick={() => persist("accepted")} className="text-xs">
+            <Button onClick={() => persist("accepted")} className="min-h-11">
               <Shield className="mr-1.5 h-3 w-3" />
               Kabul Et
             </Button>

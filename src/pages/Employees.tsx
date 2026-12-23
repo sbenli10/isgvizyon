@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type CompanyOption = { id: string; name: string };
 type EmployeeRecord = {
@@ -294,12 +295,14 @@ export default function Employees() {
             (supabase as any).from("employees").select("*"),
             true,
           )
-            .order("first_name", { ascending: true }),
+            .order("first_name", { ascending: true })
+            .limit(1000),
           applyEmployeeFilters(
             (supabase as any).from("employees").select("*"),
             false,
           )
-            .order("first_name", { ascending: true }),
+            .order("first_name", { ascending: true })
+            .limit(1000),
         ]);
 
         if (activeResult.error) throw activeResult.error;
@@ -313,7 +316,7 @@ export default function Employees() {
         setPassiveCount(mappedPassiveEmployees.length);
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Çalışan verileri yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }
@@ -454,7 +457,7 @@ export default function Employees() {
   const fetchAllEmployees = async (): Promise<EmployeeRecord[]> => {
     const [{ data: companyRows, error: companyError }, { data: employeeRows, error: employeeError }] = await Promise.all([
       (supabase as any).from("companies").select("id, name"),
-      (supabase as any).from("employees").select("*").order("first_name", { ascending: true }),
+      (supabase as any).from("employees").select("*").order("first_name", { ascending: true }).limit(2000),
     ]);
 
     if (companyError) throw companyError;
@@ -499,7 +502,7 @@ export default function Employees() {
       toast.success("Çalışan kaydı eklendi.");
       await loadData();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Çalışan kaydı eklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -581,7 +584,7 @@ export default function Employees() {
         toast.info(errors.slice(0, 3).join(" | "));
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Toplu çalışan ekleme başarısız.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -624,7 +627,7 @@ export default function Employees() {
       await loadData();
       toast.success(`${ids.size} çalışan pasife alındı.`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Toplu çalışan çıkarma başarısız.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -639,7 +642,7 @@ export default function Employees() {
       toast.success("Çalışan tekrar aktife alındı.");
       await loadData();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Çalışan aktife alınamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -648,8 +651,8 @@ export default function Employees() {
     try {
       const [{ data: companyRows, error: companyError }, activeResult, passiveResult] = await Promise.all([
         (supabase as any).from("companies").select("id, name"),
-        applyEmployeeFilters((supabase as any).from("employees").select("*"), true).order("first_name", { ascending: true }),
-        applyEmployeeFilters((supabase as any).from("employees").select("*"), false).order("first_name", { ascending: true }),
+        applyEmployeeFilters((supabase as any).from("employees").select("*"), true).order("first_name", { ascending: true }).limit(2000),
+        applyEmployeeFilters((supabase as any).from("employees").select("*"), false).order("first_name", { ascending: true }).limit(2000),
       ]);
 
       if (companyError) throw companyError;
@@ -706,7 +709,7 @@ export default function Employees() {
       XLSX.utils.book_append_sheet(workbook, sheet, "Calisanlar");
       XLSX.writeFile(workbook, "calisanlar.xlsx");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Dışa aktarma başarısız.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 

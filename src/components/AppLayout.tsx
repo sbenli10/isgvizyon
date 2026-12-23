@@ -85,7 +85,7 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.08),transparent_24%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_22%),hsl(var(--background))]">
+    <div className="min-h-dvh w-full max-w-full overflow-x-hidden bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.08),transparent_24%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_22%),hsl(var(--background))]">
       <AppSidebar />
 
       <div
@@ -239,8 +239,8 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
 
-        <div className="relative z-0 md:hidden">
-          <header className="sticky top-0 z-50 border-b border-border/60 bg-background/78 px-4 py-3 backdrop-blur-2xl">
+        <div className="relative z-0 min-w-0 overflow-x-hidden md:hidden">
+          <header className="sticky top-0 z-50 border-b border-border/60 bg-background/78 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-2xl">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.10),transparent_24%)]" />
             <div className="relative flex items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
@@ -272,7 +272,7 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="relative z-0 min-h-screen min-w-0 w-full flex-1 overflow-y-auto bg-transparent">
+          <main className="relative z-0 min-h-dvh min-w-0 w-full flex-1 overflow-x-hidden overflow-y-auto bg-transparent pb-[env(safe-area-inset-bottom)]">
             <SubscriptionBanner />
 
             <div className="relative z-0 w-full min-w-0 p-4 pt-3">

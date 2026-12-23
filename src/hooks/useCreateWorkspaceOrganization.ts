@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 function getDefaultOrganizationName(userEmail?: string | null, fullName?: string | null) {
   const displayName = fullName?.trim() || userEmail?.split("@")[0]?.trim();
@@ -56,7 +57,7 @@ export function useCreateWorkspaceOrganization() {
 
         return (data ?? null) as string | null;
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Organizasyon oluşturulamadı.";
+        const message = getUserFacingErrorDescription(error);
         toast.error(message);
         return null;
       } finally {

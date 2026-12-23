@@ -6,6 +6,7 @@ import { History, FileImage, FileDown, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { withTemporaryBodyChild } from "@/lib/safeDom";
+import { readJsonStorage } from "@/lib/safeJson";
 
 interface SavedProject {
   id: string;
@@ -30,12 +31,12 @@ function downloadDataUrl(dataUrl: string, fileName: string) {
 export default function EvacuationHistory() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [projects, setProjects] = useState<SavedProject[]>(() => JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+  const [projects, setProjects] = useState<SavedProject[]>(() => readJsonStorage(localStorage, STORAGE_KEY, []));
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return projects;
-    return projects.filter((item) => item.project_name.toLowerCase().includes(q));
+    return projects.filter((item) => String(item.project_name || "").toLowerCase().includes(q));
   }, [projects, query]);
 
   const removeProject = (id: string) => {

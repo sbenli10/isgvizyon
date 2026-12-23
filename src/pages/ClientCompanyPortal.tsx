@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 import { getOsgbClientPortalSnapshot, submitOsgbClientPortalUpload, type OsgbPublicClientPortalSnapshot } from "@/lib/osgbOrchestration";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type UploadDraft = {
   requiredDocumentId: string;
@@ -134,7 +135,7 @@ export default function ClientCompanyPortal() {
         setError(null);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Portal bilgisi okunamadı.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -194,7 +195,7 @@ export default function ClientCompanyPortal() {
       await load();
       toast.success("Dosyanız OSGB incelemesine gönderildi.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setUploading(false);
     }

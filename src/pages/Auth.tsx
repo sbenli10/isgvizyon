@@ -309,6 +309,17 @@ export default function Auth() {
   };
 
   useEffect(() => {
+    const reason = new URLSearchParams(location.search).get("reason");
+    if (reason === "session_expired") {
+      setNotice({
+        type: "warning",
+        title: "Oturumunuz sona erdi",
+        description: "Güvenliğiniz için yeniden giriş yapmanız gerekiyor. Kaldığınız sayfaya girişten sonra dönebilirsiniz.",
+      });
+    }
+  }, [location.search]);
+
+  useEffect(() => {
     const previousBodyBackground = document.body.style.background;
     const previousHtmlBackground = document.documentElement.style.background;
     const appRoot = document.getElementById("root");
