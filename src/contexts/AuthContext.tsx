@@ -208,6 +208,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const extensionAuthSentRef = useRef(false);
   const signOutInProgressRef = useRef(false);
   const profileRef = useRef<AuthProfile | null>(null);
+  const profileRequestRef = useRef<Promise<AuthProfile | null> | null>(null);
+  const profileRequestUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     console.log("AuthProvider MOUNTED");
@@ -225,30 +227,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return null;
     }
 
+    if (profileRequestRef.current && profileRequestUserIdRef.current === userId) {
+      return profileRequestRef.current;
+    }
+
     setProfileInitialized(false);
     setProfileLoading(true);
 
-    try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .maybeSingle();
+    const request = (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", userId)
+          .maybeSingle();
 
-      if (error) {
-        console.error("Failed to get profile:", error);
-        profileRef.current = null;
-        setProfile(null);
-        return null;
+        if (error) {
+          console.error("Failed to get profile:", error);
+          profileRef.current = null;
+          setProfile(null);
+          return null;
+        }
+
+        profileRef.current = data ?? null;
+        setProfile(data ?? null);
+        return data ?? null;
+      } finally {
+        setProfileInitialized(true);
+        setProfileLoading(false);
+        if (profileRequestUserIdRef.current === userId) {
+          profileRequestRef.current = null;
+          profileRequestUserIdRef.current = null;
+        }
       }
+    })();
 
-      profileRef.current = data ?? null;
-      setProfile(data ?? null);
-      return data ?? null;
-    } finally {
-      setProfileInitialized(true);
-      setProfileLoading(false);
-    }
+    profileRequestRef.current = request;
+    profileRequestUserIdRef.current = userId;
+    return request;
   }, []);
 
   useEffect(() => {

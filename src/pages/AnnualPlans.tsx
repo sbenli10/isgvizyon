@@ -739,7 +739,16 @@ export default function AnnualPlans() {
           if (company) {
             applyCompany(company);
           } else if (activeWorkspaceId) {
-            const osgbRecord = await getOsgbCompanyDocumentProfile(activeWorkspaceId, targetCompanyId);
+            let osgbRecord: Awaited<ReturnType<typeof getOsgbCompanyDocumentProfile>> | null = null;
+            try {
+              osgbRecord = await getOsgbCompanyDocumentProfile(activeWorkspaceId, targetCompanyId);
+            } catch (profileError) {
+              console.warn("OSGB firma evrak profili yüklenemedi", profileError);
+            }
+            if (!osgbRecord) {
+              setLoading(false);
+              return;
+            }
             const prefill = buildAnnualPlanPrefillFromOsgbProfile(osgbRecord);
             setSelectedCompanyId(osgbRecord.companyId);
             setSelectedTrainingCompanyId(osgbRecord.companyId);

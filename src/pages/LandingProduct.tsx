@@ -7,7 +7,7 @@ export default function LandingProduct() {
     <LandingLayout
       eyebrow="Ürün"
       title="Riskleri sadece kaydeden değil, yorumlayan bir ürün katmanı"
-      description="ISGVizyon; risk değerlendirme, denetim, uygunsuzluk, DÖF, belge akışı ve OSGB operasyonlarını aynı veri omurgasında birleştirerek yapay zeka destekli İSG görünürlüğü sunar."
+      description="İSGVizyon; risk değerlendirme, denetim, uygunsuzluk, DÖF, belge akışı ve OSGB operasyonlarını aynı veri omurgasında birleştirerek yapay zeka destekli İSG görünürlüğü sunar."
     >
       <section className="grid gap-4 text-slate-950 md:grid-cols-2 xl:grid-cols-4">
         {productOverviewCards.map((card) => {

@@ -18,7 +18,7 @@ export default function CompanyPortalLogin() {
 
   const handleSubmit = async () => {
     if (!canSubmit) {
-      toast.error("Kullanici adi ve sifre zorunlu.");
+      toast.error("Kullanıcı adı ve şifre zorunlu.");
       return;
     }
 
@@ -42,20 +42,20 @@ export default function CompanyPortalLogin() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs font-black uppercase tracking-[0.24em] text-cyan-200">
                 <ShieldCheck className="h-4 w-4" />
-                Firma Portal Girisi
+                Firma Portal Girişi
               </div>
               <h1 className="mt-8 max-w-xl text-4xl font-black tracking-tight text-white">
-                OSGB firmanizin paylastigi belgeleri ve hizmet ozetlerini guvenli sekilde takip edin.
+                OSGB firmanızın paylaştığı belgeleri ve hizmet özetlerini güvenli şekilde takip edin.
               </h1>
               <p className="mt-5 max-w-lg text-sm leading-7 text-slate-400">
-                Size verilen firma kullanici adi ve sifre ile giris yapin. Giristen sonra bekleyen evraklar,
-                hizmet ziyaretleri ve cari ozetiniz ayni portalda acilir.
+                Size verilen firma kullanıcı adı ve şifre ile giriş yapın. Girişten sonra bekleyen evraklar,
+                hizmet ziyaretleri ve cari özetiniz aynı portalda açılır.
               </p>
             </div>
             <div className="grid gap-3 text-sm text-slate-300">
               <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
                 <Building2 className="mb-3 h-5 w-5 text-cyan-300" />
-                Bu ekran yalnizca OSGB tarafindan yetkilendirilen firma hesaplari icindir.
+                Bu ekran yalnızca OSGB tarafından yetkilendirilen firma hesapları içindir.
               </div>
             </div>
           </section>
@@ -66,15 +66,15 @@ export default function CompanyPortalLogin() {
                 <KeyRound className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">ISGVizyon</p>
-                <h2 className="text-2xl font-black text-white">Firma Girisi</h2>
+                <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">İSGVizyon</p>
+                <h2 className="text-2xl font-black text-white">Firma Girişi</h2>
               </div>
             </div>
 
             <Card className="border-slate-800 bg-slate-900/70">
               <CardContent className="space-y-5 p-5">
                 <div className="space-y-2">
-                  <Label htmlFor="company-portal-username" className="text-slate-200">Kullanici adi</Label>
+                  <Label htmlFor="company-portal-username" className="text-slate-200">Kullanıcı adı</Label>
                   <Input
                     id="company-portal-username"
                     value={username}
@@ -88,7 +88,7 @@ export default function CompanyPortalLogin() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="company-portal-password" className="text-slate-200">Sifre</Label>
+                  <Label htmlFor="company-portal-password" className="text-slate-200">Şifre</Label>
                   <Input
                     id="company-portal-password"
                     type="password"
@@ -109,7 +109,7 @@ export default function CompanyPortalLogin() {
                   className="h-11 w-full rounded-xl bg-cyan-500 font-black text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
                 >
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
-                  Giris Yap
+                  Giriş Yap
                 </Button>
               </CardContent>
             </Card>

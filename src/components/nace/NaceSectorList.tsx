@@ -75,6 +75,8 @@ export default function NaceSectorList() {
   const [sectorFilter, setSectorFilter] = useState<string>("all");
   const [hazardFilter, setHazardFilter] = useState<string>("all");
   const [sectors, setSectors] = useState<string[]>([]);
+  const [page, setPage] = useState(1);
+  const pageSize = 50;
 
   useEffect(() => {
     const cached = sessionStorage.getItem(NACE_SECTOR_LIST_CACHE_KEY);
@@ -178,7 +180,11 @@ export default function NaceSectorList() {
     if (hazardFilter !== "all") filtered = filtered.filter((code) => code.hazard_class === hazardFilter);
 
     setFilteredCodes(filtered);
+    setPage(1);
   };
+
+  const totalPages = Math.max(1, Math.ceil(filteredCodes.length / pageSize));
+  const pagedCodes = filteredCodes.slice((page - 1) * pageSize, page * pageSize);
 
   const handleRowClick = (naceCode: string) => {
     navigate(`/nace-query?code=${encodeURIComponent(naceCode)}`);
@@ -336,7 +342,7 @@ export default function NaceSectorList() {
 
           <div className="flex flex-col gap-3 border-t border-slate-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-400">
-              <span className="font-black text-white">{filteredCodes.length}</span> kayıt gösteriliyor
+              <span className="font-black text-white">{filteredCodes.length}</span> kayıt, sayfa {page}/{totalPages}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" className="rounded-xl border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800" onClick={resetFilters}>
@@ -376,7 +382,7 @@ export default function NaceSectorList() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredCodes.map((code) => (
+                  {pagedCodes.map((code) => (
                     <TableRow
                       key={code.id}
                       className="cursor-pointer border-slate-800 transition hover:bg-cyan-500/5"
@@ -405,6 +411,29 @@ export default function NaceSectorList() {
               </Table>
             </div>
           )}
+          {filteredCodes.length > pageSize ? (
+            <div className="flex items-center justify-between gap-3 border-t border-slate-800 px-5 py-4">
+              <Button
+                variant="outline"
+                className="rounded-xl border-slate-700 bg-slate-900 text-slate-100"
+                disabled={page <= 1}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                Önceki
+              </Button>
+              <p className="text-sm text-slate-400">
+                {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, filteredCodes.length)} / {filteredCodes.length}
+              </p>
+              <Button
+                variant="outline"
+                className="rounded-xl border-slate-700 bg-slate-900 text-slate-100"
+                disabled={page >= totalPages}
+                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+              >
+                Sonraki
+              </Button>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     </div>

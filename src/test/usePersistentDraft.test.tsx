@@ -32,7 +32,10 @@ describe("usePersistentDraft", () => {
       },
     );
 
-    expect(onRestore).toHaveBeenCalledWith({ hazardInput: "mevcut taslak" });
+    expect(onRestore).toHaveBeenCalledWith(
+      { hazardInput: "mevcut taslak" },
+      expect.objectContaining({ storageKey: "denetron:draft:reports:user-1", version: 1 }),
+    );
 
     rerender({ value: { hazardInput: "güncel taslak" } });
 
@@ -80,10 +83,18 @@ describe("usePersistentDraft", () => {
       },
     );
 
-    expect(onRestore).toHaveBeenNthCalledWith(1, { nonConformity: "İlk kayıt" });
+    expect(onRestore).toHaveBeenNthCalledWith(
+      1,
+      { nonConformity: "İlk kayıt" },
+      expect.objectContaining({ storageKey: "denetron:draft:capa:user-1:company-a:new", version: 1 }),
+    );
 
     rerender({ draftKey: "capa:user-1:company-a:edit-42" });
 
-    expect(onRestore).toHaveBeenNthCalledWith(2, { nonConformity: "Düzenleme kaydı" });
+    expect(onRestore).toHaveBeenNthCalledWith(
+      2,
+      { nonConformity: "Düzenleme kaydı" },
+      expect.objectContaining({ storageKey: "denetron:draft:capa:user-1:company-a:edit-42", version: 1 }),
+    );
   });
 });

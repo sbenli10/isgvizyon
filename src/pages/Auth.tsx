@@ -732,7 +732,7 @@ export default function Auth() {
     isAdminEntry
       ? "Platform Sahibi Girişi"
       : mode === "register"
-      ? "ISGVizyon'a başlayın"
+      ? "İSGVizyon'a başlayın"
       : mode === "mfa"
         ? "Ek doğrulama"
         : mode === "wait"
@@ -778,7 +778,7 @@ export default function Auth() {
               <div className="absolute left-0 top-0 w-[min(88vw,520px)] rounded-[2rem] border border-white/80 bg-white/80 p-5 shadow-[0_24px_70px_rgba(37,99,235,0.16)] backdrop-blur-2xl">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div>
-                    <p className="text-sm font-black text-slate-950">ISGVizyon Operasyon Merkezi</p>
+                    <p className="text-sm font-black text-slate-950">İSGVizyon Operasyon Merkezi</p>
                     <p className="mt-1 text-xs text-slate-500">Bugünün güvenlik akışı</p>
                   </div>
                   <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">Canlı</span>
@@ -861,7 +861,7 @@ export default function Auth() {
                       <Shield className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                    <p className="text-2xl font-black leading-none !text-slate-950">ISGVizyon</p>
+                    <p className="text-2xl font-black leading-none !text-slate-950">İSGVizyon</p>
                       <p className="mt-1 text-xs font-medium !text-slate-500">{isAdminEntry ? "Platform yönetimi" : "İSG yönetim platformu"}</p>
                     </div>
                   </div>

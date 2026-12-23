@@ -422,7 +422,7 @@ export default function BoardMeetingView() {
                     {meeting.meeting_time && (
                       <>
                         <Clock className="h-4 w-4 text-blue-400 ml-2" />
-                        {meeting.meeting_time}
+                        {meeting.meeting_time.slice(0, 5)}
                       </>
                     )}
                   </div>

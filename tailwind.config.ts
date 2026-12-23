@@ -5,9 +5,7 @@ const config: Config = {
   // ✅ Dark mode'un class bazlı çalışması için şart
   darkMode: ["class"],
   content: [
-    "./pages/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./app/**/*.{ts,tsx}",
+    "./index.html",
     "./src/**/*.{ts,tsx}",
   ],
   prefix: "",

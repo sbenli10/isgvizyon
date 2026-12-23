@@ -8,7 +8,7 @@ export function FeaturesSection() {
       <LandingSectionHeading
         eyebrow="Özellikler"
         title="Dağınık liste değil, operasyon akışına göre gruplanmış modüller"
-        description="ISGVizyon özelliklerini gerçek kullanım alanlarına göre gruplayarak daha hızlı karar vermenizi sağlar."
+        description="İSGVizyon özelliklerini gerçek kullanım alanlarına göre gruplayarak daha hızlı karar vermenizi sağlar."
       />
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">

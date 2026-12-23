@@ -2964,7 +2964,7 @@ export default function WorkInstructionsPage() {
             <div className="max-w-3xl">
               <Badge className="mb-4 border border-cyan-300/30 bg-cyan-400/12 px-3 py-1.5 text-cyan-100 shadow-lg shadow-cyan-950/20">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                ISGVizyon Talimat Merkezi
+                İSGVizyon Talimat Merkezi
               </Badge>
               <h1 className="text-3xl font-black tracking-tight text-white md:text-5xl">
                 Çalışma Talimatları

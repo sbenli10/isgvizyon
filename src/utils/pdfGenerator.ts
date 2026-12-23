@@ -40,7 +40,7 @@ export async function generateMeetingPDF(
     [
       "Toplantı Tarihi",
       new Date(meeting.meeting_date).toLocaleDateString("tr-TR") +
-        (meeting.meeting_time ? ` - ${meeting.meeting_time}` : ""),
+        (meeting.meeting_time ? ` - ${meeting.meeting_time.slice(0, 5)}` : ""),
     ],
     ["Toplantı Yeri", meeting.location || "-"],
     ["Toplantı Başkanı", meeting.president_name],

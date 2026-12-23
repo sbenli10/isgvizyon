@@ -7,7 +7,7 @@ export default function LandingTrust() {
     <LandingLayout
       eyebrow="Güven"
       title="Verileriniz, süreçleriniz ve kararlarınız güvende"
-      description="ISGVizyon, İSG süreçlerinizi merkezi, izlenebilir ve güvenilir bir yapıda yönetmeniz için tasarlanmıştır."
+      description="İSGVizyon, İSG süreçlerinizi merkezi, izlenebilir ve güvenilir bir yapıda yönetmeniz için tasarlanmıştır."
     >
       <section className="grid gap-4 text-slate-950 md:grid-cols-2">
         {trustCards.map((card) => {

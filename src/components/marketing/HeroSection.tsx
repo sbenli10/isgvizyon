@@ -152,7 +152,7 @@ function DashboardMockup() {
               </div>
 
               <div>
-                <p className="text-sm font-black">ISGVizyon</p>
+                <p className="text-sm font-black">İSGVizyon</p>
                 <p className="text-[11px] text-slate-400">İSG Yönetim Paneli</p>
               </div>
             </div>
@@ -339,7 +339,7 @@ export function HeroSection({ onRequestDemo, onInspectFeatures }: HeroSectionPro
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center text-center">
         <Badge className="rounded-full border border-sky-200 bg-white/80 px-4 py-2 text-xs font-black tracking-[0.22em] text-sky-600 shadow-sm backdrop-blur hover:bg-white">
           <Zap className="mr-2 h-3.5 w-3.5 fill-sky-500 text-sky-500" />
-          ISGVizyon İSG Yönetim Platformu
+          İSGVizyon İSG Yönetim Platformu
         </Badge>
 
         <h1 className="mt-7 max-w-5xl text-4xl font-black leading-[1.04] tracking-[-0.045em] text-slate-950 sm:text-5xl lg:text-6xl">

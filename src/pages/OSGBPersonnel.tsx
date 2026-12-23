@@ -176,7 +176,7 @@ const mapPersonnelToForm = (person: PersonnelRow): PersonnelFormState => ({
   assignmentNotes: "",
 });
 
-export default function OSGBPersonnel() {
+export default function OSGBPersonnel({ refreshKey = 0 }: { refreshKey?: number }) {
   const navigate = useNavigate();
   const { profile, user } = useAuth();
   const organizationId = profile?.organization_id || null;
@@ -205,6 +205,22 @@ export default function OSGBPersonnel() {
       return;
     }
 
+    if (refreshKey === 0) {
+      const { readOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      const cached = readOsgbQueryCache<{
+        personnel: PersonnelRow[];
+        capacity: OsgbPersonnelCapacityRecord[];
+        companies: OsgbWorkspaceCompanyOption[];
+      }>(`personnel-page:${organizationId}`);
+      if (cached) {
+        setPersonnel(cached.personnel);
+        setCapacity(cached.capacity);
+        setCompanies(cached.companies);
+        setLoading(false);
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       const personnelQuery = (supabase as any)
@@ -220,16 +236,23 @@ export default function OSGBPersonnel() {
       ]);
 
       if (personnelResult.error) throw personnelResult.error;
-      setPersonnel((personnelResult.data ?? []) as PersonnelRow[]);
+      const nextPersonnel = (personnelResult.data ?? []) as PersonnelRow[];
+      setPersonnel(nextPersonnel);
       setCapacity(capacityRows);
       setCompanies(companyRows);
+      const { writeOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      writeOsgbQueryCache(`personnel-page:${organizationId}`, {
+        personnel: nextPersonnel,
+        capacity: capacityRows,
+        companies: companyRows,
+      });
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Personel havuzu yüklenemedi.");
     } finally {
       setLoading(false);
     }
-  }, [organizationId, userId]);
+  }, [organizationId, refreshKey, userId]);
 
   useEffect(() => {
     void loadData();
@@ -315,6 +338,8 @@ export default function OSGBPersonnel() {
             : "Personel havuza eklendi.",
       );
       setFormOpen(false);
+      const { invalidateOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      invalidateOsgbQueryCache(`personnel-page:${organizationId}`);
       await loadData();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Personel kaydedilemedi.");
@@ -330,6 +355,8 @@ export default function OSGBPersonnel() {
     try {
       await deleteOsgbPersonnel(person.id);
       toast.success("Personel silindi.");
+      const { invalidateOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      invalidateOsgbQueryCache(`personnel-page:${organizationId}`);
       await loadData();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Personel silinemedi.");
@@ -417,6 +444,8 @@ export default function OSGBPersonnel() {
       toast.success(`${bulkPreview.length} personel havuza aktarıldı.`);
       setBulkOpen(false);
       setBulkPreview([]);
+      const { invalidateOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      invalidateOsgbQueryCache(`personnel-page:${organizationId}`);
       await loadData();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Toplu personel aktarımı tamamlanamadı.");

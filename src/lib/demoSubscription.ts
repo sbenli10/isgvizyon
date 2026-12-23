@@ -51,19 +51,37 @@ export function getOsgbDemoState(subscription: OsgbDemoSubscription | null | und
   };
 }
 
+const demoSubscriptionInflight = new Map<string, Promise<OsgbDemoSubscription | null>>();
+const demoSubscriptionCache = new Map<string, { savedAt: number; data: OsgbDemoSubscription | null }>();
+
 export async function getOsgbDemoSubscription(userId: string): Promise<OsgbDemoSubscription | null> {
-  const { data, error } = await (supabase as any)
-    .from("user_demo_subscriptions")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("demo_type", "osgb_full_demo")
-    .maybeSingle();
+  const cached = demoSubscriptionCache.get(userId);
+  if (cached && Date.now() - cached.savedAt < 60_000) return cached.data;
 
-  if (error) {
-    throw new Error(error.message || "Demo üyelik bilgisi alınamadı.");
-  }
+  const pending = demoSubscriptionInflight.get(userId);
+  if (pending) return pending;
 
-  return (data ?? null) as OsgbDemoSubscription | null;
+  const request = (async () => {
+    const { data, error } = await (supabase as any)
+      .from("user_demo_subscriptions")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("demo_type", "osgb_full_demo")
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(error.message || "Demo üyelik bilgisi alınamadı.");
+    }
+
+    const result = (data ?? null) as OsgbDemoSubscription | null;
+    demoSubscriptionCache.set(userId, { savedAt: Date.now(), data: result });
+    return result;
+  })().finally(() => {
+    demoSubscriptionInflight.delete(userId);
+  });
+
+  demoSubscriptionInflight.set(userId, request);
+  return request;
 }
 
 export async function startOsgbDemoSubscription(

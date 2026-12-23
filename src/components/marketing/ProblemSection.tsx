@@ -12,7 +12,7 @@ export function ProblemSection() {
       <LandingSectionHeading
         eyebrow="Problemin Kendisi"
         title="İSG süreçleri hâlâ Excel, klasör ve mesajlar arasında mı yürüyor?"
-        description="Operasyon büyüdükçe bilgi farklı kanallara dağılır. ISGVizyon kayıt, takip ve sorumluluk akışını tek merkezde görünür hale getirir."
+        description="Operasyon büyüdükçe bilgi farklı kanallara dağılır. İSGVizyon kayıt, takip ve sorumluluk akışını tek merkezde görünür hale getirir."
       />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">

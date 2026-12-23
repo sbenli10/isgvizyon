@@ -266,21 +266,21 @@ useEffect(() => {
       let typedSessions: UserSession[] = [];
       let typedBilling: BillingHistory[] = [];
 
-      // Profil verisini çek
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
+      const [{ data: profileData, error: profileError }, { data: trustedDevicesData }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .single(),
+        supabase
+          .from("trusted_devices")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("is_active", true)
+          .order("last_used_at", { ascending: false }),
+      ]);
 
       if (profileError) throw profileError;
-
-      const { data: trustedDevicesData } = await supabase
-        .from('trusted_devices')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-        .order('last_used_at', { ascending: false });
 
       if (trustedDevicesData) {
         setTrustedDevices(trustedDevicesData);
@@ -294,6 +294,7 @@ useEffect(() => {
         position: profileData.position || "",
         department: profileData.department || "",
       });
+      setLoading(false);
 
       // Organizasyon verisini çek
       if (profileData.organization_id) {
@@ -344,16 +345,22 @@ useEffect(() => {
         setOrganizationMembers([]);
       }
 
-      // Oturum kayıtlarını çek
-      const { data: sessionsData, error: sessionsError } = await supabase
-        .from("user_sessions")
-        .select("id, user_id, device_name, device_type, browser, ip_address, user_agent, last_activity, created_at, is_current")
-        .eq("user_id", user.id)
-        .order("last_activity", { ascending: false })
-        .limit(10);
+      const [{ data: sessionsData, error: sessionsError }, { data: billingData, error: billingError }] = await Promise.all([
+        supabase
+          .from("user_sessions")
+          .select("id, user_id, device_name, device_type, browser, ip_address, user_agent, last_activity, created_at, is_current")
+          .eq("user_id", user.id)
+          .order("last_activity", { ascending: false })
+          .limit(10),
+        supabase
+          .from("billing_history")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("billing_date", { ascending: false })
+          .limit(10),
+      ]);
 
       if (!sessionsError && sessionsData) {
-        // Type cast to UserSession[]
         typedSessions = sessionsData.map((session) => ({
           id: session.id,
           user_id: session.user_id,
@@ -368,14 +375,6 @@ useEffect(() => {
         }));
         setSessions(typedSessions);
       }
-
-      // Fatura geçmişini çek
-      const { data: billingData, error: billingError } = await supabase
-        .from("billing_history")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("billing_date", { ascending: false })
-        .limit(10);
 
       if (!billingError && billingData) {
         // Type cast to BillingHistory[]
@@ -421,7 +420,6 @@ useEffect(() => {
       );
 
       console.log("Settings data loaded");
-      toast.success("Ayarlar yüklendi");
     } catch (err: any) {
       console.error("Settings error:", err);
       toast.error("Ayarlar yüklenemedi", {

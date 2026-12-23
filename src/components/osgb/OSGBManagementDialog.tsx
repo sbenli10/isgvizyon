@@ -41,10 +41,7 @@ import {
   listOsgbRequiredDocumentsWorkspace,
 } from "@/lib/osgbPlatform";
 import { listOsgbFinanceRecords, type OsgbFinanceRecord } from "@/lib/osgbFinance";
-import { OSGBCompaniesPanel } from "@/components/osgb/OSGBCompaniesPanel";
-import { OSGBCompanyEmployeesPanel } from "@/components/osgb/OSGBCompanyEmployeesPanel";
-import { OSGBArchivePanel } from "@/components/osgb/OSGBArchivePanel";
-import { OSGBCompanyAuthorizationPanel } from "@/components/osgb/OSGBCompanyAuthorizationPanel";
+import { invalidateOsgbQueryCache, readOsgbQueryCache } from "@/lib/osgbQueryCache";
 
 const OSGBPersonnel = lazy(() => import("@/pages/OSGBPersonnel"));
 const OSGBCompanyTracking = lazy(() => import("@/pages/OSGBCompanyTracking"));
@@ -52,6 +49,18 @@ const OSGBFinance = lazy(() => import("@/pages/OSGBFinance"));
 const OSGBAssignments = lazy(() => import("@/pages/OSGBAssignments"));
 const OSGBFieldVisits = lazy(() => import("@/pages/FieldVisits"));
 const OsgbKatipSyncCenter = lazy(() => import("@/pages/OsgbKatipSyncCenter"));
+const OSGBCompaniesPanel = lazy(() =>
+  import("@/components/osgb/OSGBCompaniesPanel").then((module) => ({ default: module.OSGBCompaniesPanel })),
+);
+const OSGBCompanyEmployeesPanel = lazy(() =>
+  import("@/components/osgb/OSGBCompanyEmployeesPanel").then((module) => ({ default: module.OSGBCompanyEmployeesPanel })),
+);
+const OSGBArchivePanel = lazy(() =>
+  import("@/components/osgb/OSGBArchivePanel").then((module) => ({ default: module.OSGBArchivePanel })),
+);
+const OSGBCompanyAuthorizationPanel = lazy(() =>
+  import("@/components/osgb/OSGBCompanyAuthorizationPanel").then((module) => ({ default: module.OSGBCompanyAuthorizationPanel })),
+);
 
 interface OSGBManagementDialogProps {
   open: boolean;
@@ -71,7 +80,8 @@ export type OsgbManagementTab =
   | "visits"
   | "portalUploads"
   | "archive"
-  | "katip";
+  | "katip"
+  | "partners";
 
 const tabs: Array<{
   id: OsgbManagementTab;
@@ -90,6 +100,7 @@ const tabs: Array<{
   { id: "portalUploads", label: "Müşteri Gönderimleri", icon: Inbox },
   { id: "archive", label: "Arşiv", icon: Archive },
   { id: "katip", label: "İSG-KATİP Senkronize", icon: Link },
+  { id: "partners", label: "Çözüm Ortağı Ağı", icon: Users },
 ];
 
 const formatNumber = (value: number) => new Intl.NumberFormat("tr-TR").format(Math.round(value || 0));
@@ -172,19 +183,43 @@ function SummaryCard({
 function OSGBDialogDashboard({ refreshKey }: { refreshKey: number }) {
   const { user, profile } = useAuth();
   const organizationId = profile?.organization_id || null;
-  const [loading, setLoading] = useState(true);
+  const cacheKey = organizationId ? `dialog-dashboard:${organizationId}:${user?.id || "anon"}` : null;
+  const cachedDashboard = cacheKey
+    ? readOsgbQueryCache<{
+        dashboard: Awaited<ReturnType<typeof getOsgbPlatformDashboard>> | null;
+        finance: OsgbFinanceRecord[];
+        documents: Awaited<ReturnType<typeof listOsgbRequiredDocumentsWorkspace>> | null;
+      }>(cacheKey)
+    : null;
+  const [loading, setLoading] = useState(!cachedDashboard);
   const [error, setError] = useState<string | null>(null);
-  const [dashboard, setDashboard] = useState<Awaited<ReturnType<typeof getOsgbPlatformDashboard>> | null>(null);
-  const [finance, setFinance] = useState<OsgbFinanceRecord[]>([]);
-  const [documents, setDocuments] = useState<Awaited<ReturnType<typeof listOsgbRequiredDocumentsWorkspace>> | null>(null);
+  const [dashboard, setDashboard] = useState<Awaited<ReturnType<typeof getOsgbPlatformDashboard>> | null>(cachedDashboard?.dashboard ?? null);
+  const [finance, setFinance] = useState<OsgbFinanceRecord[]>(cachedDashboard?.finance ?? []);
+  const [documents, setDocuments] = useState<Awaited<ReturnType<typeof listOsgbRequiredDocumentsWorkspace>> | null>(cachedDashboard?.documents ?? null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (force = false) => {
     if (!organizationId) {
       setDashboard(null);
       setFinance([]);
       setDocuments(null);
       setLoading(false);
       return;
+    }
+
+    const nextCacheKey = `dialog-dashboard:${organizationId}:${user?.id || "anon"}`;
+    if (!force) {
+      const cached = readOsgbQueryCache<{
+        dashboard: Awaited<ReturnType<typeof getOsgbPlatformDashboard>> | null;
+        finance: OsgbFinanceRecord[];
+        documents: Awaited<ReturnType<typeof listOsgbRequiredDocumentsWorkspace>> | null;
+      }>(nextCacheKey);
+      if (cached) {
+        setDashboard(cached.dashboard);
+        setFinance(cached.finance);
+        setDocuments(cached.documents);
+        setLoading(false);
+        return;
+      }
     }
 
     setLoading(true);
@@ -197,6 +232,12 @@ function OSGBDialogDashboard({ refreshKey }: { refreshKey: number }) {
       setDashboard(dashboardData);
       setFinance(financeData);
       setDocuments(documentData);
+      const { writeOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      writeOsgbQueryCache(nextCacheKey, {
+        dashboard: dashboardData,
+        finance: financeData,
+        documents: documentData,
+      });
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "OSGB raporları yüklenemedi.");
@@ -206,7 +247,7 @@ function OSGBDialogDashboard({ refreshKey }: { refreshKey: number }) {
   }, [organizationId, user?.id]);
 
   useEffect(() => {
-    void loadData();
+    void loadData(refreshKey > 0);
   }, [loadData, refreshKey]);
 
   const personnelTotalCapacity = useMemo(
@@ -587,34 +628,46 @@ function renderTab(tab: OsgbManagementTab, refreshKey: number) {
     case "dashboard":
       return <OSGBDialogDashboard refreshKey={refreshKey} />;
     case "personnel":
-      return <OSGBPersonnel />;
+      return <OSGBPersonnel refreshKey={refreshKey} />;
     case "companies":
       return <OSGBCompaniesPanel refreshKey={refreshKey} />;
     case "employees":
       return <OSGBCompanyEmployeesPanel refreshKey={refreshKey} />;
     case "tracking":
-      return <OSGBCompanyTracking />;
+      return <OSGBCompanyTracking refreshKey={refreshKey} />;
     case "finance":
-      return <OSGBFinance />;
+      return <OSGBFinance refreshKey={refreshKey} />;
     case "assignments":
-      return <OSGBAssignments />;
+      return <OSGBAssignments refreshKey={refreshKey} />;
     case "authorization":
       return <OSGBCompanyAuthorizationPanel refreshKey={refreshKey} />;
     case "visits":
-      return <OSGBFieldVisits />;
+      return <OSGBFieldVisits refreshKey={refreshKey} />;
     case "portalUploads":
       return <OSGBPortalUploadsPanel refreshKey={refreshKey} />;
     case "archive":
       return <OSGBArchivePanel refreshKey={refreshKey} />;
     case "katip":
-      return <OsgbKatipSyncCenter />;
+      return <OsgbKatipSyncCenter refreshKey={refreshKey} />;
+    case "partners":
+      return (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-4">
+            <p className="text-sm font-black text-white">Çözüm Ortağı Ağı</p>
+            <p className="mt-1 text-sm text-slate-300">
+              Yetkilendirdiğiniz firmaları, portal erişimlerini ve çözüm ortaklığı bağlantılarını bu ekrandan yönetin.
+            </p>
+          </div>
+          <OSGBCompanyAuthorizationPanel refreshKey={refreshKey} />
+        </div>
+      );
     default:
       return <OSGBDialogDashboard refreshKey={refreshKey} />;
   }
 }
 
 export function OSGBManagementDialog({ open, onOpenChange, initialTab }: OSGBManagementDialogProps) {
-  const [activeTab, setActiveTab] = useState<OsgbManagementTab>("dashboard");
+  const [activeTab, setActiveTab] = useState<OsgbManagementTab>(initialTab ?? "dashboard");
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -623,6 +676,11 @@ export function OSGBManagementDialog({ open, onOpenChange, initialTab }: OSGBMan
     }
   }, [initialTab, open]);
 
+  const handleRefresh = () => {
+    invalidateOsgbQueryCache();
+    setRefreshKey((value) => value + 1);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -630,7 +688,7 @@ export function OSGBManagementDialog({ open, onOpenChange, initialTab }: OSGBMan
         className="z-[90] flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border border-slate-700/60 bg-slate-950 p-0 text-slate-50 shadow-2xl shadow-black/70 sm:h-[90vh] sm:max-h-[90vh] sm:w-[96vw] sm:max-w-[1800px] sm:rounded-2xl [&>button.absolute]:hidden"
       >
         <DialogTitle className="sr-only">OSGB Yönetim Paneli</DialogTitle>
-        <DialogDescription className="sr-only">OSGB operasyonlarını tablarla yöneten büyük panel dialogu.</DialogDescription>
+        <DialogDescription className="sr-only">OSGB firma, personel, finans ve evrak operasyonlarını tek panelden yönetin.</DialogDescription>
 
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/95 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
@@ -644,7 +702,7 @@ export function OSGBManagementDialog({ open, onOpenChange, initialTab }: OSGBMan
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Button type="button" variant="outline" size="icon" className="h-9 w-9 border-slate-700 bg-slate-900/70 text-slate-200 hover:bg-slate-800 hover:text-white" onClick={() => setRefreshKey((value) => value + 1)}>
+            <Button type="button" variant="outline" size="icon" className="h-9 w-9 border-slate-700 bg-slate-900/70 text-slate-200 hover:bg-slate-800 hover:text-white" onClick={handleRefresh}>
               <RefreshCcw className="h-4 w-4" />
               <span className="sr-only">Yenile</span>
             </Button>

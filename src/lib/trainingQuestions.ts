@@ -284,8 +284,13 @@ export function loadTemplateQuestions(sector: string, difficulty: QuestionDiffic
   })).map(({ index: _index, ...item }) => item);
 }
 
+function isMissingColumnError(error: { message?: string; code?: string } | null | undefined, column: string) {
+  const message = String(error?.message || "").toLowerCase();
+  return error?.code === "42703" || message.includes(column.toLowerCase());
+}
+
 export async function saveQuestionSet(record: TrainingQuestionSet, userId: string, organizationId?: string | null) {
-  const payload = {
+  const payload: Record<string, unknown> = {
     user_id: userId,
     organization_id: organizationId || null,
     company_id: record.companyId || null,
@@ -303,25 +308,38 @@ export async function saveQuestionSet(record: TrainingQuestionSet, userId: strin
     status: record.status,
   };
 
-  const query = record.id
-    ? supabase.from("training_question_sets" as any).update(payload).eq("id", record.id).select("*").single()
-    : supabase.from("training_question_sets" as any).insert(payload).select("*").single();
+  const runQuery = (nextPayload: Record<string, unknown>) =>
+    record.id
+      ? supabase.from("training_question_sets" as any).update(nextPayload).eq("id", record.id).select("*").single()
+      : supabase.from("training_question_sets" as any).insert(nextPayload).select("*").single();
 
-  const { data, error } = await query;
+  let { data, error } = await runQuery(payload);
+  if (error && isMissingColumnError(error, "company_name")) {
+    const { company_name: _companyName, ...fallbackPayload } = payload;
+    ({ data, error } = await runQuery(fallbackPayload));
+  }
   if (error) throw new Error("Soru seti kaydedilemedi.");
   return rowToQuestionSet(data);
 }
 
 export async function loadQuestionHistory(): Promise<QuestionHistoryItem[]> {
-  const { data, error } = await supabase
+  const primary = await supabase
     .from("training_question_sets" as any)
     .select("id,title,sector,difficulty,company_name,questions,exam_date,updated_at")
     .order("updated_at", { ascending: false })
     .limit(50);
 
-  if (error) throw new Error("Soru geçmişi yüklenemedi.");
+  const result = primary.error && isMissingColumnError(primary.error, "company_name")
+    ? await supabase
+        .from("training_question_sets" as any)
+        .select("id,title,sector,difficulty,questions,exam_date,updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(50)
+    : primary;
 
-  return ((data || []) as any[]).map((row) => ({
+  if (result.error) throw new Error("Soru geçmişi yüklenemedi.");
+
+  return ((result.data || []) as any[]).map((row) => ({
     id: row.id,
     title: row.title || "İSG Eğitim Sınavı",
     sector: row.sector || "Genel",

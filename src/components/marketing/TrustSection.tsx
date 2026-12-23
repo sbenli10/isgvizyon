@@ -28,7 +28,7 @@ export function TrustSection() {
           Operasyon tek yerdeyse rapor da tek yerde çıkar
         </h3>
         <p className="mt-4 text-base font-medium leading-8 text-slate-950">
-          ISGVizyon, günlük kayıt akışını sonradan raporlanan bir yük olmaktan çıkarır; çünkü süreç zaten ölçülebilir bir yapıda ilerler.
+          İSGVizyon, günlük kayıt akışını sonradan raporlanan bir yük olmaktan çıkarır; çünkü süreç zaten ölçülebilir bir yapıda ilerler.
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">

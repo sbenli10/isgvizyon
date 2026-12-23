@@ -469,7 +469,7 @@ const FixedExpensesPanel = ({
   </>
 );
 
-export default function OSGBFinance() {
+export default function OSGBFinance({ refreshKey = 0 }: { refreshKey?: number }) {
   const { user, profile } = useAuth();
   const organizationId = profile?.organization_id || null;
   const { companies = [] } = useOsgbManagedCompanies(organizationId);
@@ -533,6 +533,24 @@ export default function OSGBFinance() {
       return;
     }
 
+    if (refreshKey === 0) {
+      const { readOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      const cached = readOsgbQueryCache<{ records: OsgbFinanceRecord[]; expenses: OsgbFixedExpenseRecord[] }>(
+        `finance-page:${organizationId}`,
+      );
+      if (cached) {
+        setRecords(cached.records.map(hydrateRecord));
+        setExpenseRecords(cached.expenses);
+        setLoading(false);
+        setExpensesLoading(false);
+        return;
+      }
+    } else {
+      const { invalidateOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      invalidateOsgbQueryCache(`finance-records:${organizationId}`);
+      invalidateOsgbQueryCache(`finance-page:${organizationId}`);
+    }
+
     setLoading(true);
     setExpensesLoading(true);
     try {
@@ -540,8 +558,14 @@ export default function OSGBFinance() {
         listOsgbFinanceRecords(organizationId),
         listOsgbFixedExpenses(organizationId),
       ]);
-      setRecords((rows || []).map(hydrateRecord));
+      const nextRecords = (rows || []).map(hydrateRecord);
+      setRecords(nextRecords);
       setExpenseRecords(fixedExpenseRows || []);
+      const { writeOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+      writeOsgbQueryCache(`finance-page:${organizationId}`, {
+        records: rows || [],
+        expenses: fixedExpenseRows || [],
+      });
       setError(null);
     } catch (err) {
       setError(getUserFacingErrorDescription(err));
@@ -549,7 +573,7 @@ export default function OSGBFinance() {
       setLoading(false);
       setExpensesLoading(false);
     }
-  }, [hydrateRecord, organizationId]);
+  }, [hydrateRecord, organizationId, refreshKey]);
 
   useEffect(() => {
     void loadData();

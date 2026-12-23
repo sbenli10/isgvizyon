@@ -109,6 +109,24 @@ function extractEmail(text: string) {
   return text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0]?.trim() || "";
 }
 
+function maskPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 6) return "Telefon gizli";
+  return `${digits.slice(0, 4)} *** ** ${digits.slice(-2)}`;
+}
+
+function maskEmail(email: string) {
+  const [localPart, domain] = email.split("@");
+  if (!localPart || !domain) return "E-posta gizli";
+  return `${localPart.slice(0, 1)}***@${domain}`;
+}
+
+function maskContactDetails(text: string) {
+  return text
+    .replace(/(?:\+90|0)?\s?5\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/g, (match) => maskPhone(match))
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, (match) => maskEmail(match));
+}
+
 function highlightContent(text: string) {
   const escaped = highlightTerms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const regex = new RegExp(`(${escaped.join("|")})`, "gi");
@@ -153,6 +171,7 @@ export default function ISGJobBoard() {
   const [commentDialogPost, setCommentDialogPost] = useState<JobPost | null>(null);
   const [newPost, setNewPost] = useState({ title: "", content: "", city: "Tüm Türkiye", contactPhone: "", contactEmail: "" });
   const [newComment, setNewComment] = useState({ comment: "", anonymous: false });
+  const [revealedContactIds, setRevealedContactIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   const unreadAnnouncementCount = announcements.filter((item) => !readAnnouncementIds.includes(item.id)).length;
@@ -442,6 +461,7 @@ export default function ISGJobBoard() {
             currentPosts.map((post) => {
               const phone = post.contact_phone || extractPhone(post.content);
               const email = post.contact_email || extractEmail(post.content);
+              const contactsRevealed = revealedContactIds.includes(post.id);
               return (
                 <article key={post.id} className="rounded-xl border border-slate-700/70 bg-slate-800/70 p-5 shadow-lg shadow-black/10">
                   <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
@@ -453,10 +473,21 @@ export default function ISGJobBoard() {
                   </div>
 
                   <h2 className="mt-6 text-lg font-black text-yellow-300">{highlightContent(post.title)}</h2>
-                  <div className="mt-6 whitespace-pre-line text-sm leading-7 text-white">{highlightContent(post.content)}</div>
+                  <div className="mt-6 whitespace-pre-line text-sm leading-7 text-white">{highlightContent(contactsRevealed ? post.content : maskContactDetails(post.content))}</div>
 
                   {(phone || email) && (
                     <div className="mt-6 flex flex-wrap gap-2">
+                      {!contactsRevealed ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="border-slate-600 bg-slate-900 text-slate-100"
+                          onClick={() => setRevealedContactIds((current) => [...current, post.id])}
+                        >
+                          İletişim bilgilerini göster
+                        </Button>
+                      ) : (
+                        <>
                       {phone && (
                         <a href={`tel:${phone.replace(/\s/g, "")}`} className="inline-flex items-center rounded-lg bg-blue-600/40 px-3 py-2 text-sm font-bold text-blue-100 transition hover:bg-blue-600">
                           <Phone className="mr-2 h-4 w-4 text-pink-300" />
@@ -468,6 +499,8 @@ export default function ISGJobBoard() {
                           <Mail className="mr-2 h-4 w-4" />
                           {email}
                         </a>
+                      )}
+                        </>
                       )}
                     </div>
                   )}
@@ -515,7 +548,7 @@ export default function ISGJobBoard() {
             {[
               ["İlan listesine göz atın", "İlanlar en yeniden eskiye doğru sıralanır. Yenile butonuyla güncel kayıtları çekebilir, sayfalama ile diğer ilanlara geçebilirsiniz."],
               ["Arama ve şehir filtresiyle daraltın", "İlan içeriğinde arama yapabilir, Tüm İller menüsünden şehir seçebilir ve filtreleri tek tıkla temizleyebilirsiniz."],
-              ["İlan sahibiyle iletişime geçin", "Telefon ve e-posta bilgileri tıklanabilir. Başvuru doğrudan ilan sahibiyle yapılır; yorumlar admin onayından sonra görünür."],
+              ["İlan sahibiyle iletişime geçin", "Telefon ve e-posta bilgileri KVKK gereği maskelenir. İletişim bilgilerini göster butonuyla açılır; yorumlar admin onayından sonra görünür."],
               ["Ücretsiz ilan yayınlayın", "Ücretsiz İlan Ver butonuyla ilanınızı gönderin. İlanlar admin onayından sonra yayınlanır."],
               ["Bildirimleri takip edin", "Zil simgesinden platform duyurularını görebilir, okunmamış duyuruları otomatik okunduya çevirebilirsiniz."],
             ].map(([title, body], index) => (

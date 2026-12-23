@@ -437,7 +437,7 @@ export const landingProductScreenTabs: ProductScreenTab[] = [
       { label: "Kritik DÖF", value: "17" },
       { label: "Geciken aksiyon", value: "9" },
     ],
-    panelTitle: "ISGVizyon Risk Intelligence Paneli",
+    panelTitle: "İSGVizyon Risk Intelligence Paneli",
     panelSubtitle: "Günün en kritik sinyalleri",
     panelRows: [
       { label: "Yüksek riskli alan", value: "04", tone: "warning" },
@@ -584,18 +584,38 @@ export const landingTrustPoints = [
 export const landingFooterGroups = [
   {
     title: "Ürün",
-    links: ["Risk Intelligence", "Saha Denetimleri", "Aksiyon Takibi", "Raporlama"],
+    links: [
+      { label: "Risk Intelligence", href: "/landing/features" },
+      { label: "Saha Denetimleri", href: "/landing/product" },
+      { label: "Aksiyon Takibi", href: "/landing/flow" },
+      { label: "Raporlama", href: "/landing/features" },
+    ],
   },
   {
     title: "Modüller",
-    links: ["Kurul Toplantıları", "Atama Yazıları", "İş Kazası Süreçleri", "Acil Durum Planı"],
+    links: [
+      { label: "Kurul Toplantıları", href: "/landing/product" },
+      { label: "Atama Yazıları", href: "/landing/product" },
+      { label: "İş Kazası Süreçleri", href: "/landing/product" },
+      { label: "Acil Durum Planı", href: "/landing/product" },
+    ],
   },
   {
     title: "İletişim",
-    links: ["Firma Girişi", "Destek", "info@isgvizyon.com", "www.isgvizyon.com"],
+    links: [
+      { label: "Firma Girişi", href: "/firma-girisi" },
+      { label: "Destek", href: "mailto:info@isgvizyon.com" },
+      { label: "info@isgvizyon.com", href: "mailto:info@isgvizyon.com" },
+      { label: "www.isgvizyon.com", href: "https://www.isgvizyon.com" },
+    ],
   },
   {
     title: "Yasal",
-    links: ["KVKK", "Gizlilik", "Çerez Tercihleri", "Kullanım Koşulları"],
+    links: [
+      { label: "KVKK", href: "/privacy-policy" },
+      { label: "Gizlilik", href: "/privacy-policy" },
+      { label: "Çerez Tercihleri", href: "/privacy-policy" },
+      { label: "Kullanım Koşulları", href: "/privacy-policy" },
+    ],
   },
 ];

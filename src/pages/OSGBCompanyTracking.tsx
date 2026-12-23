@@ -320,7 +320,7 @@ function parseAiText(response: unknown) {
   return "";
 }
 
-export default function OSGBCompanyTracking() {
+export default function OSGBCompanyTracking({ refreshKey = 0 }: { refreshKey?: number }) {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { canAccessOsgb, isOsgbActive, isDemoActive, loading: accessLoading } = usePlanLimits();
@@ -359,7 +359,7 @@ export default function OSGBCompanyTracking() {
     }
   }, [organizationId, user?.id]);
 
-  useEffect(() => { void loadData(); }, [loadData]);
+  useEffect(() => { void loadData(); }, [loadData, refreshKey]);
 
   const analysis = useMemo(() => buildAnalysis(workspace, documents, visits, finance, selectedCompanyId), [workspace, documents, visits, finance, selectedCompanyId]);
 

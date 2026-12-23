@@ -147,7 +147,7 @@ const roleMinutes = (
   role: AssignmentFormState["assignedRole"],
 ) => Number(minutesByRole?.[role] || 0);
 
-export default function OSGBAssignments() {
+export default function OSGBAssignments({ refreshKey = 0 }: { refreshKey?: number }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPersonnelId = searchParams.get("personnelId");
   const requestedCompanyId = searchParams.get("companyId");
@@ -312,7 +312,7 @@ export default function OSGBAssignments() {
       return;
     }
     void loadData();
-  }, [organizationId, page, search, statusFilter]);
+  }, [organizationId, page, refreshKey, search, statusFilter]);
 
   useEffect(() => {
     setPage(1);

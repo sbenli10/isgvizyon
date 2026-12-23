@@ -224,7 +224,7 @@ export const exportNaceRiskAnalysisPdf = (payload: NaceRiskWizardTransferPayload
   const addFooter = () => {
     doc.setFontSize(8);
     doc.setTextColor(100, 116, 139);
-    doc.text("ISGVizyon NACE AI Risk Analizi", margin, pageHeight - 8);
+    doc.text("İSGVizyon NACE AI Risk Analizi", margin, pageHeight - 8);
     doc.text(formatDateTR(todayIso()), pageWidth - margin, pageHeight - 8, { align: "right" });
   };
 

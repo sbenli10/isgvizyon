@@ -344,7 +344,7 @@ const WIZARD_STEPS: WizardStep[] = [
   {
     id: "risk-table",
     label: "Risk Tablosu",
-    title: "Risk Degerlendirme Tablosu",
+    title: "Risk Değerlendirme Tablosu",
     description:
       "Eklenen riskleri, puanlari, önlemleri, sorumlulari ve terminleri düzenleyin.",
     icon: <AlertTriangle className="h-5 w-5" />,
@@ -352,7 +352,7 @@ const WIZARD_STEPS: WizardStep[] = [
   {
     id: "preview",
     label: "Rapor",
-    title: "Kontrol ve Rapor Olusturma",
+    title: "Kontrol ve Rapor Oluşturma",
     description:
       "Özeti kontrol edin; taslagi saklayin ve Word/PDF çıktısını olusturun.",
     icon: <Eye className="h-5 w-5" />,
@@ -3263,7 +3263,7 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                Adim 3
+                Adım 3
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Degerlendirme kapsamini madde madde girin. Risk puanlama yöntemi
@@ -3356,7 +3356,7 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-violet-500/10 bg-violet-500/5 p-5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">
-                Adim 4
+                Adım 4
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Riskleri tek merkezden ekleyin: AI ile üretin, manuel satir
@@ -3962,7 +3962,7 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-rose-500/10 bg-rose-500/5 p-5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-rose-400">
-                Adim 5
+                Adım 5
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Risk tablosu yalnizca eklediginiz veya aktardiginiz satirlar
@@ -4281,7 +4281,7 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-emerald-500/10 bg-emerald-500/5 p-5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-                Adim 6
+                Adım 6
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Faaliyet plani tablosu yalnizca eklediginiz satirlardan olusur.
@@ -4359,7 +4359,7 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                Adim 7
+                Adım 7
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Genel sonuç maddelerini ekleyin ve imza satirlarini ekip
@@ -4510,7 +4510,7 @@ export default function RiskAssessmentWizard() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 p-5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                Adim 8
+                Adım 8
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Resmî sablondaki bölüm sirasina göre olusturulacak rapor Özetini
@@ -4656,19 +4656,19 @@ export default function RiskAssessmentWizard() {
             <div>
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <Badge className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold tracking-wide text-cyan-100">
-                  ISGVizyon Risk Yönetimi
+                  İSGVizyon Risk Yönetimi
                 </Badge>
                 <Badge className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">
-                  8 adimli profesyonel olusturucu
+                  8 adımlı profesyonel oluşturucu
                 </Badge>
               </div>
               <h1 className="max-w-4xl text-2xl font-black tracking-tight sm:text-3xl lg:text-4xl">
-                Risk Degerlendirmesini düzenli, Kontrolle ve Eksiksiz Hazirlayin
+                Risk Değerlendirmesini düzenli, kontrollü ve eksiksiz hazırlayın
               </h1>
               <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
-                Firma ve ekip bilgilerini aktarin, kapsami belirleyin, risk
+                Firma ve ekip bilgilerini aktarın, kapsamı belirleyin, risk
                 maddelerini yönetin ve resmi rapor çıktısını tek ekrandan
-                olusturun.
+                oluşturun.
               </p>
             </div>
 
@@ -4679,7 +4679,7 @@ export default function RiskAssessmentWizard() {
                     Genel ilerleme
                   </p>
                   <p className="mt-1 text-lg font-black text-white">
-                    Adim {currentStep + 1} / {WIZARD_STEPS.length}
+                    Adım {currentStep + 1} / {WIZARD_STEPS.length}
                   </p>
                 </div>
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-400/10 text-lg font-black text-cyan-100">
@@ -4778,11 +4778,11 @@ export default function RiskAssessmentWizard() {
             <Card className="overflow-hidden rounded-[24px] border-slate-200/80 bg-white shadow-lg shadow-slate-950/[0.04] dark:border-slate-800 dark:bg-slate-900">
               <CardHeader className="border-b border-slate-200/80 bg-slate-50/80 pb-4 dark:border-slate-800 dark:bg-slate-900/80">
                 <CardTitle className="text-base text-slate-950 dark:text-white">
-                  Olusturma Adimlari
+                  Oluşturma Adımları
                 </CardTitle>
                 <CardDescription className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                  Istediginiz adima dogrudan geçebilir, bilgileri dilediginiz
-                  sirada tamamlayabilirsiniz.
+                  İstediğiniz adıma doğrudan geçebilir, bilgileri dilediğiniz
+                  sırada tamamlayabilirsiniz.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2 p-3">
@@ -4823,7 +4823,7 @@ export default function RiskAssessmentWizard() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Adim {index + 1}
+                          Adım {index + 1}
                         </p>
                         <p
                           className={cn(
@@ -4924,7 +4924,7 @@ export default function RiskAssessmentWizard() {
                     </div>
                     <div>
                       <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-400">
-                        Adim {currentStep + 1} / {WIZARD_STEPS.length}
+                        Adım {currentStep + 1} / {WIZARD_STEPS.length}
                       </p>
                       <CardTitle className="mt-1 text-xl text-slate-950 sm:text-2xl dark:text-white">
                         {WIZARD_STEPS[currentStep].title}
@@ -4954,7 +4954,7 @@ export default function RiskAssessmentWizard() {
                     className="h-11 rounded-xl border-slate-300 bg-white px-5 text-slate-700 shadow-sm hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <ChevronLeft className="mr-2 h-4 w-4" />
-                    Önceki Adim
+                    Önceki Adım
                   </Button>
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
@@ -4982,7 +4982,7 @@ export default function RiskAssessmentWizard() {
                         onClick={handleNext}
                         className="h-11 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-6 text-white shadow-lg shadow-cyan-600/15 hover:from-cyan-500 hover:to-blue-500"
                       >
-                        Sonraki Adim
+                        Sonraki Adım
                         <ChevronRight className="ml-2 h-4 w-4" />
                       </Button>
                     ) : (

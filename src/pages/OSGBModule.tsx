@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -17,7 +17,11 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { OSGBManagementDialog, type OsgbManagementTab } from "@/components/osgb/OSGBManagementDialog";
+import type { OsgbManagementTab } from "@/components/osgb/OSGBManagementDialog";
+
+const OSGBManagementDialog = lazy(() =>
+  import("@/components/osgb/OSGBManagementDialog").then((module) => ({ default: module.OSGBManagementDialog })),
+);
 
 const features = [
   {
@@ -108,6 +112,7 @@ const osgbDialogTabs = new Set<OsgbManagementTab>([
   "portalUploads",
   "archive",
   "katip",
+  "partners",
 ]);
 
 export default function OSGBModule() {
@@ -261,7 +266,11 @@ export default function OSGBModule() {
         </div>
       </section>
 
-      <OSGBManagementDialog open={managementOpen} onOpenChange={handleManagementOpenChange} initialTab={requestedPanel} />
+      {managementOpen ? (
+        <Suspense fallback={null}>
+          <OSGBManagementDialog open={managementOpen} onOpenChange={handleManagementOpenChange} initialTab={requestedPanel} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

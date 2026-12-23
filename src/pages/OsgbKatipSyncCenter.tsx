@@ -17,7 +17,7 @@ const formatDateTime = (value: string | null) => {
   return date.toLocaleString("tr-TR");
 };
 
-export default function OsgbKatipSyncCenter() {
+export default function OsgbKatipSyncCenter({ refreshKey = 0 }: { refreshKey?: number }) {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const organizationId = profile?.organization_id || null;
@@ -47,7 +47,7 @@ export default function OsgbKatipSyncCenter() {
 
   useEffect(() => {
     void loadData();
-  }, [loadData]);
+  }, [loadData, refreshKey]);
 
   const handleSync = async () => {
     if (!organizationId || !user?.id) return;

@@ -397,7 +397,7 @@ export function AppSidebar() {
                     },
                     {
                       title: "Çözüm Ortağı Ağı",
-                      url: "/osgb?panel=dashboard",
+                      url: "/osgb?panel=partners",
                       icon: Users,
                       iconClassName: "text-cyan-400 group-hover:text-cyan-300",
                       badge: null,
@@ -466,7 +466,7 @@ export function AppSidebar() {
           icon: Award,
           items: [
             { title: "DÖF Oluştur", url: "/bulk-capa", icon: ShieldPlus, iconClassName: "text-violet-400 group-hover:text-violet-300", badge: null },
-            { title: "AI Saha Analizi", url: "/blueprint-analyzer", icon: Search, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: "AI" },
+            { title: "AI Saha Analizi", url: "/reports", icon: Search, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: "AI" },
             {
               title: "Kurul Toplantısı",
               url: "/board-meetings",
@@ -490,7 +490,7 @@ export function AppSidebar() {
             { title: "KKD Formu", url: "/ppe-management?form=kkd", icon: Shield, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: "NEW" },
             { title: "İş İzin Formu", url: "/work-instructions?form=is-izin", icon: ClipboardList, iconClassName: "text-lime-400 group-hover:text-lime-300", badge: null },
             { title: "Ceza ve Tebliğ Tutanağı", url: "/ceza-teblig-tutanagi", icon: ShieldAlert, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
-            { title: "İş Kazası Raporu", url: "/incidents", icon: ShieldAlert, iconClassName: "text-red-400 group-hover:text-red-300", badge: null },
+            { title: "İş Kazası Raporu", url: "/incident-reports", icon: ShieldAlert, iconClassName: "text-red-400 group-hover:text-red-300", badge: null },
             { title: "Talimat Oluştur", url: "/work-instructions?form=talimat", icon: ClipboardList, iconClassName: "text-blue-400 group-hover:text-blue-300", badge: "AI" },
             { title: "Muayene Formu (EK2)", url: "/health-surveillance?form=ek2", icon: HeartPulse, iconClassName: "text-pink-400 group-hover:text-pink-300", badge: null },
             { title: "İSG Kütüphanesi", url: "/safety-library", icon: BookOpen, iconClassName: "text-sky-400 group-hover:text-sky-300", badge: null },
@@ -507,8 +507,8 @@ export function AppSidebar() {
           label: "Operasyon Takibi",
           icon: Briefcase,
           items: [
-            { title: "DÖF Yönetimi", url: "/inspections", icon: ClipboardCheck, iconClassName: "text-violet-400 group-hover:text-violet-300", badge: null },
-            { title: "Denetimler", url: "/capa", icon: ShieldAlert, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
+            { title: "DÖF Yönetimi", url: "/capa", icon: ClipboardCheck, iconClassName: "text-violet-400 group-hover:text-violet-300", badge: null },
+            { title: "Denetimler", url: "/inspections", icon: ShieldAlert, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
             {
               title: "Periyodik Kontrol",
               url: "/periodic-controls",
@@ -525,7 +525,7 @@ export function AppSidebar() {
           icon: Calendar,
           items: [
             { title: "Yıllık Planlar", url: "/annual-plans", icon: Calendar, iconClassName: "text-teal-400 group-hover:text-teal-300", badge: null },
-            { title: "Yapay Zeka Raporları", url: "/reports", icon: Brain, iconClassName: "text-fuchsia-400 group-hover:text-fuchsia-300", badge: "Beta" },
+            { title: "Yapay Zeka Raporları", url: "/document-analysis", icon: Brain, iconClassName: "text-fuchsia-400 group-hover:text-fuchsia-300", badge: "Beta" },
             { title: "NACE Kod Sorgulama", url: "/nace-query", icon: Shield, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: "AI" },
             { title: "MYK Sorgula", url: "/myk-zorunluluk-sorgula", icon: ShieldCheck, iconClassName: "text-indigo-400 group-hover:text-indigo-300", badge: "NEW" },
             {

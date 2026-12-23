@@ -173,17 +173,59 @@ function assertBillingOverview(payload: unknown): BillingOverview {
   return payload as BillingOverview;
 }
 
+let billingOverviewInflight: Promise<BillingOverview> | null = null;
+let billingOverviewCache: { savedAt: number; data: BillingOverview } | null = null;
+let billingCatalogInflight: Promise<BillingCatalogPlan[]> | null = null;
+let billingCatalogCache: { savedAt: number; data: BillingCatalogPlan[] } | null = null;
+const BILLING_CACHE_TTL_MS = 60_000;
+
+export function invalidateBillingCache() {
+  billingOverviewInflight = null;
+  billingOverviewCache = null;
+  billingCatalogInflight = null;
+  billingCatalogCache = null;
+}
+
 export async function getBillingOverview(): Promise<BillingOverview> {
-  const { data, error } = await (supabase as any).rpc("get_my_billing_overview");
-
-  if (error) {
-    throw new Error(error.message || "Abonelik bilgileri getirilemedi.");
+  if (billingOverviewCache && Date.now() - billingOverviewCache.savedAt < BILLING_CACHE_TTL_MS) {
+    return billingOverviewCache.data;
   }
+  if (billingOverviewInflight) return billingOverviewInflight;
 
-  return assertBillingOverview(data);
+  billingOverviewInflight = (async () => {
+    const { data, error } = await (supabase as any).rpc("get_my_billing_overview");
+
+    if (error) {
+      throw new Error(error.message || "Abonelik bilgileri getirilemedi.");
+    }
+
+    const overview = assertBillingOverview(data);
+    billingOverviewCache = { savedAt: Date.now(), data: overview };
+    return overview;
+  })().finally(() => {
+    billingOverviewInflight = null;
+  });
+
+  return billingOverviewInflight;
 }
 
 export async function getBillingCatalog(): Promise<BillingCatalogPlan[]> {
+  if (billingCatalogCache && Date.now() - billingCatalogCache.savedAt < BILLING_CACHE_TTL_MS) {
+    return billingCatalogCache.data;
+  }
+  if (billingCatalogInflight) return billingCatalogInflight;
+
+  billingCatalogInflight = loadBillingCatalog().then((catalog) => {
+    billingCatalogCache = { savedAt: Date.now(), data: catalog };
+    return catalog;
+  }).finally(() => {
+    billingCatalogInflight = null;
+  });
+
+  return billingCatalogInflight;
+}
+
+async function loadBillingCatalog(): Promise<BillingCatalogPlan[]> {
   const [{ data: planRows, error: plansError }, { data: featureRows, error: featuresError }] = await Promise.all([
     (supabase as any)
       .from("subscription_plans")
