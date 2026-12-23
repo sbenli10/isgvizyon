@@ -239,16 +239,25 @@ const generateInvoiceNo = async (organizationId: string, period: string) => {
 };
 
 export const listOsgbFinanceRecords = async (organizationId: string): Promise<OsgbFinanceRecord[]> => {
-  const { data, error } = await (supabase as any)
-    .from("osgb_finance_records")
-    .select(FINANCE_SELECT)
-    .eq("organization_id", organizationId)
-    .order("period", { ascending: false })
-    .order("due_date", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: false });
+  const { cachedOsgbQuery } = await import("@/lib/osgbQueryCache");
+  return cachedOsgbQuery(`finance-records:${organizationId}`, async () => {
+    const { data, error } = await (supabase as any)
+      .from("osgb_finance_records")
+      .select(FINANCE_SELECT)
+      .eq("organization_id", organizationId)
+      .order("period", { ascending: false })
+      .order("due_date", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false });
 
-  if (error) throw error;
-  return (data || []).map(mapFinanceRecord);
+    if (error) throw error;
+    return (data || []).map(mapFinanceRecord);
+  });
+};
+
+const invalidateFinanceCache = async (organizationId: string) => {
+  const { invalidateOsgbQueryCache } = await import("@/lib/osgbQueryCache");
+  invalidateOsgbQueryCache(`finance-records:${organizationId}`);
+  invalidateOsgbQueryCache(`finance-page:${organizationId}`);
 };
 
 export const createOsgbFinanceRecord = async (
@@ -268,6 +277,7 @@ export const createOsgbFinanceRecord = async (
     .single();
 
   if (error) throw error;
+  await invalidateFinanceCache(organizationId);
   return mapFinanceRecord(data);
 };
 
@@ -285,6 +295,7 @@ export const updateOsgbFinanceRecord = async (
     .single();
 
   if (error) throw error;
+  await invalidateFinanceCache(organizationId);
   return mapFinanceRecord(data);
 };
 
@@ -296,6 +307,7 @@ export const deleteOsgbFinanceRecord = async (id: string, organizationId: string
     .eq("organization_id", organizationId);
 
   if (error) throw error;
+  await invalidateFinanceCache(organizationId);
 };
 
 const markFinanceStatus = async (

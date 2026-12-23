@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { cachedOsgbQuery } from "@/lib/osgbQueryCache";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 
 export type OsgbRole = "igu" | "hekim" | "dsp";
@@ -574,15 +575,17 @@ const legalReferences: Record<OsgbRole, string> = {
 };
 
 const listManagedOsgbCompanyIds = async (organizationId: string): Promise<string[]> => {
-  const { data, error } = await (supabase as any)
-    .from("isgkatip_companies")
-    .select("id")
-    .eq("org_id", organizationId)
-    .eq("is_deleted", false)
-    .eq("is_osgb_managed", true);
+  return cachedOsgbQuery(`managed-company-ids:${organizationId}`, async () => {
+    const { data, error } = await (supabase as any)
+      .from("isgkatip_companies")
+      .select("id")
+      .eq("org_id", organizationId)
+      .eq("is_deleted", false)
+      .eq("is_osgb_managed", true);
 
-  if (error) throw error;
-  return (data ?? []).map((row: any) => row.id).filter(Boolean);
+    if (error) throw error;
+    return (data ?? []).map((row: any) => row.id).filter(Boolean);
+  });
 };
 
 export const refreshOsgbMonthlyCompliance = async (organizationId: string, serviceMonth = getServiceMonth()) => {
@@ -1466,11 +1469,23 @@ export const getOsgbPlatformDashboard = async (
   options?: { refreshCompliance?: boolean; serviceMonth?: string },
 ): Promise<OsgbPlatformDashboardData> => {
   const serviceMonth = options?.serviceMonth || getServiceMonth();
-  const managedCompanyIds = await listManagedOsgbCompanyIds(organizationId);
+  return cachedOsgbQuery(
+    `platform-dashboard:${organizationId}:${serviceMonth}:${options?.refreshCompliance === false ? "cached" : "refresh"}`,
+    () => loadOsgbPlatformDashboard(organizationId, { ...options, serviceMonth }),
+  );
+};
 
-  if (options?.refreshCompliance !== false) {
-    await refreshOsgbMonthlyCompliance(organizationId, serviceMonth);
-  }
+const loadOsgbPlatformDashboard = async (
+  organizationId: string,
+  options?: { refreshCompliance?: boolean; serviceMonth?: string },
+): Promise<OsgbPlatformDashboardData> => {
+  const serviceMonth = options?.serviceMonth || getServiceMonth();
+  const managedCompanyIdsPromise = listManagedOsgbCompanyIds(organizationId);
+  const refreshPromise =
+    options?.refreshCompliance !== false
+      ? refreshOsgbMonthlyCompliance(organizationId, serviceMonth)
+      : Promise.resolve();
+  const [managedCompanyIds] = await Promise.all([managedCompanyIdsPromise, refreshPromise]);
 
   if (managedCompanyIds.length === 0) {
     const personnelLoads = await getOsgbPersonnelCapacityPanel(organizationId, serviceMonth);
@@ -2185,8 +2200,10 @@ export const listOsgbRequiredDocumentsWorkspace = async (
   organizationId: string,
   userId: string,
 ): Promise<OsgbRequiredDocumentsWorkspaceData> => {
-  const managedCompanyIds = await listManagedOsgbCompanyIds(organizationId);
-  await syncOsgbRequiredDocuments(organizationId, userId);
+  const [managedCompanyIds] = await Promise.all([
+    listManagedOsgbCompanyIds(organizationId),
+    syncOsgbRequiredDocuments(organizationId, userId),
+  ]);
 
   if (managedCompanyIds.length === 0) {
     return {
@@ -3689,20 +3706,22 @@ export interface OsgbCompany360Snapshot {
 export const listOsgbManagedCompanyOptions = async (
   organizationId: string,
 ): Promise<OsgbManagedCompanyOption[]> => {
-  const { data, error } = await (supabase as any)
-    .from("isgkatip_companies")
-    .select("id, company_name, hazard_class")
-    .eq("org_id", organizationId)
-    .eq("is_deleted", false)
-    .eq("is_osgb_managed", true)
-    .order("company_name", { ascending: true });
+  return cachedOsgbQuery(`managed-company-options:${organizationId}`, async () => {
+    const { data, error } = await (supabase as any)
+      .from("isgkatip_companies")
+      .select("id, company_name, hazard_class")
+      .eq("org_id", organizationId)
+      .eq("is_deleted", false)
+      .eq("is_osgb_managed", true)
+      .order("company_name", { ascending: true });
 
-  if (error) throw error;
-  return (data ?? []).map((row: any) => ({
-    id: row.id,
-    companyName: row.company_name || "Firma",
-    hazardClass: row.hazard_class || "Bilinmiyor",
-  }));
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      companyName: row.company_name || "Firma",
+      hazardClass: row.hazard_class || "Bilinmiyor",
+    }));
+  });
 };
 
 export const listOsgbCompanyMapLocations = async (

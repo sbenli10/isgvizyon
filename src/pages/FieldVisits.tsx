@@ -364,7 +364,7 @@ const MiniOsmMap = ({
   );
 };
 
-export default function FieldVisits() {
+export default function FieldVisits({ refreshKey = 0 }: { refreshKey?: number }) {
   const { user, profile } = useAuth();
   const organizationId = profile?.organization_id || null;
   const today = useMemo(() => new Date(), []);
@@ -428,7 +428,7 @@ export default function FieldVisits() {
 
   useEffect(() => {
     void loadData();
-  }, [loadData]);
+  }, [loadData, refreshKey]);
 
   const companyLocationById = useMemo(
     () => new globalThis.Map<string, OsgbCompanyMapLocationRecord>(
