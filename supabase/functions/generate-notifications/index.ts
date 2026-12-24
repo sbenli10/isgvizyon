@@ -25,21 +25,8 @@ serve(async (req) => {
       throw error;
     }
 
-    let cleaned = 0;
-    for (let i = 0; i < 4; i += 1) {
-      const { data: deleted, error: cleanupError } = await supabase.rpc("cleanup_notifications_batch", {
-        p_limit: 5000,
-      });
-      if (cleanupError) {
-        console.error("Notification retention batch failed", cleanupError.message);
-        break;
-      }
-      const batchCount = typeof deleted === "number" ? deleted : 0;
-      cleaned += batchCount;
-      if (batchCount < 5000) break;
-    }
-
-    console.log("Notifications generated:", data, "cleaned:", cleaned);
+    // Retention is a separately approved maintenance operation, never a cron side effect.
+    console.log("Notifications generated");
 
     return new Response(
       JSON.stringify({

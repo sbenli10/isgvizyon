@@ -12,23 +12,7 @@ function normalizeText(value: unknown) {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function normalizeStoragePath(value: unknown) {
-  const raw = normalizeText(value);
-  if (!raw) return null;
 
-  let path = raw.split("?")[0].split("#")[0];
-  path = path.replace(/^https?:\/\/[^/]+\/storage\/v1\/object\/(?:public|sign)\/certificate-files\//i, "");
-  path = path.replace(/^certificate-files\//i, "");
-  path = path.replace(/^\/+/, "");
-
-  try {
-    path = decodeURIComponent(path);
-  } catch {
-    // Keep original path when decodeURIComponent fails.
-  }
-
-  return path.replace(/^\/+/, "") || null;
-}
 
 async function createSignedUrlIfExists(supabase: ReturnType<typeof createServiceClient>, path: string) {
   const { data, error } = await supabase.storage.from("certificate-files").createSignedUrl(path, 3600);
@@ -77,7 +61,11 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Katılımcı bilgisi eksik olduğu için PDF oluşturulamadı." }, 400, req);
     }
 
-    const existingPath = normalizeStoragePath(item.pdf_path || participant.pdf_path);
+    if (participant.id !== item.participant_id || participant.certificate_id !== certificate.id) {
+      return jsonResponse({ error: "Sertifika kaydı eşleşmiyor." }, 403, req);
+    }
+    const pdfPath = `pdf/${certificate.id}/${item.job_id}/${participant.id}.pdf`;
+    const existingPath = item.pdf_path === pdfPath || participant.pdf_path === pdfPath ? pdfPath : null;
     if (existingPath) {
       const existingSignedUrl = await createSignedUrlIfExists(supabase, existingPath);
       if (existingSignedUrl) {
@@ -143,7 +131,7 @@ Deno.serve(async (req) => {
       companyLabel: normalizeText(certificate.company_name) || "Firma Bilgisi Girilmedi",
     });
 
-    const pdfPath = existingPath || `pdf/${item.certificate_id}/${item.job_id}/${participant.id}.pdf`;
+
     const pdfBuffer = pdf.bytes.buffer.slice(
       pdf.bytes.byteOffset,
       pdf.bytes.byteOffset + pdf.bytes.byteLength,

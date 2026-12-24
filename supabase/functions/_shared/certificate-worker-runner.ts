@@ -129,7 +129,7 @@ async function finalizeZipIfReady(supabase: ReturnType<typeof createServiceClien
   const fileEntries: Array<{ name: string; bytes: Uint8Array }> = [];
   for (const item of allItems) {
     const pdfPath = normalizeText(item.pdf_path);
-    if (!pdfPath) continue;
+    if (pdfPath !== `pdf/${job.certificate_id}/${job.id}/${item.participant_id}.pdf`) continue;
 
     const { data, error: downloadError } = await supabase.storage.from("certificate-files").download(pdfPath);
     if (downloadError) {

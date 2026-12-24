@@ -9,7 +9,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
   select
     auth.uid() is not null
@@ -20,57 +20,24 @@ as $$
         and (storage.foldername(p_name))[2] = auth.uid()::text
       )
       or exists (
-        select 1
-        from public.certificates c
+        select 1 from public.certificates c
         where c.created_by = auth.uid()
+          and c.id::text = (storage.foldername(p_name))[2]
           and (
-            c.logo_url = p_name
-            or right(coalesce(c.logo_url, ''), length(p_name) + 1) = '/' || p_name
-            or position(p_name in coalesce(c.logo_url, '')) > 0
+            ((storage.foldername(p_name))[1] = 'pdf' and exists (
+              select 1 from public.certificate_participants p
+              where p.certificate_id = c.id and p.pdf_path = p_name
+            ))
+            or ((storage.foldername(p_name))[1] = 'archives' and exists (
+              select 1 from public.certificate_jobs j
+              where j.certificate_id = c.id and j.zip_path = p_name
+            ))
           )
-      )
-      or exists (
-        select 1
-        from public.certificate_participants p
-        join public.certificates c on c.id = p.certificate_id
-        where c.created_by = auth.uid()
-          and p.pdf_path = p_name
-      )
-      or exists (
-        select 1
-        from public.certificate_jobs j
-        join public.certificates c on c.id = j.certificate_id
-        where c.created_by = auth.uid()
-          and j.zip_path = p_name
-      )
-      or (
-        (storage.foldername(p_name))[1] in ('pdf', 'archives')
-        and exists (
-          select 1
-          from public.certificates c
-          where c.created_by = auth.uid()
-            and c.id::text = (storage.foldername(p_name))[2]
-        )
-      )
-      or exists (
-        select 1
-        from public.companies company
-        where (
-          company.logo_url = p_name
-          or position(p_name in coalesce(company.logo_url, '')) > 0
-        )
-        and (
-          company.user_id = auth.uid()
-          or (
-            company.organization_id is not null
-            and public.is_active_workspace_member(company.organization_id)
-          )
-        )
       )
     );
 $$;
 
-revoke all on function public.can_access_certificate_storage_object(text) from public;
+revoke all on function public.can_access_certificate_storage_object(text) from public, anon;
 grant execute on function public.can_access_certificate_storage_object(text) to authenticated;
 
 drop policy if exists "Authenticated users can read certificate files" on storage.objects;
@@ -112,7 +79,13 @@ for update
 to authenticated
 using (
   bucket_id = 'certificate-files'
-  and public.can_access_certificate_storage_object(name)
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or (
+      (storage.foldername(name))[1] = 'logos'
+      and (storage.foldername(name))[2] = auth.uid()::text
+    )
+  )
 )
 with check (
   bucket_id = 'certificate-files'
@@ -122,7 +95,6 @@ with check (
       (storage.foldername(name))[1] = 'logos'
       and (storage.foldername(name))[2] = auth.uid()::text
     )
-    or public.can_access_certificate_storage_object(name)
   )
 );
 
@@ -132,7 +104,13 @@ for delete
 to authenticated
 using (
   bucket_id = 'certificate-files'
-  and public.can_access_certificate_storage_object(name)
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or (
+      (storage.foldername(name))[1] = 'logos'
+      and (storage.foldername(name))[2] = auth.uid()::text
+    )
+  )
 );
 
 drop policy if exists "Authenticated users can read MYK sync logs" on public.myk_sync_logs;
@@ -162,7 +140,8 @@ using (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -174,7 +153,8 @@ with check (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -186,14 +166,16 @@ using (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 )
 with check (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -205,7 +187,8 @@ using (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -261,7 +244,7 @@ using (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -276,7 +259,7 @@ with check (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -291,7 +274,7 @@ using (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 )
@@ -301,7 +284,7 @@ with check (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -316,7 +299,7 @@ using (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -336,7 +319,7 @@ using (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -354,7 +337,7 @@ with check (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -372,7 +355,7 @@ using (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -385,7 +368,7 @@ with check (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -403,7 +386,7 @@ using (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())

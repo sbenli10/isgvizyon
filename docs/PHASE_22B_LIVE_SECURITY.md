@@ -4,22 +4,13 @@ Bu dosyadaki SQL canlı veritabanına sahip onayı olmadan uygulanmaz.
 
 ## Bildirim şişmesi
 
-Canlı `notifications` tablosu 726.416 satır / 533 MB. Repoda görülen yazıcılar:
+Canlı salt okunur ölçüm: 726.573 satır, 558.440.448 bayt. Açık ve terminli 3.127 riskin 3.077'si pasif firmalara aitti. Dört üretici aktif alıcıyı, firma durumunu ve organizasyon kapsamını doğrular. Yeni bir termin veya uyarı kademesi yeni olaydır. Aynı olayın tekrarını benzersiz anahtar engeller. Saha bulgularında sabit kullanıcı yok; denetim sahibi ile uyumsuz kayıtlar atlanır. Cron geçmiş veriyi silmez.
 
-- Cron Edge Function `generate-notifications`, `generate_all_notifications()` çağırır.
-- O fonksiyon `generate_risk_notifications`, `generate_finding_notifications`, `generate_new_employee_notifications` ve `generate_plan_review_notifications` adlarıyla anılır. Bu gövdeler migration arşivinde yoktur; canlıda durur.
-- Mobil DÖF / olay / KKD / saha bildirimleri olay anahtarıyla tekilleşir.
-- Bazı CAPA oluşturma fonksiyonları `notifications` tablosuna olay anahtarı olmadan yazar.
-
-Kök neden: zamanlanmış üretici aynı hatırlatmayı her koşuda yeniden ekler ve eski satırlar silinmez. 726 bin satır bu tekrarın birikimidir.
-
-Önlem:
-
-- `prevent_duplicate_notifications` aynı kullanıcı + anahtar için 7 gün içinde ikinci insert'i düşürür.
-- Yeni satırlara 30 günlük `expires_at` yazılır.
-- `generate-notifications` her koşuda en fazla 4 × 5.000 eski/okunmuş/süresi dolmuş satırı siler.
-
-Geçmiş temizlik: `docs/sql/cleanup_notifications_batched.sql`
+1. Geri yüklenebilir yedek olmadan üretimde çalıştırmayın. Eski üretici tanımlarını ve Storage politikalarını da saklayın. Önce 2.2, ardından 2.2b; SQL'i tek transaction içinde uygulayın. Eski migration'ları topluca göndermeyin.
+2. İki organizasyonla portal, dosya ve tekrar testlerini tamamlayın. Yerel eşdeğer: yeni, boş, sadece loopback dinleyen PostgreSQL 17 (pgtest, 54971), pgcrypto ve Node pg sürücüsü ile `node scripts/phase22b-integration.mjs`. Betik yeni bir test veritabanı oluşturur. Gerçek Supabase HTTP/Storage testlerinin yerini tutmaz.
+3. Üreticinin ilk çalışması yeni olayları kaydeder. İkinci çalışmada aynı olaylar eklenmemeli. Başarısız olursa eski tanımları geri yükleyin. Yeni Edge kodunda generate-notifications ve sertifika PDF tüketicilerini birlikte güncelleyin.
+4. `docs/sql/preview_notification_duplicates.sql` yalnızca doğrulanmış eski gecikmeleri sayar. 704.966 risk ve 12.758 bulgu adayı gözlendi. Bu sayılar sabit değildir. Kullanıcı, termin, içerik, öncelik ve okunma durumu ayrı tutulur. Yalnız gün sayacı farkı göz ardı edilir. Özel olaylar, yaklaşan terminler ve belirsiz alıcılar kapsam dışıdır.
+5. `docs/sql/cleanup_notifications_batched.sql`: yalnızca doğrulanmış yedekten sonra tek oturumda önizleyin, 500 satırlık işlemleri ayrı ayrı çalıştırın. Değişen satırlar ve bağlı olaylar atlanır. Normal VACUUM boş alanı yeniden kullanıma açar; fiziksel boyutu tekrar ölçün.
 
 ## Anon SECURITY DEFINER
 

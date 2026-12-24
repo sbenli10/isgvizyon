@@ -1,100 +1,7 @@
--- Phase 2.2b live Security Advisor hardening.
--- Idempotent. DO NOT apply to the live database until the owner explicitly approves.
--- This file does not delete notification rows. Use docs/sql/cleanup_notifications_batched.sql
--- after this migration if historical cleanup is approved.
+-- Phase 2.2b. Apply in a transaction after preflight and backup.
+-- Historical cleanup is separate. No notification rows are removed here.
 
--- ---------------------------------------------------------------------------
--- 1) Notification bloat prevention
--- Live cron generate_all_notifications() re-inserts reminder rows. The generator
--- bodies are not in this repository, so a BEFORE INSERT trigger is the safety net.
--- ---------------------------------------------------------------------------
-
-create or replace function public.prevent_duplicate_notifications()
-returns trigger
-language plpgsql
-set search_path = public, pg_temp
-as $$
-declare
-  v_key text;
-begin
-  if new.user_id is null then
-    return new;
-  end if;
-
-  v_key := coalesce(
-    nullif(new.metadata ->> 'eventKey', ''),
-    nullif(new.metadata ->> 'dedupeKey', ''),
-    concat_ws(
-      ':',
-      new.user_id::text,
-      coalesce(new.type, ''),
-      coalesce(new.category, ''),
-      coalesce(new.related_table, ''),
-      coalesce(new.related_id::text, ''),
-      coalesce(new.title, ''),
-      to_char(timezone('Europe/Istanbul', coalesce(new.created_at, now())), 'YYYY-MM-DD')
-    )
-  );
-
-  new.metadata := coalesce(new.metadata, '{}'::jsonb) || jsonb_build_object('dedupeKey', v_key);
-
-  if new.expires_at is null then
-    new.expires_at := coalesce(new.created_at, now()) + interval '30 days';
-  end if;
-
-  if exists (
-    select 1
-    from public.notifications existing
-    where existing.user_id = new.user_id
-      and existing.metadata ->> 'dedupeKey' = v_key
-      and existing.created_at > now() - interval '7 days'
-  ) then
-    return null;
-  end if;
-
-  return new;
-end;
-$$;
-
-drop trigger if exists trg_prevent_duplicate_notifications on public.notifications;
-create trigger trg_prevent_duplicate_notifications
-before insert on public.notifications
-for each row
-execute function public.prevent_duplicate_notifications();
-
-create index if not exists idx_notifications_user_dedupe_created
-  on public.notifications (user_id, ((metadata ->> 'dedupeKey')), created_at desc);
-
-create or replace function public.cleanup_notifications_batch(p_limit integer default 5000)
-returns integer
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_limit integer := greatest(1, least(coalesce(p_limit, 5000), 10000));
-  v_deleted integer := 0;
-begin
-  with doomed as (
-    select id
-    from public.notifications
-    where created_at < now() - interval '90 days'
-       or (coalesce(is_read, false) = true and created_at < now() - interval '30 days')
-       or (expires_at is not null and expires_at < now())
-    order by created_at
-    limit v_limit
-  )
-  delete from public.notifications n
-  using doomed
-  where n.id = doomed.id;
-
-  get diagnostics v_deleted = row_count;
-  return v_deleted;
-end;
-$$;
-
-revoke all on function public.cleanup_notifications_batch(integer) from public, anon, authenticated;
-grant execute on function public.cleanup_notifications_batch(integer) to service_role;
+-- Apply 20261224115000_scheduled_reminders.sql first.
 
 -- ---------------------------------------------------------------------------
 -- 2) Security definer views -> security invoker
@@ -162,6 +69,9 @@ end $$;
 
 -- ---------------------------------------------------------------------------
 -- 4) Revoke anon EXECUTE except two unauthenticated portal flows
+-- Keep RLS helpers usable even when their only previous grant was PUBLIC.
+grant execute on function public.is_active_workspace_member(uuid), public.is_platform_admin(),
+  public.is_osgb_org_member(uuid) to authenticated;
 -- Kept anon exceptions:
 --   authenticate_osgb_company_portal_account  -- /firma-girisi login
 --   get_osgb_client_portal_snapshot           -- tokenized client portal
@@ -306,7 +216,7 @@ for select
 to authenticated
 using (
   bucket_id = 'safety_documents'
-  and coalesce((storage.foldername(name))[1], '') not in ('osgb-archive', 'firma-arsivi')
+  and cardinality(storage.foldername(name)) = 0
 );
 
 create policy "Safety library owner insert root"
@@ -315,8 +225,8 @@ for insert
 to authenticated
 with check (
   bucket_id = 'safety_documents'
-  and coalesce((storage.foldername(name))[1], '') not in ('osgb-archive', 'firma-arsivi')
-  and (owner is null or owner = auth.uid())
+  and cardinality(storage.foldername(name)) = 0
+  and owner_id = auth.uid()::text
 );
 
 create policy "Safety library owner update root"
@@ -325,13 +235,13 @@ for update
 to authenticated
 using (
   bucket_id = 'safety_documents'
-  and coalesce((storage.foldername(name))[1], '') not in ('osgb-archive', 'firma-arsivi')
-  and owner = auth.uid()
+  and cardinality(storage.foldername(name)) = 0
+  and owner_id = auth.uid()::text
 )
 with check (
   bucket_id = 'safety_documents'
-  and coalesce((storage.foldername(name))[1], '') not in ('osgb-archive', 'firma-arsivi')
-  and owner = auth.uid()
+  and cardinality(storage.foldername(name)) = 0
+  and owner_id = auth.uid()::text
 );
 
 create policy "Safety library owner delete root"
@@ -340,8 +250,8 @@ for delete
 to authenticated
 using (
   bucket_id = 'safety_documents'
-  and coalesce((storage.foldername(name))[1], '') not in ('osgb-archive', 'firma-arsivi')
-  and owner = auth.uid()
+  and cardinality(storage.foldername(name)) = 0
+  and owner_id = auth.uid()::text
 );
 
 -- Recreate scoped replacements so Phase 2.2b remains safe even if
@@ -352,7 +262,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
   select
     auth.uid() is not null
@@ -363,57 +273,24 @@ as $$
         and (storage.foldername(p_name))[2] = auth.uid()::text
       )
       or exists (
-        select 1
-        from public.certificates c
+        select 1 from public.certificates c
         where c.created_by = auth.uid()
+          and c.id::text = (storage.foldername(p_name))[2]
           and (
-            c.logo_url = p_name
-            or right(coalesce(c.logo_url, ''), length(p_name) + 1) = '/' || p_name
-            or position(p_name in coalesce(c.logo_url, '')) > 0
+            ((storage.foldername(p_name))[1] = 'pdf' and exists (
+              select 1 from public.certificate_participants p
+              where p.certificate_id = c.id and p.pdf_path = p_name
+            ))
+            or ((storage.foldername(p_name))[1] = 'archives' and exists (
+              select 1 from public.certificate_jobs j
+              where j.certificate_id = c.id and j.zip_path = p_name
+            ))
           )
-      )
-      or exists (
-        select 1
-        from public.certificate_participants p
-        join public.certificates c on c.id = p.certificate_id
-        where c.created_by = auth.uid()
-          and p.pdf_path = p_name
-      )
-      or exists (
-        select 1
-        from public.certificate_jobs j
-        join public.certificates c on c.id = j.certificate_id
-        where c.created_by = auth.uid()
-          and j.zip_path = p_name
-      )
-      or (
-        (storage.foldername(p_name))[1] in ('pdf', 'archives')
-        and exists (
-          select 1
-          from public.certificates c
-          where c.created_by = auth.uid()
-            and c.id::text = (storage.foldername(p_name))[2]
-        )
-      )
-      or exists (
-        select 1
-        from public.companies company
-        where (
-          company.logo_url = p_name
-          or position(p_name in coalesce(company.logo_url, '')) > 0
-        )
-        and (
-          company.user_id = auth.uid()
-          or (
-            company.organization_id is not null
-            and public.is_active_workspace_member(company.organization_id)
-          )
-        )
       )
     );
 $$;
 
-revoke all on function public.can_access_certificate_storage_object(text) from public;
+revoke all on function public.can_access_certificate_storage_object(text) from public, anon;
 grant execute on function public.can_access_certificate_storage_object(text) to authenticated;
 
 drop policy if exists "Authenticated users can read certificate files" on storage.objects;
@@ -455,7 +332,13 @@ for update
 to authenticated
 using (
   bucket_id = 'certificate-files'
-  and public.can_access_certificate_storage_object(name)
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or (
+      (storage.foldername(name))[1] = 'logos'
+      and (storage.foldername(name))[2] = auth.uid()::text
+    )
+  )
 )
 with check (
   bucket_id = 'certificate-files'
@@ -465,7 +348,6 @@ with check (
       (storage.foldername(name))[1] = 'logos'
       and (storage.foldername(name))[2] = auth.uid()::text
     )
-    or public.can_access_certificate_storage_object(name)
   )
 );
 
@@ -475,7 +357,13 @@ for delete
 to authenticated
 using (
   bucket_id = 'certificate-files'
-  and public.can_access_certificate_storage_object(name)
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or (
+      (storage.foldername(name))[1] = 'logos'
+      and (storage.foldername(name))[2] = auth.uid()::text
+    )
+  )
 );
 
 drop policy if exists "Authenticated users can read MYK sync logs" on public.myk_sync_logs;
@@ -505,7 +393,8 @@ using (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -517,7 +406,8 @@ with check (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -529,14 +419,16 @@ using (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 )
 with check (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -548,7 +440,8 @@ using (
   bucket_id = 'reports'
   and (
     auth.uid()::text = (storage.foldername(name))[1]
-    or auth.uid()::text = (storage.foldername(name))[2]
+    or ((storage.foldername(name))[1] in ('risk-reports', 'inspection-reports')
+        and auth.uid()::text = (storage.foldername(name))[2])
   )
 );
 
@@ -572,7 +465,7 @@ using (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -587,7 +480,7 @@ with check (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -602,7 +495,7 @@ using (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 )
@@ -612,7 +505,7 @@ with check (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -627,7 +520,7 @@ using (
   and exists (
     select 1
     from public.isgkatip_companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and public.is_osgb_org_member(company.org_id)
   )
 );
@@ -647,7 +540,7 @@ using (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -665,7 +558,7 @@ with check (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -683,7 +576,7 @@ using (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -696,7 +589,7 @@ with check (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())
@@ -714,7 +607,7 @@ using (
   and exists (
     select 1
     from public.companies company
-    where company.id::text = (storage.foldername(name))[2]
+    where company.id::text = (storage.foldername(objects.name))[2]
       and (
         (company.organization_id is not null and public.is_active_workspace_member(company.organization_id))
         or (company.organization_id is null and company.user_id = auth.uid())

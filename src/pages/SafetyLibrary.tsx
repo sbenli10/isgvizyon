@@ -56,7 +56,6 @@ const isArchiveTab = (tab: LibraryTab) => tab === "archive";
 interface ArchiveFile {
   name: string;
   displayName: string;
-  url: string;
   created_at: string;
   size: number;
 }
@@ -304,6 +303,7 @@ export default function SafetyLibrary() {
   useEffect(() => {
     if (!user?.id) return;
     void fetchArchiveCompanies();
+    void fetchFiles();
   }, [user?.id]);
 
   useEffect(() => {
@@ -442,17 +442,13 @@ export default function SafetyLibrary() {
 
       setFiles(
         (data || [])
-          .filter((file) => file.name !== ".emptyFolderPlaceholder")
-          .map((file) => {
-            const { data: urlData } = supabase.storage.from("safety_documents").getPublicUrl(file.name);
-            return {
-              name: file.name,
-              displayName: getArchiveDisplayName(file.name),
-              url: urlData.publicUrl,
-              created_at: file.created_at,
-              size: file.metadata?.size || 0,
-            };
-          })
+          .filter((file) => file.id && file.name !== ".emptyFolderPlaceholder")
+          .map((file) => ({
+            name: file.name,
+            displayName: getArchiveDisplayName(file.name),
+            created_at: file.created_at,
+            size: file.metadata?.size || 0,
+          }))
           .sort((left, right) => new Date(right.created_at).getTime() - new Date(left.created_at).getTime()),
       );
     } catch (error) {
@@ -1225,7 +1221,14 @@ export default function SafetyLibrary() {
                       </div>
                     </div>
                     <div className="mt-5 flex items-center justify-between border-t border-slate-800 pt-4">
-                      <Button variant="ghost" size="sm" className="gap-1 text-slate-300" onClick={() => window.open(file.url, "_blank", "noopener,noreferrer")}>
+                      <Button variant="ghost" size="sm" className="gap-1 text-slate-300" onClick={async () => {
+                        const { data, error } = await supabase.storage.from("safety_documents").createSignedUrl(file.name, 300);
+                        if (error || !data?.signedUrl) {
+                          toast.error("Dosya açılamadı.");
+                          return;
+                        }
+                        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+                      }}>
                         <Download className="h-4 w-4" />
                         Aç
                       </Button>
