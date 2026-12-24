@@ -25,7 +25,21 @@ serve(async (req) => {
       throw error;
     }
 
-    console.log("Notifications generated:", data);
+    let cleaned = 0;
+    for (let i = 0; i < 4; i += 1) {
+      const { data: deleted, error: cleanupError } = await supabase.rpc("cleanup_notifications_batch", {
+        p_limit: 5000,
+      });
+      if (cleanupError) {
+        console.error("Notification retention batch failed", cleanupError.message);
+        break;
+      }
+      const batchCount = typeof deleted === "number" ? deleted : 0;
+      cleaned += batchCount;
+      if (batchCount < 5000) break;
+    }
+
+    console.log("Notifications generated:", data, "cleaned:", cleaned);
 
     return new Response(
       JSON.stringify({
