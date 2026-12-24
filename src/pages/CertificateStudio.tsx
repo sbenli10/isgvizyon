@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { CertificatePreviewCard } from "@/components/certificates/CertificatePreviewCard";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFileOptimized } from "@/lib/storageHelper";
+import { buildCertificateLogoPath } from "@/lib/certificateStoragePath";
 import type { CertificateDesignConfig, CertificateFormValues, CertificateSignatureConfig, CertificateTemplateType } from "@/types/certificates";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
@@ -111,7 +112,11 @@ function normalizeFileNameForStorage(fileName: string) {
 }
 
 async function uploadCertificateAsset(file: File) {
-  const fileName = `logos/${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`;
+  const { data } = await supabase.auth.getUser();
+  const fileName = buildCertificateLogoPath(
+    data.user?.id || "",
+    `${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`,
+  );
   await uploadFileOptimized("certificate-files", fileName, file);
   return fileName;
 }

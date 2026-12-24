@@ -234,7 +234,7 @@ Deno.serve(async (req) => {
     if (error instanceof GeminiHttpError) {
       return jsonResponse(error.status, {
         success: false,
-        error: { code: error.code, message: "İşlem tamamlanamadı.", details: error.details },
+        error: { code: error.code, message: "İşlem tamamlanamadı." },
       });
     }
 

@@ -3,7 +3,7 @@ import type { ChangeEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { debounce } from "lodash";
+import { debounce } from "@/lib/debounce";
 import { supabase } from "@/integrations/supabase/client";
 import { generateRisksWithGemini } from "@/services/geminiService";
 import type { GeminiRiskResult } from "@/services/geminiService";

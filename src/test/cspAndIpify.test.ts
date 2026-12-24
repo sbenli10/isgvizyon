@@ -16,4 +16,16 @@ describe("CSP and third-party IP lookup", () => {
     expect(vercel).not.toContain("api.ipify.org");
     expect(vercel).toContain("https://*.supabase.co");
   });
+
+  it("removes unsafe script directives while documenting remaining style needs", () => {
+    const vercel = readFileSync(resolve("vercel.json"), "utf8");
+    const html = readFileSync(resolve("index.html"), "utf8");
+    expect(vercel).toContain("script-src 'self' blob:");
+    expect(vercel).not.toContain("unsafe-eval");
+    expect(vercel).not.toMatch(/script-src[^;]*unsafe-inline/);
+    expect(vercel).toContain("style-src 'self' 'unsafe-inline'");
+    expect(html).toContain('src="/theme-boot.js"');
+    expect(html).not.toMatch(/<script(?![^>]*src=)/);
+  });
 });
+

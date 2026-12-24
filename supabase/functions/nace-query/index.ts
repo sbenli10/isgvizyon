@@ -107,9 +107,6 @@ serve(async (req) => {
     // ✅ FIXED: Proper error type handling
     console.error("Function error:", error);
 
-    const errorMessage =
-      error instanceof Error ? error.message : "Internal server error";
-
     return new Response(
       JSON.stringify({
         success: false,

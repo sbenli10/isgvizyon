@@ -264,7 +264,6 @@ Deno.serve(async (req) => {
         error: {
           code: error.code,
           message: "İşlem tamamlanamadı.",
-          details: error.details,
         },
       });
     }

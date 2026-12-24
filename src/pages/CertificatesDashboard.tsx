@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { uploadFileOptimized } from "@/lib/storageHelper";
+import { buildCertificateLogoPath } from "@/lib/certificateStoragePath";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -626,7 +627,11 @@ async function loadCompanyCertificatePeople(company: Company) {
 }
 
 async function uploadCertificateAsset(file: File) {
-  const fileName = `logos/${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`;
+  const { data } = await supabase.auth.getUser();
+  const fileName = buildCertificateLogoPath(
+    data.user?.id || "",
+    `${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`,
+  );
   await uploadFileOptimized("certificate-files", fileName, file);
   return fileName;
 }
