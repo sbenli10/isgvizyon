@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { optimizeImage } from "./fileOptimizer";
+import { assertUploadableFile } from "./uploadValidation";
 
 /**
  * Supabase Storage'a dosya yükleyen merkezi fonksiyon.
@@ -10,6 +11,7 @@ export const uploadFileOptimized = async (
   filePath: string,
   rawFile: File,
 ): Promise<string> => {
+  assertUploadableFile(rawFile);
   const fileToUpload = await optimizeImage(rawFile);
 
   const { error } = await supabase.storage

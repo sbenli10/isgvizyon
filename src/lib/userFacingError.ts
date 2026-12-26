@@ -164,13 +164,23 @@ export function getUserFacingError(error: unknown): UserFacingErrorDetails {
     };
   }
 
-  if (matches(text, ["payload too large", "file too large", "dosya boyutu", "too large"])) {
+  if (matches(text, ["payload too large", "file too large", "dosya boyutu", "too large", "izin verilen sınırı"])) {
     return {
       title: "Dosya çok büyük",
       description: "Seçilen dosya izin verilen boyut sınırını aşıyor.",
       action: "Dosyayı küçültüp tekrar yükleyin veya daha küçük parçalar halinde deneyin.",
       severity: "warning",
       code: "file_too_large",
+    };
+  }
+
+  if (matches(text, ["bu dosya türü yüklenemez", "invalid file type", "mime"])) {
+    return {
+      title: "Dosya türü desteklenmiyor",
+      description: "Seçilen dosyanın uzantısı veya türü bu yükleme için uygun değil.",
+      action: "İzin verilen bir dosya seçip tekrar deneyin.",
+      severity: "warning",
+      code: "invalid_file_type",
     };
   }
 

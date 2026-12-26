@@ -170,6 +170,16 @@ export function classifyError(error: unknown): ClassifiedError {
     };
   }
 
+  const duplicateCode = error && typeof error === "object" ? String((error as { code?: unknown }).code || "") : "";
+  const duplicateText = readText(error).toLowerCase();
+  if (duplicateCode === "23505" || duplicateText.includes("duplicate key") || duplicateText.includes("unique constraint")) {
+    return {
+      ...STATUS_MAP[409],
+      status: 409,
+      retryable: false,
+    };
+  }
+
   const status = readStatus(error);
   if (status && STATUS_MAP[status]) {
     return {

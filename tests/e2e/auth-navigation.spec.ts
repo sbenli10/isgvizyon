@@ -256,6 +256,7 @@ test.describe("UX timings", () => {
   });
 
   test.beforeEach(() => {
+    test.skip(!credentials.email || !credentials.password, "PLAYWRIGHT_TEST_EMAIL and PLAYWRIGHT_TEST_PASSWORD are required.");
     requireEnv();
   });
 

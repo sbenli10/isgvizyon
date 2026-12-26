@@ -23,6 +23,7 @@ describe("WidgetErrorBoundary", () => {
     );
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Yeniden dene" })).toBeInTheDocument();
     expect(screen.getByTestId("healthy-widget")).toHaveTextContent("Sağlam panel");
   });
 });
