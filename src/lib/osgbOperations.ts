@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getIsgkatipOrgScope } from "@/domain/isgkatip/isgkatipOrgScope";
+import { fetchAllRows } from "@/lib/serverPagination";
 
 export interface OsgbCompanyOption {
   id: string;
@@ -556,27 +557,28 @@ export const listOsgbAssignmentsPage = async (
 
   if (search?.trim()) {
     const term = search.trim().replace(/,/g, " ");
-    const [companyResult, personnelResult] = await Promise.all([
-      supabase
-        .from("isgkatip_companies")
-        .select("id")
-        .eq("org_id", orgId)
-        .eq("is_deleted", false)
-        .ilike("company_name", `%${term}%`)
-        .limit(100),
-      supabase
-        .from("osgb_personnel")
-        .select("id")
-        .eq("user_id", userId)
-        .ilike("full_name", `%${term}%`)
-        .limit(100),
+    const [companyRows, personnelRows] = await Promise.all([
+      fetchAllRows<{ id: string }>((from, to) =>
+        supabase
+          .from("isgkatip_companies")
+          .select("id")
+          .eq("org_id", orgId)
+          .eq("is_deleted", false)
+          .ilike("company_name", `%${term}%`)
+          .range(from, to),
+      ),
+      fetchAllRows<{ id: string }>((from, to) =>
+        supabase
+          .from("osgb_personnel")
+          .select("id")
+          .eq("user_id", userId)
+          .ilike("full_name", `%${term}%`)
+          .range(from, to),
+      ),
     ]);
 
-    if (companyResult.error) throw companyResult.error;
-    if (personnelResult.error) throw personnelResult.error;
-
-    const companyIds = (companyResult.data ?? []).map((item: any) => item.id);
-    const personnelIds = (personnelResult.data ?? []).map((item: any) => item.id);
+    const companyIds = companyRows.map((item) => item.id);
+    const personnelIds = personnelRows.map((item) => item.id);
     const conditions = [
       `notes.ilike.%${term}%`,
       `assigned_role.ilike.%${term}%`,
@@ -804,18 +806,18 @@ export const listOsgbFinancePage = async (
 
   if (search?.trim()) {
     const term = search.trim().replace(/,/g, " ");
-    const companyResult = await supabase
-      .from("isgkatip_companies")
-      .select("id")
-      .eq("org_id", orgId)
-      .eq("is_deleted", false)
-      .eq("is_osgb_managed", true)
-      .ilike("company_name", `%${term}%`)
-      .limit(100);
+    const companyRows = await fetchAllRows<{ id: string }>((from, to) =>
+      supabase
+        .from("isgkatip_companies")
+        .select("id")
+        .eq("org_id", orgId)
+        .eq("is_deleted", false)
+        .eq("is_osgb_managed", true)
+        .ilike("company_name", `%${term}%`)
+        .range(from, to),
+    );
 
-    if (companyResult.error) throw companyResult.error;
-
-    const companyIds = (companyResult.data ?? []).map((item: any) => item.id);
+    const companyIds = companyRows.map((item) => item.id);
     const conditions = [
       `invoice_no.ilike.%${term}%`,
       `service_period.ilike.%${term}%`,
@@ -1028,18 +1030,18 @@ export const listOsgbDocumentsPage = async (
 
   if (search?.trim()) {
     const term = search.trim().replace(/,/g, " ");
-    const companyResult = await supabase
-      .from("isgkatip_companies")
-      .select("id")
-      .eq("org_id", orgId)
-      .eq("is_deleted", false)
-      .eq("is_osgb_managed", true)
-      .ilike("company_name", `%${term}%`)
-      .limit(100);
+    const companyRows = await fetchAllRows<{ id: string }>((from, to) =>
+      supabase
+        .from("isgkatip_companies")
+        .select("id")
+        .eq("org_id", orgId)
+        .eq("is_deleted", false)
+        .eq("is_osgb_managed", true)
+        .ilike("company_name", `%${term}%`)
+        .range(from, to),
+    );
 
-    if (companyResult.error) throw companyResult.error;
-
-    const companyIds = (companyResult.data ?? []).map((item: any) => item.id);
+    const companyIds = companyRows.map((item) => item.id);
     const conditions = [
       `document_name.ilike.%${term}%`,
       `document_type.ilike.%${term}%`,
@@ -1553,15 +1555,14 @@ export const listOsgbTasksPage = async (
 };
 
 export const listOsgbBatchLogs = async (userId: string): Promise<OsgbBatchLogRecord[]> => {
-  const { data, error } = await supabase
-    .from("osgb_batch_logs")
-    .select("*")
-    .or(`user_id.eq.${userId},user_id.is.null`)
-    .order("created_at", { ascending: false })
-    .limit(200);
-
-  if (error) throw error;
-  return (data ?? []) as OsgbBatchLogRecord[];
+  return fetchAllRows<OsgbBatchLogRecord>((from, to) =>
+    supabase
+      .from("osgb_batch_logs")
+      .select("*")
+      .or(`user_id.eq.${userId},user_id.is.null`)
+      .order("created_at", { ascending: false })
+      .range(from, to),
+  );
 };
 
 export const getAssignmentRecommendation = (

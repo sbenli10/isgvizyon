@@ -55,6 +55,7 @@ import {
 } from "@/lib/billing";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type JobStatus = "pending" | "approved" | "rejected" | "archived";
 type AdminView = "overview" | "users" | "activity" | "modules" | "pricing" | "payments" | "security" | "system" | "audit" | "moderation" | "announcements";
@@ -359,7 +360,7 @@ function normalizePlanFeatureRows(payload: unknown): PlatformPlanFeatureRow[] {
         feature_key: String(row.feature_key || ""),
         limit_value: row.limit_value === null || row.limit_value === undefined ? "" : String(row.limit_value),
         is_enabled: row.is_enabled !== false,
-        period: period === "monthly" || period === "lifetime" ? period : "",
+        period: (period === "monthly" || period === "lifetime" ? period : "") as PlatformPlanFeatureRow["period"],
       };
     })
     .filter((row) => row.feature_key)
@@ -1023,7 +1024,7 @@ export default function PlatformAdmin() {
         };
       });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Paket limitlerini kontrol edin.");
+      toast.error(getUserFacingErrorDescription(error));
       return;
     }
 
@@ -1040,7 +1041,7 @@ export default function PlatformAdmin() {
       toast.success("Gerçek paket limitleri güncellendi.");
     } catch (error) {
       console.error("Plan feature update failed:", error);
-      toast.error(error instanceof Error ? error.message : "Paket limitleri güncellenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPricingActionId(null);
     }

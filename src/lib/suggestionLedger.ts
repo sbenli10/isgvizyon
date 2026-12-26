@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import type { Company } from "@/types/companies";
 import { generatedSuggestionCatalog } from "./suggestionLedgerCatalog.generated";
 
@@ -147,12 +148,13 @@ export async function loadSuggestionLedgerCompanies(): Promise<Company[]> {
 }
 
 export async function loadSuggestionLedgerHistory(): Promise<SuggestionLedgerHistoryItem[]> {
-  const { data, error } = await db
-    .from("suggestion_ledger_records")
-    .select("id, company_name, record_date, status, updated_at")
-    .order("updated_at", { ascending: false })
-    .limit(30);
-  if (error) throw error;
+  const data = await fetchAllRows<any>((from, to) =>
+    db
+      .from("suggestion_ledger_records")
+      .select("id, company_name, record_date, status, updated_at")
+      .order("updated_at", { ascending: false })
+      .range(from, to),
+  );
 
   const ids = (data || []).map((row: any) => row.id).filter(Boolean);
   const counts = new Map<string, number>();

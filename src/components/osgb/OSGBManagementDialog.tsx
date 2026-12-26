@@ -42,6 +42,7 @@ import {
 } from "@/lib/osgbPlatform";
 import { listOsgbFinanceRecords, type OsgbFinanceRecord } from "@/lib/osgbFinance";
 import { invalidateOsgbQueryCache, readOsgbQueryCache } from "@/lib/osgbQueryCache";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const OSGBPersonnel = lazy(() => import("@/pages/OSGBPersonnel"));
 const OSGBCompanyTracking = lazy(() => import("@/pages/OSGBCompanyTracking"));
@@ -240,7 +241,7 @@ function OSGBDialogDashboard({ refreshKey }: { refreshKey: number }) {
       });
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OSGB raporları yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -397,7 +398,7 @@ function OSGBPortalUploadsPanel({ refreshKey }: { refreshKey: number }) {
       setUploads(rows);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Müşteri gönderimleri yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
       setUploads([]);
     } finally {
       setLoading(false);
@@ -443,7 +444,7 @@ function OSGBPortalUploadsPanel({ refreshKey }: { refreshKey: number }) {
       if (!signedUrl) throw new Error("Dosya bağlantısı oluşturulamadı.");
       window.open(signedUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya açılamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -455,7 +456,7 @@ function OSGBPortalUploadsPanel({ refreshKey }: { refreshKey: number }) {
       await loadUploads();
       toast.success(status === "approved" ? "Müşteri dosyası onaylandı." : "Müşteri dosyası reddedildi.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya durumu güncellenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setReviewingId(null);
     }

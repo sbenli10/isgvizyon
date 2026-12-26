@@ -3,11 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { bindCorsRequest, getCorsHeaders, corsHeaders } from "../_shared/cors.ts";
 import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
 
+let currentRequest: Request | null = null;
+
 const jsonResponse = (status: number, payload: unknown) =>
   new Response(JSON.stringify(payload), {
     status,
     headers: {
-      ...getCorsHeaders(),
+      ...getCorsHeaders(currentRequest),
       "Content-Type": "application/json; charset=utf-8",
     },
   });
@@ -15,12 +17,13 @@ const jsonResponse = (status: number, payload: unknown) =>
 const sanitizeName = (name: string) =>
   name
     .normalize("NFKD")
-    .replace(/[^\w.\-]+/g, "-")
+    .replace(/[^\w.-]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();
 
 serve(async (req) => {
+  currentRequest = req;
   bindCorsRequest(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });

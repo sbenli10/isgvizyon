@@ -3,7 +3,7 @@ import type { ChangeEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { debounce } from "lodash";
+import { debounce } from "@/lib/debounce";
 import { supabase } from "@/integrations/supabase/client";
 import { generateRisksWithGemini } from "@/services/geminiService";
 import type { GeminiRiskResult } from "@/services/geminiService";
@@ -99,6 +99,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSafeMode } from "@/hooks/useSafeMode";
 import type { Range, WorkBook, WorkSheet } from "xlsx-js-style";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 
 let scrollLock = 0;
@@ -781,7 +782,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Fetch companies error:", error);
       toast.error("Firmalar yüklenemedi", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
       });
     }
   };
@@ -839,7 +840,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Fetch library error:", error);
       toast.error("Risk kütüphanesi yüklenemedi", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
       });
     }
   };
@@ -862,7 +863,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Fetch risk templates error:", error);
       toast.error("Risk şablonları yüklenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -881,7 +882,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Update assessment field error:", error);
       toast.error("Değerlendirme güncellenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -900,7 +901,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Update assessment fields error:", error);
       toast.error("Değerlendirme güncellenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -951,7 +952,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Save risk template error:", error);
       toast.error("Şablon kaydedilemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setTemplateSaving(false);
@@ -1039,7 +1040,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Apply risk template error:", error);
       toast.error("Şablon uygulanamadı", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -1072,7 +1073,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Delete risk template error:", error);
       toast.error("Şablon silinemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -1369,7 +1370,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Import risk template error:", error);
       toast.error("Excel şablonu içe aktarılamadı", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -1389,7 +1390,7 @@ useEffect(() => {
       });
     } catch (error: any) {
       console.error("Fetch assessment by id error:", error);
-      toast.error("Risk değerlendirme kaydı açılamadı", { description: error.message });
+      toast.error("Risk değerlendirme kaydı açılamadı", { description: getUserFacingErrorDescription(error) });
     }
   };
   const fetchRiskItems = async (assessmentId: string) => {
@@ -1670,7 +1671,7 @@ useEffect(() => {
     } catch (error: any) {
         console.error("Add AI risks error:", error);
         toast.error("Ekleme hatası", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
         });
     } finally {
         setLoading(false);
@@ -1779,7 +1780,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Create assessment error:", error);
       toast.error("Oluşturma hatası", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
       });
     } finally {
       setLoading(false);
@@ -1869,7 +1870,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Add package error:", error);
       toast.error("Paket ekleme hatası", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
       });
     } finally {
       setLoading(false);
@@ -1935,7 +1936,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Add risk error:", error);
       toast.error("Ekleme hatası", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
       });
     }
   };
@@ -1999,7 +2000,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Update error:", error);
       toast.error("Güncelleme hatası", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
       });
     }
   };
@@ -2020,7 +2021,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Delete error:", error);
       toast.error("Silme hatası", {
-        description: error.message
+        description: getUserFacingErrorDescription(error)
       });
     }
   };
@@ -2178,7 +2179,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Risk photo upload error:", error);
       toast.error("Fotoğraf yüklenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setPhotoUploadingItemId(null);
@@ -2199,7 +2200,7 @@ useEffect(() => {
     } catch (error: any) {
       console.error("Risk photo remove error:", error);
       toast.error("Fotoğraf kaldırılamadı", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -3801,7 +3802,7 @@ const exportToPDFAndShare = async () => {
     setSendModalOpen(true);
   } catch (error: any) {
     console.error("PDF export error:", error);
-    toast.error(`PDF oluşturulamadı: ${error.message}`);
+    toast.error(getUserFacingErrorDescription(error));
   } finally {
     setSaving(false);
   }
@@ -4238,7 +4239,7 @@ const exportToPDFAndShare = async () => {
   // ========================
 
   return (
-    <div className="theme-page-readable min-h-screen flex flex-col overflow-x-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+    <div className="theme-page-readable flex min-h-screen min-w-0 max-w-full flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       <div className="border-b border-white/10 bg-slate-950/80 px-6 py-4 backdrop-blur-xl">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-start gap-4">
@@ -4685,7 +4686,7 @@ const exportToPDFAndShare = async () => {
           </TabsContent>
 
           <TabsContent value="editor" className="mt-0 flex-1 data-[state=inactive]:hidden">
-        <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden lg:flex-row lg:overflow-hidden">
+        <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           <div className="w-full shrink-0 lg:w-[24rem]">
             <RiskLibraryPanel />
           </div>
@@ -4831,7 +4832,7 @@ const exportToPDFAndShare = async () => {
                     if (!assessment) return;
                     void supabase.from("risk_items").delete().eq("assessment_id", assessment.id).then(({ error }) => {
                       if (error) {
-                        toast.error("Risk listesi temizlenemedi", { description: error.message });
+                        toast.error("Risk listesi temizlenemedi", { description: getUserFacingErrorDescription(error) });
                         return;
                       }
                       setRiskItems([]);

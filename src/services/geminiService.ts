@@ -1,4 +1,5 @@
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 export interface GeminiRiskResult {
   hazard: string;
@@ -28,7 +29,7 @@ function mapRiskGenerationError(error: unknown) {
     return "Yapay zeka servisi su anda yogun. Biraz sonra tekrar deneyin.";
   }
 
-  return error instanceof Error ? error.message : "Yapay zeka ile risk listesi olusturulamadi.";
+  return getUserFacingErrorDescription(error);
 }
 
 export async function generateRisksWithGemini(

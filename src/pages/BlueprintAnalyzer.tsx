@@ -30,6 +30,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { addInterFontsToJsPDF } from "@/utils/fonts";
 import { format } from "date-fns";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface ProjectInfo {
   area_type: string;
@@ -409,7 +410,7 @@ export default function BlueprintAnalyzer() {
       console.error("💥 Save operation failed:", error);
       
       toast.error("❌ Kaydetme hatası", {
-        description: error.message || "Bilinmeyen hata",
+        description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
         duration: 5000
       });
     }

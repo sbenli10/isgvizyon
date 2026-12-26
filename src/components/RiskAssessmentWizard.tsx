@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePersistentFormDraft } from "@/hooks/usePersistentFormDraft";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import {
   MANUAL_RISK_LIBRARY,
   type ManualRiskLibraryItem,
@@ -95,6 +96,7 @@ import {
   NACE_RISK_WIZARD_TRANSFER_KEY,
   type NaceRiskWizardTransferPayload,
 } from "@/lib/naceRiskTransfer";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type HazardClass = "Az Tehlikeli" | "Tehlikeli" | "Çok Tehlikeli" | "";
 type RiskMethod = "5x5 Matris" | "Fine-Kinney" | "L Tipi Matris" | "Diger";
@@ -293,7 +295,6 @@ interface RiskAssessmentTemplateRecord {
 }
 
 const today = new Date().toISOString().split("T")[0];
-const COMPANY_PAGE_SIZE = 120;
 const RISK_TABLE_RENDER_LIMIT = 25;
 const COMPANY_SELECT_COLUMNS = [
   "id",
@@ -1221,7 +1222,6 @@ export default function RiskAssessmentWizard() {
   const [companiesLoading, setCompaniesLoading] = useState(true);
   const [companySearch, setCompanySearch] = useState("");
   const [debouncedCompanySearch, setDebouncedCompanySearch] = useState("");
-  const [companyListLimited, setCompanyListLimited] = useState(false);
   const [selectedCompanyId, setSelectedCompanyId] = useState(
     locationState?.companyId || "",
   );
@@ -1424,49 +1424,47 @@ export default function RiskAssessmentWizard() {
     const loadCompanies = async () => {
       setCompaniesLoading(true);
       try {
-        let query = supabase
-          .from("companies")
-          .select(COMPANY_SELECT_COLUMNS)
-          .eq("is_active", true)
-          .order("name", { ascending: true })
-          .limit(COMPANY_PAGE_SIZE);
+        let companyRows = await fetchAllRows<Record<string, unknown>>((from, to) => {
+          let query = supabase
+            .from("companies")
+            .select(COMPANY_SELECT_COLUMNS)
+            .eq("is_active", true)
+            .order("name", { ascending: true })
+            .range(from, to);
 
-        if (profile?.organization_id) {
-          query = query.eq("organization_id", profile.organization_id);
-        } else if (user?.id) {
-          query = query.eq("user_id", user.id);
-        }
+          if (profile?.organization_id) {
+            query = query.eq("organization_id", profile.organization_id);
+          } else if (user?.id) {
+            query = query.eq("user_id", user.id);
+          }
 
-        if (debouncedCompanySearch) {
-          query = query.ilike("name", `%${debouncedCompanySearch}%`);
-        }
-
-        const { data, error } = await query;
-        if (error) throw error;
+          if (debouncedCompanySearch) {
+            query = query.ilike("name", `%${debouncedCompanySearch}%`);
+          }
+          return query;
+        });
         if (!active) return;
 
-        let companyRows = (data || []) as Array<Record<string, unknown>>;
         if (companyRows.length === 0 && profile?.organization_id) {
-          let osgbQuery = supabase
-            .from("isgkatip_companies")
-            .select("id, company_name, employee_count, hazard_class")
-            .eq("org_id", profile.organization_id)
-            .eq("is_deleted", false)
-            .order("company_name", { ascending: true })
-            .limit(COMPANY_PAGE_SIZE);
-          if (debouncedCompanySearch) {
-            osgbQuery = osgbQuery.ilike("company_name", `%${debouncedCompanySearch}%`);
-          }
-          const osgbResponse = await osgbQuery;
-          if (!osgbResponse.error) {
-            companyRows = ((osgbResponse.data || []) as Array<Record<string, unknown>>).map((row) => ({
-              ...row,
-              name: row.company_name,
-            }));
-          }
+          const osgbRows = await fetchAllRows<Record<string, unknown>>((from, to) => {
+            let osgbQuery = supabase
+              .from("isgkatip_companies")
+              .select("id, company_name, employee_count, hazard_class")
+              .eq("org_id", profile.organization_id)
+              .eq("is_deleted", false)
+              .order("company_name", { ascending: true })
+              .range(from, to);
+            if (debouncedCompanySearch) {
+              osgbQuery = osgbQuery.ilike("company_name", `%${debouncedCompanySearch}%`);
+            }
+            return osgbQuery;
+          });
+          companyRows = osgbRows.map((row) => ({
+            ...row,
+            name: row.company_name,
+          }));
         }
         let organizationInfo: OrganizationForRisk | null = null;
-        setCompanyListLimited(companyRows.length >= COMPANY_PAGE_SIZE);
 
         if (profile?.organization_id) {
           const { data: organizationRow, error: organizationError } =
@@ -2562,7 +2560,7 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk procedure template export error", error);
       const message =
-        error instanceof Error ? error.message : "Rapor oluşturulamadı.";
+        getUserFacingErrorDescription(error);
       toast.error(
         message.includes("Şablon")
           ? "Şablon bulunamadı."
@@ -2592,7 +2590,7 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk wizard PDF error", error);
       const message =
-        error instanceof Error ? error.message : "PDF raporu oluşturulamadı.";
+        getUserFacingErrorDescription(error);
       toast.error(
         message.includes("Şablon")
           ? "Şablon bulunamadı."
@@ -2622,7 +2620,7 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk analysis template DOCX error", error);
       const message =
-        error instanceof Error ? error.message : "Rapor oluşturulamadı.";
+        getUserFacingErrorDescription(error);
       toast.error(
         message.includes("Şablon")
           ? "Şablon bulunamadı."
@@ -2795,12 +2793,7 @@ export default function RiskAssessmentWizard() {
                     <ChevronRight className="ml-2 h-4 w-4" />
                   </Button>
                 </div>
-                {companyListLimited ? (
-                  <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-200">
-                    Performans için ilk {COMPANY_PAGE_SIZE} firma listeleniyor.
-                    Aradığınız firmayı bulamazsanız yukarıdaki arama alanına firma adını yazın.
-                  </div>
-                ) : null}
+                {null}
                 {selectedCompany &&
                 selectedCompanyMissingTeamFields.length > 0 ? (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
@@ -3866,9 +3859,9 @@ export default function RiskAssessmentWizard() {
                                 </div>
                                 <div className="mt-4 grid gap-2 text-xs text-slate-500 dark:text-slate-400 sm:grid-cols-3">
                                   <span className="rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-900">
-                                    O/F/Ş/R: {item.probability || "-"} /{" "}
-                                    {item.frequency || "-"} / {item.severity || "-"} /{" "}
-                                    {item.riskScore || "-"}
+                                    O/F/Ş/R: {item.probabilityBefore || "-"} /{" "}
+                                    {item.frequencyBefore || "-"} / {item.severityBefore || "-"} /{" "}
+                                    {item.riskScoreBefore || "-"}
                                   </span>
                                   <span className="rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-900">
                                     Termin: {item.deadline || "-"}

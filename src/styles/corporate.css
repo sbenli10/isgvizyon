@@ -1,0 +1,81 @@
+:root {
+  --corp-space-1: 0.25rem;
+  --corp-space-2: 0.5rem;
+  --corp-space-3: 0.75rem;
+  --corp-space-4: 1rem;
+  --corp-space-5: 1.5rem;
+  --corp-space-6: 2rem;
+  --corp-radius-sm: 0.5rem;
+  --corp-radius-md: 0.75rem;
+  --corp-radius-lg: 1rem;
+  --corp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --corp-shadow-md: 0 10px 30px -18px rgba(15, 23, 42, 0.35);
+  --corp-page-gutter: 0.75rem;
+  --corp-touch: 2.5rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --corp-page-gutter: 1.25rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --corp-page-gutter: 1.5rem;
+  }
+}
+
+html,
+body,
+#root {
+  max-width: 100%;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+.app-page-surface,
+.app-page-surface > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-page-surface :is(h1, h2, h3, p, td, th, label, a, span) {
+  overflow-wrap: anywhere;
+}
+
+.app-page-surface :is(table) {
+  max-width: none;
+}
+
+.app-page-surface :is(.overflow-x-auto, [data-table-scroll]) {
+  max-width: 100%;
+}
+
+.app-page-surface h1 {
+  font-size: clamp(1.35rem, 2.4vw, 1.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.app-page-surface :is(button, a, [role="button"]) {
+  min-height: var(--corp-touch);
+}
+
+@media (min-width: 768px) {
+  .app-page-surface :is(button, a, [role="button"]) {
+    min-height: unset;
+  }
+}
+
+.corp-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

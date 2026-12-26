@@ -25,6 +25,7 @@ import { createOsgbTask } from "@/lib/osgbOperations";
 import { getOsgbDashboardData, type OsgbDashboardData } from "@/lib/osgbData";
 import { readOsgbPageCache, writeOsgbPageCache } from "@/lib/osgbPageCache";
 import { usePageDataTiming } from "@/hooks/usePageDataTiming";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const getCacheKey = (userId: string) => `osgb:alerts:${userId}`;
@@ -116,7 +117,7 @@ export default function OSGBAlerts() {
       setError(null);
       writeOsgbPageCache(cacheKey, result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Uyarı merkezi yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -150,7 +151,7 @@ export default function OSGBAlerts() {
       });
       toast.success("Görev oluşturuldu.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Görev oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setCreatingTaskId(null);
     }

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { generateIsgEntranceExamDocx, type IsgEntranceExamPayload } from "@/lib/isgEntranceExamExport";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type IsgEntranceExamForm = IsgEntranceExamPayload & {
   companyId: string;
@@ -87,7 +88,7 @@ export function IsgEntranceExamModal({ open, companies, employees, onOpenChange 
       toast.success("İSG giriş sınavı Word çıktısı hazırlandı.");
     } catch (error) {
       console.error("ISG entrance exam export failed", error);
-      const message = error instanceof Error ? error.message : "İSG giriş sınavı oluşturulamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error(message);
     } finally {
       setExporting(false);

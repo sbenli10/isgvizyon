@@ -56,7 +56,10 @@ const formatDateValue = (value?: string | Date | null) => {
 
 const sanitizeFileName = (value?: string | null) =>
   cleanText(value)
-    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, " ")
+    .replace(/[<>:"/\\|?*]/g, " ")
+    .split("")
+    .map((char) => (char.charCodeAt(0) < 32 ? " " : char))
+    .join("")
     .replace(/\s+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 120) || "FIRMA";

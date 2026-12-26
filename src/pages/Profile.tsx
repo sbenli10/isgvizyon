@@ -36,6 +36,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { startOsgbDemoSubscription } from "@/lib/demoSubscription";
 import { supabase } from "@/integrations/supabase/client";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const PROFILE_TABS: ProfileTabConfig[] = [
   { id: "overview", label: "Genel Bakış", icon: LayoutGrid },
@@ -130,7 +131,7 @@ export default function Profile() {
       toast.success(`Demo üyeliğiniz başlatıldı. ${demoDurationDays} gün boyunca tüm özellikleri kullanabilirsiniz.`);
       setConfirmDemoOpen(false);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Demo üyelik başlatılamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error(message);
     } finally {
       setStartingDemo(false);
@@ -185,7 +186,7 @@ export default function Profile() {
   ];
 
   return (
-    <div className="relative flex h-[calc(100dvh-136px)] min-h-[680px] w-full min-w-0 flex-col overflow-hidden rounded-[34px] border border-white/10 bg-[radial-gradient(circle_at_12%_0%,rgba(34,211,238,0.22),transparent_30%),radial-gradient(circle_at_82%_12%,rgba(124,58,237,0.20),transparent_28%),linear-gradient(180deg,#08111f_0%,#0b1324_45%,#050816_100%)] p-3 text-slate-100 shadow-[0_30px_100px_rgba(2,6,23,0.36)] sm:p-4 lg:p-5">
+    <div className="relative flex min-h-[min(680px,calc(100dvh-136px))] w-full min-w-0 flex-col overflow-hidden rounded-[34px] border border-white/10 bg-[radial-gradient(circle_at_12%_0%,rgba(34,211,238,0.22),transparent_30%),radial-gradient(circle_at_82%_12%,rgba(124,58,237,0.20),transparent_28%),linear-gradient(180deg,#08111f_0%,#0b1324_45%,#050816_100%)] p-3 text-slate-100 shadow-[0_30px_100px_rgba(2,6,23,0.36)] sm:p-4 lg:min-h-[calc(100dvh-136px)] lg:p-5">
       <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-20 bottom-16 h-80 w-80 rounded-full bg-violet-500/10 blur-3xl" />
 

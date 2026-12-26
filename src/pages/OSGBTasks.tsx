@@ -22,6 +22,7 @@ import {
   type OsgbWorkspaceTaskRecord,
   updateOsgbTaskWorkspaceStatus,
 } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const emptyForm = {
   companyId: "",
@@ -80,7 +81,7 @@ export default function OSGBTasks() {
       setRecords(taskRows);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gorevler yuklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -162,7 +163,7 @@ export default function OSGBTasks() {
       clearTaskDraft();
       toast.success("Gorev olusturuldu.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gorev olusturulamadi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -174,7 +175,7 @@ export default function OSGBTasks() {
       const updated = await updateOsgbTaskWorkspaceStatus(organizationId, record.id, status);
       setRecords((prev) => prev.map((item) => (item.id === record.id ? updated : item)));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gorev durumu guncellenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -183,7 +184,7 @@ export default function OSGBTasks() {
       await deleteOsgbTaskWorkspace(organizationId, record.id);
       setRecords((prev) => prev.filter((item) => item.id !== record.id));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gorev silinemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 

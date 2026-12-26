@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authenticateOsgbCompanyPortalAccount } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 export default function CompanyPortalLogin() {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function CompanyPortalLogin() {
       toast.success("Firma girisi basarili.");
       navigate(result.portalPath, { replace: true });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma girisi yapilamadi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }

@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
     }
 
     let downloadUrl: string | null = null;
-    const zipPath = normalizeText(job.zip_path);
+    const zipPath = job.zip_path === `archives/${certificateId}/${job.id}.zip` ? job.zip_path : null;
     if (zipPath) {
       const { data, error: signedUrlError } = await supabase.storage.from("certificate-files").createSignedUrl(zipPath, 3600);
       if (signedUrlError) {

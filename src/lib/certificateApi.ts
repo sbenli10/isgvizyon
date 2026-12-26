@@ -49,7 +49,7 @@ function normalizeCertificatePayload(input: CertificateFormValues, participants:
     safetyExpertCertificateNo: "",
     workplaceDoctorCertificateNo: "",
     signatureCount: 4,
-    signatures: (Array.isArray(input.design_config?.signatures) ? input.design_config?.signatures : []).slice(0, 4).map((signature) => ({
+    signatures: (Array.isArray(input.design_config?.signatures) ? input.design_config.signatures : []).slice(0, 4).map((signature) => ({
       name: typeof signature?.name === "string" ? signature.name.trim() : "",
       title: typeof signature?.title === "string" ? signature.title.trim() : "",
       image_url: normalizeOptionalText(signature?.image_url),

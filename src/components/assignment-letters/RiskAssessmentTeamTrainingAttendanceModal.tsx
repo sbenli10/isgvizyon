@@ -15,6 +15,7 @@ import {
   type RiskAssessmentTeamTrainingParticipant,
 } from "@/lib/riskAssessmentTeamTrainingAttendanceExport";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const INITIAL_PARTICIPANT_ROW_COUNT = 3;
 
@@ -216,7 +217,7 @@ export function RiskAssessmentTeamTrainingAttendanceModal({
       });
       toast.success("Risk değerlendirme ekipleri eğitim katılım formu Word çıktısı hazırlandı.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Risk değerlendirme ekipleri eğitim katılım formu oluşturulamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error(message);
     } finally {
       setExporting(false);

@@ -336,10 +336,10 @@ serve(async (req) => {
     return jsonResponse(200, { success: true });
   } catch (error) {
     console.error("billing-webhook error", error);
-    const message = error instanceof Error ? error.message : "Webhook islenemedi.";
+    console.error("billing-webhook processing failed", error instanceof Error ? error.name : "unknown");
     return jsonResponse(400, {
       success: false,
-      error: { message },
+      error: { message: "Webhook islenemedi.", code: "webhook_processing_failed" },
     });
   }
 });

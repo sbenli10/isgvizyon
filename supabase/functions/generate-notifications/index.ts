@@ -25,7 +25,8 @@ serve(async (req) => {
       throw error;
     }
 
-    console.log("Notifications generated:", data);
+    // Retention is a separately approved maintenance operation, never a cron side effect.
+    console.log("Notifications generated");
 
     return new Response(
       JSON.stringify({

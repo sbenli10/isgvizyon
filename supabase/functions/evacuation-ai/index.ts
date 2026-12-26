@@ -1142,8 +1142,7 @@ Deno.serve(async (req) => {
           success: false,
           error: {
             code: lastError.code,
-            message: lastError.message,
-            details: lastError.details,
+            message: "İşlem tamamlanamadı.",
             triedModels: imageModels,
           },
         });
@@ -1154,7 +1153,6 @@ Deno.serve(async (req) => {
         error: {
           code: "all_models_failed",
           message: "Hiçbir model ile görsel üretilemedi.",
-          details: String(lastError),
           triedModels: imageModels,
         },
       });
@@ -1276,7 +1274,6 @@ COK ONEMLI:
         error: {
           code: error.code,
           message: "İşlem tamamlanamadı.",
-          details: error.details,
         },
       });
     }

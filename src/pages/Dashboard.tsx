@@ -43,6 +43,9 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
+import { fetchAllRows } from "@/lib/serverPagination";
+import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
+import { Skeleton } from "@/components/ui/state";
 
 type DashboardCompany = {
   id: string;
@@ -160,23 +163,25 @@ async function loadAssignedOsgbCompanies(userId?: string | null): Promise<VisitC
   if (!userId) return [];
 
   try {
-    const { data: assignments, error: assignmentError } = await db
-      .from("osgb_assignments")
-      .select("company_id")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .limit(500);
-    if (assignmentError) throw assignmentError;
+    const assignments = await fetchAllRows<{ company_id?: string | null }>((from, to) =>
+      db
+        .from("osgb_assignments")
+        .select("company_id")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .range(from, to),
+    );
 
-    const companyIds = Array.from(new Set(((assignments || []) as { company_id?: string | null }[]).map((item) => item.company_id).filter(Boolean))) as string[];
+    const companyIds = Array.from(new Set(assignments.map((item) => item.company_id).filter(Boolean))) as string[];
     if (companyIds.length === 0) return [];
 
-    const { data: companyRows, error: companyError } = await db
-      .from("isgkatip_companies")
-      .select("id,company_name,hazard_class,employee_count")
-      .in("id", companyIds)
-      .limit(500);
-    if (companyError) throw companyError;
+    const companyRows = await fetchAllRows<any>((from, to) =>
+      db
+        .from("isgkatip_companies")
+        .select("id,company_name,hazard_class,employee_count")
+        .in("id", companyIds)
+        .range(from, to),
+    );
 
     return ((companyRows || []) as any[]).map((company) => ({
       id: String(company.id),
@@ -616,13 +621,14 @@ export default function Dashboard() {
             </button>
           </div>
 
+          <WidgetErrorBoundary name="dashboard-stats">
           <div className="grid gap-3 lg:grid-cols-[0.72fr_2fr]">
             <Card className="border-rose-500/30 bg-slate-950/55 text-white">
               <CardContent className="p-4">
                 <p className="text-center text-xs font-black uppercase tracking-[0.16em] text-slate-400">İSG Uyum Skoru</p>
                 <div className="mx-auto mt-5 flex h-28 w-28 items-center justify-center rounded-full border-[10px] border-slate-800 border-t-rose-500 border-r-rose-500">
                   <div className="text-center">
-                    <p className="text-3xl font-black">{loading ? "..." : complianceScore}</p>
+                    <p className="text-3xl font-black">{loading ? <Skeleton className="mx-auto h-8 w-12" /> : complianceScore}</p>
                     <p className="text-xs text-slate-400">/100</p>
                   </div>
                 </div>
@@ -644,6 +650,7 @@ export default function Dashboard() {
               <StatCard title="Eğitim Kapsamı" value={loading ? "..." : `${Math.min(100, stats.trainings * 10)}%`} icon={GraduationCap} tone="border-blue-500/30" subtitle={`Eğitime düşen: ${stats.trainings}`} />
             </div>
           </div>
+          </WidgetErrorBoundary>
 
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             <FeatureCard title="Firma Arşivi" description="OSGB yönetim PDF belgelerini yükleyin, indeksleyin ve güvenle saklayın." icon={Archive} badge="Yeni" className="bg-gradient-to-br from-violet-600 to-purple-700" onClick={() => navigate("/profile?tab=archive")} />

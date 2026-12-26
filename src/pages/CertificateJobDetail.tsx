@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { CertificatePreviewCard } from "@/components/certificates/CertificatePreviewCard";
 import { generateCertificateJob, getCertificateDownload, getCertificateStatus } from "@/lib/certificateApi";
 import type { CertificateFormValues, CertificateJobItem, CertificateJobRecord, CertificateParticipantInput, CertificateRecord } from "@/types/certificates";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 async function resolveCertificateLogoUrl(rawValue?: string | null) {
   const value = (rawValue || "").trim();
@@ -158,7 +159,7 @@ export default function CertificateJobDetail() {
       await loadDetail(certificate.id);
       toast.success("Tekrar basım kuyruğa alındı");
     } catch (error: any) {
-      toast.error(`Tekrar basım başarısız: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSubmitting(false);
     }

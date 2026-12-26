@@ -39,6 +39,7 @@ import {
 } from "@/lib/orientationTraining";
 import { cn } from "@/lib/utils";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const methods = ["Uygulamalı", "Teorik", "Teorik + Uygulamalı", "Saha anlatımı"];
 
@@ -88,7 +89,7 @@ export default function OrientationTraining() {
       try {
         setCompanies(await loadOrientationCompanies());
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Firma listesi yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       } finally {
         setLoading(false);
       }
@@ -105,7 +106,7 @@ export default function OrientationTraining() {
     try {
       setEmployees(await loadOrientationCompanyEmployees(company.id));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma çalışanları yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setEmployeesLoading(false);
     }
@@ -175,7 +176,7 @@ export default function OrientationTraining() {
       setRecord(saved);
       toast.success("İşbaşı / oryantasyon tutanağı kaydedildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Tutanak kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -192,7 +193,7 @@ export default function OrientationTraining() {
       await generateOrientationTrainingPdf(record);
       toast.success("PDF çıktı hazırlandı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "PDF oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPdfLoading(false);
     }

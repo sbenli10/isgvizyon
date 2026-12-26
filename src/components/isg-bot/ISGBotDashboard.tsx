@@ -92,6 +92,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 import {
   Dialog,
   DialogContent,
@@ -291,7 +292,7 @@ export default function ISGBotDashboard() {
     } catch (error: any) {
       console.error("❌ Delete error:", error);
       toast.error("Firma silinemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -377,7 +378,7 @@ export default function ISGBotDashboard() {
       console.error("Hata:", error);
 
       toast.error("Senkronizasyon sonlandırılamadı", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setTerminatingSync(false);
@@ -430,7 +431,7 @@ export default function ISGBotDashboard() {
       });
     } catch (error: any) {
       toast.error("Rapor oluşturulamadı", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -481,7 +482,7 @@ export default function ISGBotDashboard() {
     } catch (error: any) {
       console.error("İSGVizyon company add error:", error);
       toast.error("Firma eklenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     }
   };
@@ -632,7 +633,7 @@ export default function ISGBotDashboard() {
       console.error("Hata:", error);
       setError(error.message || "Dashboard yüklenemedi");
       toast.error("Dashboard yüklenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setLoading(false);

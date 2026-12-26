@@ -1,4 +1,5 @@
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 export interface BulkCapaAIAnalysis {
   description: string;
@@ -96,7 +97,7 @@ function mapBulkCapaError(error: unknown) {
     return "Sunucu tarafi analiz servisine ulasilamadi. Baglantinizi kontrol edip tekrar deneyin.";
   }
 
-  return error instanceof Error ? error.message : "Fotograf analizi tamamlanamadi.";
+  return getUserFacingErrorDescription(error);
 }
 
 export async function analyzeBulkCapaImages(imageUrls: string[]) {

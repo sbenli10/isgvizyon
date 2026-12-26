@@ -26,6 +26,7 @@ import {
   type OsgbWorkspaceCompanyOption,
 } from "@/lib/osgbPlatform";
 import { OSGBArchiveUploadDialog } from "@/components/osgb/OSGBArchiveUploadDialog";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type ArchiveViewMode = "grid" | "list";
 
@@ -80,7 +81,7 @@ function FileActions({ file, onDownloaded, onDeleted }: { file: OsgbArchiveFileR
       await downloadOsgbArchiveFile(file);
       onDownloaded();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya indirilemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setDownloading(false);
     }
@@ -93,7 +94,7 @@ function FileActions({ file, onDownloaded, onDeleted }: { file: OsgbArchiveFileR
       toast.success("Dosya silindi.");
       onDeleted();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya silinemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setDeleting(false);
     }
@@ -139,7 +140,7 @@ export function OSGBArchivePanel({ refreshKey }: { refreshKey: number }) {
       setCompanies(companyRows);
       setFiles(fileRows);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Arşiv verileri yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }

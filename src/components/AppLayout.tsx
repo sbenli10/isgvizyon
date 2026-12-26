@@ -85,7 +85,7 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.08),transparent_24%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_22%),hsl(var(--background))]">
+    <div className="min-h-dvh w-full max-w-full bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.08),transparent_24%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_22%),hsl(var(--background))]">
       <AppSidebar />
 
       <div
@@ -231,33 +231,33 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
           >
             <SubscriptionBanner />
 
-            <div className="relative z-0 w-full min-w-0 p-4 pt-3 lg:p-6 lg:pt-4">
-              <div className="relative z-0 rounded-[30px] border border-border/50 bg-background/38 px-1 py-1 shadow-[0_26px_90px_-48px_rgba(15,23,42,0.22)] backdrop-blur-xl lg:px-2 lg:py-2">
+            <div className="relative z-0 w-full min-w-0 p-3 pt-3 sm:p-4 lg:p-6 lg:pt-4">
+              <div className="app-page-surface relative z-0 min-w-0 max-w-full rounded-2xl border border-border/50 bg-background/38 px-1 py-1 shadow-[0_26px_90px_-48px_rgba(15,23,42,0.22)] backdrop-blur-xl lg:rounded-[24px] lg:px-2 lg:py-2">
                 {children}
               </div>
             </div>
           </main>
         </div>
 
-        <div className="relative z-0 md:hidden">
-          <header className="sticky top-0 z-50 border-b border-border/60 bg-background/78 px-4 py-3 backdrop-blur-2xl">
+        <div className="relative z-0 min-w-0 max-w-full md:hidden">
+          <header className="sticky top-0 z-50 border-b border-border/60 bg-background/78 px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-2xl">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.10),transparent_24%)]" />
-            <div className="relative flex items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <SidebarTrigger className="h-10 w-10 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm hover:bg-accent" />
+            <div className="relative flex min-w-0 items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <SidebarTrigger className="h-10 w-10 shrink-0 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm hover:bg-accent" />
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    <span>İSGVİZYON</span>
-                    <ChevronRight className="h-3 w-3" />
+                  <div className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    <span className="shrink-0">İSGVİZYON</span>
+                    <ChevronRight className="h-3 w-3 shrink-0" />
                     <span className="truncate">{activeMeta.section}</span>
                   </div>
-                  <div className="truncate text-lg font-semibold tracking-tight text-foreground">
+                  <div className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
                     {activeMeta.label}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <Button
                   type="button"
                   onClick={() => navigate("/dashboard")}
@@ -272,11 +272,11 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="relative z-0 min-h-screen min-w-0 w-full flex-1 overflow-y-auto bg-transparent">
+          <main className="relative z-0 min-h-dvh min-w-0 w-full max-w-full flex-1 overflow-y-auto bg-transparent pb-[env(safe-area-inset-bottom)]">
             <SubscriptionBanner />
 
-            <div className="relative z-0 w-full min-w-0 p-4 pt-3">
-              <div className="relative z-0 rounded-[30px] border border-border/50 bg-background/38 px-1 py-1 shadow-[0_26px_90px_-48px_rgba(15,23,42,0.22)] backdrop-blur-xl">
+            <div className="relative z-0 w-full min-w-0 p-3 pt-3">
+              <div className="app-page-surface relative z-0 min-w-0 max-w-full rounded-2xl border border-border/50 bg-background/38 px-1 py-1 shadow-[0_26px_90px_-48px_rgba(15,23,42,0.22)] backdrop-blur-xl">
                 {children}
               </div>
             </div>

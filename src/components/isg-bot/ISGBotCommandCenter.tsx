@@ -69,6 +69,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type LayerMode = "expert" | "company" | "osgb";
 type Severity = "critical" | "high" | "medium";
@@ -390,7 +391,7 @@ export default function ISGBotCommandCenter() {
     } catch (error: any) {
       console.error("ISG bot command center load error:", error);
       toast.error("Bot komuta merkezi yüklenemedi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setLoading(false);
@@ -1072,9 +1073,9 @@ export default function ISGBotCommandCenter() {
       doc.save(`isgvizyon-yonetici-ozeti-${safeName || "firma"}.pdf`);
     } catch (error: any) {
       toast.error("Yonetici PDF ozeti olusturulamadi", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
-    } companions: {
+    } finally {
       setExportingCompanyPdf(false);
     }
   };
@@ -1148,7 +1149,7 @@ export default function ISGBotCommandCenter() {
     } catch (error: any) {
       console.error("ISG bot task create error:", error);
       toast.error("Görev oluşturulamadı", {
-        description: error.message,
+        description: getUserFacingErrorDescription(error),
       });
     } finally {
       setCreatingTaskId(null);

@@ -58,7 +58,7 @@ export async function generateOrientationOnboardingTrainingWord(data: Orientatio
   const textCell = (
     text: string,
     width: number,
-    options?: { bold?: boolean; colSpan?: number; rowSpan?: number; align?: (typeof AlignmentType)[keyof typeof AlignmentType]; minLines?: number; verticalAlign?: (typeof VerticalAlign)[keyof typeof VerticalAlign] },
+    options?: { bold?: boolean; colSpan?: number; rowSpan?: number; align?: (typeof AlignmentType)[keyof typeof AlignmentType]; minLines?: number; verticalAlign?: "center" | "top" | "bottom" },
   ) =>
     new TableCell({
       width: { size: width, type: WidthType.PERCENTAGE },

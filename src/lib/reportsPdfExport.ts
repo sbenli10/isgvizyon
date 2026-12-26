@@ -207,7 +207,7 @@ function drawPaginatedSectionCard(
   const textStartOffset = 12;
   const cardPaddingBottom = 4;
   const minCardHeight = 24;
-  let remainingLines = [...allLines];
+  const remainingLines = [...allLines];
   let cursorY = y;
   let firstChunk = true;
 

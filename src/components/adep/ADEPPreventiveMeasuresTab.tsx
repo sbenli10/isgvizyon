@@ -52,6 +52,7 @@ import { toast } from "sonner";
 import AIGenerateButton from "@/components/adep/AIGenerateButton";
 import type { PreventiveMeasure } from "@/types/adep-ai";
 import { Separator } from "@/components/ui/separator";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface ADEPPreventiveMeasuresTabProps {
   planId: string | undefined;
@@ -160,7 +161,7 @@ export default function ADEPPreventiveMeasuresTab({
     } catch (error: any) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
-        description: error.message || "Bilinmeyen hata",
+        description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
       });
     } finally {
       setSaving(false);

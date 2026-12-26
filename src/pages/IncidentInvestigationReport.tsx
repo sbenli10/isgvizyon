@@ -47,6 +47,7 @@ import {
 } from "@/lib/incidentInvestigation";
 import { cn } from "@/lib/utils";
 import type { Company } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const steps = [
   { title: "Genel Bilgiler", icon: ClipboardList, color: "from-blue-500 to-indigo-600" },
@@ -233,7 +234,7 @@ export default function IncidentInvestigationReport() {
         const [companyRows] = await Promise.all([loadIncidentInvestigationCompanies(), refreshHistory()]);
         setCompanies(companyRows);
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Firma ve rapor verileri yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       } finally {
         setLoading(false);
       }
@@ -364,7 +365,7 @@ export default function IncidentInvestigationReport() {
       toast.success(status === "Tamamlandı" ? "Rapor tamamlandı." : "Taslak kaydedildi.");
       return saved;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Rapor kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
       return null;
     } finally {
       setSaving(false);
@@ -382,7 +383,7 @@ export default function IncidentInvestigationReport() {
       await generateIncidentInvestigationPdf(record);
       toast.success("PDF indirildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "PDF oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPdfLoading(false);
     }
@@ -526,29 +527,6 @@ export default function IncidentInvestigationReport() {
                 </div>
               );
             })}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {false && step === 1 ? (
-        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white">
-          <CardHeader className="bg-gradient-to-r from-orange-600 to-orange-500">
-            <CardTitle>2. Kök Neden Analizi (5 Neden)</CardTitle>
-            <CardDescription className="text-orange-50">Her soruyu yanıtlayarak kök nedene ulaşın.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 p-6">
-            <div className="rounded-lg border border-amber-400/35 bg-amber-500/10 p-3 text-sm text-amber-100">
-              Püf noktası: Bir kazanın görünen nedeni “tedbirsizlik” gibi durabilir ama kök neden sistemdedir. Zincirleme “neden?” sorularıyla gerçek nedeni bulun.
-            </div>
-            {fiveWhyQuestions.map((question, index) => (
-              <div key={question} className="grid gap-3 rounded-xl border border-slate-700 bg-slate-900/45 p-4 md:grid-cols-[32px_1fr]">
-                <span className="pt-2 text-center font-semibold text-blue-200">{index + 1}</span>
-                <div className="space-y-2">
-                  <Input value={question} readOnly className="border-slate-600 bg-slate-950/80 font-semibold !text-white" />
-                  <Textarea value={record.fiveWhyAnswers[index]} onChange={(event) => updateFiveWhy(index, event.target.value)} placeholder="Yanıt yazın..." className="min-h-16 border-slate-600 bg-slate-950/80 !text-white placeholder:!text-slate-400" />
-                </div>
-              </div>
-            ))}
           </CardContent>
         </Card>
       ) : null}
@@ -723,61 +701,6 @@ export default function IncidentInvestigationReport() {
               </div>
             ))}
             <button type="button" onClick={addCorrectiveAction} className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-emerald-400/45 bg-emerald-500/5 px-4 py-3 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/10">
-              <Plus className="h-4 w-4" />
-              Yeni DÖF Ekle
-            </button>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {false && step === 3 ? (
-        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white">
-          <CardHeader className="bg-gradient-to-r from-emerald-600 to-green-500">
-            <CardTitle>4. Düzeltici ve Önleyici Faaliyetler (DÖF)</CardTitle>
-            <CardDescription className="text-emerald-50">Müfettişlerin en çok dikkat ettiği bölüm.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 p-6">
-            <div className="rounded-lg border border-emerald-400/35 bg-emerald-500/10 p-3 text-sm text-emerald-50">
-              Önemli: Her kök neden için en az bir düzeltici faaliyet tanımlayın. Sorumlu kişi ve hedef tarih belirlemeyi unutmayın.
-            </div>
-            {record.correctiveActions.map((action, index) => (
-              <div key={action.id} className="rounded-xl border border-slate-700 bg-slate-900/45 p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="font-semibold">DÖF #{index + 1}</h3>
-                  <Button type="button" variant="ghost" size="icon" className="text-slate-400 hover:text-rose-200" onClick={() => removeCorrectiveAction(action.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <div className="md:col-span-3">
-                    <Label>Faaliyet</Label>
-                    <Textarea value={action.action} onChange={(event) => updateCorrectiveAction(action.id, { action: event.target.value })} placeholder="Alınacak düzeltici / önleyici faaliyeti yazın." className="mt-2 border-slate-600 bg-slate-950/80 !text-white placeholder:!text-slate-400" />
-                  </div>
-                  <div>
-                    <Label>Sorumlu</Label>
-                    <Input value={action.responsible} onChange={(event) => updateCorrectiveAction(action.id, { responsible: event.target.value })} className="mt-2 border-slate-600 bg-slate-950/80 !text-white placeholder:!text-slate-400" />
-                  </div>
-                  <div>
-                    <Label>Hedef Tarih</Label>
-                    <Input type="date" value={action.targetDate} onChange={(event) => updateCorrectiveAction(action.id, { targetDate: event.target.value })} className="mt-2 border-slate-600 bg-slate-950/80 !text-white [color-scheme:dark]" />
-                  </div>
-                  <div>
-                    <Label>Durum</Label>
-                    <Select value={action.status} onValueChange={(value) => updateCorrectiveAction(action.id, { status: value as CorrectiveActionStatus })}>
-                      <SelectTrigger className="mt-2 border-slate-600 bg-slate-950/50 text-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="z-[80] border-slate-700 bg-slate-900 text-white">
-                        <SelectItem value="Planlandı">Planlandı</SelectItem>
-                        <SelectItem value="Devam Ediyor">Devam Ediyor</SelectItem>
-                        <SelectItem value="Tamamlandı">Tamamlandı</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
-            ))}
-            <button type="button" onClick={addCorrectiveAction} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-400/45 bg-emerald-500/5 px-4 py-4 text-sm font-semibold text-emerald-100 hover:bg-emerald-500/10">
               <Plus className="h-4 w-4" />
               Yeni DÖF Ekle
             </button>

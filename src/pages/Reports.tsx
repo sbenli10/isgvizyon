@@ -24,6 +24,9 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import pdfWorkerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 import { useSubscription } from "@/hooks/useSubscription";
+import { getUserFacingErrorDescription, notifyUserFacingError } from "@/lib/userFacingError";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
 
 // ✅ PDF.js worker setup
 
@@ -516,7 +519,7 @@ export default function Reports() {
         successCount += 1;
       } catch (error: any) {
         failedCount += 1;
-        toast.error(`❌ ${file.name} okunamadı: ${error.message}`);
+        toast.error(`${file.name} okunamadı`, { description: getUserFacingErrorDescription(error) });
       }
     }
     
@@ -652,21 +655,11 @@ export default function Reports() {
       console.error("🔴 Analiz Hatası:", e);
       
       // ✅ Farklı hata türleri için özel mesajlar
-      if (e.message?.includes("timeout") || e.message?.includes("504") || e.message?.includes("Gateway")) {
-        toast.error("⏰ Analiz çok uzun sürdü. Lütfen daha az fotoğraf yükleyin veya tekrar deneyin.", {
-          duration: 6000
-        });
-      } else if (e.message?.includes("network") || e.message?.includes("fetch")) {
-        toast.error("🌐 İnternet bağlantısı hatası. Lütfen bağlantınızı kontrol edin.", {
-          duration: 6000
-        });
-      } else if (e.message?.includes("Maksimum") || e.message?.includes("limit")) {
-        toast.error(e.message); // Backend'den gelen limit hatası
-      } else {
-        toast.error(`❌ Analiz hatası: ${e.message || "Bilinmeyen bir hata oluştu"}`, {
-          description: "Lütfen tekrar deneyin veya destek ekibiyle iletişime geçin."
-        });
-      }
+      notifyUserFacingError(e, {
+        fallbackTitle: "Analiz tamamlanamadı",
+        fallbackDescription: "Lütfen tekrar deneyin veya destek ekibiyle iletişime geçin.",
+        logLabel: "Analiz hatası",
+      });
     } finally {
       setLoading(false);
       setExtracting(false);
@@ -786,7 +779,7 @@ Yasal Atıf: ${analysis.legalReference}`,
 
   const filteredHistory = history.filter((item) => {
     const matchesRisk = filterRisk === "all" || item.risk_score === filterRisk;
-    const matchesSearch = item.hazard_description.toLowerCase().includes(searchText.toLowerCase());
+    const matchesSearch = String(item.hazard_description || "").toLowerCase().includes(searchText.toLowerCase());
     return matchesRisk && matchesSearch;
   });
 
@@ -1156,6 +1149,7 @@ Yasal Atıf: ${analysis.legalReference}`,
         )}
 
       {/* HISTORY SECTION */}
+      <WidgetErrorBoundary name="reports-history">
       <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-950/75 p-4 shadow-xl shadow-black/10 lg:p-5">
         <div className="flex flex-col gap-4 border-b border-slate-800 pb-4 xl:flex-row xl:items-end xl:justify-between">
           <div>
@@ -1208,19 +1202,12 @@ Yasal Atıf: ${analysis.legalReference}`,
         </div>
 
         {historyLoading ? (
-          <div className="py-12 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
-          </div>
+          <LoadingState title="Analiz geçmişi yükleniyor" />
         ) : filteredHistory.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/35 p-8 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-300">
-              <FileText className="h-6 w-6" />
-            </div>
-            <p className="mt-3 text-base font-black text-white">Kayıt bulunamadı</p>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-              Filtreleri değiştirin veya yeni bir saha risk analizi oluşturarak arşivi doldurun.
-            </p>
-          </div>
+          <EmptyState
+            title="Kayıt bulunamadı"
+            description="Filtreleri değiştirin veya yeni bir saha risk analizi oluşturarak arşivi doldurun."
+          />
         ) : (
           <div className="grid gap-2">
             {filteredHistory.map((item) => {
@@ -1306,6 +1293,7 @@ Yasal Atıf: ${analysis.legalReference}`,
           </div>
         )}
       </div>
+      </WidgetErrorBoundary>
     </div>
   );
 }

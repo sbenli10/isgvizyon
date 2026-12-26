@@ -22,6 +22,7 @@ import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { SentryRuntimeContext } from "@/components/SentryRuntimeContext";
 import { OverlayPortalProvider } from "@/components/overlay/OverlayPortalProvider";
 import { SupabaseServiceStatusOverlay } from "@/components/SupabaseServiceStatusOverlay";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { RouteStatePersistence } from "@/components/RouteStatePersistence";
 import { APP_RELOAD_REQUEST_EVENT, installAppRecoveryHandlers } from "@/lib/appRecovery";
 import { toast } from "sonner";
@@ -181,10 +182,17 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60 * 1000,
       gcTime: 30 * 60 * 1000,
-      retry: 1,
+      retry: (failureCount, error) => {
+        const status = Number((error as { status?: number })?.status);
+        const retryable = [408, 429, 502, 503, 504].includes(status) || String((error as { message?: string })?.message || "").toLowerCase().includes("network");
+        return retryable && failureCount < 2;
+      },
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       refetchOnMount: false,
+    },
+    mutations: {
+      retry: 0,
     },
   },
 });
@@ -491,6 +499,7 @@ const App = () => {
               <AuthProvider>
                 <SentryRuntimeContext />
                 <RouteSeo />
+                <OfflineBanner />
                 <SupabaseServiceStatusOverlay />
                 <RouteTimingObserver />
                 <RouteStatePersistence />

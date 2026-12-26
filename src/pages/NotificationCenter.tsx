@@ -1,4 +1,9 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
+import { ListPagination } from "@/components/ListPagination";
+import { DEFAULT_LIST_PAGE_SIZE, pageRange } from "@/lib/serverPagination";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import type { Notification } from "@/types/notification";
 import { Bell, Filter, Check, CheckCheck, Trash2, ExternalLink, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -41,38 +46,82 @@ const NotificationIcon = ({ type }: { type: string }) => {
 
 export default function NotificationCenter() {
   const navigate = useNavigate();
-  const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
+  const { user } = useAuth();
+  const { unreadCount, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [criticalCount, setCriticalCount] = useState(0);
+  const [highCount, setHighCount] = useState(0);
   usePageDataTiming(loading);
   const [filter, setFilter] = useState<"all" | "unread" | "important">("all");
   const [selectedCategory, setSelectedCategory] = useState<NotificationCategory | "all">("all");
+  const [sort, setSort] = useState<"created_at" | "priority">("created_at");
 
-  // Filtered notifications
-  const filteredNotifications = useMemo(() => {
-    let result = notifications;
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!user?.id) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      const range = pageRange(page, DEFAULT_LIST_PAGE_SIZE);
+      let query = supabase
+        .from("notifications")
+        .select("*", { count: "exact" })
+        .eq("user_id", user.id)
+        .or("expires_at.is.null,expires_at.gt.now()");
+      if (filter === "unread") query = query.eq("is_read", false);
+      if (filter === "important") query = query.in("priority", ["high", "critical"]);
+      if (selectedCategory !== "all") query = query.eq("category", selectedCategory);
+      const [{ data, error, count }, critical, high] = await Promise.all([
+        query.order(sort, { ascending: false }).range(range.from, range.to),
+        supabase
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("priority", "critical")
+          .or("expires_at.is.null,expires_at.gt.now()"),
+        supabase
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("priority", "high")
+          .or("expires_at.is.null,expires_at.gt.now()"),
+      ]);
+      if (!active) return;
+      if (error) {
+        setNotifications([]);
+        setTotalCount(0);
+      } else {
+        setNotifications((data || []) as Notification[]);
+        setTotalCount(count || 0);
+        setCriticalCount(critical.count || 0);
+        setHighCount(high.count || 0);
+      }
+      setLoading(false);
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [filter, page, selectedCategory, sort, user?.id, unreadCount]);
 
-    // Filter by read status
-    if (filter === "unread") {
-      result = result.filter(n => !n.is_read);
-    } else if (filter === "important") {
-      result = result.filter(n => n.priority === "high" || n.priority === "critical");
-    }
+  useEffect(() => {
+    setPage(1);
+  }, [filter, selectedCategory, sort]);
 
-    // Filter by category
-    if (selectedCategory !== "all") {
-      result = result.filter(n => n.category === selectedCategory);
-    }
+  const filteredNotifications = notifications;
 
-    return result;
-  }, [notifications, filter, selectedCategory]);
-
-  // Category counts
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: notifications.length };
+    const counts: Record<string, number> = { all: totalCount };
     notifications.forEach(n => {
       counts[n.category] = (counts[n.category] || 0) + 1;
     });
     return counts;
-  }, [notifications]);
+  }, [notifications, totalCount]);
 
   const handleNotificationClick = (notification: any) => {
     markAsRead(notification.id);
@@ -109,7 +158,7 @@ export default function NotificationCenter() {
       <div className="grid grid-cols-4 gap-4">
         <Card>
           <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-foreground">{notifications.length}</div>
+            <div className="text-2xl font-bold text-foreground">{totalCount}</div>
             <p className="text-xs text-muted-foreground">Toplam Bildirim</p>
           </CardContent>
         </Card>
@@ -124,7 +173,7 @@ export default function NotificationCenter() {
         <Card className="bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-900">
           <CardContent className="pt-6">
             <div className="text-2xl font-bold text-red-600">
-              {notifications.filter(n => n.priority === "critical").length}
+              {criticalCount}
             </div>
             <p className="text-xs text-muted-foreground">Acil</p>
           </CardContent>
@@ -133,7 +182,7 @@ export default function NotificationCenter() {
         <Card className="bg-orange-50 dark:bg-orange-950 border-orange-200 dark:border-orange-900">
           <CardContent className="pt-6">
             <div className="text-2xl font-bold text-orange-600">
-              {notifications.filter(n => n.priority === "high").length}
+              {highCount}
             </div>
             <p className="text-xs text-muted-foreground">Önemli</p>
           </CardContent>
@@ -198,7 +247,7 @@ export default function NotificationCenter() {
       <Card>
         <CardHeader>
           <CardTitle>
-            Bildirimler ({filteredNotifications.length})
+            Bildirimler ({totalCount})
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -319,6 +368,7 @@ export default function NotificationCenter() {
               ))}
             </div>
           )}
+          <ListPagination page={page} pageSize={DEFAULT_LIST_PAGE_SIZE} totalCount={totalCount} onPageChange={setPage} disabled={loading} />
         </CardContent>
       </Card>
     </div>

@@ -75,11 +75,11 @@ function buildDescription(form: CertificateFormValues, participantName: string, 
     `Toplam ${text(form.training_duration)} sureli egitim sonunda bu belgeyi almaya hak kazanmistir.`;
 
   return (custom || fallback)
-    .replaceAll("{name}", participantName)
-    .replaceAll("{company}", text(form.company_name, "ilgili kurum"))
-    .replaceAll("{training}", text(form.training_name, "egitim programi"))
-    .replaceAll("{date}", text(form.training_date))
-    .replaceAll("{duration}", text(form.training_duration));
+    .split("{name}").join(participantName)
+    .split("{company}").join(text(form.company_name, "ilgili kurum"))
+    .split("{training}").join(text(form.training_name, "egitim programi"))
+    .split("{date}").join(text(form.training_date))
+    .split("{duration}").join(text(form.training_duration));
 }
 
 function CertificateFieldRow({ row }: { row: FieldRow }) {

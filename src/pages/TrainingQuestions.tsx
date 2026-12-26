@@ -56,6 +56,7 @@ import {
   type TrainingQuestionSet,
 } from "@/lib/trainingQuestions";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const optionLetters = ["A", "B", "C", "D"] as const;
 
@@ -120,7 +121,7 @@ export default function TrainingQuestions() {
       setHistory(historyRows);
     } catch (error) {
       if (requestId !== loadRequestRef.current) return;
-      toast.error(error instanceof Error ? error.message : "Eğitim soruları ekranı yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -146,7 +147,7 @@ export default function TrainingQuestions() {
     try {
       setEmployees(await loadQuestionEmployees(companyId));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma çalışanları yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -157,7 +158,7 @@ export default function TrainingQuestions() {
       patchRecord({ questions, source: "app" } as Partial<TrainingQuestionSet>);
       toast.success("10 soruluk sınav kağıdı oluşturuldu.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "AI soruları oluşturamadı. Şablon sorular yüklendi.");
+      toast.error(getUserFacingErrorDescription(error));
       patchRecord({ questions: loadTemplateQuestions(record.sector, record.difficulty) });
     } finally {
       setGenerating(false);
@@ -247,7 +248,7 @@ export default function TrainingQuestions() {
       setHistory(await loadQuestionHistory());
       toast.success("Soru seti kaydedildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Soru seti kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -287,7 +288,7 @@ export default function TrainingQuestions() {
       setHistoryOpen(false);
       if (loaded.companyId) setEmployees(await loadQuestionEmployees(loaded.companyId));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Soru seti açılamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 

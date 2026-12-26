@@ -65,6 +65,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
 import { cn } from "@/lib/utils";
 import WorkPermitForm from "./WorkPermitForm";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type InstructionCategory =
   | "İş Makineleri"
@@ -2792,7 +2793,7 @@ function AiInstructionDialog({
       onOpenChange(false);
     } catch (error) {
       console.error("AI instruction generation failed:", error);
-      toast.error(error instanceof Error ? error.message : "Talimat oluşturulurken bir hata oluştu.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setGenerating(false);
     }

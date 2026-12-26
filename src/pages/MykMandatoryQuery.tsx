@@ -28,6 +28,7 @@ import {
   type MykSyncLog,
 } from "@/lib/mykMandatory";
 import { cn } from "@/lib/utils";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type SortMode = "name-asc" | "name-desc" | "date-desc" | "date-asc" | "code-asc";
 type DateFilter = "all" | "known" | "unknown" | "2016" | "2017-2019" | "2020-plus";
@@ -205,7 +206,7 @@ export default function MykMandatoryQuery() {
     } catch (error) {
       console.error("MYK senkronizasyonu başarısız:", error);
       if (!silent) {
-        toast.error(error instanceof Error ? error.message : "MYK güncellemesi yapılamadı. Son kayıtlar gösteriliyor.");
+        toast.error(getUserFacingErrorDescription(error));
       }
     } finally {
       setSyncing(false);

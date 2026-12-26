@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { issueOsgbClientPortalLinkAccess, listOsgbAutomationWorkspace, runOsgbAutomationBatch, type OsgbAutomationBatchResult, type OsgbAutomationWorkspace } from "@/lib/osgbOrchestration";
 import { useOsgbAccess } from "@/hooks/useOsgbAccess";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const kindIcon = {
   document: FileWarning,
@@ -41,7 +42,7 @@ export default function OsgbAutomationCenter() {
       setWorkspace(data);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Otomasyon merkezi yuklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -70,7 +71,7 @@ export default function OsgbAutomationCenter() {
         toast.info("Yeni görev üretilmedi. Şu anda otomasyona düşen yeni bir baskı görünmüyor.");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Otomasyon calistirilamadi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setRunning(false);
     }

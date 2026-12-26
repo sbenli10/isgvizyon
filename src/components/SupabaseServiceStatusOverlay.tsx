@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, RefreshCcw, Wrench } from "lucide-react";
+import { AlertTriangle, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  clearSupabaseIncident,
   getSupabaseIncident,
   subscribeSupabaseIncident,
   type SupabaseServiceIncident,
 } from "@/lib/supabaseServiceHealth";
 
 const USER_FACING_INCIDENT = {
-  title: "Sistem şu anda yanıt veremiyor",
+  title: "Veri servisine şu anda ulaşılamıyor",
   description:
     "Kayıtlar, oturum bilgileri veya rapor ekranları geçici olarak açılamıyor. Bu durum genellikle kısa süre içinde düzelir.",
   action: "Birkaç dakika sonra yeniden deneyin. Sorun devam ederse destek ekibine bildirin.",
@@ -26,29 +27,30 @@ export function SupabaseServiceStatusOverlay() {
   }
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/80 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-3xl border border-amber-400/20 bg-slate-950/95 p-6 text-center shadow-2xl shadow-black/40">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/12 text-amber-300">
-          <Wrench className="h-7 w-7" />
+    <div className="fixed inset-x-0 top-0 z-[120] border-b border-amber-400/30 bg-slate-950/95 px-4 py-3 text-slate-100 shadow-lg backdrop-blur-sm">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <AlertTriangle className="h-4 w-4 text-amber-300" />
+            {USER_FACING_INCIDENT.title}
+          </div>
+          <p className="mt-1 text-xs leading-5 text-slate-300">{USER_FACING_INCIDENT.description}</p>
+          <p className="mt-1 text-xs text-amber-200">
+            {incident.statusCode ? `Hata kodu: ${incident.statusCode}` : "Bağlantı geçici olarak kullanılamıyor"}
+          </p>
         </div>
-        <h2 className="text-xl font-bold text-white">{USER_FACING_INCIDENT.title}</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-300">{USER_FACING_INCIDENT.description}</p>
-        <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200">
-          <AlertTriangle className="h-3.5 w-3.5" />
-          {incident.statusCode ? `Hata kodu: ${incident.statusCode}` : "Bağlantı geçici olarak kullanılamıyor"}
-        </div>
-        <p className="mt-4 text-sm leading-6 text-slate-400">{USER_FACING_INCIDENT.action}</p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <Button className="gap-2" onClick={() => window.location.reload()}>
+        <div className="flex shrink-0 gap-2">
+          <Button size="sm" className="min-h-11 gap-2" onClick={() => window.location.reload()}>
             <RefreshCcw className="h-4 w-4" />
             Yeniden dene
           </Button>
           <Button
+            size="sm"
             variant="outline"
-            className="border-slate-700 text-slate-200 hover:bg-slate-900"
-            onClick={() => window.location.assign("/")}
+            className="min-h-11 border-slate-700 text-slate-200 hover:bg-slate-900"
+            onClick={() => clearSupabaseIncident()}
           >
-            Ana sayfaya dön
+            Kapat
           </Button>
         </div>
       </div>

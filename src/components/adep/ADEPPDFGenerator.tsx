@@ -7,6 +7,7 @@ import {
   fetchADEPDocumentBundle,
   formatDateOrDash,
 } from "@/lib/adepDocumentBundle";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type PdfColor = [number, number, number];
 
@@ -371,7 +372,7 @@ export const generateADEPPDF = async (planId: string) => {
     return doc;
   } catch (error: unknown) {
     console.error("ADEP PDF generation error:", error);
-    const message = error instanceof Error ? error.message : "Bilinmeyen hata";
+    const message = getUserFacingErrorDescription(error);
     toast.error("PDF oluşturma hatası", {
       description: message,
     });

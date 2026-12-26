@@ -40,6 +40,8 @@ Her secret en az 32 rastgele byte olmalıdır. `SUPABASE_SERVICE_ROLE_KEY` hiçb
 4. `npm run test:edge-security` çalıştırın.
 5. Test projesinde `supabase/tests/edge_function_security_checks.sql` dosyasını çalıştırın.
 
+CI, canlı secret olmadan `src/test/edgeFunctionSecurityContracts.test.ts` ve `src/test/edgeFunctionHardening.test.ts` dosyalarını çalıştırır. Canlı entegrasyon kurulumu `docs/SECURITY_TEST_SETUP.md` içindedir.
+
 Canlı/test Edge Function entegrasyon testi için aşağıdaki değişkenleri yalnızca terminal oturumunda tanımlayın ve `npm run test:edge-security:integration` çalıştırın:
 
 ```text

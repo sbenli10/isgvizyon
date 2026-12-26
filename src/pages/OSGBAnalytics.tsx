@@ -15,6 +15,7 @@ import {
   type OsgbPlatformDashboardData,
   type OsgbRequiredDocumentRecord,
 } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type ViewMode = "finance" | "documents";
 
@@ -64,7 +65,7 @@ export default function OSGBAnalytics() {
         setDocumentRecords(documentsData.documents);
         setError(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Trend analizi yüklenemedi.");
+        setError(getUserFacingErrorDescription(err));
       } finally {
         setLoading(false);
       }

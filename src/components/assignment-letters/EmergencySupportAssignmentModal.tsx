@@ -15,6 +15,7 @@ import {
   type EmergencySupportTeamKey,
 } from "@/lib/emergencySupportAssignmentExport";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type TeamState = Record<EmergencySupportTeamKey, EmergencySupportAssignmentParticipant[]>;
 
@@ -176,7 +177,7 @@ export function EmergencySupportAssignmentModal({
       });
       toast.success("Acil durum destek elemanı çoklu atama Word çıktısı hazırlandı.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Acil durum destek elemanı ataması oluşturulamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error(message);
     } finally {
       setExporting(false);

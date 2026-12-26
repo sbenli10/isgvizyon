@@ -14,6 +14,7 @@ import {
   type RiskAssessmentTeamMember,
 } from "@/lib/riskAssessmentTeamAssignmentExport";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const defaultMembers: RiskAssessmentTeamMember[] = [
   { role: "İşveren / İ.Vekili", fullName: "" },
@@ -122,7 +123,7 @@ export function RiskAssessmentTeamAssignmentModal({
       });
       toast.success("Risk değerlendirme ekibi ataması Word çıktısı hazırlandı.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Risk değerlendirme ekibi ataması oluşturulamadı.";
+      const message = getUserFacingErrorDescription(error);
       toast.error(message);
     } finally {
       setExporting(false);

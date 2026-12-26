@@ -44,17 +44,8 @@ export async function recordSession(userId: string) {
   try {
     const { browser, os, deviceType, deviceName } = parseUserAgent();
 
-    // Get IP
-    let ip = 'Unknown';
-    try {
-      const ipResponse = await fetch('https://api.ipify.org?format=json');
-      const ipData = await ipResponse.json();
-      ip = ipData.ip;
-    } catch (ipErr) {
-      console.warn('IP fetch failed, using placeholder');
-    }
-
-    console.log('📱 Recording session:', { deviceName, deviceType, browser, os, ip });
+    // IP is resolved server-side when available. Client-side third-party lookup violates CSP.
+    const ip = 'Unknown';
 
     // ✅ 1. Aynı cihazın session'ını kontrol et
     const { data: existingSessions, error: checkError } = await supabase

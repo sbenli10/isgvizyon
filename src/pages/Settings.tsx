@@ -49,6 +49,7 @@ import { terminateSession, recordSession } from "@/utils/sessionManager";
 import type { BillingHistory, BillingPeriod, SubscriptionPlan, UserSession } from "@/types/subscription";
 import { TwoFactorSetupModal } from '@/components/TwoFactorSetupModal';
 import { untrustDevice } from '@/utils/deviceFingerprint';
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type TabType = "general" | "security" | "billing";
 
@@ -425,7 +426,7 @@ useEffect(() => {
     } catch (err: any) {
       console.error("Settings error:", err);
       toast.error("Ayarlar yüklenemedi", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setLoading(false);
@@ -469,7 +470,7 @@ useEffect(() => {
     } catch (err: any) {
       console.error("Profile save error:", err);
       toast.error("Kayıt başarısız", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setSaving(false);
@@ -512,7 +513,7 @@ useEffect(() => {
     } catch (err: any) {
       console.error("Stamp upload error:", err);
       toast.error("Kaşe yüklenemedi", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setUploadingStamp(false);
@@ -542,7 +543,7 @@ useEffect(() => {
     } catch (err: any) {
       console.error("Remove stamp error:", err);
       toast.error("Kaşe kaldırılamadı", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setUploadingStamp(false);
@@ -574,7 +575,7 @@ useEffect(() => {
     } catch (err: any) {
       console.error("Organization save error:", err);
       toast.error("Kayıt başarısız", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setSaving(false);
@@ -614,7 +615,7 @@ useEffect(() => {
     } catch (err: any) {
       console.error("Password change error:", err);
       toast.error("Parola güncellenemedi", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setSaving(false);
@@ -786,18 +787,18 @@ const handleToggle2FA = async (enabled: boolean) => {
   } catch (err: any) {
     console.error('? 2FA toggle error:', err);
     
-    let errorMessage = 'Islem basarisiz';
-    let errorDescription = err.message || 'Bilinmeyen hata';
+    let errorMessage = "İşlem başarısız";
+    let errorDescription = "İki faktörlü doğrulama güncellenemedi. Lütfen tekrar deneyin.";
 
     // Specific error messages
     if (err.message?.includes('already exists')) {
       errorMessage = "2FA çakışması tespit edildi";
       errorDescription = "Lütfen \"2FA'yı Sıfırla\" butonunu kullanın veya sayfayı yenileyin";
     } else if (err.message?.includes('not found')) {
-      errorMessage = 'Factor bulunamadi';
-      errorDescription = 'Sayfayi yenileyip tekrar deneyin';
+      errorMessage = "Doğrulama kaydı bulunamadı";
+      errorDescription = "Sayfayı yenileyip tekrar deneyin";
     } else if (err.message?.includes('TOTP data')) {
-      errorMessage = 'QR kod olusturulamadi';
+      errorMessage = "QR kod oluşturulamadı";
       errorDescription = "Lütfen sayfayı yenileyip tekrar deneyin";
     }
 
@@ -938,7 +939,7 @@ const handleForceReset2FA = async () => {
     } catch (err: any) {
       console.error("Force clean error:", err);
       toast.error("Temizleme başarısız", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setSaving(false);
@@ -1013,7 +1014,7 @@ const handleForceReset2FA = async () => {
       });
     } catch (err: any) {
       toast.error("Davet kodu oluşturulamadı", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setCreatingInvite(false);
@@ -1072,7 +1073,7 @@ const handleForceReset2FA = async () => {
       toast.success("Davet kodu pasifleştirildi");
     } catch (err: any) {
       toast.error("Davet kodu pasifleştirilemedi", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setDeactivatingInviteId(null);
@@ -1107,7 +1108,7 @@ const handleForceReset2FA = async () => {
       });
     } catch (err: any) {
       toast.error("Davet kodu yenilenemedi", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setRegeneratingInviteId(null);
@@ -1131,7 +1132,7 @@ const handleForceReset2FA = async () => {
       toast.success(decision === "approved" ? "Katılım isteği onaylandı" : "Katılım isteği reddedildi");
     } catch (err: any) {
       toast.error("İstek işlenemedi", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setReviewingJoinRequestId(null);
@@ -1154,7 +1155,7 @@ const handleForceReset2FA = async () => {
       toast.success("Üye ekipten çıkarıldı");
     } catch (err: any) {
       toast.error("Üye çıkarılamadı", {
-        description: err.message,
+        description: getUserFacingErrorDescription(err),
       });
     } finally {
       setRemovingMemberId(null);
@@ -1174,7 +1175,7 @@ const handleForceReset2FA = async () => {
         description: "Mevcut kayıtlarınız plan limitleriyle eşitlendi.",
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Kullanım özeti senkronize edilemedi.";
+      const message = getUserFacingErrorDescription(err);
       toast.error("Senkronizasyon başarısız", {
         description: message,
       });
@@ -1206,7 +1207,7 @@ const handleForceReset2FA = async () => {
     try {
       await openBillingPortal();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Abonelik portalı açılamadı.";
+      const message = getUserFacingErrorDescription(err);
       toast.error("Abonelik yönetimi açılamadı", { description: message });
     } finally {
       setCheckoutLoading(null);

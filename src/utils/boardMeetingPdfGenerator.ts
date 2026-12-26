@@ -122,7 +122,7 @@ export const generateBoardMeetingPDF = (data: MeetingData) => {
   ];
   
   doc.setFontSize(9);
-  let infoYPos = yPos;
+  const infoYPos = yPos;
   
   info.forEach((item, index) => {
     const xPos = index % 2 === 0 ? 20 : 110;

@@ -57,7 +57,6 @@ function safeError(error: unknown) {
       code: error.code,
       message: "İşlem tamamlanamadı.",
       details: error.details,
-      stack: error.stack,
     };
   }
 
@@ -65,7 +64,6 @@ function safeError(error: unknown) {
     return {
       name: error.name,
       message: "İşlem tamamlanamadı.",
-      stack: error.stack,
     };
   }
 
@@ -552,7 +550,7 @@ Deno.serve(async (req) => {
       return jsonResponse(error.status, {
         success: false,
         requestId,
-        error: { code: error.code, message: "İşlem tamamlanamadı.", details: error.details },
+        error: { code: error.code, message: "İşlem tamamlanamadı." },
       });
     }
 

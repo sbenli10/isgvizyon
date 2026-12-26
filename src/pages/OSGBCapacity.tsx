@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { usePageDataTiming } from "@/hooks/usePageDataTiming";
 import { readOsgbPageCache, writeOsgbPageCache } from "@/lib/osgbPageCache";
 import { getOsgbPlatformDashboard, type OsgbPlatformDashboardData } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -56,7 +57,7 @@ export default function OSGBCapacity() {
       writeOsgbPageCache(getCacheKey(organizationId), result);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Süre ve kapasite görünümü yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
       setRefreshing(false);

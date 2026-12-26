@@ -16,6 +16,7 @@ type PdfFont = {
 type PdfColor = ReturnType<typeof rgb>;
 
 type CertificateRenderData = {
+  ownerId: string;
   participantName: string;
   role: string;
   trainingTitle: string;
@@ -280,6 +281,7 @@ function normalizeCertificateData(options: {
     summaryText,
     templateType,
     certificateType: normalizeText(certificate.certificate_type, "Katılım"),
+    ownerId: certificate.created_by,
     logoUrl: normalizeText(certificate.logo_url),
     design,
   };
@@ -326,64 +328,23 @@ async function downloadStorageAsset(bucket: string, path: string) {
   return new Uint8Array(await data.arrayBuffer());
 }
 
-async function fetchLogoBytes(logoUrl?: string | null) {
-  if (!logoUrl) return null;
-  if (assetCache.has(logoUrl)) return assetCache.get(logoUrl)!;
-
-  try {
-    if (/^data:image\//i.test(logoUrl)) {
-      const bytes = dataUrlToUint8Array(logoUrl);
-      if (!bytes) return null;
-      assetCache.set(logoUrl, bytes);
-      return bytes;
-    }
-
-    if (/^blob:/i.test(logoUrl)) {
-      console.error("certificate pdf asset cannot use browser blob url", { logoUrl });
-      return null;
-    }
-
-    if (!/^https?:\/\//i.test(logoUrl)) {
-      const companyLogoBytes = await downloadStorageAsset("company-logos", logoUrl);
-      if (companyLogoBytes) {
-        const bytes = companyLogoBytes;
-        assetCache.set(logoUrl, bytes);
-        return bytes;
-      }
-
-      const certificateLogoBytes = await downloadStorageAsset("certificate-files", logoUrl);
-      if (!certificateLogoBytes) {
-        console.error("certificate pdf asset storage download failed", {
-          logoUrl,
-        });
-        return null;
-      }
-      const bytes = certificateLogoBytes;
-      assetCache.set(logoUrl, bytes);
-      return bytes;
-    }
-
-    const storageReference = parseSupabaseStorageReference(logoUrl);
-    if (storageReference) {
-      const storageBytes = await downloadStorageAsset(storageReference.bucket, storageReference.path);
-      if (storageBytes) {
-        assetCache.set(logoUrl, storageBytes);
-        return storageBytes;
-      }
-    }
-
-    const response = await fetch(logoUrl);
-    if (!response.ok) {
-      console.error("certificate pdf asset fetch failed", { logoUrl, status: response.status });
-      return null;
-    }
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    assetCache.set(logoUrl, bytes);
-    return bytes;
-  } catch (error) {
-    console.error("certificate pdf asset fetch error", { logoUrl, error: error instanceof Error ? error.message : error });
-    return null;
+async function fetchLogoBytes(logoUrl: string, ownerId: string) {
+  if (/^data:image\/(?:png|jpeg);base64,/i.test(logoUrl)) return dataUrlToUint8Array(logoUrl);
+  // Never resolve a caller-controlled URL or arbitrary bucket with the service key.
+  const ref = parseSupabaseStorageReference(logoUrl);
+  const path = ref?.path ?? logoUrl;
+  const segments = path.split("/");
+  if (segments.some((s) => !s || s === "." || s === ".." || /[\\%?#]/.test(s))) return null;
+  if (ref && ref.bucket !== "certificate-files" && ref.bucket !== "company-logos") return null;
+  if (segments.length === 2 && /^[0-9a-f-]{36}$/i.test(segments[0]) && ref?.bucket !== "certificate-files") {
+    // Company logos are public and can be shared by the company's members.
+    return downloadStorageAsset("company-logos", path);
   }
+  if (ref?.bucket === "company-logos" || !ownerId) return null;
+  const ownLogo = segments.length === 3 && segments[0] === "logos" && segments[1] === ownerId;
+  const ownFile = segments.length === 2 && segments[0] === ownerId;
+  if (!ownLogo && !ownFile) return null;
+  return downloadStorageAsset("certificate-files", path);
 }
 
 async function loadFonts(pdfDoc: PDFDocument) {
@@ -424,9 +385,9 @@ function isPngBytes(bytes: Uint8Array) {
     && bytes[3] === 0x47;
 }
 
-async function drawImageAsset(pdfDoc: PDFDocument, page: any, assetUrl: string | null | undefined, options: { x: number; y: number; width: number; height: number }) {
+async function drawImageAsset(pdfDoc: PDFDocument, page: any, ownerId: string, assetUrl: string | null | undefined, options: { x: number; y: number; width: number; height: number }) {
   if (!assetUrl) return;
-  const assetBytes = await fetchLogoBytes(assetUrl);
+  const assetBytes = await fetchLogoBytes(assetUrl, ownerId);
   if (!assetBytes) return;
   try {
     const asset = isPngBytes(assetBytes) ? await pdfDoc.embedPng(assetBytes) : await pdfDoc.embedJpg(assetBytes);
@@ -694,7 +655,7 @@ async function drawHeader(pdfDoc: PDFDocument, page: any, fonts: { bodyFont: Pdf
   const logo = CERT_LAYOUT.header.logo;
 
   if (data.logoUrl) {
-    await drawImageAsset(pdfDoc, page, data.logoUrl, {
+    await drawImageAsset(pdfDoc, page, data.ownerId, data.logoUrl, {
       x: logo.x,
       y: logo.y,
       width: logo.width,
@@ -772,7 +733,7 @@ async function drawHeader(pdfDoc: PDFDocument, page: any, fonts: { bodyFont: Pdf
 
   if (data.design.osgbLogoUrl) {
     const seal = CERT_LAYOUT.header.seal;
-    await drawImageAsset(pdfDoc, page, data.design.osgbLogoUrl, {
+    await drawImageAsset(pdfDoc, page, data.ownerId, data.design.osgbLogoUrl, {
       x: seal.x,
       y: seal.y,
       width: seal.size,
@@ -1127,7 +1088,7 @@ async function renderFooterInfo(pdfDoc: PDFDocument, page: any, fonts: { bodyFon
     const signature = configured[index];
     const x = layout.signatureX + index * (layout.signatureWidth + layout.signatureGap);
     if (signature.imageUrl) {
-      await drawImageAsset(pdfDoc, page, signature.imageUrl, { x: x + 24, y: layout.y + 38, width: 80, height: 30 });
+      await drawImageAsset(pdfDoc, page, data.ownerId, signature.imageUrl, { x: x + 24, y: layout.y + 38, width: 80, height: 30 });
     }
     page.drawLine({
       start: { x, y: layout.y + 30 },

@@ -19,11 +19,13 @@ type AutomationAction = {
   source: string;
 };
 
+let currentRequest: Request | null = null;
+
 const jsonResponse = (status: number, payload: unknown) =>
   new Response(JSON.stringify(payload), {
     status,
     headers: {
-      ...getCorsHeaders(),
+      ...getCorsHeaders(currentRequest),
       "Content-Type": "application/json; charset=utf-8",
     },
   });
@@ -211,6 +213,7 @@ const ensureTask = async (
 };
 
 serve(async (req) => {
+  currentRequest = req;
   bindCorsRequest(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });

@@ -7,6 +7,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { uploadOsgbArchiveFile, type OsgbWorkspaceCompanyOption } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface OSGBArchiveUploadDialogProps {
   open: boolean;
@@ -90,7 +91,7 @@ export function OSGBArchiveUploadDialog({ open, onOpenChange, companies, selecte
       onUploaded();
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dosya yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setUploading(false);
     }

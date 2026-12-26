@@ -47,6 +47,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { differenceInCalendarDays, format, isPast, parseISO } from "date-fns";
@@ -54,6 +55,7 @@ import { withTemporaryBodyChild } from "@/lib/safeDom";
 import { resolveStorageObjectUrl } from "@/lib/storageObject";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type CAPAStatus = "Açık" | "Devam Ediyor" | "Tamamlandı";
 type CAPAPriority = "Düşük" | "Orta" | "Yüksek" | "Kritik";
@@ -741,18 +743,17 @@ export default function CAPA() {
 
       let escalationQuery: any = Promise.resolve({ data: [], error: null });
       if (capaActivityLogsFeatureAvailable !== false) {
-        let q = supabase
-          .from("capa_activity_logs")
-          .select("id, action_type, title, description, created_at, metadata, company_id, capa_record_id, finding_id")
-          .eq("user_id", user.id)
-          .eq("action_type", "escalated")
-          .order("created_at", { ascending: false })
-          .limit(100);
-
-        if (activeCompanyId) {
-          q = q.eq("company_id", activeCompanyId);
-        }
-        escalationQuery = q;
+        escalationQuery = fetchAllRows<Record<string, unknown>>((from, to) => {
+          let q = supabase
+            .from("capa_activity_logs")
+            .select("id, action_type, title, description, created_at, metadata, company_id, capa_record_id, finding_id")
+            .eq("user_id", user.id)
+            .eq("action_type", "escalated")
+            .order("created_at", { ascending: false })
+            .range(from, to);
+          if (activeCompanyId) q = q.eq("company_id", activeCompanyId);
+          return q;
+        }).then((data) => ({ data, error: null }));
       }
 
       // 2. TÜM SORGULARI AYNI ANDA (PARALEL) ÇALIŞTIR
@@ -874,7 +875,7 @@ export default function CAPA() {
 
     } catch (error: any) {
       console.error("CAPA yükleme hatası:", error);
-      toast.error(`Veriler çekilirken sorun oluştu: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }

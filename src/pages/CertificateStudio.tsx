@@ -13,7 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { CertificatePreviewCard } from "@/components/certificates/CertificatePreviewCard";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFileOptimized } from "@/lib/storageHelper";
+import { buildCertificateLogoPath } from "@/lib/certificateStoragePath";
 import type { CertificateDesignConfig, CertificateFormValues, CertificateSignatureConfig, CertificateTemplateType } from "@/types/certificates";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const templateCards: Array<{ value: CertificateTemplateType; title: string; text: string }> = [
   { value: "classic", title: "Prestij Klasik", text: "Geleneksel çift çerçeve ve resmi belge dengesi." },
@@ -110,7 +112,11 @@ function normalizeFileNameForStorage(fileName: string) {
 }
 
 async function uploadCertificateAsset(file: File) {
-  const fileName = `logos/${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`;
+  const { data } = await supabase.auth.getUser();
+  const fileName = buildCertificateLogoPath(
+    data.user?.id || "",
+    `${crypto.randomUUID()}-${normalizeFileNameForStorage(file.name)}`,
+  );
   await uploadFileOptimized("certificate-files", fileName, file);
   return fileName;
 }
@@ -230,7 +236,7 @@ export default function CertificateStudio({
 
       toast.success("Görsel yüklendi ve çıktıya hazırlandı");
     } catch (error) {
-      toast.error(`Görsel yüklenemedi: ${error instanceof Error ? error.message : "Bilinmeyen hata"}`);
+      toast.error(`Görsel yüklenemedi: ${getUserFacingErrorDescription(error)}`);
     } finally {
       URL.revokeObjectURL(objectUrl);
       setUploadingAsset(false);

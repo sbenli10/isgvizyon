@@ -36,6 +36,7 @@ describe("RouteErrorBoundary", () => {
     );
 
     expect(screen.getByText("Bu ekran yüklenirken sorun oluştu")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tekrar dene" })).toBeInTheDocument();
     expect(screen.getByTestId("healthy-section")).toHaveTextContent("Toplu aktarim saglam");
     expect(sentryMocks.captureException).toHaveBeenCalled();
   });

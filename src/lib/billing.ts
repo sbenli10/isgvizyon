@@ -277,7 +277,7 @@ async function loadBillingCatalog(): Promise<BillingCatalogPlan[]> {
     description: getFallbackPlanDescription(row.plan_code),
     price: row.price,
     currency: row.currency ?? "TRY",
-    billingPeriod: row.billing_period === "yearly" ? "yearly" : "monthly",
+    billingPeriod: (row.billing_period === "yearly" ? "yearly" : "monthly") as BillingPeriod,
     isCurrent: row.plan_code === "free",
     features: featuresError
       ? fallbackFeaturesByPlan.get(row.plan_code) ?? []

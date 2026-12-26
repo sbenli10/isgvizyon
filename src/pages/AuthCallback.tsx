@@ -9,6 +9,7 @@ import {
 import { completeNamedFlow } from "@/lib/perfTiming";
 import { resolvePostAuthRoute } from "@/lib/navigationPersistence";
 import { ISGVIZYON_CHROME_EXTENSION_ID } from "@/lib/constants/extension";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const OAUTH_INTENT_STORAGE_KEY = "denetron-oauth-intent";
@@ -276,7 +277,7 @@ export default function AuthCallback() {
       throw new Error("Oturum oluşturulamadı. Lütfen tekrar deneyin.");
     } catch (error) {
       console.error("Auth callback failed:", error);
-      setErrorMessage(error instanceof Error ? error.message : "Bilinmeyen hata");
+      setErrorMessage(getUserFacingErrorDescription(error));
       setStatus("Giriş tamamlanamadı.");
     }
   };

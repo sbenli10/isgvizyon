@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import type { ADEPModule, ADEPAIResponse } from "@/types/adep-ai";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface AIGenerateButtonProps {
   planId: string;
@@ -78,7 +79,7 @@ export default function AIGenerateButton({
     } catch (error: any) {
       console.error("AI generation error:", error);
       toast.error("AI ile oluşturma başarısız", {
-        description: error.message || "Bilinmeyen hata",
+        description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
       });
     } finally {
       setGenerating(false);

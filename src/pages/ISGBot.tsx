@@ -2176,6 +2176,8 @@ function MultiAssignmentPanel({
     () => (validSgkNumbers.length ? buildMultiAssignmentPlan(companies, validSgkNumbers, personnel, selectedPersonnelId).matches : []),
     [companies, personnel, selectedPersonnelId, validSgkNumbers],
   );
+  const selectablePlanRows = plan?.planRows.filter((row) => row.status === "Planlanabilir" || row.status === "Uyarılı") ?? [];
+  const selectedPlanRows = selectablePlanRows;
 
   const handleParsePersonnel = () => {
     const result = parsePersonnelText(personnelText);
@@ -5591,7 +5593,6 @@ function FeatureDialog({
               userId={userId}
               organizationId={organizationId}
               onOperationsRefresh={onOperationsRefresh}
-              onExtensionRefresh={onExtensionRefresh}
             />
           )}
           {feature.id === "contracts-need-update" && <ContractsNeedUpdatePanel runtime={runtime} onRun={onRun} companies={companies} flags={flags} />}
@@ -5604,6 +5605,7 @@ function FeatureDialog({
               userId={userId}
               organizationId={organizationId}
               onOperationsRefresh={onOperationsRefresh}
+              onExtensionRefresh={onExtensionRefresh}
             />
           )}
           {feature.id === "contract-status-report" && <ContractStatusReportPanel runtime={runtime} onRun={onRun} companies={companies} />}
@@ -5894,7 +5896,6 @@ export default function ISGBot() {
         userId: user.id,
         organizationId: profile.organization_id,
         status: "OPEN",
-        limit: 250,
       });
       setComplianceFlags(flags);
     } catch (error) {

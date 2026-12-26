@@ -46,6 +46,7 @@ import {
 } from "@/lib/emergencyDrillReport";
 import { cn } from "@/lib/utils";
 import type { Company, Employee } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const scenarioCards = [
   { title: "Yangın Tatbikatı", icon: Flame, color: "text-red-300", bg: "bg-red-500/10" },
@@ -107,7 +108,7 @@ export default function EmergencyDrillReport() {
       try {
         setCompanies(await loadEmergencyDrillCompanies());
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Firma listesi yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       } finally {
         setLoading(false);
       }
@@ -125,7 +126,7 @@ export default function EmergencyDrillReport() {
     try {
       setEmployees(await loadEmergencyDrillCompanyEmployees(company.id));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma çalışanları yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setEmployeesLoading(false);
     }
@@ -202,7 +203,7 @@ export default function EmergencyDrillReport() {
       setRecord(saved);
       toast.success("Acil durum tatbikat tutanağı kaydedildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Tutanak kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -219,7 +220,7 @@ export default function EmergencyDrillReport() {
       await generateEmergencyDrillReportPdf(record);
       toast.success("PDF çıktı hazırlandı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "PDF oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPdfLoading(false);
     }

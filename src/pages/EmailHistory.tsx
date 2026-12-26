@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -35,6 +35,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { ilikePattern, pageRange } from "@/lib/serverPagination";
 
 type ReportType = "risk_assessment" | "dof" | "adep" | "inspection";
 type EmailStatus = "sent" | "failed" | "bounced";
@@ -120,14 +122,20 @@ export default function EmailHistory() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [page, setPage] = useState(1);
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const [totalCount, setTotalCount] = useState(0);
+  const [sentCount, setSentCount] = useState(0);
+  const [failedCount, setFailedCount] = useState(0);
+  const [bouncedCount, setBouncedCount] = useState(0);
+  const [sort, setSort] = useState<"created_at" | "recipient_email">("created_at");
 
   useEffect(() => {
     void loadEmailLogs();
-  }, [user?.id]);
+  }, [user?.id, debouncedSearch, statusFilter, typeFilter, startDate, endDate, page, sort]);
 
   useEffect(() => {
     setPage(1);
-  }, [search, statusFilter, typeFilter, startDate, endDate]);
+  }, [debouncedSearch, statusFilter, typeFilter, startDate, endDate, sort]);
 
   const loadEmailLogs = async () => {
     if (!user?.id) {
@@ -148,12 +156,26 @@ export default function EmailHistory() {
       return;
     }
 
-    const { data, error } = await supabase
-      .from("email_logs")
-      .select("*")
-      .eq("org_id", profileData.organization_id)
-      .order("created_at", { ascending: false })
-      .limit(250);
+    const applyFilters = (query: any) => {
+      let next = query.eq("org_id", profileData.organization_id);
+      const pattern = ilikePattern(debouncedSearch);
+      if (pattern) next = next.or(`recipient_email.ilike.${pattern},subject.ilike.${pattern}`);
+      if (statusFilter !== "all") next = next.eq("status", statusFilter);
+      if (typeFilter !== "all") next = next.eq("report_type", typeFilter);
+      if (startDate) next = next.gte("created_at", `${startDate}T00:00:00`);
+      if (endDate) next = next.lte("created_at", `${endDate}T23:59:59`);
+      return next;
+    };
+
+    const range = pageRange(page, PAGE_SIZE);
+    const [{ data, error, count }, sent, failed, bounced] = await Promise.all([
+      applyFilters(supabase.from("email_logs").select("*", { count: "exact" }))
+        .order(sort, { ascending: sort === "recipient_email" })
+        .range(range.from, range.to),
+      supabase.from("email_logs").select("id", { count: "exact", head: true }).eq("org_id", profileData.organization_id).eq("status", "sent"),
+      supabase.from("email_logs").select("id", { count: "exact", head: true }).eq("org_id", profileData.organization_id).eq("status", "failed"),
+      supabase.from("email_logs").select("id", { count: "exact", head: true }).eq("org_id", profileData.organization_id).eq("status", "bounced"),
+    ]);
 
     if (error) {
       toast.error("E-posta geçmişi yüklenemedi");
@@ -162,46 +184,17 @@ export default function EmailHistory() {
     }
 
     setLogs((data || []) as EmailLog[]);
+    setTotalCount(count || 0);
+    setSentCount(sent.count || 0);
+    setFailedCount(failed.count || 0);
+    setBouncedCount(bounced.count || 0);
     setLoading(false);
   };
 
-  const filteredLogs = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return logs.filter((log) => {
-      const matchesSearch =
-        !query ||
-        log.recipient_email.toLowerCase().includes(query) ||
-        log.subject.toLowerCase().includes(query) ||
-        reportTypeLabels[log.report_type].toLowerCase().includes(query);
-
-      const matchesStatus = statusFilter === "all" || log.status === statusFilter;
-      const matchesType = typeFilter === "all" || log.report_type === typeFilter;
-      const logDate = new Date(log.created_at);
-      const matchesStartDate = !startDate || logDate >= new Date(`${startDate}T00:00:00`);
-      const matchesEndDate = !endDate || logDate <= new Date(`${endDate}T23:59:59`);
-
-      return matchesSearch && matchesStatus && matchesType && matchesStartDate && matchesEndDate;
-    });
-  }, [logs, search, statusFilter, typeFilter, startDate, endDate]);
-
-  const sentCount = useMemo(() => logs.filter((item) => item.status === "sent").length, [logs]);
-  const failedCount = useMemo(() => logs.filter((item) => item.status === "failed").length, [logs]);
-  const bouncedCount = useMemo(() => logs.filter((item) => item.status === "bounced").length, [logs]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  const filteredLogs = logs;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-
-  useEffect(() => {
-    if (page > totalPages) {
-      setPage(totalPages);
-    }
-  }, [page, totalPages]);
-
-  const pagedLogs = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filteredLogs.slice(start, start + PAGE_SIZE);
-  }, [currentPage, filteredLogs]);
+  const pagedLogs = logs;
 
   return (
     <div className="theme-page-readable w-full min-w-0 space-y-6 py-6">

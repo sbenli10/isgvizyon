@@ -1,4 +1,7 @@
 ﻿import { useState, useEffect, useMemo } from "react";
+import { ListPagination } from "@/components/ListPagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { DEFAULT_LIST_PAGE_SIZE, fetchAllRows, ilikePattern, pageRange } from "@/lib/serverPagination";
 import { FixedSizeList as List } from "react-window";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useRef, useCallback } from "react";
@@ -73,6 +76,7 @@ import { useRouteOverlayCleanup } from "@/hooks/useRouteOverlayCleanup";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { ensureCompanyArchiveStructure } from "@/lib/companyArchive";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface NACEVirtualListProps {
   items: NACECode[];
@@ -390,6 +394,11 @@ export default function CompanyManager() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("search") || "");
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
+  const [companyPage, setCompanyPage] = useState(1);
+  const [companyTotalCount, setCompanyTotalCount] = useState(0);
+  const [companySort, setCompanySort] = useState<"created_at" | "name" | "employee_count">("created_at");
+  const [companyStats, setCompanyStats] = useState({ total: 0, veryHazardous: 0, hazardous: 0, lessHazardous: 0, employeeSum: 0 });
   const [hazardFilter, setHazardFilter] = useState<string | null>(() => {
     const value = searchParams.get("hazard");
     return value === "Az Tehlikeli" || value === "Tehlikeli" || value === "Çok Tehlikeli" ? value : null;
@@ -402,8 +411,6 @@ export default function CompanyManager() {
     const value = searchParams.get("workspace");
     return value === "wizard" || value === "import" ? value : "list";
   });
-  const [showAllCompanies, setShowAllCompanies] = useState(false);
-  
   // Wizard State
   const [wizardOpen, setWizardOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -542,7 +549,11 @@ export default function CompanyManager() {
       loadRiskTemplates();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, organizationId]);
+  }, [user?.id, organizationId, debouncedSearchQuery, hazardFilter, companyPage, companySort]);
+
+  useEffect(() => {
+    setCompanyPage(1);
+  }, [debouncedSearchQuery, hazardFilter, companySort]);
 
   useEffect(() => {
     if (location.pathname !== "/companies") return;
@@ -589,10 +600,6 @@ export default function CompanyManager() {
     }
   }, [runtimeMode.safeMode]);
 
-  useEffect(() => {
-    setShowAllCompanies(false);
-  }, [hazardFilter, searchQuery, runtimeMode.safeMode]);
-
   useRouteOverlayCleanup(closeTransientUi);
 
   useEffect(() => {
@@ -610,27 +617,19 @@ export default function CompanyManager() {
     void ensureNaceCatalogLoaded();
   }, [ensureNaceCatalogLoaded, formData.nace_code, naceOpen, workspaceMode]);
 
-  const loadCompanies = async () => {
-    try {
-      setLoading(true);
+  const applyCompanyScope = (query: any) => {
+    let next = query.eq("is_active", true);
+    if (organizationId) next = next.eq("organization_id", organizationId);
+    else next = next.eq("user_id", user?.id);
+    if (hazardFilter) next = next.eq("hazard_class", hazardFilter);
+    const pattern = ilikePattern(debouncedSearchQuery);
+    if (pattern) {
+      next = next.or(`name.ilike.${pattern},tax_number.ilike.${pattern},industry.ilike.${pattern},sgk_workplace_number.ilike.${pattern},workplace_registration_number.ilike.${pattern}`);
+    }
+    return next;
+  };
 
-      let query = (supabase as any)
-        .from("companies")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-      if (organizationId) {
-        query = query.eq("organization_id", organizationId);
-      } else {
-        query = query.eq("user_id", user?.id);
-      }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
-
-      const mappedData = (data || []).map((item: any) => ({
+  const mapCompanyRow = (item: any) => ({
         ...item,
         owner_id: item.user_id,
         company_name: item.name,
@@ -651,9 +650,54 @@ export default function CompanyManager() {
         first_aid_support_person_name: item.first_aid_support_person_name || "",
         evacuation_support_person_name: item.evacuation_support_person_name || "",
         logo_url: item.logo_url || "",
-      }));
+      });
+
+  const loadCompanyStats = async () => {
+    const scoped = (query: any) => {
+      let next = query.eq("is_active", true);
+      if (organizationId) next = next.eq("organization_id", organizationId);
+      else next = next.eq("user_id", user?.id);
+      return next;
+    };
+    const [total, veryHazardous, hazardous, lessHazardous, employeeRows] = await Promise.all([
+      scoped((supabase as any).from("companies").select("id", { count: "exact", head: true })),
+      scoped((supabase as any).from("companies").select("id", { count: "exact", head: true })).eq("hazard_class", "Çok Tehlikeli"),
+      scoped((supabase as any).from("companies").select("id", { count: "exact", head: true })).eq("hazard_class", "Tehlikeli"),
+      scoped((supabase as any).from("companies").select("id", { count: "exact", head: true })).eq("hazard_class", "Az Tehlikeli"),
+      fetchAllRows<{ employee_count?: number | null }>((from, to) =>
+        scoped((supabase as any).from("companies").select("employee_count")).range(from, to),
+      ),
+    ]);
+    setCompanyStats({
+      total: total.count || 0,
+      veryHazardous: veryHazardous.count || 0,
+      hazardous: hazardous.count || 0,
+      lessHazardous: lessHazardous.count || 0,
+      employeeSum: employeeRows.reduce((sum, row) => sum + (typeof row.employee_count === "number" ? row.employee_count : 0), 0),
+    });
+  };
+
+  const loadCompanies = async () => {
+    try {
+      setLoading(true);
+      const range = pageRange(companyPage, DEFAULT_LIST_PAGE_SIZE);
+      const query = applyCompanyScope(
+        (supabase as any)
+          .from("companies")
+          .select("*", { count: "exact" }),
+      )
+        .order(companySort, { ascending: companySort !== "created_at" && companySort !== "employee_count" })
+        .range(range.from, range.to);
+
+      const { data, error, count } = await query;
+
+      if (error) throw error;
+
+      const mappedData = (data || []).map(mapCompanyRow);
 
       setCompanies(mappedData as Company[]);
+      setCompanyTotalCount(count || 0);
+      void loadCompanyStats();
       
     } catch (e: any) {
       console.error("❌ Firmalar yüklenemedi:", {
@@ -995,7 +1039,7 @@ export default function CompanyManager() {
         cancelEmployeeEdit();
       }
     } catch (error: any) {
-      toast.error(`Çalışan silinemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDeletingEmployeeId(null);
     }
@@ -1042,7 +1086,7 @@ export default function CompanyManager() {
       toast.success("Firma logosu yüklendi");
     } catch (error: any) {
       setLogoPreviewUrl("");
-      toast.error(`Firma logosu yüklenemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       URL.revokeObjectURL(localPreview);
       setUploadingLogo(false);
@@ -1059,7 +1103,12 @@ export default function CompanyManager() {
   // ============================================
 
   const handleViewCompany = async (companyId: string) => {
-    const company = companies.find(c => c.id === companyId);
+    let company = companies.find(c => c.id === companyId);
+    if (!company) {
+      const { data, error } = await (supabase as any).from("companies").select("*").eq("id", companyId).maybeSingle();
+      if (error) throw error;
+      if (data) company = mapCompanyRow(data) as Company;
+    }
     if (company) {
       setNaceOpen(false);
       setDetailEmployeeSearchQuery("");
@@ -1155,7 +1204,7 @@ export default function CompanyManager() {
       void loadCompanies();
     } catch (error: any) {
       console.error("Delete company error:", error);
-      toast.error(`❌ Firma silinemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -1186,7 +1235,7 @@ export default function CompanyManager() {
       setParsedEmployees(employees);
       toast.success(`✅ ${employees.length} çalışan bulundu`);
     } catch (error: any) {
-      toast.error(`❌ ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
       setEmployeeFile(null);
     }
   };
@@ -1272,7 +1321,7 @@ export default function CompanyManager() {
       setBulkImportFileName(file.name);
       toast.success(`${rows.length} firma satırı hazırlandı`);
     } catch (error: any) {
-      toast.error(`Firma dosyası okunamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 
@@ -1738,40 +1787,10 @@ export default function CompanyManager() {
   // FILTERED COMPANIES
   // ============================================
 
-  const filteredCompanies = useMemo(() => {
-    let result = companies;
+  const filteredCompanies = companies;
+  const displayedCompanies = companies;
 
-    if (hazardFilter) {
-      result = result.filter(c => c.hazard_class === hazardFilter);
-    }
-
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        company =>
-          company.company_name.toLowerCase().includes(query) ||
-          (company.tax_number || "").includes(query) ||
-          (company.nace_code || "").includes(query) ||
-          (company.workplace_registration_number || "").includes(query)
-      );
-    }
-
-    return result;
-  }, [companies, hazardFilter, searchQuery]);
-
-  const displayedCompanies = useMemo(() => {
-    if (!runtimeMode.lowDataMode || showAllCompanies) return filteredCompanies;
-    return filteredCompanies.slice(0, runtimeMode.maxCompanyRows);
-  }, [filteredCompanies, runtimeMode.lowDataMode, runtimeMode.maxCompanyRows, showAllCompanies]);
-
-  const stats = useMemo(() => {
-    return {
-      total: companies.length,
-      veryHazardous: companies.filter(c => c.hazard_class === "Çok Tehlikeli").length,
-      hazardous: companies.filter(c => c.hazard_class === "Tehlikeli").length,
-      lessHazardous: companies.filter(c => c.hazard_class === "Az Tehlikeli").length,
-    };
-  }, [companies]);
+  const stats = companyStats;
 
   const getCompanyRiskSummary = (company: Company) => {
     if (company.hazard_class === "Çok Tehlikeli") {
@@ -1913,7 +1932,7 @@ export default function CompanyManager() {
                     </PopoverTrigger>
                     <PopoverContent
                         container={overlayContainerRef.current}
-                        className="w-[95vw] md:w-[750px] max-w-[750px] p-0"
+                        className="w-[calc(100vw-1rem)] max-w-[750px] p-0 md:w-[750px]"
                         align="center"
                       >
                       <Command shouldFilter={false}>
@@ -2553,7 +2572,7 @@ export default function CompanyManager() {
               </div>
               <div className="rounded-2xl border border-emerald-400/15 bg-emerald-500/5 p-4">
                 <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-200/80">Kurumsal Ölçek</p>
-                <p className="mt-3 text-2xl font-black text-white">{companies.reduce((sum, company) => sum + (company.employee_count || 0), 0)}</p>
+                <p className="mt-3 text-2xl font-black text-white">{companyStats.employeeSum}</p>
                 <p className="mt-1 text-xs text-slate-400">Toplam çalışan kapasitesi</p>
               </div>
             </div>
@@ -2975,19 +2994,22 @@ export default function CompanyManager() {
           </Button>
         </div>
       </div>
-      {runtimeMode.lowDataMode && filteredCompanies.length > displayedCompanies.length && (
-        <div className="rounded-2xl border border-amber-400/15 bg-amber-500/5 px-4 py-3 text-sm text-amber-100">
-          Düşük veri modu nedeniyle ilk etapta {displayedCompanies.length} firma gösteriliyor.
-          <Button variant="link" className="ml-2 h-auto p-0 text-amber-200" onClick={() => setShowAllCompanies(true)}>
-            Tümünü yükle
-          </Button>
-        </div>
-      )}
+      <div className="flex justify-end">
+        <select
+          value={companySort}
+          onChange={(event) => setCompanySort(event.target.value as "created_at" | "name" | "employee_count")}
+          className="h-10 rounded-xl border border-white/10 bg-slate-950/70 px-3 text-sm text-slate-100"
+        >
+          <option value="created_at">En yeni</option>
+          <option value="name">Ada göre</option>
+          <option value="employee_count">Çalışan sayısına göre</option>
+        </select>
+      </div>
 
       {/* Companies Table */}
       <Card className="overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(15,23,42,0.9))] shadow-[0_24px_60px_rgba(2,6,23,0.38)]">
         <CardHeader>
-          <CardTitle className="text-white">Firmalar ({displayedCompanies.length}{displayedCompanies.length !== filteredCompanies.length ? ` / ${filteredCompanies.length}` : ""})</CardTitle>
+          <CardTitle className="text-white">Firmalar ({companyTotalCount})</CardTitle>
           <CardDescription className="text-slate-400">
             {hazardFilter 
               ? `${hazardFilter} sınıfındaki firmalar` 
@@ -3218,6 +3240,13 @@ export default function CompanyManager() {
               })}
             </div>
           )}
+          <ListPagination
+            page={companyPage}
+            pageSize={DEFAULT_LIST_PAGE_SIZE}
+            totalCount={companyTotalCount}
+            onPageChange={setCompanyPage}
+            disabled={loading}
+          />
         </CardContent>
       </Card>
       </>

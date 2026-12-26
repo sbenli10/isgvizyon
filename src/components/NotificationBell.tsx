@@ -125,7 +125,8 @@ export default function NotificationBell() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative h-10 w-10 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm transition hover:bg-accent/60"
+          aria-label="Bildirimler"
+          className="relative h-11 w-11 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm transition hover:bg-accent/60"
         >
           <Bell className="h-4.5 w-4.5 text-foreground" />
 
@@ -146,8 +147,7 @@ export default function NotificationBell() {
       <DropdownMenuContent
         align="end"
         className={cn(
-          "w-[420px] rounded-[24px] border border-border/70 bg-background/96 p-0 text-popover-foreground shadow-[0_28px_80px_-34px_rgba(15,23,42,0.45)] backdrop-blur-2xl",
-          "max-sm:w-[calc(100vw-2rem)]",
+          "w-[min(26.25rem,calc(100vw-1.5rem))] rounded-2xl border border-border/70 bg-background/96 p-0 text-popover-foreground shadow-[0_28px_80px_-34px_rgba(15,23,42,0.45)] backdrop-blur-2xl",
         )}
       >
         <div className="border-b border-border/60 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.10),transparent_32%),linear-gradient(180deg,rgba(255,255,255,0.58),rgba(255,255,255,0.20))] p-4 dark:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),linear-gradient(180deg,rgba(15,23,42,0.78),rgba(15,23,42,0.46))]">

@@ -1,4 +1,5 @@
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface EvacuationImageResponse {
   success: true;
@@ -19,7 +20,7 @@ function mapImageError(error: unknown) {
     return "Yapay zeka servisi su anda yogun. Biraz sonra tekrar deneyin.";
   }
 
-  return error instanceof Error ? error.message : "Tahliye gorseli olusturulamadi.";
+  return getUserFacingErrorDescription(error);
 }
 
 export async function generateEvacuationImage(prompt: string): Promise<{ dataUrl: string; mimeType: string }> {

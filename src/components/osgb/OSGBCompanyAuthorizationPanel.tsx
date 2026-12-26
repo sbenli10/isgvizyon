@@ -31,6 +31,7 @@ import {
   type OsgbWorkspaceCompanyOption,
   type OsgbWorkspacePersonnelRecord,
 } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type AuthorizationFilter = "all" | "has_account" | "no_account" | "active" | "passive";
 
@@ -248,7 +249,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
       setPersonnel(personnelRows);
       setAccounts(accountRows);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Firma görevlendirme verileri yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }
@@ -329,7 +330,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
       setOneTimePassword(formPassword);
       toast.success("Firma portal hesabı oluşturuldu. Şifreyi şimdi kaydedin; tekrar gösterilmez.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Hesap oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setBusy(false);
     }
@@ -345,7 +346,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
       setOneTimePassword(formPassword);
       toast.success("Firma portal şifresi yenilendi. Yeni şifreyi şimdi kaydedin; tekrar gösterilmez.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Şifre yenilenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setBusy(false);
     }
@@ -358,7 +359,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
       setAccounts((current) => current.map((item) => (item.id === updated.id ? updated : item)));
       toast.success(updated.isActive ? "Hesap aktif edildi." : "Hesap pasife alındı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Hesap durumu güncellenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setBusy(false);
     }
@@ -372,7 +373,7 @@ export function OSGBCompanyAuthorizationPanel({ refreshKey = 0 }: { refreshKey?:
       setAccounts((current) => current.filter((item) => item.id !== account.id));
       toast.success("Firma portal hesabı silindi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Hesap silinemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setBusy(false);
     }

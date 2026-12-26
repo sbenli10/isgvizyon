@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
+import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
 
@@ -61,8 +61,9 @@ serve(async (req: Request) => {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
+  let security;
   try {
-    await requireUserSecurity(req, { functionName: "isgkatip-sync", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 20 });
+    security = await requireUserSecurity(req, { functionName: "isgkatip-sync", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 20 });
   } catch (error) {
     return securityErrorResponse(req, error);
   }
@@ -79,6 +80,7 @@ serve(async (req: Request) => {
     // Yetkilendirme bağlamını doğrula ve logla
     console.log("[ISG-KATIP-SYNC] [AUTH_INIT] Kullanıcı kimlik doğrulama adımı başlatılıyor...");
     const authContext = await requireAuthContext(req, supabaseUrl, anonKey, serviceClient);
+    authContext.organizationId = requireOrganizationAccess(security, authContext.organizationId);
     console.log("[ISG-KATIP-SYNC] [AUTH_SUCCESS] Kullanıcı doğrulandı.");
 
     // Gelen JSON gövdesini oku
@@ -131,19 +133,24 @@ serve(async (req: Request) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof Error && error.name === "SecurityError") {
+      return securityErrorResponse(req, error);
+    }
     const err = error as StatusError;
     console.error(`[ISG-KATIP-SYNC] [CRITICAL_EXCEPTION] Hata Yakalandı! Mesaj: ${err.message} | HTTP Status: ${err?.status || 500}`);
     if (serviceClient && operation) {
       await finishOperationLog(serviceClient, operation, "failed", null, maskErrorMessage(err.message), String(err.status || "FUNCTION_ERROR"));
     }
-    
+
+    const status = err?.status && err.status >= 400 && err.status < 500 ? err.status : 500;
     return new Response(
       JSON.stringify({
         success: false,
-        error: err.message || "Unknown error",
+        error: status === 500 ? "ISG-KATIP senkronizasyonu tamamlanamadı." : (err.message || "İstek tamamlanamadı."),
+        code: status === 500 ? "internal_error" : "request_failed",
       }),
       {
-        status: err?.status || 500,
+        status,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
@@ -322,11 +329,7 @@ async function requireAuthContext(
     throw profileError;
   }
 
-  const organizationId =
-    profile?.organization_id ||
-    user.user_metadata?.organization_id ||
-    user.app_metadata?.organization_id ||
-    null;
+  const organizationId = profile?.organization_id || null;
 
   if (!organizationId) {
     console.error(`[ISG-KATIP-SYNC] [AUTH_FORBIDDEN] Kullanıcı sisteme giriş yaptı fakat herhangi bir organizasyon (organization_id) bağı bulunamadı!`);

@@ -58,6 +58,7 @@ import {
   upsertPeriodicControl,
   uploadPeriodicControlReport,
 } from "@/lib/periodicControlOperations";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type ControlFormState = {
   companyId: string;
@@ -490,7 +491,7 @@ export default function PeriodicControls() {
           continue;
         }
         if (companyName && !companyId) {
-          errors.push(`Satir ${index + 2}: \"${companyName}\" adina eslesen firma bulunamadi.`);
+          errors.push(`Satir ${index + 2}: "${companyName}" adina eslesen firma bulunamadi.`);
           continue;
         }
         if (!allowedStatuses.has(statusValue)) {
@@ -548,7 +549,7 @@ export default function PeriodicControls() {
       }
     } catch (error) {
       console.error(error);
-      toast.error(error instanceof Error ? error.message : "Excel ice aktarma tamamlanamadi.");
+      toast.error(getUserFacingErrorDescription(error));
     }
   };
 

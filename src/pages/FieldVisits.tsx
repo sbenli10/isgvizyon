@@ -36,6 +36,7 @@ import {
   type OsgbFieldVisitWorkspaceData,
 } from "@/lib/osgbPlatform";
 import { cn } from "@/lib/utils";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 type MapMarker = {
   id: string;
@@ -420,7 +421,7 @@ export default function FieldVisits({ refreshKey = 0 }: { refreshKey?: number })
       });
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Firma ziyaretleri yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -600,7 +601,7 @@ export default function FieldVisits({ refreshKey = 0 }: { refreshKey?: number })
       setCreateVisitForm(emptyVisitCreateForm);
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Firma ziyareti oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setSavingVisit(false);
     }
@@ -628,7 +629,7 @@ export default function FieldVisits({ refreshKey = 0 }: { refreshKey?: number })
       toast.success("Firma adresi güncellendi.");
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Firma adresi güncellenemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -640,7 +641,7 @@ export default function FieldVisits({ refreshKey = 0 }: { refreshKey?: number })
       setMapSelectedCompanyId("");
       await loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Firma konumu kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     }
   };
 
@@ -679,7 +680,7 @@ export default function FieldVisits({ refreshKey = 0 }: { refreshKey?: number })
         toast.warning(missingLocationMessage);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Toplu konum güncellemesi tamamlanamadı.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setUpdatingLocations(false);
     }

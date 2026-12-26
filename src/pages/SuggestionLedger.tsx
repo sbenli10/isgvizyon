@@ -49,6 +49,7 @@ import {
 } from "@/lib/suggestionLedger";
 import { cn } from "@/lib/utils";
 import type { Company } from "@/types/companies";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const tabItems = [
   { id: "ledger", label: "Öneriler / Defter Oluştur", icon: ClipboardCheck },
@@ -171,7 +172,7 @@ export default function SuggestionLedger() {
         setCompanies(companyRows);
         await refreshHistory();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Firma ve defter verileri yüklenemedi.");
+        toast.error(getUserFacingErrorDescription(error));
       } finally {
         setLoading(false);
       }
@@ -240,7 +241,7 @@ export default function SuggestionLedger() {
       await refreshHistory();
       toast.success("Tespit ve öneri defteri kaydedildi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Defter kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -257,7 +258,7 @@ export default function SuggestionLedger() {
       await generateSuggestionLedgerPdf(record);
       toast.success("PDF çıktı hazırlandı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "PDF çıktısı oluşturulamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setPdfLoading(false);
     }
@@ -269,7 +270,7 @@ export default function SuggestionLedger() {
       setRecord(await loadSuggestionLedgerRecord(id));
       toast.success("Kayıt açıldı.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Kayıt açılamadı.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }
@@ -297,7 +298,7 @@ export default function SuggestionLedger() {
         return next;
       });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Defter ayrıntıları yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setHistoryLoadingCompany(null);
     }
@@ -314,7 +315,7 @@ export default function SuggestionLedger() {
       await refreshHistory();
       toast.success("Kayıt silindi.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Kayıt silinemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -486,36 +487,6 @@ export default function SuggestionLedger() {
               })
             )}
           </div>
-        ) : false ? (
-          <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base text-white">Yazılan Defter Kayıtları</CardTitle>
-              <CardDescription className="text-xs text-slate-400">Daha önce kaydedilen tespit ve öneri defteri kayıtları.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {history.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">Henüz defter kaydı yok.</p>
-              ) : (
-                history.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="w-full rounded-2xl border border-slate-700/70 bg-slate-950/45 p-3 text-left transition hover:border-orange-400/35 hover:bg-slate-950/65"
-                    onClick={() => {
-                      setActiveTab("ledger");
-                      void openHistoryRecord(item.id);
-                    }}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-white">{item.companyName}</span>
-                      <Badge className="border-slate-600 bg-slate-800 text-slate-200">{item.entryCount} madde</Badge>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500">{item.recordDate} • {item.status}</p>
-                  </button>
-                ))
-              )}
-            </CardContent>
-          </Card>
         ) : (
           <>
         <div className="grid gap-3 md:grid-cols-3">

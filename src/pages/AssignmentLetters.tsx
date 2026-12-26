@@ -2,6 +2,7 @@
 import { FileText, Settings, ShieldCheck, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,7 @@ import type { Company, Employee } from "@/types/companies";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { buildStorageObjectRef } from "@/lib/storageObject";
 import { getProfileCompanyDisplayName, getProfileCompanyDocumentFields, getProfileCompanyRegistryNo } from "@/lib/companyDocumentPrefill";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 interface CompanyRecord extends Company {
   logo_url?: string | null;
@@ -516,7 +518,7 @@ export default function AssignmentLetters() {
     try {
       await Promise.all([loadCompanies(), loadEmployees(), loadHistory(), loadLetterSettings()]);
     } catch (error: any) {
-      toast.error(`Atama yazıları verileri yüklenemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
     }
@@ -545,33 +547,35 @@ export default function AssignmentLetters() {
   }
 
   async function loadHistory() {
-    let query = (supabase as any)
-      .from("assignment_letters")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(20);
-
-    if (profile?.organization_id) {
-      query = query.or(`user_id.eq.${user?.id},organization_id.eq.${profile.organization_id}`);
-    } else if (user?.id) {
-      query = query.eq("user_id", user.id);
-    }
-
-    const { data, error } = await query;
-    if (error) {
+    try {
+      const data = await fetchAllRows<any>((from, to) => {
+        let query = (supabase as any)
+          .from("assignment_letters")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, to);
+        if (profile?.organization_id) {
+          query = query.or(`user_id.eq.${user?.id},organization_id.eq.${profile.organization_id}`);
+        } else if (user?.id) {
+          query = query.eq("user_id", user.id);
+        }
+        return query;
+      });
+      setHistoryRows(data);
+      return;
+    } catch (error: any) {
       const missingOwnerColumn = String(error.message || "").toLocaleLowerCase("tr-TR").includes("user_id")
         || String(error.message || "").toLocaleLowerCase("tr-TR").includes("organization_id");
       if (!missingOwnerColumn) throw error;
-      const fallback = await (supabase as any)
-        .from("assignment_letters")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (fallback.error) throw fallback.error;
-      setHistoryRows(fallback.data || []);
-      return;
+      const fallback = await fetchAllRows<any>((from, to) =>
+        (supabase as any)
+          .from("assignment_letters")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, to),
+      );
+      setHistoryRows(fallback);
     }
-    setHistoryRows(data || []);
   }
 
   async function loadLetterSettings() {
@@ -1007,7 +1011,7 @@ export default function AssignmentLetters() {
       toast.success("Belge ayarları kaydedildi.");
       await loadLetterSettings();
     } catch (error: any) {
-      toast.error(`Belge ayarları kaydedilemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSettingsSaving(false);
     }
@@ -1103,7 +1107,7 @@ export default function AssignmentLetters() {
       resetModalState();
       await loadHistory();
     } catch (error: any) {
-      toast.error(`Atama yazısı kaydedilemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
     }
@@ -1164,7 +1168,7 @@ export default function AssignmentLetters() {
       setHistoryRows((prev) => prev.filter((item) => item.id !== id));
       toast.success("Atama yazısı silindi.");
     } catch (error: any) {
-      toast.error(`Belge silinemedi: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     }
   }
 
@@ -1200,7 +1204,7 @@ export default function AssignmentLetters() {
       toast.success("İş kazası tutanağı Word çıktısı hazırlandı.");
       resetWorkAccidentModal();
     } catch (error: any) {
-      toast.error(`İş kazası tutanağı oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setWorkAccidentSaving(false);
     }
@@ -1240,7 +1244,7 @@ export default function AssignmentLetters() {
       toast.success("İşe dönüş ilave eğitim katılım formu Word çıktısı hazırlandı.");
       resetReturnTrainingModal();
     } catch (error: any) {
-      toast.error(`Form oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setReturnTrainingSaving(false);
     }
@@ -1288,7 +1292,7 @@ export default function AssignmentLetters() {
       toast.success("Kök neden araştırma formu Word çıktısı hazırlandı.");
       resetRootCauseModal();
     } catch (error: any) {
-      toast.error(`Kök neden araştırma formu oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setRootCauseSaving(false);
     }
@@ -1326,7 +1330,7 @@ export default function AssignmentLetters() {
       toast.success("Ramak kala olay bildirim formu Word çıktısı hazırlandı.");
       resetNearMissModal();
     } catch (error: any) {
-      toast.error(`Olay bildirim formu oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setNearMissSaving(false);
     }
@@ -1351,7 +1355,7 @@ export default function AssignmentLetters() {
       toast.success("Acil durum tatbikatı katılım kayıt formu Word çıktısı hazırlandı.");
       resetEmergencyDrillModal();
     } catch (error: any) {
-      toast.error(`Tatbikat katılım formu oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setEmergencyDrillSaving(false);
     }
@@ -1394,7 +1398,7 @@ export default function AssignmentLetters() {
       toast.success("Tatbikat formu Word çıktısı hazırlandı.");
       resetDrillFormModal();
     } catch (error: any) {
-      toast.error(`Tatbikat formu oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDrillFormSaving(false);
     }
@@ -1449,7 +1453,7 @@ export default function AssignmentLetters() {
       toast.success("Kaza / olay araştırma raporu Word çıktısı hazırlandı.");
       resetIncidentInvestigationModal();
     } catch (error: any) {
-      toast.error(`Araştırma raporu oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setIncidentInvestigationSaving(false);
     }
@@ -1503,7 +1507,7 @@ export default function AssignmentLetters() {
       toast.success("Çalışan temsilcisi atama formu Word çıktısı hazırlandı.");
       resetEmployeeRepresentativeAppointmentModal();
     } catch (error: any) {
-      toast.error(`Çalışan temsilcisi atama formu oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setEmployeeRepresentativeAppointmentSaving(false);
     }
@@ -1535,7 +1539,7 @@ export default function AssignmentLetters() {
       toast.success("Oryantasyon ve işbaşı eğitimi formu Word çıktısı hazırlandı.");
       resetOrientationOnboardingTrainingModal();
     } catch (error: any) {
-      toast.error(`Oryantasyon ve işbaşı eğitimi formu oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setOrientationOnboardingTrainingSaving(false);
     }
@@ -1566,7 +1570,7 @@ export default function AssignmentLetters() {
       toast.success("Talimatlar teslim tutanağı Word çıktısı hazırlandı.");
       resetGeneralInstructionsDeliveryModal();
     } catch (error: any) {
-      toast.error(`Talimatlar teslim tutanağı oluşturulamadı: ${error.message}`);
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setGeneralInstructionsDeliverySaving(false);
     }

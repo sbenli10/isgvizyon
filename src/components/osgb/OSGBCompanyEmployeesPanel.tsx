@@ -44,6 +44,7 @@ import {
   type OsgbCompanyEmployeeRecord,
   type OsgbWorkspaceCompanyOption,
 } from "@/lib/osgbPlatform";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const inputClass = "h-9 border-slate-700/70 bg-slate-900/70 text-slate-100 placeholder:text-slate-500 focus-visible:ring-blue-500/40";
 const textareaClass = "min-h-[84px] border-slate-700/70 bg-slate-900/70 text-slate-100 placeholder:text-slate-500 focus-visible:ring-blue-500/40";
@@ -428,7 +429,7 @@ function EmployeeDialog({
       onSaved();
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Çalışan kaydedilemedi.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setSaving(false);
     }
@@ -598,7 +599,7 @@ function BulkUploadDialog({ open, onOpenChange, companies, onSaved }: { open: bo
       onSaved();
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Toplu çalışan yüklenemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setUploading(false);
     }
@@ -658,7 +659,7 @@ export function OSGBCompanyEmployeesPanel({ refreshKey = 0 }: { refreshKey?: num
       setEmployees(employeeRows);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Firma çalışanları yüklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -702,7 +703,7 @@ export function OSGBCompanyEmployeesPanel({ refreshKey = 0 }: { refreshKey?: num
       setDeleteTarget(null);
       await loadData();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Çalışan silinemedi.");
+      toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDeleting(false);
     }

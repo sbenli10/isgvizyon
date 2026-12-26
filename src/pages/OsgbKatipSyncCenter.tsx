@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { listOsgbIsgKatipWorkspace, runOsgbIsgKatipSyncRefresh, type OsgbIsgKatipWorkspace } from "@/lib/osgbOrchestration";
+import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 const formatDateTime = (value: string | null) => {
   if (!value) return "-";
@@ -39,7 +40,7 @@ export default function OsgbKatipSyncCenter({ refreshKey = 0 }: { refreshKey?: n
       setWorkspace(data);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "ISG-KATIP merkezi yuklenemedi.");
+      setError(getUserFacingErrorDescription(err));
     } finally {
       setLoading(false);
     }
@@ -60,7 +61,7 @@ export default function OsgbKatipSyncCenter({ refreshKey = 0 }: { refreshKey?: n
       const errors = Number(summary?.errors || 0);
       toast.success(`Senkron tamamlandı: ${success} başarılı, ${errors} hatalı, ${total} toplam firma işlendi.`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "ISG-KATIP senkronizasyonu basarisiz oldu.");
+      toast.error(getUserFacingErrorDescription(err));
     } finally {
       setSyncing(false);
     }
