@@ -39,7 +39,7 @@ export function LandingLayout({
   );
 
   return (
-    <div className="isgvizyon-landing-dark min-h-screen overflow-x-hidden bg-[#08111f] font-['Inter',sans-serif] text-slate-100">
+    <div className="isgvizyon-landing-dark min-h-screen max-w-full bg-[#08111f] font-['Inter',sans-serif] text-slate-100">
       <div className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_24%_50%,rgba(34,211,238,0.22),transparent_30%),radial-gradient(circle_at_78%_50%,rgba(59,130,246,0.22),transparent_34%)]" />
         <div className="relative mx-auto flex h-auto min-h-11 max-w-[1440px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2 text-xs font-semibold sm:justify-between lg:px-10">
@@ -65,7 +65,7 @@ export function LandingLayout({
       </div>
 
       <header className="isgvizyon-marketing-header sticky top-0 z-50 border-b border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.06)]">
-        <div className="mx-auto grid h-[72px] max-w-[1320px] grid-cols-[210px_minmax(0,1fr)_350px] items-center gap-5 px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto grid min-h-[72px] max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-8 lg:grid-cols-[210px_minmax(0,1fr)_auto] lg:px-10">
           <button
             type="button"
             onClick={() => navigate("/landing")}
@@ -73,7 +73,7 @@ export function LandingLayout({
             className="flex min-w-0 shrink-0 items-center text-left"
           >
             <span className="leading-tight">
-              <span className="isgvizyon-brand-word block whitespace-nowrap text-[26px] font-black tracking-[-0.055em]">İSGVizyon</span>
+              <span className="isgvizyon-brand-word block whitespace-nowrap text-[22px] font-black tracking-[-0.055em] sm:text-[26px]">İSGVizyon</span>
             </span>
           </button>
 
@@ -118,7 +118,7 @@ export function LandingLayout({
             </Button>
 
             <Button
-              className="h-11 min-w-[132px] rounded-full bg-gradient-to-r from-blue-600 to-blue-700 px-7 text-sm font-bold !text-white shadow-[0_14px_28px_rgba(37,99,235,0.32)] hover:from-blue-500 hover:to-blue-700"
+              className="h-11 min-w-0 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 px-4 text-sm font-bold !text-white shadow-[0_14px_28px_rgba(37,99,235,0.32)] hover:from-blue-500 hover:to-blue-700 sm:min-w-[132px] sm:px-7"
               onClick={() => navigate("/auth")}
             >
               Ücretsiz Dene

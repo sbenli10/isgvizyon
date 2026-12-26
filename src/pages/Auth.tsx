@@ -753,12 +753,14 @@ export default function Auth() {
     <div
       data-auth-root="true"
       data-theme="light-auth"
-      className="auth-minimal-surface fixed inset-0 isolate h-dvh w-screen overflow-y-auto overflow-x-hidden bg-[#f7fbff] text-slate-950 lg:overflow-hidden"
+      className="auth-minimal-surface fixed inset-0 isolate h-dvh w-full max-w-full overflow-y-auto bg-[#f7fbff] text-slate-950 lg:overflow-hidden"
       style={{ colorScheme: "light" }}
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(124,58,237,0.15),transparent_31%),linear-gradient(180deg,#ffffff_0%,#f7fbff_100%)]" />
-      <div className="pointer-events-none absolute left-[-8rem] top-[-8rem] h-96 w-96 rounded-full bg-cyan-300/30 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-[-9rem] right-[-7rem] h-[30rem] w-[30rem] rounded-full bg-violet-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute left-[-8rem] top-[-8rem] h-96 w-96 rounded-full bg-cyan-300/30 blur-3xl" />
+        <div className="absolute bottom-[-9rem] right-[-7rem] h-[30rem] w-[30rem] rounded-full bg-violet-400/20 blur-3xl" />
+      </div>
       <div className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(#2563eb_1px,transparent_1px)] [background-size:28px_28px]" />
 
       <div className="relative z-10 mx-auto grid min-h-dvh w-full max-w-[1480px] grid-cols-1 items-center px-5 py-5 sm:py-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:px-12 xl:px-16 2xl:px-20">

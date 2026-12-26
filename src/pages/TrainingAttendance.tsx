@@ -514,7 +514,7 @@ export default function TrainingAttendance() {
   }
 
   return (
-    <div className="min-h-screen min-w-0 space-y-5 overflow-x-hidden p-4 lg:p-6">
+    <div className="min-h-screen min-w-0 max-w-full space-y-5 p-4 lg:p-6">
       <Card className="overflow-hidden border-border/60 bg-card/80 shadow-sm">
         <CardContent className="flex flex-col gap-5 p-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex min-w-0 items-start gap-4">

@@ -6,7 +6,7 @@ export function ProblemSection() {
     <section className="relative space-y-10">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[-2rem] top-[-2rem] -z-10 h-72 rounded-[3rem] bg-[radial-gradient(circle_at_20%_20%,rgba(14,165,233,0.12),transparent_44%),radial-gradient(circle_at_85%_10%,rgba(37,99,235,0.08),transparent_42%)]"
+        className="pointer-events-none absolute inset-x-0 top-[-2rem] -z-10 h-72 rounded-[3rem] bg-[radial-gradient(circle_at_20%_20%,rgba(14,165,233,0.12),transparent_44%),radial-gradient(circle_at_85%_10%,rgba(37,99,235,0.08),transparent_42%)]"
       />
 
       <LandingSectionHeading

@@ -4239,7 +4239,7 @@ const exportToPDFAndShare = async () => {
   // ========================
 
   return (
-    <div className="theme-page-readable min-h-screen flex flex-col overflow-x-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+    <div className="theme-page-readable flex min-h-screen min-w-0 max-w-full flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       <div className="border-b border-white/10 bg-slate-950/80 px-6 py-4 backdrop-blur-xl">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-start gap-4">
@@ -4686,7 +4686,7 @@ const exportToPDFAndShare = async () => {
           </TabsContent>
 
           <TabsContent value="editor" className="mt-0 flex-1 data-[state=inactive]:hidden">
-        <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden lg:flex-row lg:overflow-hidden">
+        <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           <div className="w-full shrink-0 lg:w-[24rem]">
             <RiskLibraryPanel />
           </div>

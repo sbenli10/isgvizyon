@@ -1932,7 +1932,7 @@ export default function CompanyManager() {
                     </PopoverTrigger>
                     <PopoverContent
                         container={overlayContainerRef.current}
-                        className="w-[95vw] md:w-[750px] max-w-[750px] p-0"
+                        className="w-[calc(100vw-1rem)] max-w-[750px] p-0 md:w-[750px]"
                         align="center"
                       >
                       <Command shouldFilter={false}>

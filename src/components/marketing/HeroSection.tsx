@@ -321,7 +321,7 @@ function DashboardMockup() {
 
 export function HeroSection({ onRequestDemo, onInspectFeatures }: HeroSectionProps) {
   return (
-    <section className="relative left-1/2 -ml-[50vw] -mt-10 min-h-[calc(100vh-120px)] w-screen max-w-none overflow-hidden bg-white px-5 pb-14 pt-16 text-slate-950 sm:px-8 lg:px-10">
+    <section className="relative -mt-10 min-h-[calc(100vh-120px)] w-full max-w-full overflow-hidden bg-white px-5 pb-14 pt-16 text-slate-950 sm:px-8 lg:px-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(14,165,233,0.14),transparent_30%),linear-gradient(180deg,#ffffff_0%,#f8fbff_58%,#eef7ff_100%)]" />
         <div className="absolute -left-40 top-24 h-[32rem] w-[32rem] rounded-full bg-sky-100 opacity-90 blur-2xl" />
