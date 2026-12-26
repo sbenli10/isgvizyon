@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import type { Company } from "@/types/companies";
 
 export type IncidentWizardStatus = "Taslak" | "Tamamlandı";
@@ -198,18 +199,20 @@ export function validateIncidentInvestigation(record: IncidentInvestigationRecor
 }
 
 export async function loadIncidentInvestigationCompanies(): Promise<Company[]> {
-  const { data, error } = await db.from("companies").select("*").eq("is_active", true);
-  if (error) throw error;
-  return ((data || []) as Company[]).sort((a, b) => companyDisplayName(a).localeCompare(companyDisplayName(b), "tr-TR"));
+  const data = await fetchAllRows<Company>((from, to) =>
+    db.from("companies").select("*").eq("is_active", true).range(from, to),
+  );
+  return data.sort((a, b) => companyDisplayName(a).localeCompare(companyDisplayName(b), "tr-TR"));
 }
 
 export async function loadIncidentInvestigationHistory(): Promise<IncidentInvestigationHistoryItem[]> {
-  const { data, error } = await db
-    .from("incident_investigation_reports")
-    .select("id, company_name, incident_date_time, injured_employee_name, status, updated_at")
-    .order("updated_at", { ascending: false })
-    .limit(30);
-  if (error) throw error;
+  const data = await fetchAllRows<any>((from, to) =>
+    db
+      .from("incident_investigation_reports")
+      .select("id, company_name, incident_date_time, injured_employee_name, status, updated_at")
+      .order("updated_at", { ascending: false })
+      .range(from, to),
+  );
   return (data || []).map((row: any) => ({
     id: row.id,
     companyName: row.company_name || "",

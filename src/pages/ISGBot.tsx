@@ -5896,7 +5896,6 @@ export default function ISGBot() {
         userId: user.id,
         organizationId: profile.organization_id,
         status: "OPEN",
-        limit: 250,
       });
       setComplianceFlags(flags);
     } catch (error) {

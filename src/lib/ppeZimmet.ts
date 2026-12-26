@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import type { Company, Employee } from "@/types/companies";
 
 export type PpeCategory = {
@@ -238,16 +239,18 @@ function isMissingRelationError(error: { code?: string; message?: string } | nul
 }
 
 export async function loadPpeZimmetRecords(): Promise<PpeZimmetListItem[]> {
-  const { data, error } = await db
-    .from("ppe_zimmet_records")
-    .select("id,form_no,company_name,delivery_date,periodic_control_date,delivered_by,created_at,employees,ppe_items")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) {
-    if (isMissingRelationError(error)) return [];
+  try {
+    return await fetchAllRows<PpeZimmetListItem>((from, to) =>
+      db
+        .from("ppe_zimmet_records")
+        .select("id,form_no,company_name,delivery_date,periodic_control_date,delivered_by,created_at,employees,ppe_items")
+        .order("created_at", { ascending: false })
+        .range(from, to),
+    );
+  } catch (error) {
+    if (isMissingRelationError(error as { code?: string; message?: string })) return [];
     throw error;
   }
-  return (data || []) as PpeZimmetListItem[];
 }
 
 export async function savePpeZimmetRecord(record: PpeZimmetRecord, userId: string, organizationId?: string | null) {

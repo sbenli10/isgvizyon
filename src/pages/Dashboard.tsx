@@ -43,6 +43,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
+import { fetchAllRows } from "@/lib/serverPagination";
 import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
 import { Skeleton } from "@/components/ui/state";
 
@@ -162,23 +163,25 @@ async function loadAssignedOsgbCompanies(userId?: string | null): Promise<VisitC
   if (!userId) return [];
 
   try {
-    const { data: assignments, error: assignmentError } = await db
-      .from("osgb_assignments")
-      .select("company_id")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .limit(500);
-    if (assignmentError) throw assignmentError;
+    const assignments = await fetchAllRows<{ company_id?: string | null }>((from, to) =>
+      db
+        .from("osgb_assignments")
+        .select("company_id")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .range(from, to),
+    );
 
-    const companyIds = Array.from(new Set(((assignments || []) as { company_id?: string | null }[]).map((item) => item.company_id).filter(Boolean))) as string[];
+    const companyIds = Array.from(new Set(assignments.map((item) => item.company_id).filter(Boolean))) as string[];
     if (companyIds.length === 0) return [];
 
-    const { data: companyRows, error: companyError } = await db
-      .from("isgkatip_companies")
-      .select("id,company_name,hazard_class,employee_count")
-      .in("id", companyIds)
-      .limit(500);
-    if (companyError) throw companyError;
+    const companyRows = await fetchAllRows<any>((from, to) =>
+      db
+        .from("isgkatip_companies")
+        .select("id,company_name,hazard_class,employee_count")
+        .in("id", companyIds)
+        .range(from, to),
+    );
 
     return ((companyRows || []) as any[]).map((company) => ({
       id: String(company.id),

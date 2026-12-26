@@ -2,6 +2,7 @@
 import { FileText, Settings, ShieldCheck, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -546,33 +547,35 @@ export default function AssignmentLetters() {
   }
 
   async function loadHistory() {
-    let query = (supabase as any)
-      .from("assignment_letters")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(20);
-
-    if (profile?.organization_id) {
-      query = query.or(`user_id.eq.${user?.id},organization_id.eq.${profile.organization_id}`);
-    } else if (user?.id) {
-      query = query.eq("user_id", user.id);
-    }
-
-    const { data, error } = await query;
-    if (error) {
+    try {
+      const data = await fetchAllRows<any>((from, to) => {
+        let query = (supabase as any)
+          .from("assignment_letters")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, to);
+        if (profile?.organization_id) {
+          query = query.or(`user_id.eq.${user?.id},organization_id.eq.${profile.organization_id}`);
+        } else if (user?.id) {
+          query = query.eq("user_id", user.id);
+        }
+        return query;
+      });
+      setHistoryRows(data);
+      return;
+    } catch (error: any) {
       const missingOwnerColumn = String(error.message || "").toLocaleLowerCase("tr-TR").includes("user_id")
         || String(error.message || "").toLocaleLowerCase("tr-TR").includes("organization_id");
       if (!missingOwnerColumn) throw error;
-      const fallback = await (supabase as any)
-        .from("assignment_letters")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (fallback.error) throw fallback.error;
-      setHistoryRows(fallback.data || []);
-      return;
+      const fallback = await fetchAllRows<any>((from, to) =>
+        (supabase as any)
+          .from("assignment_letters")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, to),
+      );
+      setHistoryRows(fallback);
     }
-    setHistoryRows(data || []);
   }
 
   async function loadLetterSettings() {

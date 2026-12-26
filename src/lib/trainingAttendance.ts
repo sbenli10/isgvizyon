@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import type { Company, Employee } from "@/types/companies";
 
 export type AttendanceStatus = "Katıldı" | "Katılmadı" | "Kısmi katılım" | "Mazeretli";
@@ -702,12 +703,13 @@ export async function loadCompanyEmployees(companyId: string): Promise<Employee[
 }
 
 export async function loadTrainingHistory(): Promise<TrainingHistoryItem[]> {
-  const { data, error } = await db
-    .from("training_attendance_records")
-    .select("id, company_id, company_name, title, training_date, duration_hours, status, updated_at")
-    .order("updated_at", { ascending: false })
-    .limit(50);
-  if (error) throw error;
+  const data = await fetchAllRows<any>((from, to) =>
+    db
+      .from("training_attendance_records")
+      .select("id, company_id, company_name, title, training_date, duration_hours, status, updated_at")
+      .order("updated_at", { ascending: false })
+      .range(from, to),
+  );
 
   const ids = (data || []).map((row: any) => row.id).filter(Boolean);
   let counts = new Map<string, number>();

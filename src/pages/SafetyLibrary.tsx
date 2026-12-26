@@ -31,6 +31,9 @@ import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { useAuth } from "@/contexts/AuthContext";
+import { ListPagination } from "@/components/ListPagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { DEFAULT_LIST_PAGE_SIZE, fetchAllRows, slicePage } from "@/lib/serverPagination";
 import {
   COMPANY_ARCHIVE_FOLDERS,
   deleteCompanyArchiveFile,
@@ -278,6 +281,9 @@ export default function SafetyLibrary() {
   const [archiveDownloading, setArchiveDownloading] = useState<string | null>(null);
   const [catalogReady, setCatalogReady] = useState(false);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const [libraryPage, setLibraryPage] = useState(1);
+  const [librarySort, setLibrarySort] = useState<"featured" | "title" | "year">("featured");
   const [archiveCompanySearch, setArchiveCompanySearch] = useState("");
   const [collectionFilter, setCollectionFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -317,17 +323,19 @@ export default function SafetyLibrary() {
   const fetchCatalog = async () => {
     setLoading(true);
     try {
-      const [{ data: collectionRows, error: collectionError }, { data: itemRows, error: itemError }, { data: hazardRows, error: hazardError }] = await Promise.all([
+      const [{ data: collectionRows, error: collectionError }, itemRows, hazardRows] = await Promise.all([
         supabase.from("library_collections").select("*").order("sort_order"),
-        supabase.from("library_items").select("*").order("is_featured", { ascending: false }).order("published_year", { ascending: false }).limit(500),
-        supabase.from("safety_library").select("*").limit(500),
+        fetchAllRows<ItemRow>((from, to) =>
+          supabase.from("library_items").select("*").order("is_featured", { ascending: false }).order("published_year", { ascending: false }).range(from, to),
+        ),
+        fetchAllRows<HazardRow>((from, to) => supabase.from("safety_library").select("*").range(from, to)).catch(() => [] as HazardRow[]),
       ]);
 
-      if (collectionError || itemError) throw collectionError || itemError;
+      if (collectionError) throw collectionError;
 
       const normalizedCollections = normalizeCollections((collectionRows || []) as CollectionRow[]);
-      const normalizedItems = normalizeItems((itemRows || []) as ItemRow[], normalizedCollections);
-      const legacyItems = hazardError ? [] : normalizeLegacyHazards((hazardRows || []) as HazardRow[]);
+      const normalizedItems = normalizeItems(itemRows, normalizedCollections);
+      const legacyItems = normalizeLegacyHazards(hazardRows);
 
       setCollections(normalizedCollections.length > 0 ? normalizedCollections : fallbackCollections);
       setItems(normalizedItems.length > 0 ? [...normalizedItems, ...legacyItems] : [...fallbackOfficialItems, ...legacyItems]);
@@ -614,8 +622,8 @@ export default function SafetyLibrary() {
   };
 
   const filteredItems = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-    return items
+    const normalizedSearch = debouncedSearch.trim().toLowerCase();
+    const filtered = items
       .filter((item) => (activeTab === "topics" ? !item.isOfficial : item.isOfficial))
       .filter((item) => (collectionFilter === "all" ? true : item.collectionSlug === collectionFilter))
       .filter((item) => (typeFilter === "all" ? true : item.itemType === typeFilter))
@@ -629,7 +637,21 @@ export default function SafetyLibrary() {
           item.tags.some((tag) => tag.toLowerCase().includes(normalizedSearch))
         );
       });
-  }, [activeTab, collectionFilter, items, search, typeFilter]);
+    return filtered.sort((left, right) => {
+      if (librarySort === "title") return left.title.localeCompare(right.title, "tr");
+      if (librarySort === "year") return (right.publishedYear || 0) - (left.publishedYear || 0);
+      return 0;
+    });
+  }, [activeTab, collectionFilter, debouncedSearch, items, librarySort, typeFilter]);
+
+  const pagedLibraryItems = useMemo(
+    () => slicePage(filteredItems, libraryPage, DEFAULT_LIST_PAGE_SIZE),
+    [filteredItems, libraryPage],
+  );
+
+  useEffect(() => {
+    setLibraryPage(1);
+  }, [activeTab, collectionFilter, debouncedSearch, librarySort, typeFilter]);
 
   const visibleCollections = useMemo(
     () => collections.filter((item) => (activeTab === "topics" ? !item.isOfficial : item.isOfficial)),
@@ -1276,6 +1298,15 @@ export default function SafetyLibrary() {
                 <div className="relative flex-1">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Başlık, özet, etiket veya kaynak adı ile ara" className="border-slate-800 bg-slate-900 pl-9 text-white placeholder:text-slate-500" />
+                  <select
+                    value={librarySort}
+                    onChange={(event) => setLibrarySort(event.target.value as "featured" | "title" | "year")}
+                    className="h-10 rounded-md border border-slate-800 bg-slate-900 px-3 text-sm text-white"
+                  >
+                    <option value="featured">Öne çıkanlar</option>
+                    <option value="title">Başlığa göre</option>
+                    <option value="year">Yıla göre</option>
+                  </select>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2">
                   <Filter className="h-4 w-4 text-slate-500" />
@@ -1306,7 +1337,7 @@ export default function SafetyLibrary() {
                   </div>
                 ) : (
                   <div className="grid gap-4 xl:grid-cols-2">
-                    {filteredItems.map((item) => (
+                    {pagedLibraryItems.map((item) => (
                       <Card key={item.id} className="border-slate-800 bg-slate-900/70">
                         <CardContent className="space-y-4 p-5">
                           <div className="flex items-start justify-between gap-3">
@@ -1352,6 +1383,12 @@ export default function SafetyLibrary() {
                     ))}
                   </div>
                 )}
+                <ListPagination
+                  page={libraryPage}
+                  pageSize={DEFAULT_LIST_PAGE_SIZE}
+                  totalCount={filteredItems.length}
+                  onPageChange={setLibraryPage}
+                />
               </CardContent>
             </Card>
           </div>

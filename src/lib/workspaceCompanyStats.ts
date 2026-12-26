@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 
 const db = supabase as any;
 
@@ -42,12 +43,12 @@ export async function loadWorkspaceCompanyStats(
 ): Promise<WorkspaceCompanyStats> {
   const ownCompaniesQuery = async () => {
     try {
-      let query = db.from("companies").select("id,employee_count").eq("is_active", true).limit(1000);
-      if (orgId) query = query.eq("organization_id", orgId);
-      else if (userId) query = query.eq("user_id", userId);
-      const { data, error } = await query;
-      if (error) throw error;
-      return (data || []) as Array<{ id: string; employee_count?: number | null }>;
+      return await fetchAllRows<{ id: string; employee_count?: number | null }>((from, to) => {
+        let query = db.from("companies").select("id,employee_count").eq("is_active", true).range(from, to);
+        if (orgId) query = query.eq("organization_id", orgId);
+        else if (userId) query = query.eq("user_id", userId);
+        return query;
+      });
     } catch (error) {
       console.warn("[workspaceCompanyStats] companies alınamadı", error);
       return [];

@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { ListPagination } from "@/components/ListPagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { DEFAULT_LIST_PAGE_SIZE, ilikePattern, pageRange } from "@/lib/serverPagination";
+import { Input } from "@/components/ui/input";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +29,12 @@ export default function Findings() {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<FindingRow[]>([]);
   const [detail, setDetail] = useState<FindingRow | null>(null);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "resolved">("all");
+  const [sort, setSort] = useState<"created_at" | "due_date">("created_at");
 
   useEffect(() => {
     let active = true;
@@ -45,14 +55,23 @@ export default function Findings() {
           if (error) throw error;
           if (active) setDetail((data as FindingRow | null) ?? null);
         } else {
-          const { data, error } = await supabase
+          const range = pageRange(page, DEFAULT_LIST_PAGE_SIZE);
+          let query = supabase
             .from("findings")
-            .select("id, description, priority, is_resolved, due_date, created_at, inspection_id, action_required")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(200);
+            .select("id, description, priority, is_resolved, due_date, created_at, inspection_id, action_required", { count: "exact" })
+            .eq("user_id", user.id);
+          const pattern = ilikePattern(debouncedSearch);
+          if (pattern) query = query.ilike("description", pattern);
+          if (statusFilter === "open") query = query.eq("is_resolved", false);
+          if (statusFilter === "resolved") query = query.eq("is_resolved", true);
+          const { data, error, count } = await query
+            .order(sort, { ascending: sort === "due_date" })
+            .range(range.from, range.to);
           if (error) throw error;
-          if (active) setRows((data || []) as FindingRow[]);
+          if (active) {
+            setRows((data || []) as FindingRow[]);
+            setTotalCount(count || 0);
+          }
         }
       } catch (error) {
         console.error(error);
@@ -69,7 +88,11 @@ export default function Findings() {
     return () => {
       active = false;
     };
-  }, [id, user?.id]);
+  }, [debouncedSearch, id, page, sort, statusFilter, user?.id]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, sort, statusFilter]);
 
   return (
     <div className="space-y-6">
@@ -94,6 +117,21 @@ export default function Findings() {
           </Button>
         )}
       </div>
+
+      {!id && (
+        <div className="grid gap-3 md:grid-cols-3">
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Bulgu açıklamasında ara" />
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | "open" | "resolved")} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+            <option value="all">Tüm durumlar</option>
+            <option value="open">Açık</option>
+            <option value="resolved">Çözüldü</option>
+          </select>
+          <select value={sort} onChange={(event) => setSort(event.target.value as "created_at" | "due_date")} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+            <option value="created_at">En yeni</option>
+            <option value="due_date">Termine göre</option>
+          </select>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex min-h-[240px] items-center justify-center text-muted-foreground">
@@ -173,6 +211,7 @@ export default function Findings() {
               </div>
             </button>
           ))}
+          <ListPagination page={page} pageSize={DEFAULT_LIST_PAGE_SIZE} totalCount={totalCount} onPageChange={setPage} disabled={loading} />
         </div>
       )}
     </div>

@@ -59,6 +59,7 @@ import { useRouteOverlayCleanup } from "@/hooks/useRouteOverlayCleanup";
 import { readOsgbPageCache, writeOsgbPageCache } from "@/lib/osgbPageCache";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { fetchAllRows } from "@/lib/serverPagination";
 import { getBulkCapaLegalBasis } from "@/lib/bulkCapaLegalBasis";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 import { resolveStampUrl } from "@/lib/stampStorage";
@@ -3380,38 +3381,34 @@ export function BulkCAPAContent() {
         const normalizedCompanyName = normalizeCompanyMatchValue(reportCompanyName);
         const nextHistoricalFindings: HistoricalFinding[] = [];
 
-        const { data: bulkSessionsData, error: bulkSessionsError } = await (supabase as any)
-          .from("bulk_capa_sessions")
-          .select("id, company_name, area_region, department_name, report_date, updated_at")
-          .eq("org_id", orgData.id)
-          .ilike("company_name", `%${reportCompanyName.trim()}%`)
-          .order("updated_at", { ascending: false })
-          .limit(20);
+        const bulkSessionsData = await fetchAllRows<BulkSessionHistoryRow>((from, to) =>
+          (supabase as any)
+            .from("bulk_capa_sessions")
+            .select("id, company_name, area_region, department_name, report_date, updated_at")
+            .eq("org_id", orgData.id)
+            .ilike("company_name", `%${reportCompanyName.trim()}%`)
+            .order("updated_at", { ascending: false })
+            .range(from, to),
+        );
 
-        if (bulkSessionsError) {
-          throw bulkSessionsError;
-        }
-
-        const bulkSessions = ((bulkSessionsData || []) as BulkSessionHistoryRow[]).filter((session) => {
+        const bulkSessions = (bulkSessionsData || []).filter((session) => {
           const companyName = normalizeCompanyMatchValue(String(session.company_name || ""));
           return companyName && normalizedCompanyName ? companyName.includes(normalizedCompanyName) || normalizedCompanyName.includes(companyName) : true;
         });
 
         if (bulkSessions.length > 0) {
           const bulkSessionMap = new Map<string, BulkSessionHistoryRow>(bulkSessions.map((session) => [session.id, session]));
-          const { data: bulkEntriesData, error: bulkEntriesError } = await (supabase as any)
-            .from("bulk_capa_entries")
-            .select("id, session_id, description, risk_definition, corrective_action, preventive_action, priority, due_date, responsible_name, responsible_role, created_at")
-            .in("session_id", bulkSessions.map((session) => session.id))
-            .order("created_at", { ascending: false })
-            .limit(80);
-
-          if (bulkEntriesError) {
-            throw bulkEntriesError;
-          }
+          const bulkEntriesData = await fetchAllRows<BulkEntryHistoryRow>((from, to) =>
+            (supabase as any)
+              .from("bulk_capa_entries")
+              .select("id, session_id, description, risk_definition, corrective_action, preventive_action, priority, due_date, responsible_name, responsible_role, created_at")
+              .in("session_id", bulkSessions.map((session) => session.id))
+              .order("created_at", { ascending: false })
+              .range(from, to),
+          );
 
           nextHistoricalFindings.push(
-            ...((bulkEntriesData || []) as BulkEntryHistoryRow[]).map((entry) => {
+            ...(bulkEntriesData || []).map((entry) => {
               const session = bulkSessionMap.get(entry.session_id);
               const similarityBase = `${entry.description || ""} ${entry.risk_definition || ""}`.trim();
               const candidateWords = Array.from(new Set(tokenizeForSimilarity(similarityBase)));
@@ -3438,19 +3435,15 @@ export function BulkCAPAContent() {
           );
         }
 
-        const { data: inspectionsData, error: inspectionsError } = await supabase
-          .from("inspections")
-          .select("id, location_name, created_at")
-          .eq("org_id", orgData.id)
-          .ilike("location_name", `%${reportCompanyName.trim()}%`)
-          .order("created_at", { ascending: false })
-          .limit(20);
-
-        if (inspectionsError) {
-          throw inspectionsError;
-        }
-
-        const inspections = inspectionsData || [];
+        const inspections = await fetchAllRows<{ id: string; location_name: string | null; created_at: string | null }>((from, to) =>
+          supabase
+            .from("inspections")
+            .select("id, location_name, created_at")
+            .eq("org_id", orgData.id)
+            .ilike("location_name", `%${reportCompanyName.trim()}%`)
+            .order("created_at", { ascending: false })
+            .range(from, to),
+        );
         if (inspections.length === 0) {
           setHistoricalFindings([]);
           return;
@@ -3460,21 +3453,19 @@ export function BulkCAPAContent() {
           inspections.map((inspection) => [inspection.id, inspection])
         );
 
-        const { data: findingsData, error: findingsError } = await supabase
-          .from("findings")
-          .select(
-            "id, inspection_id, description, risk_definition, action_required, preventive_action, priority, due_date, created_at, is_resolved, assigned_to"
-          )
-          .in(
-            "inspection_id",
-            inspections.map((inspection) => inspection.id)
-          )
-          .order("created_at", { ascending: false })
-          .limit(40);
-
-        if (findingsError) {
-          throw findingsError;
-        }
+        const findingsData = await fetchAllRows<any>((from, to) =>
+          supabase
+            .from("findings")
+            .select(
+              "id, inspection_id, description, risk_definition, action_required, preventive_action, priority, due_date, created_at, is_resolved, assigned_to"
+            )
+            .in(
+              "inspection_id",
+              inspections.map((inspection) => inspection.id)
+            )
+            .order("created_at", { ascending: false })
+            .range(from, to),
+        );
 
         nextHistoricalFindings.push(...((findingsData || []).map((finding) => {
           const inspection = inspectionMap.get(finding.inspection_id);

@@ -11,6 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getCertificateDownload } from "@/lib/certificateApi";
 import type { CertificateJobRecord, CertificateRecord } from "@/types/certificates";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
+import { ListPagination } from "@/components/ListPagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { DEFAULT_LIST_PAGE_SIZE, fetchAllRows, slicePage } from "@/lib/serverPagination";
 
 type CertificateHistoryRow = CertificateRecord & {
   latestJob: CertificateJobRecord | null;
@@ -78,6 +81,9 @@ export default function CertificatesHistory() {
   const [rows, setRows] = useState<CertificateHistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<"created_at" | "training_date" | "training_name">("created_at");
   const [statusFilter, setStatusFilter] = useState("all");
   const [templateFilter, setTemplateFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
@@ -98,36 +104,25 @@ export default function CertificatesHistory() {
   async function loadHistory() {
     setLoading(true);
     try {
-      const { data: certificates, error } = await (supabase as any)
-        .from("certificates")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-
-      const mapped = await Promise.all(
-        (certificates || []).map(async (certificate: any) => {
-          const [{ data: jobs }, { count }] = await Promise.all([
-            (supabase as any)
-              .from("certificate_jobs")
-              .select("*")
-              .eq("certificate_id", certificate.id)
-              .order("created_at", { ascending: false })
-              .limit(1),
-            (supabase as any)
-              .from("certificate_participants")
-              .select("*", { count: "exact", head: true })
-              .eq("certificate_id", certificate.id),
-          ]);
-
-          return {
-            ...certificate,
-            latestJob: jobs?.[0] || null,
-            participantCount: count || 0,
-          } as CertificateHistoryRow;
-        })
+      const certificates = await fetchAllRows<any>((from, to) =>
+        (supabase as any).from("certificates").select("*").order("created_at", { ascending: false }).range(from, to),
       );
+      const ids = certificates.map((certificate) => certificate.id).filter(Boolean);
+      const jobs = ids.length
+        ? await fetchAllRows<any>((from, to) =>
+            (supabase as any).from("certificate_jobs").select("*").in("certificate_id", ids).order("created_at", { ascending: false }).range(from, to),
+          )
+        : [];
+      const latestJobByCertificate = new Map<string, any>();
+      jobs.forEach((job) => {
+        if (!latestJobByCertificate.has(job.certificate_id)) latestJobByCertificate.set(job.certificate_id, job);
+      });
 
-      setRows(mapped);
+      setRows(certificates.map((certificate: any) => ({
+        ...certificate,
+        latestJob: latestJobByCertificate.get(certificate.id) || null,
+        participantCount: 0,
+      })) as CertificateHistoryRow[]);
     } finally {
       setLoading(false);
     }
@@ -152,15 +147,46 @@ export default function CertificatesHistory() {
     return rows.filter((row) => {
       const matchesSearch = [row.training_name, row.company_name, row.certificate_type]
         .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(search.toLowerCase()));
+        .some((value) => String(value).toLowerCase().includes(debouncedSearch.toLowerCase()));
       const matchesStatus = statusFilter === "all" || (row.latestJob?.status || "draft") === statusFilter;
       const matchesTemplate = templateFilter === "all" || row.template_type === templateFilter;
       const matchesCompany = companyFilter === "all" || row.company_name === companyFilter;
       const matchesDateFrom = !dateFrom || row.training_date >= dateFrom;
       const matchesDateTo = !dateTo || row.training_date <= dateTo;
       return matchesSearch && matchesStatus && matchesTemplate && matchesCompany && matchesDateFrom && matchesDateTo;
+    }).sort((left, right) => {
+      if (sort === "training_name") return String(left.training_name || "").localeCompare(String(right.training_name || ""), "tr");
+      if (sort === "training_date") return String(right.training_date || "").localeCompare(String(left.training_date || ""));
+      return String(right.created_at || "").localeCompare(String(left.created_at || ""));
     });
-  }, [rows, search, statusFilter, templateFilter, companyFilter, dateFrom, dateTo]);
+  }, [rows, debouncedSearch, statusFilter, templateFilter, companyFilter, dateFrom, dateTo, sort]);
+
+  const pagedRows = useMemo(() => slicePage(filteredRows, page, DEFAULT_LIST_PAGE_SIZE), [filteredRows, page]);
+  const [pagedCounts, setPagedCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    let active = true;
+    const loadCounts = async () => {
+      const entries = await Promise.all(
+        pagedRows.map(async (row) => {
+          const { count } = await (supabase as any)
+            .from("certificate_participants")
+            .select("id", { count: "exact", head: true })
+            .eq("certificate_id", row.id);
+          return [row.id, count || 0] as const;
+        }),
+      );
+      if (active) setPagedCounts(Object.fromEntries(entries));
+    };
+    if (pagedRows.length) void loadCounts();
+    return () => {
+      active = false;
+    };
+  }, [pagedRows]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, statusFilter, templateFilter, companyFilter, dateFrom, dateTo, sort]);
 
   if (loading) {
     return (
@@ -263,6 +289,11 @@ export default function CertificatesHistory() {
               <SelectItem value="minimal">Minimal</SelectItem>
             </SelectContent>
           </Select>
+          <select value={sort} onChange={(event) => setSort(event.target.value as "created_at" | "training_date" | "training_name")} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+            <option value="created_at">En yeni</option>
+            <option value="training_date">Eğitim tarihine göre</option>
+            <option value="training_name">Eğitim adına göre</option>
+          </select>
           <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
         </CardContent>
@@ -276,7 +307,7 @@ export default function CertificatesHistory() {
               <p className="mt-2 text-sm text-muted-foreground">Tarih aralığını genişletebilir veya durum filtresini temizleyebilirsiniz.</p>
             </CardContent>
           </Card>
-        ) : filteredRows.map((row) => {
+        ) : pagedRows.map((row) => {
           const statusMeta = getHistoryStatusMeta(row.latestJob);
           return (
             <Card key={row.id} className="border-border/70">
@@ -290,7 +321,7 @@ export default function CertificatesHistory() {
                   <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                     <span>{row.company_name || "Firma girilmedi"}</span>
                     <span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" /> {row.training_date}</span>
-                    <span>{row.participantCount} katılımcı</span>
+                    <span>{pagedCounts[row.id] ?? row.participantCount} katılımcı</span>
                     <span>%{Math.round(row.latestJob?.progress || 0)} ilerleme</span>
                   </div>
                   <div className="rounded-xl border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
@@ -310,6 +341,7 @@ export default function CertificatesHistory() {
           );
         })}
       </div>
+      <ListPagination page={page} pageSize={DEFAULT_LIST_PAGE_SIZE} totalCount={filteredRows.length} onPageChange={setPage} />
     </div>
   );
 }

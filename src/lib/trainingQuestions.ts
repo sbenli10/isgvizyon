@@ -2,6 +2,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/serverPagination";
 import type { Company, Employee } from "@/types/companies";
 import { addInterFontsToJsPDF } from "@/utils/fonts";
 
@@ -323,23 +324,29 @@ export async function saveQuestionSet(record: TrainingQuestionSet, userId: strin
 }
 
 export async function loadQuestionHistory(): Promise<QuestionHistoryItem[]> {
-  const primary = await supabase
-    .from("training_question_sets" as any)
-    .select("id,title,sector,difficulty,company_name,questions,exam_date,updated_at")
-    .order("updated_at", { ascending: false })
-    .limit(50);
-
-  const result = primary.error && isMissingColumnError(primary.error, "company_name")
-    ? await supabase
+  let rows: any[] = [];
+  try {
+    rows = await fetchAllRows<any>((from, to) =>
+      supabase
+        .from("training_question_sets" as any)
+        .select("id,title,sector,difficulty,company_name,questions,exam_date,updated_at")
+        .order("updated_at", { ascending: false })
+        .range(from, to),
+    );
+  } catch (error) {
+    if (!isMissingColumnError(error as { message?: string }, "company_name")) {
+      throw new Error("Soru geçmişi yüklenemedi.");
+    }
+    rows = await fetchAllRows<any>((from, to) =>
+      supabase
         .from("training_question_sets" as any)
         .select("id,title,sector,difficulty,questions,exam_date,updated_at")
         .order("updated_at", { ascending: false })
-        .limit(50)
-    : primary;
+        .range(from, to),
+    );
+  }
 
-  if (result.error) throw new Error("Soru geçmişi yüklenemedi.");
-
-  return ((result.data || []) as any[]).map((row) => ({
+  return (rows || []).map((row) => ({
     id: row.id,
     title: row.title || "İSG Eğitim Sınavı",
     sector: row.sector || "Genel",

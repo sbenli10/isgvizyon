@@ -17,6 +17,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
+import { ListPagination } from "@/components/ListPagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import {
+  DEFAULT_LIST_PAGE_SIZE,
+  fetchAllRows,
+  ilikePattern,
+  pageRange,
+} from "@/lib/serverPagination";
 
 type CompanyOption = { id: string; name: string };
 type EmployeeRecord = {
@@ -220,8 +228,13 @@ export default function Employees() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<EmployeeFormState>(emptyForm);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
   const [companyFilter, setCompanyFilter] = useState("ALL");
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [employeeSort, setEmployeeSort] = useState<"first_name" | "last_name" | "job_title">("first_name");
+  const [activePage, setActivePage] = useState(1);
+  const [passivePage, setPassivePage] = useState(1);
+  const [companyIndex, setCompanyIndex] = useState<Array<{ company_id: string; is_active: boolean }>>([]);
   const [employeePpeItems, setEmployeePpeItems] = useState<EmployeePpeRecord[]>([]);
   const [employeeHealthItems, setEmployeeHealthItems] = useState<EmployeeHealthRecord[]>([]);
   const addInputRef = useRef<HTMLInputElement | null>(null);
@@ -252,69 +265,92 @@ export default function Employees() {
       is_active: Boolean(row.is_active),
     }));
 
-  const applyEmployeeFilters = (query: any, isActive: boolean) => {
-    const term = search.trim();
+  const applyEmployeeFilters = (query: any, isActive: boolean, companyId?: string) => {
+    const pattern = ilikePattern(debouncedSearch);
     let next = query.eq("is_active", isActive);
-    if (companyFilter !== "ALL") {
-      next = next.eq("company_id", companyFilter);
+    const scopedCompanyId = companyId || (companyFilter !== "ALL" ? companyFilter : "");
+    if (scopedCompanyId) {
+      next = next.eq("company_id", scopedCompanyId);
     }
-    if (term) {
+    if (pattern) {
       next = next.or(
-        `first_name.ilike.%${term}%,last_name.ilike.%${term}%,job_title.ilike.%${term}%,department.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,tc_number.ilike.%${term}%`,
+        `first_name.ilike.${pattern},last_name.ilike.${pattern},job_title.ilike.${pattern},department.ilike.${pattern},email.ilike.${pattern},phone.ilike.${pattern},tc_number.ilike.${pattern}`,
       );
     }
     return next;
   };
 
+  const loadCompanies = async () => {
+    const companyRows = await fetchAllRows<{ id: string; name: string }>((from, to) =>
+      (supabase as any).from("companies").select("id, name").eq("is_active", true).order("name", { ascending: true }).range(from, to),
+    );
+    const companyMap = new Map<string, string>(companyRows.map((row) => [row.id, row.name]));
+    setCompanies(companyRows);
+    return companyMap;
+  };
+
   const loadData = async () => {
     setLoading(true);
     try {
-      const [{ data: companyRows, error: companyError }] = await Promise.all([
-        (supabase as any).from("companies").select("id, name").eq("is_active", true).order("name", { ascending: true }),
-      ]);
-
-      if (companyError) throw companyError;
-
-      const companyMap = new Map<string, string>((companyRows || []).map((row: { id: string; name: string }) => [row.id, row.name]));
-      const mappedCompanies = (companyRows || []) as CompanyOption[];
-
-      setCompanies(mappedCompanies);
+      const companyMap = await loadCompanies();
 
       if (id) {
         const { data: selectedRow, error: selectedError } = await (supabase as any)
           .from("employees")
-          .select("*")
+          .select("id, company_id, full_name, first_name, last_name, tc_number, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active")
           .eq("id", id)
           .single();
         if (selectedError) throw selectedError;
         const [mappedSelected] = mapEmployeeRows([selectedRow], companyMap);
         setSelectedEmployee(mappedSelected || null);
-      } else {
-        const [activeResult, passiveResult] = await Promise.all([
-          applyEmployeeFilters(
-            (supabase as any).from("employees").select("*"),
-            true,
-          )
-            .order("first_name", { ascending: true })
-            .limit(1000),
-          applyEmployeeFilters(
-            (supabase as any).from("employees").select("*"),
-            false,
-          )
-            .order("first_name", { ascending: true })
-            .limit(1000),
-        ]);
-
-        if (activeResult.error) throw activeResult.error;
-        if (passiveResult.error) throw passiveResult.error;
-
-        const mappedActiveEmployees = mapEmployeeRows((activeResult.data || []) as Array<Record<string, unknown>>, companyMap);
-        const mappedPassiveEmployees = mapEmployeeRows((passiveResult.data || []) as Array<Record<string, unknown>>, companyMap);
-        setActiveEmployees(mappedActiveEmployees);
-        setPassiveEmployees(mappedPassiveEmployees);
-        setActiveCount(mappedActiveEmployees.length);
-        setPassiveCount(mappedPassiveEmployees.length);
+        return;
       }
+
+      const indexRows = await fetchAllRows<{ company_id: string; is_active: boolean }>((from, to) => {
+        let query = (supabase as any).from("employees").select("company_id, is_active");
+        const pattern = ilikePattern(debouncedSearch);
+        if (companyFilter !== "ALL") query = query.eq("company_id", companyFilter);
+        if (pattern) {
+          query = query.or(
+            `first_name.ilike.${pattern},last_name.ilike.${pattern},job_title.ilike.${pattern},department.ilike.${pattern},email.ilike.${pattern},phone.ilike.${pattern},tc_number.ilike.${pattern}`,
+          );
+        }
+        return query.range(from, to);
+      });
+      setCompanyIndex(indexRows);
+
+      const scopedCompanyId = selectedCompanyId || (companyFilter !== "ALL" ? companyFilter : "");
+      const activeRange = pageRange(activePage, DEFAULT_LIST_PAGE_SIZE);
+      const passiveRange = pageRange(passivePage, DEFAULT_LIST_PAGE_SIZE);
+
+      const [activeResult, passiveResult, activeCountResult, passiveCountResult] = await Promise.all([
+        applyEmployeeFilters(
+          (supabase as any).from("employees").select("id, company_id, full_name, first_name, last_name, tc_number, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active", { count: "exact" }),
+          true,
+          scopedCompanyId,
+        )
+          .order(employeeSort, { ascending: true })
+          .range(activeRange.from, activeRange.to),
+        applyEmployeeFilters(
+          (supabase as any).from("employees").select("id, company_id, full_name, first_name, last_name, tc_number, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active", { count: "exact" }),
+          false,
+          scopedCompanyId,
+        )
+          .order(employeeSort, { ascending: true })
+          .range(passiveRange.from, passiveRange.to),
+        applyEmployeeFilters((supabase as any).from("employees").select("id", { count: "exact", head: true }), true),
+        applyEmployeeFilters((supabase as any).from("employees").select("id", { count: "exact", head: true }), false),
+      ]);
+
+      if (activeResult.error) throw activeResult.error;
+      if (passiveResult.error) throw passiveResult.error;
+      if (activeCountResult.error) throw activeCountResult.error;
+      if (passiveCountResult.error) throw passiveCountResult.error;
+
+      setActiveEmployees(mapEmployeeRows((activeResult.data || []) as Array<Record<string, unknown>>, companyMap));
+      setPassiveEmployees(mapEmployeeRows((passiveResult.data || []) as Array<Record<string, unknown>>, companyMap));
+      setActiveCount(activeCountResult.count || 0);
+      setPassiveCount(passiveCountResult.count || 0);
     } catch (error) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
@@ -324,7 +360,12 @@ export default function Employees() {
 
   useEffect(() => {
     void loadData();
-  }, [user?.id, id, search, companyFilter]);
+  }, [user?.id, id, debouncedSearch, companyFilter, selectedCompanyId, employeeSort, activePage, passivePage]);
+
+  useEffect(() => {
+    setActivePage(1);
+    setPassivePage(1);
+  }, [debouncedSearch, companyFilter, selectedCompanyId, employeeSort]);
 
   useEffect(() => {
     const loadEmployeePpe = async () => {
@@ -386,6 +427,7 @@ export default function Employees() {
 
   const filteredEmployees = useMemo(() => [...activeEmployees, ...passiveEmployees], [activeEmployees, passiveEmployees]);
   const companyGroups = useMemo(() => {
+    const companyNameById = new Map(companies.map((company) => [company.id, company.name]));
     const groups = new Map<string, {
       companyId: string;
       companyName: string;
@@ -396,9 +438,9 @@ export default function Employees() {
       passiveCount: number;
     }>();
 
-    filteredEmployees.forEach((employee) => {
-      const companyId = employee.company_id || "UNKNOWN";
-      const companyName = employee.company_name || "Firma bilgisi yok";
+    companyIndex.forEach((row) => {
+      const companyId = row.company_id || "UNKNOWN";
+      const companyName = companyNameById.get(companyId) || "Firma bilgisi yok";
       if (!groups.has(companyId)) {
         groups.set(companyId, {
           companyId,
@@ -412,18 +454,19 @@ export default function Employees() {
       }
 
       const group = groups.get(companyId)!;
-      if (employee.is_active) {
-        group.activeEmployees.push(employee);
-        group.activeCount += 1;
-      } else {
-        group.passiveEmployees.push(employee);
-        group.passiveCount += 1;
-      }
+      if (row.is_active) group.activeCount += 1;
+      else group.passiveCount += 1;
       group.totalEmployees += 1;
     });
 
+    const selected = groups.get(selectedCompanyId);
+    if (selected) {
+      selected.activeEmployees = activeEmployees;
+      selected.passiveEmployees = passiveEmployees;
+    }
+
     return Array.from(groups.values()).sort((left, right) => left.companyName.localeCompare(right.companyName, "tr"));
-  }, [filteredEmployees]);
+  }, [activeEmployees, companies, companyIndex, passiveEmployees, selectedCompanyId]);
   const selectedCompanyGroup = useMemo(
     () => companyGroups.find((group) => group.companyId === selectedCompanyId) || companyGroups[0] || null,
     [companyGroups, selectedCompanyId],
@@ -455,16 +498,17 @@ export default function Employees() {
   }, [companyFilter, companyGroups, id, selectedCompanyId]);
 
   const fetchAllEmployees = async (): Promise<EmployeeRecord[]> => {
-    const [{ data: companyRows, error: companyError }, { data: employeeRows, error: employeeError }] = await Promise.all([
-      (supabase as any).from("companies").select("id, name"),
-      (supabase as any).from("employees").select("*").order("first_name", { ascending: true }).limit(2000),
+    const [companyRows, employeeRows] = await Promise.all([
+      fetchAllRows<{ id: string; name: string }>((from, to) =>
+        (supabase as any).from("companies").select("id, name").range(from, to),
+      ),
+      fetchAllRows<Record<string, unknown>>((from, to) =>
+        (supabase as any).from("employees").select("id, company_id, full_name, first_name, last_name, tc_number, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active").order("first_name", { ascending: true }).range(from, to),
+      ),
     ]);
 
-    if (companyError) throw companyError;
-    if (employeeError) throw employeeError;
-
-    const companyMap = new Map<string, string>((companyRows || []).map((row: { id: string; name: string }) => [row.id, row.name]));
-    return mapEmployeeRows((employeeRows || []) as Array<Record<string, unknown>>, companyMap);
+    const companyMap = new Map<string, string>(companyRows.map((row) => [row.id, row.name]));
+    return mapEmployeeRows(employeeRows, companyMap);
   };
 
   const handleCreateEmployee = async () => {
@@ -649,20 +693,23 @@ export default function Employees() {
   const detailEmployee = selectedEmployee;
   const exportEmployees = async (format: "csv" | "xlsx") => {
     try {
-      const [{ data: companyRows, error: companyError }, activeResult, passiveResult] = await Promise.all([
-        (supabase as any).from("companies").select("id, name"),
-        applyEmployeeFilters((supabase as any).from("employees").select("*"), true).order("first_name", { ascending: true }).limit(2000),
-        applyEmployeeFilters((supabase as any).from("employees").select("*"), false).order("first_name", { ascending: true }).limit(2000),
+      const employeeSelect = "id, company_id, full_name, first_name, last_name, tc_number, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active";
+      const [companyRows, activeRows, passiveRows] = await Promise.all([
+        fetchAllRows<{ id: string; name: string }>((from, to) =>
+          (supabase as any).from("companies").select("id, name").range(from, to),
+        ),
+        fetchAllRows<Record<string, unknown>>((from, to) =>
+          applyEmployeeFilters((supabase as any).from("employees").select(employeeSelect), true).order("first_name", { ascending: true }).range(from, to),
+        ),
+        fetchAllRows<Record<string, unknown>>((from, to) =>
+          applyEmployeeFilters((supabase as any).from("employees").select(employeeSelect), false).order("first_name", { ascending: true }).range(from, to),
+        ),
       ]);
 
-      if (companyError) throw companyError;
-      if (activeResult.error) throw activeResult.error;
-      if (passiveResult.error) throw passiveResult.error;
-
-      const companyMap = new Map<string, string>((companyRows || []).map((row: { id: string; name: string }) => [row.id, row.name]));
+      const companyMap = new Map<string, string>(companyRows.map((row) => [row.id, row.name]));
       const rows = [
-        ...mapEmployeeRows((activeResult.data || []) as Array<Record<string, unknown>>, companyMap),
-        ...mapEmployeeRows((passiveResult.data || []) as Array<Record<string, unknown>>, companyMap),
+        ...mapEmployeeRows(activeRows, companyMap),
+        ...mapEmployeeRows(passiveRows, companyMap),
       ];
 
       const headers = [
@@ -824,12 +871,22 @@ export default function Employees() {
       )}
 
       {!id && (
-        <div className="grid gap-3 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid gap-3 lg:grid-cols-[1.2fr_0.6fr_0.8fr]">
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Ad, soyad, firma, görev, e-posta, telefon veya TC ile ara"
           />
+          <Select value={employeeSort} onValueChange={(value) => setEmployeeSort(value as "first_name" | "last_name" | "job_title")}>
+            <SelectTrigger>
+              <SelectValue placeholder="Sırala" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="first_name">Ada göre</SelectItem>
+              <SelectItem value="last_name">Soyada göre</SelectItem>
+              <SelectItem value="job_title">Göreve göre</SelectItem>
+            </SelectContent>
+          </Select>
           <Select value={companyFilter} onValueChange={setCompanyFilter}>
             <SelectTrigger>
               <SelectValue placeholder="Firma filtrele" />
@@ -1089,7 +1146,7 @@ export default function Employees() {
                               </TableRow>
                             </TableHeader>
                             <TableBody>
-                              {selectedCompanyGroup.activeEmployees.length === 0 ? (
+                              {selectedCompanyGroup.activeCount === 0 ? (
                                 <TableRow>
                                   <TableCell colSpan={4} className="py-12 text-center text-sm text-muted-foreground">
                                     Bu firmada aktif çalışan bulunmuyor.
@@ -1115,6 +1172,13 @@ export default function Employees() {
                             </TableBody>
                           </Table>
                         </div>
+                        <ListPagination
+                          page={activePage}
+                          pageSize={DEFAULT_LIST_PAGE_SIZE}
+                          totalCount={selectedCompanyGroup.activeCount}
+                          onPageChange={setActivePage}
+                          disabled={loading}
+                        />
                       </TabsContent>
 
                       <TabsContent value="passive" className="mt-0">
@@ -1129,7 +1193,7 @@ export default function Employees() {
                               </TableRow>
                             </TableHeader>
                             <TableBody>
-                              {selectedCompanyGroup.passiveEmployees.length === 0 ? (
+                              {selectedCompanyGroup.passiveCount === 0 ? (
                                 <TableRow>
                                   <TableCell colSpan={4} className="py-12 text-center text-sm text-muted-foreground">
                                     Bu firmada pasif çalışan bulunmuyor.
@@ -1169,6 +1233,13 @@ export default function Employees() {
                             </TableBody>
                           </Table>
                         </div>
+                        <ListPagination
+                          page={passivePage}
+                          pageSize={DEFAULT_LIST_PAGE_SIZE}
+                          totalCount={selectedCompanyGroup.passiveCount}
+                          onPageChange={setPassivePage}
+                          disabled={loading}
+                        />
                       </TabsContent>
                     </Tabs>
                   </div>

@@ -52,6 +52,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
 import type { jsPDF } from "jspdf";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
+import { fetchAllRows } from "@/lib/serverPagination";
 
 type CompanyRow = {
   id: string;
@@ -582,13 +583,14 @@ async function loadCompanyById(companyId: string): Promise<CompanyRow | null> {
   }
 }
 
-async function loadProfileCompanies(orgId?: string | null, userId?: string | null, limit = 250): Promise<CompanyRow[]> {
+async function loadProfileCompanies(orgId?: string | null, userId?: string | null, _limit = 250): Promise<CompanyRow[]> {
   const run = async (filter?: (query: any) => any) => {
     try {
-      let query = db.from("companies").select("*").eq("is_active", true).order("created_at", { ascending: false }).limit(limit);
-      if (filter) query = filter(query);
-      const { data, error } = await query;
-      if (error) throw error;
+      const data = await fetchAllRows<GenericRecord>((from, to) => {
+        let query = db.from("companies").select("*").eq("is_active", true).order("created_at", { ascending: false }).range(from, to);
+        if (filter) query = filter(query);
+        return query;
+      });
       return ((data || []) as GenericRecord[]).map((row) => ({
         id: String(row.id),
         name: String(row.name || row.company_name || "İsimsiz firma"),
@@ -638,17 +640,16 @@ async function loadProfileCompanies(orgId?: string | null, userId?: string | nul
   return run();
 }
 
-async function loadProfileEmployees(limit = 300): Promise<EmployeeRow[]> {
+async function loadProfileEmployees(_limit = 300): Promise<EmployeeRow[]> {
   try {
-    const { data, error } = await db
-      .from("employees")
-      .select("id,first_name,last_name,full_name,company_id,job_title,department,tc_number,phone,email,start_date,is_active")
-      .eq("is_active", true)
-      .order("first_name", { ascending: true })
-      .limit(limit);
-    if (error) throw error;
-
-    const employees = (data || []) as EmployeeRow[];
+    const employees = await fetchAllRows<EmployeeRow>((from, to) =>
+      db
+        .from("employees")
+        .select("id,first_name,last_name,full_name,company_id,job_title,department,tc_number,phone,email,start_date,is_active")
+        .eq("is_active", true)
+        .order("first_name", { ascending: true })
+        .range(from, to),
+    );
     const companyIds = Array.from(new Set(employees.map((employee) => employee.company_id).filter(Boolean)));
     if (companyIds.length === 0) return employees;
 

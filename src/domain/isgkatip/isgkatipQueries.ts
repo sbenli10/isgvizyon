@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { getIsgkatipOrgScope } from "./isgkatipOrgScope";
+import { fetchAllRows } from "@/lib/serverPagination";
 
 type Tables = Database["public"]["Tables"];
 type Views = Database["public"]["Views"];
@@ -53,25 +54,22 @@ export const listIsgkatipCompanies = async (
     limit,
   } = params || {};
 
-  let query = supabase
-    .from("isgkatip_companies")
-    .select(select)
-    .eq("org_id", organizationId);
-
-  if (!includeDeleted) {
-    query = query.eq("is_deleted", false);
-  }
-
-  query = query.order(orderBy, { ascending });
+  const buildQuery = () => {
+    let query = supabase
+      .from("isgkatip_companies")
+      .select(select)
+      .eq("org_id", organizationId);
+    if (!includeDeleted) query = query.eq("is_deleted", false);
+    return query.order(orderBy, { ascending });
+  };
 
   if (typeof limit === "number") {
-    query = query.limit(limit);
+    const { data, error } = await buildQuery().limit(limit);
+    if (error) throw error;
+    return castRows<IsgkatipCompanyRow>(data as unknown);
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
-
-  return castRows<IsgkatipCompanyRow>(data as unknown);
+  return fetchAllRows<IsgkatipCompanyRow>((from, to) => buildQuery().range(from, to));
 };
 
 export const listIsgkatipComplianceFlags = async (
@@ -105,13 +103,21 @@ export const listIsgkatipComplianceFlags = async (
   }
 
   if (typeof limit === "number") {
-    query = query.limit(limit);
+    const { data, error } = await query.limit(limit);
+    if (error) throw error;
+    return castRows<IsgkatipFlagRow>(data as unknown);
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
-
-  return castRows<IsgkatipFlagRow>(data as unknown);
+  return fetchAllRows<IsgkatipFlagRow>((from, to) => {
+    let paged = supabase
+      .from("isgkatip_compliance_flags")
+      .select(select)
+      .eq("org_id", organizationId);
+    if (status) paged = paged.eq("status", status);
+    if (severity) paged = paged.eq("severity", severity);
+    if (orderByCreatedAtDesc) paged = paged.order("created_at", { ascending: false });
+    return paged.range(from, to);
+  });
 };
 
 export const listIsgkatipPredictiveAlerts = async (
@@ -142,13 +148,19 @@ export const listIsgkatipPredictiveAlerts = async (
   query = query.order(orderBy, { ascending });
 
   if (typeof limit === "number") {
-    query = query.limit(limit);
+    const { data, error } = await query.limit(limit);
+    if (error) throw error;
+    return castRows<IsgkatipAlertRow>(data as unknown);
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
-
-  return castRows<IsgkatipAlertRow>(data as unknown);
+  return fetchAllRows<IsgkatipAlertRow>((from, to) => {
+    let paged = supabase
+      .from("isgkatip_predictive_alerts")
+      .select(select)
+      .eq("org_id", organizationId);
+    if (status) paged = paged.eq("status", status);
+    return paged.order(orderBy, { ascending }).range(from, to);
+  });
 };
 
 export const listIsgkatipSyncLogs = async (

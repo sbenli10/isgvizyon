@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { cachedOsgbQuery } from "@/lib/osgbQueryCache";
+import { fetchAllRows } from "@/lib/serverPagination";
 import { uploadFileOptimized } from "@/lib/storageHelper";
 
 export type OsgbRole = "igu" | "hekim" | "dsp";
@@ -1233,27 +1234,28 @@ export const listOsgbWorkspaceAssignmentsPage = async (
 
   if (search?.trim()) {
     const term = search.trim().replace(/,/g, " ");
-    const [companyResult, personnelResult] = await Promise.all([
-      (supabase as any)
-        .from("isgkatip_companies")
-        .select("id")
-        .eq("org_id", organizationId)
-        .eq("is_deleted", false)
-        .ilike("company_name", `%${term}%`)
-        .limit(100),
-      (supabase as any)
-        .from("osgb_personnel")
-        .select("id")
-        .eq("organization_id", organizationId)
-        .ilike("full_name", `%${term}%`)
-        .limit(100),
+    const [companyRows, personnelRows] = await Promise.all([
+      fetchAllRows<{ id: string }>((from, to) =>
+        (supabase as any)
+          .from("isgkatip_companies")
+          .select("id")
+          .eq("org_id", organizationId)
+          .eq("is_deleted", false)
+          .ilike("company_name", `%${term}%`)
+          .range(from, to),
+      ),
+      fetchAllRows<{ id: string }>((from, to) =>
+        (supabase as any)
+          .from("osgb_personnel")
+          .select("id")
+          .eq("organization_id", organizationId)
+          .ilike("full_name", `%${term}%`)
+          .range(from, to),
+      ),
     ]);
 
-    if (companyResult.error) throw companyResult.error;
-    if (personnelResult.error) throw personnelResult.error;
-
-    const companyIds = (companyResult.data ?? []).map((item: any) => item.id);
-    const personnelIds = (personnelResult.data ?? []).map((item: any) => item.id);
+    const companyIds = companyRows.map((item) => item.id);
+    const personnelIds = personnelRows.map((item) => item.id);
     const conditions = [`notes.ilike.%${term}%`, `assigned_role.ilike.%${term}%`];
 
     if (companyIds.length > 0) {

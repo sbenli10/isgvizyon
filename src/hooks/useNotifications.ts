@@ -83,13 +83,21 @@ const fetchNotifications = async (userId: string, force = false) => {
 
   store.fetchPromise = (async () => {
     try {
-      const { data, error } = await supabase
-        .from("notifications")
-        .select("*")
-        .eq("user_id", userId)
-        .or("expires_at.is.null,expires_at.gt.now()")
-        .order("created_at", { ascending: false })
-        .limit(50);
+      const [{ data, error }, unreadResult] = await Promise.all([
+        supabase
+          .from("notifications")
+          .select("*")
+          .eq("user_id", userId)
+          .or("expires_at.is.null,expires_at.gt.now()")
+          .order("created_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+          .eq("is_read", false)
+          .or("expires_at.is.null,expires_at.gt.now()"),
+      ]);
 
       if (error) throw error;
 
@@ -98,7 +106,7 @@ const fetchNotifications = async (userId: string, force = false) => {
       writePageSessionCache(getNotificationsCacheKey(userId), notifications);
       setState({
         notifications,
-        unreadCount: notifications.filter((item) => !item.is_read).length,
+        unreadCount: unreadResult.count ?? notifications.filter((item) => !item.is_read).length,
         loading: false,
       });
     } catch (error) {
