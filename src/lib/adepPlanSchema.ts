@@ -35,7 +35,7 @@ export const adepPlanDataSchema = z.object({
       hazirlanma_tarihi: z.string().default(""),
       gecerlilik_tarihi: z.string().default(""),
     })
-    .default({}),
+    .prefault({}),
   firma_bilgileri: z
     .object({
       unvan: z.string().default(""),
@@ -44,7 +44,7 @@ export const adepPlanDataSchema = z.object({
       tehlike_sinifi: z.enum(HAZARD_CLASSES).default("Tehlikeli"),
       calisan_sayisi: z.coerce.number().int().min(0).default(0),
     })
-    .default({}),
+    .prefault({}),
   osgb_bilgileri: z
     .object({
       unvan: z.string().default(""),
@@ -52,7 +52,7 @@ export const adepPlanDataSchema = z.object({
       telefon: z.string().default(""),
       iletisim_bilgisi: z.string().default(""),
     })
-    .default({}),
+    .prefault({}),
   yetkililer: z
     .object({
       isveren_vekil: adepPersonSchema.default({ ad_soyad: "", tc_no: "", telefon: "" }),
@@ -60,7 +60,7 @@ export const adepPlanDataSchema = z.object({
       isyeri_hekimi: adepProfessionalSchema.default({ ad_soyad: "", tc_no: "", telefon: "", belge_no: "" }),
       calisan_temsilcisi: adepPersonSchema.default({ ad_soyad: "", tc_no: "", telefon: "" }),
     })
-    .default({}),
+    .prefault({}),
   ekipler: z
     .object({
       sondurme: adepTeamSchema.default({ ekip_baskani: { ad_soyad: "", tc_no: "", telefon: "" }, uyeler: [] }),
@@ -68,7 +68,7 @@ export const adepPlanDataSchema = z.object({
       koruma: adepTeamSchema.default({ ekip_baskani: { ad_soyad: "", tc_no: "", telefon: "" }, uyeler: [] }),
       ilkyardim: adepTeamSchema.default({ ekip_baskani: { ad_soyad: "", tc_no: "", telefon: "" }, uyeler: [] }),
     })
-    .default({}),
+    .prefault({}),
   malzeme_envanteri: z.array(adepMaterialSchema).default([]),
   toplanma_alani: z.string().default("Acil durum toplanma alanı işyeri planında belirtilen güvenli alandır."),
 });

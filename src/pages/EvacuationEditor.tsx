@@ -39,10 +39,18 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
+  bringObjectToFrontCompat,
   createImageFromURLCompat,
+  DENETRON_CUSTOM_FABRIC_PROPS,
   fetchSVGTextCompat,
+  groupActiveSelectionCompat,
   groupSVGElementsCompat,
+  isActiveSelectionCompat,
+  isGroupCompat,
   loadSVGFromStringCompat,
+  sendObjectToBackCompat,
+  serializeCanvasCompat,
+  ungroupSelectionCompat,
   Fabric,
   FabricCtors,
 } from "@/components/evacuation-editor/FabricCompat";
@@ -699,17 +707,17 @@ export default function EvacuationEditor() {
 
   const getColorEditableObjects = (active: any): any[] => {
     if (!active) return [];
-    if (active.type === "activeSelection" && typeof active.getObjects === "function") {
+    if (isActiveSelectionCompat(active) && typeof active.getObjects === "function") {
       return active.getObjects().filter(isColorEditableObject);
     }
-    if (active.type === "group" && typeof active.getObjects === "function") {
+    if (isGroupCompat(active) && typeof active.getObjects === "function") {
       return [active];
     }
     return isColorEditableObject(active) ? [active] : [];
   };
 
   const buildCanvasJSON = useCallback((canvas: any) => {
-    const json = canvas.toJSON(["denetronMeta", "symbolId", "symbolName", "legendEmoji", "name"] as any) as any;
+    const json = serializeCanvasCompat(canvas, DENETRON_CUSTOM_FABRIC_PROPS);
     if (Array.isArray(json?.objects)) {
       json.objects = json.objects.filter((obj: any) => obj?.denetronMeta?.kind !== "grid");
     }
@@ -1110,7 +1118,7 @@ export default function EvacuationEditor() {
     const active = getActiveObject();
     if (!canvas || !active) return;
 
-    if (active.type === "activeSelection") {
+    if (isActiveSelectionCompat(active)) {
       (active.getObjects() || []).forEach((obj: any) => canvas.remove(obj));
     } else {
       canvas.remove(active);
@@ -1140,8 +1148,8 @@ export default function EvacuationEditor() {
   const groupSelection = () => {
     const canvas = canvasRef.current;
     const active = getActiveObject();
-    if (!canvas || !active || active.type !== "activeSelection") return;
-    (active as any).toGroup();
+    if (!canvas || !active || !isActiveSelectionCompat(active)) return;
+    groupActiveSelectionCompat(canvas, active);
     canvas.requestRenderAll();
     updateLayersAndLegend();
     syncActiveFloorJson();
@@ -1150,8 +1158,8 @@ export default function EvacuationEditor() {
   const ungroupSelection = () => {
     const canvas = canvasRef.current;
     const active = getActiveObject();
-    if (!canvas || !active || active.type !== "group") return;
-    (active as any).toActiveSelection();
+    if (!canvas || !active || !isGroupCompat(active)) return;
+    ungroupSelectionCompat(canvas, active);
     canvas.requestRenderAll();
     updateLayersAndLegend();
     syncActiveFloorJson();
@@ -1458,7 +1466,7 @@ export default function EvacuationEditor() {
 
         canvas.add(objectToAdd);
         canvas.setActiveObject(objectToAdd);
-        canvas.bringToFront(objectToAdd);
+        bringObjectToFrontCompat(canvas, objectToAdd);
 
         if (typeof objectToAdd.setCoords === "function") {
           objectToAdd.setCoords();
@@ -1529,7 +1537,7 @@ export default function EvacuationEditor() {
     (image as any).denetronMeta = { kind: "background", name: "Kat Plani" };
 
     canvas.add(image as any);
-    image.sendToBack();
+    sendObjectToBackCompat(canvas, image);
     image.setCoords();
     GridSystem.apply(canvas, showGrid, gridSpacing);
     canvas.requestRenderAll();
@@ -1814,7 +1822,7 @@ export default function EvacuationEditor() {
   const selectedFillColor = useMemo(() => {
     const active = selectedObject;
     if (!active) return DEFAULT_FILL_COLOR;
-    if (active.type === "activeSelection" && typeof active.getObjects === "function") {
+    if (isActiveSelectionCompat(active) && typeof active.getObjects === "function") {
       const first = active.getObjects().find((obj: any) => isColorEditableObject(obj) && obj.fill);
       return typeof first?.fill === "string" ? first.fill : DEFAULT_FILL_COLOR;
     }
@@ -1824,7 +1832,7 @@ export default function EvacuationEditor() {
   const selectedStrokeColor = useMemo(() => {
     const active = selectedObject;
     if (!active) return DEFAULT_STROKE_COLOR;
-    if (active.type === "activeSelection" && typeof active.getObjects === "function") {
+    if (isActiveSelectionCompat(active) && typeof active.getObjects === "function") {
       const first = active.getObjects().find((obj: any) => isColorEditableObject(obj) && obj.stroke);
       return typeof first?.stroke === "string" ? first.stroke : DEFAULT_STROKE_COLOR;
     }

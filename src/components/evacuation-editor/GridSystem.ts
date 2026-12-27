@@ -1,4 +1,4 @@
-import { Fabric } from "./FabricCompat";
+import { Fabric, sendObjectToBackCompat } from "./FabricCompat";
 
 const GRID_KIND = "grid";
 
@@ -25,7 +25,7 @@ export class GridSystem {
       } as any);
       (vertical as any).denetronMeta = { kind: GRID_KIND };
       canvas.add(vertical);
-      vertical.sendToBack();
+      sendObjectToBackCompat(canvas, vertical);
     }
 
     for (let y = 0; y <= height; y += spacing) {
@@ -39,7 +39,7 @@ export class GridSystem {
       } as any);
       (horizontal as any).denetronMeta = { kind: GRID_KIND };
       canvas.add(horizontal);
-      horizontal.sendToBack();
+      sendObjectToBackCompat(canvas, horizontal);
     }
   }
 
