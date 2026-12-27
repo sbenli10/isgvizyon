@@ -14,8 +14,6 @@ const AUTH_LISTENER_DEBUG = false;
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/www\.isgvizyon\.com$/,
   /^https:\/\/isgvizyon\.com$/,
-  /^http:\/\/localhost(?::\d+)?$/,
-  /^http:\/\/127\.0\.0\.1(?::\d+)?$/,
 ];
 
 const debugAuthListener = (...args) => {

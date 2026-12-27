@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   callGeminiWithRetryAndFallback,
@@ -478,10 +478,11 @@ async function analyzeChunk({
 serve(async (request) => {
   bindCorsRequest(request);
   const requestId = crypto.randomUUID().slice(0, 8);
-
-  if (request.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(request) });
-  }
+  bindCorsRequest(request);
+  const preflight = handleCorsPreflight(request);
+  if (preflight) return preflight;
+  void getCorsHeaders(request);
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, request);
 
   try {
     await requireUserSecurity(request, { functionName: "analyze-document-obligations", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 20 });
@@ -497,8 +498,14 @@ serve(async (request) => {
       });
     }
 
-    const limitResponse = await consumeFeatureOrRespond(request, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(request, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const payload = (await request.json()) as AnalysisRequestPayload;
     const text = String(payload.text || "").trim();
     const documentType = ALLOWED_TYPES.includes(payload.documentType as DocumentType)
@@ -547,6 +554,7 @@ serve(async (request) => {
     });
 
     return jsonResponse(200, { success: true, result });
+    });
   } catch (error) {
     console.error(`[analyze-document-obligations][${requestId}] hata`, error);
 

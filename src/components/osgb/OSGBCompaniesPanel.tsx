@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { utils as xlsxUtils, writeFile, read, type WorkSheet } from "xlsx";
+import { utils as xlsxUtils, writeFile, read, type WorkSheet } from "@/lib/safeSpreadsheet";
 import {
   AlertTriangle,
   Archive,

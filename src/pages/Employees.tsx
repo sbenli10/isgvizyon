@@ -144,7 +144,7 @@ const splitFullName = (value: string) => {
   };
 };
 
-const loadXlsx = () => import("xlsx");
+const loadXlsx = () => import("@/lib/safeSpreadsheet");
 
 const readWorkbookRows = (file: File): Promise<EmployeeImportRow[]> =>
   new Promise((resolve, reject) => {

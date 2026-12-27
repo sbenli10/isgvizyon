@@ -31,15 +31,6 @@ interface AuthContextType {
   signOut: () => Promise<void>;
 }
 
-type ExtensionAuthResponse = {
-  ok?: boolean;
-  success?: boolean;
-  saved?: boolean;
-  error?: string;
-  userId?: string | null;
-  orgId?: string | null;
-};
-
 const AuthContext = createContext<AuthContextType>({
   session: null,
   user: null,
@@ -59,145 +50,6 @@ export const useAuth = () => useContext(AuthContext);
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const EXTENSION_ID = "ombgdbjkinmfbkpenjihlakgdppkcdbj";
-
-function isExtensionCallback() {
-  if (typeof window === "undefined") return false;
-
-  const params = new URLSearchParams(window.location.search);
-
-  return params.get("ext") === "true" && window.location.pathname === "/auth/callback";
-}
-
-function saveExtensionAuthFallback(session: Session) {
-  try {
-    localStorage.setItem(
-      "denetron_extension_auth",
-      JSON.stringify({
-        session,
-        user: session.user,
-      }),
-    );
-
-    console.log("[ISGVizyon Callback] denetron_extension_auth fallback kaydedildi", {
-      hasSession: Boolean(session),
-      hasUser: Boolean(session.user),
-      userId: session.user?.id ?? null,
-    });
-  } catch (error) {
-    console.error("[ISGVizyon Callback] fallback localStorage kaydedilemedi:", error);
-  }
-}
-
-function sendAuthToExtension(session: Session): Promise<ExtensionAuthResponse> {
-  return new Promise((resolve) => {
-    const chromeRuntime = (window as any).chrome?.runtime;
-
-    console.log("[ISGVizyon Callback] sendAuthToExtension:start", {
-      extensionId: EXTENSION_ID,
-      hasChromeRuntime: Boolean(chromeRuntime),
-      hasSendMessage: Boolean(chromeRuntime?.sendMessage),
-      hasSession: Boolean(session),
-      hasUser: Boolean(session?.user),
-      userId: session?.user?.id ?? null,
-    });
-
-    saveExtensionAuthFallback(session);
-
-    if (!chromeRuntime?.sendMessage) {
-      console.error("[ISGVizyon Callback] chrome.runtime.sendMessage bulunamadi");
-
-      resolve({
-        ok: false,
-        success: false,
-        saved: false,
-        error: "CHROME_RUNTIME_NOT_AVAILABLE",
-      });
-
-      return;
-    }
-
-    chromeRuntime.sendMessage(
-      EXTENSION_ID,
-      {
-        type: "DENETRON_AUTH_SUCCESS",
-        authData: {
-          session,
-          user: session.user,
-        },
-      },
-      (response: ExtensionAuthResponse | undefined) => {
-        const lastError = chromeRuntime.lastError;
-
-        if (lastError) {
-          console.error("[ISGVizyon Callback] extension mesaj hatasi:", lastError.message);
-
-          resolve({
-            ok: false,
-            success: false,
-            saved: false,
-            error: lastError.message,
-          });
-
-          return;
-        }
-
-        console.log("[ISGVizyon Callback] extension response:", response);
-
-        resolve(
-          response ?? {
-            ok: false,
-            success: false,
-            saved: false,
-            error: "EMPTY_EXTENSION_RESPONSE",
-          },
-        );
-      },
-    );
-  });
-}
-
-function renderExtensionCallbackStatus(status: "success" | "failed", message?: string) {
-  if (typeof document === "undefined") return;
-
-  const title =
-    status === "success"
-      ? "Giriş başarılı. Uzantı bağlantısı tamamlandı."
-      : "Giriş başarılı fakat uzantıya aktarılamadı.";
-
-  const detail =
-    status === "success"
-      ? "Bu sekmeyi kapatıp uzantıyı tekrar açabilirsiniz."
-      : message || "Extension ID, manifest veya bağlantı ayarlarını kontrol edin.";
-
-  document.body.innerHTML = `
-    <div style="
-      background: #020817;
-      color: white;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 24px;
-      box-sizing: border-box;
-    ">
-      <div style="max-width: 520px;">
-        <h1 style="font-size: 24px; margin: 0 0 12px;">
-          İSGVizyon Oturum Doğrulama
-        </h1>
-        <p style="font-size: 16px; line-height: 1.5; margin: 0 0 10px;">
-          ${title}
-        </p>
-        <p style="font-size: 14px; line-height: 1.5; opacity: .75; margin: 0;">
-          ${detail}
-        </p>
-      </div>
-    </div>
-  `;
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<AuthProfile | null>(null);
@@ -205,7 +57,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authInitialized, setAuthInitialized] = useState(false);
   const [profileInitialized, setProfileInitialized] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
-  const extensionAuthSentRef = useRef(false);
   const signOutInProgressRef = useRef(false);
   const profileRef = useRef<AuthProfile | null>(null);
   const profileRequestRef = useRef<Promise<AuthProfile | null> | null>(null);
@@ -277,33 +128,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.location.hash.includes("access_token=") ||
       window.location.pathname === "/auth/callback";
 
-    const maybeSendExtensionAuth = async (nextSession: Session | null) => {
-      if (!mounted) return;
-      if (!nextSession) return;
-      if (!isExtensionCallback()) return;
-      if (extensionAuthSentRef.current) return;
-
-      extensionAuthSentRef.current = true;
-
-      const result = await sendAuthToExtension(nextSession);
-
-      console.log("[ISGVizyon Callback] extension auth result", result);
-
-      if (result?.ok || result?.success || result?.saved) {
-        console.log("[ISGVizyon Callback] extension auth saved successfully");
-
-        document.body.dataset.extensionAuthStatus = "success";
-        renderExtensionCallbackStatus("success");
-
-        return;
-      }
-
-      console.error("[ISGVizyon Callback] extension auth failed", result);
-
-      document.body.dataset.extensionAuthStatus = "failed";
-      renderExtensionCallbackStatus("failed", result?.error);
-    };
-
     const applySession = async (nextSession: Session | null, finishLoading = false) => {
       if (!mounted) return;
 
@@ -313,10 +137,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         finishLoading,
       });
 
-      // 1. Gereksiz Render'ı Engelleme
+      // 1. Gereksiz render'ı önlerken yenilenen access_token'ı state'e yansıt
       setSession((prevSession) => {
-        if (prevSession?.user?.id === nextSession?.user?.id) {
-          return prevSession; // Referans değişmez, sayfa yenilenmez!
+        if (
+          prevSession?.user?.id === nextSession?.user?.id &&
+          prevSession?.access_token === nextSession?.access_token &&
+          prevSession?.expires_at === nextSession?.expires_at
+        ) {
+          return prevSession;
         }
         return nextSession;
       });
@@ -406,7 +234,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 userId: data.session.user?.id ?? null,
               });
 
-              await maybeSendExtensionAuth(data.session);
               await applySession(data.session, true);
 
               return;
@@ -430,7 +257,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           userId: data.session?.user?.id ?? null,
         });
 
-        await maybeSendExtensionAuth(data.session);
         await applySession(data.session, true);
       } catch (error) {
         console.error("Auth initialization crashed:", error);
@@ -466,23 +292,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       signOutError = error;
     } finally {
-
-    try {
-      localStorage.removeItem("denetron_extension_auth");
-    } catch (error) {
-      console.warn("Extension auth fallback temizlenemedi:", error);
-    }
-
-    if (activeUserId) {
       try {
-        clearUserDrafts(activeUserId);
+        localStorage.removeItem("denetron_extension_auth");
+        sessionStorage.removeItem("denetron_extension_auth");
       } catch (error) {
-        console.warn("Kullanıcı draftları temizlenemedi:", error);
+        console.warn("Extension auth fallback temizlenemedi:", error);
       }
-    }
-    }
+
+      if (activeUserId) {
+        try {
+          clearUserDrafts(activeUserId);
+        } catch (error) {
+          console.warn("Kullanıcı draftları temizlenemedi:", error);
+        }
+      }
 
       signOutInProgressRef.current = false;
+    }
 
     if (signOutError) {
       throw signOutError;

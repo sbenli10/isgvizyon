@@ -8,16 +8,12 @@
     "https://isgkatip.csgb.gov.tr/*",
     "https://elmdzekyyoepdrpnfppn.supabase.co/*",
     "https://www.isgvizyon.com/*",
-    "https://isgvizyon.com/*",
-    "http://localhost/*",
-    "http://127.0.0.1/*"
+    "https://isgvizyon.com/*"
   ],
   "externally_connectable": {
     "matches": [
       "https://www.isgvizyon.com/*",
-      "https://isgvizyon.com/*",
-      "http://localhost/*",
-      "http://127.0.0.1/*"
+      "https://isgvizyon.com/*"
     ]
   },
   "content_scripts": [
@@ -28,7 +24,7 @@
       "all_frames": false
     },
     {
-      "matches": ["https://www.isgvizyon.com/*", "https://isgvizyon.com/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "matches": ["https://www.isgvizyon.com/*", "https://isgvizyon.com/*"],
       "js": ["content-scripts/auth-listener.js"],
       "run_at": "document_start",
       "all_frames": false

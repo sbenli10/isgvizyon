@@ -5,8 +5,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
-import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
-
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 interface NaceQueryRequest {
   nace: string;
@@ -25,10 +24,9 @@ interface NaceQueryResponse {
 
 serve(async (req) => {
   bindCorsRequest(req);
-  // Handle CORS preflight
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   try {
     await requireUserSecurity(req, { functionName: "nace-query", maxBodyBytes: 32 * 1024, rateLimit: 60 });

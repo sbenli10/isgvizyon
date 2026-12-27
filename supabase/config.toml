@@ -1,7 +1,4 @@
-# Local CLI project ref. Production remains elmdzekyyoepdrpnfppn and is linked
-# separately with `supabase link --project-ref elmdzekyyoepdrpnfppn`.
-# Keeping this local id avoids breaking existing local CLI workflows.
-project_id = "zjzuzpaiiftigpiejqui"
+project_id = "elmdzekyyoepdrpnfppn"
 [functions.analyze-image]
 enabled = true
 verify_jwt = true

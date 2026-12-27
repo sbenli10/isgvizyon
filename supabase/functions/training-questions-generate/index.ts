@@ -1,5 +1,5 @@
-import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { bindCorsRequest, handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
@@ -149,7 +149,9 @@ function parseQuestions(raw: string): TrainingQuestion[] {
 
 Deno.serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     await requireUserSecurity(req, { functionName: "training-questions-generate", maxBodyBytes: 128 * 1024, rateLimit: 20 });
@@ -169,9 +171,15 @@ Deno.serve(async (req) => {
     const sector = typeof body?.sector === "string" && body.sector.trim() ? body.sector.trim() : "Genel İSG";
     const difficulty = normalizeDifficulty(body?.difficulty);
     const count = Math.min(Math.max(Number(body?.count || 10), 5), 20);
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
 
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const apiKey = getRequiredGoogleApiKey();
     const { payload } = await callGeminiWithRetryAndFallback({
       apiKey,
@@ -197,6 +205,7 @@ Deno.serve(async (req) => {
     const questions = parseQuestions(extractTextFromGeminiResponse(payload)).slice(0, count);
 
     return jsonResponse(200, { success: true, questions });
+    });
   } catch (error) {
     console.error("training-questions-generate failed", error);
 

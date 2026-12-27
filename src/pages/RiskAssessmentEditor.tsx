@@ -98,7 +98,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSafeMode } from "@/hooks/useSafeMode";
-import type { Range, WorkBook, WorkSheet } from "xlsx-js-style";
+import type { Range, WorkBook, WorkSheet } from "@/lib/safeSpreadsheet";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
 
@@ -107,7 +107,7 @@ let scrollLock = 0;
 const SendReportModal = lazy(() =>
   import("@/components/SendReportModal").then((module) => ({ default: module.SendReportModal }))
 );
-const loadXlsx = () => import("xlsx");
+const loadXlsx = () => import("@/lib/safeSpreadsheet");
 const loadRiskAssessmentPdfExport = () => import("@/lib/riskAssessmentPdfExport");
 
 const SECTOR_UI_META: Record<string, { accent: string; hint: string }> = {
@@ -3817,7 +3817,7 @@ const exportToPDFAndShare = async () => {
       return;
     }
 
-    const XLSX = await import("xlsx-js-style");
+    const XLSX = await import("@/lib/safeSpreadsheet");
 
     const formatExcelTemplateDate = (value?: string | null) => {
       if (!value) return "";
@@ -3978,7 +3978,7 @@ const exportToPDFAndShare = async () => {
     };
 
     try {
-      const templateResponse = await fetch("/templates/risk-assessment-template.xls");
+      const templateResponse = await fetch("/templates/risk-assessment-template.xlsx");
       if (!templateResponse.ok) {
         throw new Error("Gömülü risk analizi Excel şablonu okunamadı.");
       }

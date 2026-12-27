@@ -56,7 +56,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useDropzone } from "react-dropzone";
-import * as XLSX from "xlsx";
+import * as XLSX from "@/lib/safeSpreadsheet";
 import { format, parseISO, isBefore } from "date-fns";
 import AIGenerateButton from "@/components/adep/AIGenerateButton";
 import type { Checklist } from "@/types/adep-ai";

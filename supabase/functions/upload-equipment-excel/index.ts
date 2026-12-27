@@ -1,11 +1,9 @@
 // supabase/functions/upload-equipment-excel/index.ts
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
-import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
-
-
 interface EquipmentRow {
   equipment_name: string;
   equipment_type: string;
@@ -16,23 +14,28 @@ interface EquipmentRow {
   responsible_person: string | null;
 }
 
-/* ----------------------------
-   🔧 Helpers
------------------------------*/
-
 const VALID_TYPES = ["Yangın", "İlk Yardım", "Tahliye", "Koruma"];
 const VALID_STATUS = ["active", "maintenance", "retired"];
+const MAX_EQUIPMENT_ROWS = 500;
+const MAX_QUANTITY = 100_000;
 
-const sanitizeString = (value: unknown): string | null => {
+const sanitizeString = (value: unknown, maxLength = 200): string | null => {
   if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  const cleaned = value
+    .replace(/[\x00-\x1f\x7f]/g, " ")
+    .trim()
+    .slice(0, maxLength);
+  if (!cleaned) return null;
+  // Excel/CSV formül enjeksiyonunu (DDE / formula injection) nötralize et
+  return /^[=+\-@]/.test(cleaned) ? `'${cleaned}` : cleaned;
 };
 
-const excelSerialToISO = (serial: number): string => {
+const excelSerialToISO = (serial: number): string | null => {
+  if (!Number.isFinite(serial) || serial < 1 || serial > 2958465) return null;
   const utcDays = Math.floor(serial - 25569);
   const utcValue = utcDays * 86400;
   const date = new Date(utcValue * 1000);
+  if (Number.isNaN(date.getTime())) return null;
   return date.toISOString().split("T")[0];
 };
 
@@ -50,7 +53,7 @@ const normalizeDate = (value: unknown): string | null => {
     }
 
     const parsed = new Date(trimmed);
-    if (!isNaN(parsed.getTime())) {
+    if (!Number.isNaN(parsed.getTime())) {
       return parsed.toISOString().split("T")[0];
     }
   }
@@ -58,41 +61,57 @@ const normalizeDate = (value: unknown): string | null => {
   return null;
 };
 
-/* ----------------------------
-   🚀 Edge Function
------------------------------*/
-
 serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   let security;
   try {
-    security = await requireUserSecurity(req, { functionName: "upload-equipment-excel", maxBodyBytes: 2 * 1024 * 1024, rateLimit: 10 });
+    security = await requireUserSecurity(req, {
+      functionName: "upload-equipment-excel",
+      maxBodyBytes: 1024 * 1024,
+      rateLimit: 10,
+    });
   } catch (error) {
     return securityErrorResponse(req, error);
   }
 
-  console.log("📥 Request received");
-
   try {
     const body = await req.json();
-    const { planId, equipment } = body;
+    const { planId, equipment } = body ?? {};
 
-    if (!planId) throw new Error("Missing planId");
-    if (!Array.isArray(equipment) || equipment.length === 0)
-      throw new Error("Invalid equipment array");
+    if (typeof planId !== "string" || !/^[0-9a-f-]{36}$/i.test(planId)) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Geçerli bir planId zorunludur." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    if (!Array.isArray(equipment) || equipment.length === 0) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Ekipman listesi boş olamaz." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    if (equipment.length > MAX_EQUIPMENT_ROWS) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Tek seferde en fazla ${MAX_EQUIPMENT_ROWS} ekipman satırı yüklenebilir.`,
+        }),
+        { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
-    /* ----------------------------
-       ✅ Plan Exists Check
-    -----------------------------*/
     const { data: planData, error: planError } = await supabase
       .from("adep_plans")
       .select("id, user_id, org_id")
@@ -100,8 +119,12 @@ serve(async (req) => {
       .single();
 
     if (planError || !planData) {
-      throw new Error("Plan not found");
+      return new Response(
+        JSON.stringify({ success: false, error: "Plan bulunamadı." }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
+
     if (planData.user_id !== security.user.id) {
       try {
         requireOrganizationAccess(security, planData.org_id);
@@ -110,42 +133,39 @@ serve(async (req) => {
       }
     }
 
-    console.log("✅ Plan validated");
-
-    /* ----------------------------
-       🔎 Validation & Normalize
-    -----------------------------*/
-
     const validated: Array<EquipmentRow & { plan_id: string }> = [];
     const errors: string[] = [];
+    const seenKeys = new Set<string>();
 
     for (let i = 0; i < equipment.length; i++) {
-      const row = equipment[i];
+      const row = equipment[i] ?? {};
       const rowNum = i + 1;
       const rowErrors: string[] = [];
 
-      const equipmentName = sanitizeString(row.equipment_name);
-      const location = sanitizeString(row.location);
-      const responsible = sanitizeString(row.responsible_person);
-      const type = sanitizeString(row.equipment_type);
-      const status = sanitizeString(row.status) || "active";
+      const equipmentName = sanitizeString(row.equipment_name, 200);
+      const location = sanitizeString(row.location, 200);
+      const responsible = sanitizeString(row.responsible_person, 150);
+      const type = sanitizeString(row.equipment_type, 50);
+      const status = sanitizeString(row.status, 30) || "active";
       const quantity = Number(row.quantity);
       const nextInspection = normalizeDate(row.next_inspection_date);
 
-      if (!equipmentName)
-        rowErrors.push(`Row ${rowNum}: equipment_name required`);
+      if (!equipmentName) rowErrors.push(`Satır ${rowNum}: equipment_name zorunludur`);
+      if (!location) rowErrors.push(`Satır ${rowNum}: location zorunludur`);
+      if (!VALID_TYPES.includes(type || "")) rowErrors.push(`Satır ${rowNum}: geçersiz equipment_type`);
+      if (!VALID_STATUS.includes(status)) rowErrors.push(`Satır ${rowNum}: geçersiz status`);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+        rowErrors.push(`Satır ${rowNum}: quantity 1 ile ${MAX_QUANTITY} arasında tam sayı olmalıdır`);
+      }
 
-      if (!location)
-        rowErrors.push(`Row ${rowNum}: location required`);
-
-      if (!VALID_TYPES.includes(type || ""))
-        rowErrors.push(`Row ${rowNum}: invalid equipment_type`);
-
-      if (!VALID_STATUS.includes(status))
-        rowErrors.push(`Row ${rowNum}: invalid status`);
-
-      if (isNaN(quantity) || quantity < 1)
-        rowErrors.push(`Row ${rowNum}: quantity must be >= 1`);
+      if (equipmentName && location) {
+        const dedupeKey = `${equipmentName.toLowerCase()}::${location.toLowerCase()}`;
+        if (seenKeys.has(dedupeKey)) {
+          rowErrors.push(`Satır ${rowNum}: yüklenen dosyada mükerrer ekipman kaydı`);
+        } else {
+          seenKeys.add(dedupeKey);
+        }
+      }
 
       if (rowErrors.length > 0) {
         errors.push(...rowErrors);
@@ -168,87 +188,72 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: "Validation failed",
-          details: errors,
+          error: "Doğrulama başarısız oldu.",
+          details: errors.slice(0, 50),
         }),
-        {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
-    console.log(`✅ Validated ${validated.length} rows`);
+    // Tek sorguda mükerrer kontrolü (N+1 yerine)
+    const { data: existingRows, error: existingError } = await supabase
+      .from("adep_equipment_inventory")
+      .select("equipment_name, location")
+      .eq("plan_id", planId);
 
-    /* ----------------------------
-       🔁 Duplicate Protection
-       equipment_name + location + plan_id
-    -----------------------------*/
+    if (existingError) throw existingError;
 
-    for (const row of validated) {
-      const { data: existing } = await supabase
-        .from("adep_equipment_inventory")
-        .select("id")
-        .eq("plan_id", planId)
-        .eq("equipment_name", row.equipment_name)
-        .eq("location", row.location)
-        .maybeSingle();
+    const existingKeys = new Set(
+      (existingRows ?? []).map(
+        (item: { equipment_name?: string | null; location?: string | null }) =>
+          `${String(item.equipment_name ?? "").toLowerCase()}::${String(item.location ?? "").toLowerCase()}`,
+      ),
+    );
 
-      if (existing) {
-        throw new Error(
-          `Duplicate found: ${row.equipment_name} - ${row.location}`
-        );
-      }
+    const duplicates = validated.filter((row) =>
+      existingKeys.has(`${row.equipment_name.toLowerCase()}::${row.location.toLowerCase()}`),
+    );
+
+    if (duplicates.length > 0) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Bu planda aynı ad ve konumla kayıtlı ekipman zaten bulunuyor.",
+        }),
+        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
-
-    /* ----------------------------
-       📦 Batch Insert
-    -----------------------------*/
 
     const chunkSize = 100;
     let totalInserted = 0;
 
     for (let i = 0; i < validated.length; i += chunkSize) {
       const chunk = validated.slice(i, i + chunkSize);
-
       const { data, error } = await supabase
         .from("adep_equipment_inventory")
         .insert(chunk)
-        .select();
+        .select("id");
 
-      if (error) {
-        throw new Error(`Insert failed: ${error.message}`);
-      }
-
-      totalInserted += data.length;
+      if (error) throw error;
+      totalInserted += data?.length ?? 0;
     }
-
-    console.log(`🎉 Inserted ${totalInserted} items`);
 
     return new Response(
       JSON.stringify({
         success: true,
         insertedCount: totalInserted,
       }),
-      {
-        status: 200,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
-  } catch (error: any) {
-    console.error("💥 Error:", error.message);
-
+  } catch (error) {
+    console.error("upload-equipment-excel error:", error);
     return new Response(
       JSON.stringify({
         success: false,
-        error: "İşlem tamamlanamadı.", code: "internal_error",
+        error: "Ekipman listesi yüklenemedi. Lütfen dosya formatını kontrol edip tekrar deneyin.",
+        code: "internal_error",
       }),
-      {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }
 });
-
-console.log("🟢 upload-equipment-excel secure version ready");

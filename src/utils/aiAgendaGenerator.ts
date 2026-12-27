@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { runWithIdempotentRetry } from "@/lib/ai/idempotency";
 import { toast } from "sonner";
 
 interface AgendaItem {
@@ -253,20 +254,30 @@ JSON çıktısını VER:`;
 
     console.log("📡 Calling Edge Function...");
 
-    const response = await fetch(
-      `${supabaseUrl}/functions/v1/generate-agenda`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          prompt,
-          companyName,
-          industry: industryName,
-        }),
-      }
+    const { result: response } = await runWithIdempotentRetry(
+      "generate-agenda",
+      async (idempotencyKey) => {
+        const res = await fetch(
+          `${supabaseUrl}/functions/v1/generate-agenda`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.access_token}`,
+              "x-idempotency-key": idempotencyKey,
+            },
+            body: JSON.stringify({
+              prompt,
+              companyName,
+              industry: industryName,
+            }),
+          }
+        );
+        if (res.status === 502 || res.status === 503 || res.status === 504) {
+          throw Object.assign(new Error(`Edge Function HTTP ${res.status}`), { status: res.status });
+        }
+        return res;
+      },
     );
 
     if (!response.ok) {

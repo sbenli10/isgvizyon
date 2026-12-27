@@ -1,6 +1,6 @@
 // supabase\functions\risk-library-generate\index.ts
-import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { bindCorsRequest, handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
@@ -169,9 +169,10 @@ JSON ornegi:
 Deno.serve(async (req) => {
   bindCorsRequest(req);
   console.log(`[HTTP REQUEST] Gelen İstek Metodu: ${req.method} | URL: ${req.url}`);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  bindCorsRequest(req);
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     await requireUserSecurity(req, { functionName: "risk-library-generate", maxBodyBytes: 256 * 1024, rateLimit: 15 });
@@ -187,8 +188,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const body = (await req.json()) as RequestBody;
     const sector = typeof body?.sector === "string" ? body.sector.trim() : "";
     const companyName = typeof body?.companyName === "string" ? body.companyName.trim() : "";
@@ -228,6 +235,7 @@ Deno.serve(async (req) => {
     const risks = parseRisks(rawText);
 
     return jsonResponse(200, { success: true, risks });
+    });
 
   } catch (error) {
     console.error(`[FATAL ERROR] İstek başarısız oldu!`, error);

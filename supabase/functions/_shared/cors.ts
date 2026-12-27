@@ -1,18 +1,8 @@
-const configuredOrigins = [
-  "https://isgvizyon.com",
-  "https://www.isgvizyon.com",
-  "https://isgvizyon.vercel.app",
-  Deno.env.get("PUBLIC_APP_URL"),
-  Deno.env.get("SITE_URL"),
-].filter((value): value is string => Boolean(value));
-
-function isAllowedOrigin(origin: string) {
-  if (configuredOrigins.includes(origin)) return true;
-  if (/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin)) return true;
-  if (/^https:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin)) return true;
-  if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
-  return false;
-}
+import {
+  buildCorsHeaders,
+  isAllowedCorsOrigin,
+  type CorsEnvConfig,
+} from "./cors_core.ts";
 
 let activeRequest: Request | null = null;
 
@@ -20,31 +10,74 @@ export function bindCorsRequest(req: Request) {
   activeRequest = req;
 }
 
-function resolveOrigin(originOrRequest: string | Request | null | undefined) {
-  if (!originOrRequest) return activeRequest?.headers.get("origin") ?? null;
-  if (typeof originOrRequest === "string") return originOrRequest;
-  return originOrRequest.headers.get("origin");
-}
-
-export function getCorsHeaders(originOrRequest: string | Request | null = null) {
-  const origin = resolveOrigin(originOrRequest);
+function readRuntimeCorsConfig(): CorsEnvConfig {
   return {
-    "Access-Control-Allow-Origin": origin && isAllowedOrigin(origin) ? origin : "null",
-    "Access-Control-Allow-Headers":
-      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-cron-secret, stripe-signature",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Vary": "Origin",
+    publicAppUrl: Deno.env.get("PUBLIC_APP_URL"),
+    siteUrl: Deno.env.get("SITE_URL"),
+    extraAllowedOrigins: Deno.env.get("CORS_ALLOWED_ORIGINS"),
+    allowedExtensionIds: Deno.env.get("CORS_ALLOWED_EXTENSION_IDS"),
+    allowLocalhost: Deno.env.get("CORS_ALLOW_LOCALHOST"),
+    appEnv: Deno.env.get("APP_ENV") ?? Deno.env.get("DENO_ENV"),
   };
 }
 
-/** @deprecated Use getCorsHeaders(req) so responses stay origin-restricted. */
-export const corsHeaders = getCorsHeaders("https://www.isgvizyon.com");
+function resolveOrigin(originOrRequest?: Request | string | null): string | null {
+  if (typeof originOrRequest === "string") return originOrRequest;
+  if (originOrRequest instanceof Request) return originOrRequest.headers.get("origin");
+  return activeRequest?.headers.get("origin") ?? null;
+}
 
-export function jsonResponse(status: number, payload: unknown, originOrRequest: string | Request | null = null) {
+export function isOriginAllowed(origin: string | null): boolean {
+  return isAllowedCorsOrigin(origin, readRuntimeCorsConfig());
+}
+
+export function getCorsHeaders(
+  originOrRequest: Request | string | null = null,
+): Record<string, string> {
+  return buildCorsHeaders(resolveOrigin(originOrRequest), readRuntimeCorsConfig());
+}
+
+/** @deprecated Use getCorsHeaders(req) or handleCorsPreflight(req) instead. */
+export const corsHeaders: Record<string, string> = getCorsHeaders("https://www.isgvizyon.com");
+
+export function handleCorsPreflight(req: Request): Response | null {
+  if (req.method !== "OPTIONS") return null;
+
+  const origin = req.headers.get("origin");
+  if (origin && !isOriginAllowed(origin)) {
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: {
+          code: "origin_not_allowed",
+          message: "Bu origin için CORS erişimine izin verilmiyor.",
+        },
+      }),
+      {
+        status: 403,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Origin",
+        },
+      },
+    );
+  }
+
+  return new Response(null, {
+    status: 204,
+    headers: getCorsHeaders(origin),
+  });
+}
+
+export function jsonResponse(
+  status: number,
+  payload: unknown,
+  reqOrOrigin?: Request | string | null,
+): Response {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
-      ...getCorsHeaders(originOrRequest),
+      ...getCorsHeaders(reqOrOrigin ?? null),
       "Content-Type": "application/json; charset=utf-8",
     },
   });

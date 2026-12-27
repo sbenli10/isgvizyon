@@ -418,7 +418,7 @@ export const trainingTitleOptions = [...trainingTitlePresets.map((preset) => pre
 const db = supabase as any;
 
 async function loadXlsx() {
-  return import("xlsx");
+  return import("@/lib/safeSpreadsheet");
 }
 
 async function loadPdfTools() {

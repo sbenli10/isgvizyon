@@ -1,5 +1,5 @@
-import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { bindCorsRequest, handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
@@ -315,8 +315,9 @@ Deno.serve(async (req) => {
     logInfo(requestId, "request:options", {
       durationMs: Date.now() - startedAt,
     });
-    return new Response("ok", { headers: getCorsHeaders(req) });
+    return handleCorsPreflight(req)!;
   }
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     await requireUserSecurity(req, { functionName: "nace-risk-analyze", maxBodyBytes: 512 * 1024, rateLimit: 15 });
@@ -365,8 +366,14 @@ Deno.serve(async (req) => {
     const sector = typeof body?.sector === "string" ? body.sector.trim() : "";
     const hazardClass = typeof body?.hazardClass === "string" ? body.hazardClass.trim() : "";
     const naceTitle = typeof body?.naceTitle === "string" ? body.naceTitle.trim() : "";
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.nace_analysis_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.nace_analysis_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
 
     logInfo(requestId, "request:normalized", {
       naceCode,
@@ -541,6 +548,7 @@ Deno.serve(async (req) => {
       success: true,
       requestId,
       ...parsed,
+    });
     });
   } catch (error) {
     if (error instanceof GeminiHttpError) {

@@ -81,7 +81,7 @@ type ReportFormState = {
 };
 
 type PeriodicControlImportRow = Record<string, string>;
-const loadXlsx = () => import("xlsx");
+const loadXlsx = () => import("@/lib/safeSpreadsheet");
 
 const emptyForm: ControlFormState = {
   companyId: "",

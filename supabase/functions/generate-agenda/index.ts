@@ -5,10 +5,9 @@ import {
   getGoogleLiteModel,
   getRequiredGoogleApiKey,
 } from "../_shared/gemini.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
-import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
-
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 interface AgendaItem {
   topic: string;
@@ -138,9 +137,9 @@ function buildFallbackResponse(note: string, error?: string) {
 
 serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   try {
     await requireUserSecurity(req, { functionName: "generate-agenda", maxBodyBytes: 256 * 1024, rateLimit: 20 });
@@ -151,8 +150,14 @@ serve(async (req) => {
   const startTime = Date.now();
 
   try {
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const body = (await req.json()) as RequestBody;
     const { prompt, companyName, industry } = body;
 
@@ -211,6 +216,7 @@ serve(async (req) => {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
+    });
   } catch (error) {
     const duration = Date.now() - startTime;
     const errorMessage = error instanceof Error ? error.message : "Unknown error";

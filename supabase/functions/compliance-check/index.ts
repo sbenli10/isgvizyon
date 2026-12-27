@@ -5,14 +5,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
-import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
-
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   let security;
   try {

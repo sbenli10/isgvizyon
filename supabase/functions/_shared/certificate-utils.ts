@@ -1,44 +1,20 @@
 ﻿import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
-
-const ALLOWED_ORIGINS = [
-  "https://isgvizyon.com",
-  "https://www.isgvizyon.com",
-  "https://elmdzekyyoepdrpnfppn.supabase.co",
-  Deno.env.get("PUBLIC_APP_URL"),
-  Deno.env.get("SITE_URL"),
-].filter(Boolean);
-
-function isAllowedOrigin(origin: string) {
-  return (
-    ALLOWED_ORIGINS.includes(origin) ||
-    /^http:\/\/localhost(?::\d+)?$/.test(origin) ||
-    /^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin) ||
-    /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
-  );
-}
-
-let activeRequest: Request | null = null;
+import {
+  bindCorsRequest as bindCentralCorsRequest,
+  corsHeaders as centralCorsHeaders,
+  getCorsHeaders as getCentralCorsHeaders,
+} from "./cors.ts";
 
 export function bindCorsRequest(req: Request) {
-  activeRequest = req;
+  bindCentralCorsRequest(req);
 }
 
-export function getCorsHeaders(originOrRequest: string | Request | null = null) {
-  const origin =
-    typeof originOrRequest === "string"
-      ? originOrRequest
-      : originOrRequest?.headers.get("origin") ?? activeRequest?.headers.get("origin") ?? null;
-  const allowOrigin = origin && isAllowedOrigin(origin) ? origin : ALLOWED_ORIGINS[0] ?? "";
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Credentials": "true",
-  };
+export function getCorsHeaders(originOrRequest: Request | string | null = null) {
+  return getCentralCorsHeaders(originOrRequest);
 }
 
-/** @deprecated Use getCorsHeaders(req.headers.get("origin")) instead */
-export const corsHeaders: Record<string, string> = getCorsHeaders("https://www.isgvizyon.com");
-
+/** @deprecated Use getCorsHeaders(req) instead. */
+export const corsHeaders: Record<string, string> = centralCorsHeaders;
 export type CertificateRecord = {
   id: string;
   company_id: string | null;

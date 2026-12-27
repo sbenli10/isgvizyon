@@ -6,6 +6,9 @@ import { buildStorageObjectRef, resolveStorageObjectUrl } from "@/lib/storageObj
 export const COMPANY_ARCHIVE_BUCKET = "safety_documents";
 export const COMPANY_ARCHIVE_ROOT = "firma-arsivi";
 const ARCHIVE_PAGE_SIZE = 25;
+const MAX_ARCHIVE_UPLOAD_BYTES = 20 * 1024 * 1024;
+const MAX_ARCHIVE_ZIP_TOTAL_BYTES = 100 * 1024 * 1024;
+const SAFE_COMPANY_ID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const COMPANY_ARCHIVE_FOLDERS = [
   "Analizler",
@@ -87,9 +90,26 @@ const sanitizeDownloadName = (value: string) =>
   value
     .trim()
     .replace(/[\\/:*?"<>|]+/g, "-")
+    .replace(/\.{2,}/g, ".")
     .replace(/\s+/g, " ")
     .replace(/\.+$/g, "")
     .trim();
+
+const assertSafeCompanyArchiveId = (companyId: string) => {
+  if (!SAFE_COMPANY_ID_REGEX.test(companyId)) {
+    throw new Error("Geçersiz firma arşiv kimliği.");
+  }
+};
+
+const isSafeHttpsOrHttpUrl = (value: string | null | undefined): value is string => {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
 
 const COMPANY_ARCHIVE_FOLDER_KEYS: Record<CompanyArchiveFolderName, string> = {
   Analizler: "analizler",
@@ -698,6 +718,11 @@ export async function uploadCompanyArchiveFile(
   folder: CompanyArchiveFolderName,
   rawFile: File,
 ) {
+  assertSafeCompanyArchiveId(companyId);
+  if (rawFile.size <= 0 || rawFile.size > MAX_ARCHIVE_UPLOAD_BYTES) {
+    throw new Error("Dosya boyutu 0 bayttan büyük ve en fazla 20 MB olmalıdır.");
+  }
+
   const safeOriginalName = sanitizeDownloadName(rawFile.name) || "dosya";
   const filePath = `${getArchiveFolderPath(companyId, folder)}/${Date.now()}__${safeOriginalName}`;
   await uploadFileOptimized(COMPANY_ARCHIVE_BUCKET, filePath, rawFile);
@@ -706,6 +731,14 @@ export async function uploadCompanyArchiveFile(
 }
 
 export async function deleteCompanyArchiveFile(filePath: string) {
+  if (
+    !filePath.startsWith(`${COMPANY_ARCHIVE_ROOT}/`) ||
+    filePath.includes("..") ||
+    filePath.includes("\\")
+  ) {
+    throw new Error("Geçersiz arşiv dosya yolu.");
+  }
+
   const { error } = await supabase.storage.from(COMPANY_ARCHIVE_BUCKET).remove([filePath]);
   if (error) throw error;
 
@@ -737,27 +770,39 @@ export async function downloadCompanyArchiveFolderZip(
   companyName: string,
   folder: CompanyArchiveFolderName,
 ) {
+  assertSafeCompanyArchiveId(companyId);
   const zip = new JSZip();
   const dataset = await getCompanyArchiveDataset(companyId);
   const files = dataset.folders[folder];
+  let totalZipBytes = 0;
+
+  const addBytesWithLimit = (targetPath: string, payload: string | ArrayBuffer) => {
+    const byteSize = typeof payload === "string" ? new Blob([payload]).size : payload.byteLength;
+    totalZipBytes += byteSize;
+    if (totalZipBytes > MAX_ARCHIVE_ZIP_TOTAL_BYTES) {
+      throw new Error("Toplam arşiv boyutu tek seferde ZIP indirme sınırını (100 MB) aşıyor.");
+    }
+    zip.file(targetPath, payload);
+  };
 
   for (const file of files) {
     if (file.sourceType === "generated") {
-      zip.file(`${folder}/${file.displayName}`, file.textContent || "");
+      addBytesWithLimit(`${folder}/${file.displayName}`, file.textContent || "");
       continue;
     }
 
     if (file.sourceType === "linked") {
       const resolvedUrl = await resolveStorageObjectUrl(file.downloadUrl || null);
-      const response = await fetch(resolvedUrl || file.downloadUrl || "");
+      if (!isSafeHttpsOrHttpUrl(resolvedUrl)) continue;
+      const response = await fetch(resolvedUrl);
       if (!response.ok) continue;
-      zip.file(`${folder}/${file.displayName}`, await response.arrayBuffer());
+      addBytesWithLimit(`${folder}/${file.displayName}`, await response.arrayBuffer());
       continue;
     }
 
     const { data, error } = await supabase.storage.from(COMPANY_ARCHIVE_BUCKET).download(file.path);
     if (error) throw error;
-    zip.file(`${folder}/${file.displayName}`, await data.arrayBuffer());
+    addBytesWithLimit(`${folder}/${file.displayName}`, await data.arrayBuffer());
   }
 
   const output = await zip.generateAsync({ type: "blob" });
@@ -765,27 +810,39 @@ export async function downloadCompanyArchiveFolderZip(
 }
 
 export async function downloadCompanyArchiveZip(companyId: string, companyName: string) {
+  assertSafeCompanyArchiveId(companyId);
   const zip = new JSZip();
   const dataset = await getCompanyArchiveDataset(companyId);
+  let totalZipBytes = 0;
+
+  const addBytesWithLimit = (targetPath: string, payload: string | ArrayBuffer) => {
+    const byteSize = typeof payload === "string" ? new Blob([payload]).size : payload.byteLength;
+    totalZipBytes += byteSize;
+    if (totalZipBytes > MAX_ARCHIVE_ZIP_TOTAL_BYTES) {
+      throw new Error("Toplam arşiv boyutu tek seferde ZIP indirme sınırını (100 MB) aşıyor.");
+    }
+    zip.file(targetPath, payload);
+  };
 
   for (const folder of COMPANY_ARCHIVE_FOLDERS) {
     for (const file of dataset.folders[folder]) {
       if (file.sourceType === "generated") {
-        zip.file(`${folder}/${file.displayName}`, file.textContent || "");
+        addBytesWithLimit(`${folder}/${file.displayName}`, file.textContent || "");
         continue;
       }
 
       if (file.sourceType === "linked") {
         const resolvedUrl = await resolveStorageObjectUrl(file.downloadUrl || null);
-        const response = await fetch(resolvedUrl || file.downloadUrl || "");
+        if (!isSafeHttpsOrHttpUrl(resolvedUrl)) continue;
+        const response = await fetch(resolvedUrl);
         if (!response.ok) continue;
-        zip.file(`${folder}/${file.displayName}`, await response.arrayBuffer());
+        addBytesWithLimit(`${folder}/${file.displayName}`, await response.arrayBuffer());
         continue;
       }
 
       const { data, error } = await supabase.storage.from(COMPANY_ARCHIVE_BUCKET).download(file.path);
       if (error) throw error;
-      zip.file(`${folder}/${file.displayName}`, await data.arrayBuffer());
+      addBytesWithLimit(`${folder}/${file.displayName}`, await data.arrayBuffer());
     }
   }
 

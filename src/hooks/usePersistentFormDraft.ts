@@ -202,9 +202,15 @@ export function usePersistentFormDraft<T>({
   const submittingRef = useRef(false);
   const onRestoreRef = useRef(onRestore);
   const isDirtyRef = useRef(isDirty);
+  const mountedWindowPathnameRef = useRef<string | null>(
+    isBrowser() ? window.location.pathname : null,
+  );
+  const clearDraftRef = useRef<() => Promise<void>>(async () => {});
+  const debugLogRef = useRef<(event: string, details?: Record<string, unknown>) => void>(() => {});
   const lastSavedValueRef = useRef<T | null>(null);
   const lastSavedFingerprintRef = useRef<string | null>(null);
   const routeIdentity = routeKey || location.pathname;
+  const routeIdentityRef = useRef(routeIdentity);
   const key = useMemo(() => `form:${routeIdentity}:${formId}`, [formId, routeIdentity]);
   const scope = useMemo(
     () => ({
@@ -501,9 +507,38 @@ export function usePersistentFormDraft<T>({
     [debugLog, isDirty, value],
   );
 
-  // Drafts stay until submit/discard/TTL. Clearing on unmount dropped in-progress
-  // work during remounts and MemoryRouter navigations where window.location
-  // does not match the form route.
+  useEffect(() => {
+    clearDraftRef.current = clearDraft;
+  }, [clearDraft]);
+
+  useEffect(() => {
+    debugLogRef.current = debugLog;
+  }, [debugLog]);
+
+  useEffect(() => {
+    routeIdentityRef.current = routeIdentity;
+  }, [routeIdentity]);
+
+  useEffect(() => {
+    return () => {
+      // Bileşen DOM'dan silinirken (unmount), tarayıcı URL'si mount anındaki yoldan
+      // gerçekten başka bir yola geçtiyse (bilinçli sayfa değişimi) taslağı temizle.
+      // Yenileme, remount, MemoryRouter veya custom routeKey durumlarında taslağı koru.
+      if (
+        isBrowser() &&
+        mountedWindowPathnameRef.current !== null &&
+        window.location.pathname !== mountedWindowPathnameRef.current
+      ) {
+        debugLogRef.current("Sayfadan çıkıldı, taslak temizleniyor", {
+          from: routeIdentityRef.current,
+          mountedPathname: mountedWindowPathnameRef.current,
+          to: window.location.pathname,
+        });
+
+        void clearDraftRef.current();
+      }
+    };
+  }, []);
 
   return {
     draftKey: effectiveStorageKey,

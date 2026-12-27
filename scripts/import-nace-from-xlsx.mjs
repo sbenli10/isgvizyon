@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import xlsx from "xlsx";
+import PizZip from "pizzip";
 
 const repoRoot = process.cwd();
 const sourceArg = process.argv[2];
@@ -20,18 +20,79 @@ if (!fs.existsSync(sourceFile)) {
 const naceDatabasePath = path.join(repoRoot, "src", "utils", "naceDatabase.ts");
 const seedSqlPath = path.join(repoRoot, "supabase", "seed_nace_codes.sql");
 
-const workbook = xlsx.readFile(sourceFile, { cellDates: false });
-const firstSheetName = workbook.SheetNames[0];
-if (!firstSheetName) {
-  throw new Error("Excel dosyasında okunabilir bir sayfa bulunamadı.");
+function unescapeXml(value) {
+  return String(value || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'");
 }
 
-const sheet = workbook.Sheets[firstSheetName];
-const rows = xlsx.utils.sheet_to_json(sheet, {
-  defval: "",
-  raw: false,
-  header: 1,
-});
+function decodeCol(colStr) {
+  let c = 0;
+  for (const ch of colStr.toUpperCase()) {
+    const code = ch.charCodeAt(0);
+    if (code < 65 || code > 90) break;
+    c = c * 26 + (code - 64);
+  }
+  return Math.max(0, c - 1);
+}
+
+function readFirstSheetRowsFromXlsx(filePath) {
+  const zip = new PizZip(fs.readFileSync(filePath));
+  const sharedStringsXml = zip.file("xl/sharedStrings.xml")?.asText() || "";
+  const sharedStrings = [];
+  for (const siMatch of sharedStringsXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) {
+    let text = "";
+    for (const tMatch of siMatch[1].matchAll(/<t(?:\s+[^>]*)?>([\s\S]*?)<\/t>/g)) {
+      text += unescapeXml(tMatch[1]);
+    }
+    sharedStrings.push(text);
+  }
+
+  const sheetFile = zip.file("xl/worksheets/sheet1.xml");
+  if (!sheetFile) {
+    throw new Error("Excel dosyasında okunabilir bir sayfa bulunamadı.");
+  }
+
+  const sheetXml = sheetFile.asText();
+  const rows = [];
+  for (const rowMatch of sheetXml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+    const rowArr = [];
+    let runningCol = 0;
+    for (const cellMatch of rowMatch[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const attrs = cellMatch[1];
+      const body = cellMatch[2] || "";
+      const refMatch = /\br="([A-Za-z]+)\d+"/.exec(attrs);
+      const col = refMatch ? decodeCol(refMatch[1]) : runningCol;
+      runningCol = col + 1;
+      const typeMatch = /\bt="([^"]+)"/.exec(attrs);
+      const cellType = typeMatch ? typeMatch[1] : "";
+
+      let value = "";
+      if (cellType === "inlineStr") {
+        for (const tMatch of body.matchAll(/<t(?:\s+[^>]*)?>([\s\S]*?)<\/t>/g)) {
+          value += unescapeXml(tMatch[1]);
+        }
+      } else {
+        const vMatch = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(body);
+        if (vMatch) {
+          const rawVal = unescapeXml(vMatch[1]);
+          value = cellType === "s" ? (sharedStrings[Number(rawVal)] ?? "") : rawVal;
+        }
+      }
+      while (rowArr.length < col) rowArr.push("");
+      rowArr[col] = value;
+    }
+    if (rowArr.some((cell) => String(cell || "").trim() !== "")) {
+      rows.push(rowArr);
+    }
+  }
+  return rows;
+}
+
+const rows = readFirstSheetRowsFromXlsx(sourceFile);
 
 const CODE_HEADERS = ["NACE Rev.2 Kodu", "NACE Kodu", "NACE Code", "NACE Rev.2_Altılı Kod"];
 const TITLE_HEADERS = ["NACE Rev.2 Tanımı", "NACE Tanımı", "Faaliyet Tanımı", "NACE Rev.2_Altılı Tanım"];
