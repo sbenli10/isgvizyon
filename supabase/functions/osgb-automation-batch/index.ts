@@ -6,7 +6,7 @@ import {
   requireUserSecurity,
   securityErrorResponse,
 } from "../_shared/security.ts";
-import { corsHeaders } from "../_shared/cors.ts";
+import { handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
 
 type AutomationAction = {
   kind: "field_visit" | "document" | "finance";
@@ -18,15 +18,6 @@ type AutomationAction = {
   dueDate: string | null;
   source: string;
 };
-
-const jsonResponse = (status: number, payload: unknown) =>
-  new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      ...corsHeaders,
-      "Content-Type": "application/json; charset=utf-8",
-    },
-  });
 
 const buildTaskTitle = (action: AutomationAction) => {
   if (action.kind === "document") return `Belge aksiyonu: ${action.companyName}`;
@@ -211,9 +202,9 @@ const ensureTask = async (
 };
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   const incomingSecret = req.headers.get("x-cron-secret");
   let userSecurity = null;

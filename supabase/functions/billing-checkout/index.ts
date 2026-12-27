@@ -1,16 +1,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
 import { buildAppUrl, createAdminSupabaseClient, getPublicAppUrl, requireBillingContext } from "../_shared/billing.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 type CheckoutPlanCode = "premium" | "osgb";
 type BillingPeriod = "monthly" | "yearly";
 
-function safeCheckoutError(message: string, code = "checkout_not_ready") {
-  return jsonResponse(200, {
+function safeCheckoutError(message: string, code = "checkout_not_ready", req?: Request) {
+  return corsJsonResponse(200, {
     success: false,
     error: { code, message },
-  });
+  }, req);
 }
 
 function getPlanLabel(planCode: CheckoutPlanCode) {
@@ -67,9 +67,9 @@ async function resolvePriceId(
 }
 
 serve(async (req): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     await requireUserSecurity(req, { functionName: "billing-checkout", maxBodyBytes: 64 * 1024, rateLimit: 10, rateWindowSeconds: 300 });

@@ -5,15 +5,10 @@ import {
   getGoogleRobustModel,
   getRequiredGoogleApiKey,
 } from "../_shared/gemini.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, accept",
-  "Access-Control-Max-Age": "86400",
-};
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 interface ProjectInfo {
   area_type: string;
@@ -339,9 +334,9 @@ analysis_status kurali:
 - Gorsel okunamiyorsa veya karar vermek mumkun degilse "needs_review".`;
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   try {
     await requireUserSecurity(req, { functionName: "analyze-blueprint", maxBodyBytes: 5 * 1024 * 1024, rateLimit: 12 });
@@ -353,8 +348,14 @@ serve(async (req) => {
   const startTime = Date.now();
 
   try {
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.evacuation_image_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.evacuation_image_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const body = await req.json();
     const { image, project_name, user_notes } = body;
 
@@ -457,6 +458,7 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       },
     );
+    });
   } catch (error: any) {
     const errorDuration = Date.now() - startTime;
     console.error("analyze-blueprint failed", {

@@ -30,8 +30,6 @@
     "packageJson": {
       "dependencies": [
         "npm:@eslint/js@^9.32.0",
-        "npm:@google/generative-ai@~0.24.1",
-        "npm:@hookform/resolvers@^3.10.0",
         "npm:@playwright/test@^1.54.2",
         "npm:@radix-ui/react-accordion@^1.2.11",
         "npm:@radix-ui/react-alert-dialog@^1.1.14",
@@ -72,8 +70,6 @@
         "npm:@types/react-dom@^18.3.7",
         "npm:@types/react-window@^1.8.8",
         "npm:@types/react@^18.3.23",
-        "npm:@types/ua-parser-js@~0.7.39",
-        "npm:@types/xlsx@^0.0.35",
         "npm:@vitejs/plugin-react-swc@^3.11.0",
         "npm:autoprefixer@^10.4.21",
         "npm:browser-image-compression@^2.0.2",
@@ -87,10 +83,8 @@
         "npm:eslint-plugin-react-hooks@^5.2.0",
         "npm:eslint-plugin-react-refresh@~0.4.20",
         "npm:eslint@^9.32.0",
-        "npm:fabric-history@2",
         "npm:fabric@^5.5.2",
         "npm:file-saver@^2.0.5",
-        "npm:framer-motion@^12.38.0",
         "npm:globals@^15.15.0",
         "npm:happy-dom@^20.9.0",
         "npm:html2canvas@^1.4.1",
@@ -98,6 +92,7 @@
         "npm:jsdom@^20.0.3",
         "npm:jspdf-autotable@^5.0.7",
         "npm:jspdf@^4.2.0",
+        "npm:jszip@^3.10.1",
         "npm:lovable-tagger@^1.1.13",
         "npm:lucide-react@0.462",
         "npm:mammoth@^1.11.0",
@@ -123,12 +118,9 @@
         "npm:terser@^5.46.0",
         "npm:typescript-eslint@^8.38.0",
         "npm:typescript@^5.8.3",
-        "npm:ua-parser-js@^2.0.9",
         "npm:vaul@~0.9.9",
         "npm:vite@^5.4.19",
         "npm:vitest@^3.2.4",
-        "npm:xlsx-js-style@^1.2.0",
-        "npm:xlsx@~0.18.5",
         "npm:zod@^3.25.76"
       ]
     }

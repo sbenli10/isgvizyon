@@ -281,7 +281,7 @@ const adminViews: Array<{
 ];
 
 function isPlatformAdmin(profile: ReturnType<typeof useAuth>["profile"]) {
-  return Boolean(profile?.is_platform_admin || profile?.role === "platform_admin" || profile?.role === "owner");
+  return profile?.is_platform_admin === true;
 }
 
 function formatDate(value?: string | null) {

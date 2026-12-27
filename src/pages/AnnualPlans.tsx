@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Building2, Download, FileSpreadsheet, FileText, Plus, Save, Trash2 } from "lucide-react";
-import * as XLSX from "xlsx";
+import * as XLSX from "@/lib/safeSpreadsheet";
 import { toast } from "sonner";
 
 import { useAuth } from "@/contexts/AuthContext";

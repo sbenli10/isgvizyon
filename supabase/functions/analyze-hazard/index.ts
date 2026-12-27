@@ -1,17 +1,13 @@
-﻿import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import {
   getGoogleFallbackModel,
   getGoogleLiteModel,
   getGoogleRobustModel,
 } from "../_shared/gemini.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 const MAX_PHOTOS = 3;
 const TIMEOUT_MS = 55000;
@@ -421,9 +417,9 @@ function parseAIResponse(contentText: string, requestId: string): any {
   }
 }
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   try {
     await requireUserSecurity(req, { functionName: "analyze-hazard", maxBodyBytes: 15 * 1024 * 1024, rateLimit: 12 });
@@ -435,8 +431,14 @@ serve(async (req) => {
   console.log(`\n🆔 [${requestId}] ===== YENİ ANALIZ İSTEĞİ =====`);
 
   try {
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const body = await req.json();
     const hazardDescription = body.hazardDescription || "";
     const images = body.images || [];
@@ -777,6 +779,7 @@ Yanıtın MUTLAKA şu formatta olmalı (başka hiçbir şey yazma):
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
+    });
   } catch (e: any) {
     console.error(`\n💥 [${requestId}] ===== SUNUCU HATASI =====`);
     console.error(`📛 [${requestId}] Hata Tipi:`, e.name);

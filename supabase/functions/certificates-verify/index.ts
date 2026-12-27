@@ -1,11 +1,11 @@
-﻿import { corsHeaders, createServiceClient, jsonResponse } from "../_shared/certificate-utils.ts";
+﻿import { createServiceClient, jsonResponse } from "../_shared/certificate-utils.ts";
+import { handleCorsPreflight } from "../_shared/cors.ts";
 
 import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     await requirePublicRequestSecurity(req, {

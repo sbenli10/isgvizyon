@@ -277,10 +277,7 @@ export default function Auth() {
 
     if (error) throw error;
 
-    const isAdmin =
-      data?.is_platform_admin === true ||
-      data?.role === "platform_admin" ||
-      data?.role === "owner";
+    const isAdmin = data?.is_platform_admin === true;
 
     return Boolean(isAdmin && data?.is_active !== false);
   };

@@ -2305,16 +2305,16 @@ export function BulkCAPAContent() {
     if (parsedDraft.createStep === "general" || parsedDraft.createStep === "items") {
       setCreateStep(parsedDraft.createStep);
     }
-    // if (
-    //   parsedDraft.createDialogOpen === true ||
-    //   (parsedDraft.newEntry?.description && coerceText(parsedDraft.newEntry.description).trim().length > 0) ||
-    //   (Array.isArray(parsedDraft.newEntry?.media_urls) && parsedDraft.newEntry!.media_urls.length > 0) ||
-    //   (Array.isArray(parsedDraft.bulkSourceImages) && parsedDraft.bulkSourceImages.length > 0)
-    // ) {
-    //   setCreateDialogOpen(true);
-    // } else if (typeof parsedDraft.createDialogOpen === "boolean") {
-    //   setCreateDialogOpen(parsedDraft.createDialogOpen);
-    // }
+    if (
+      parsedDraft.createDialogOpen === true ||
+      (parsedDraft.newEntry?.description && coerceText(parsedDraft.newEntry.description).trim().length > 0) ||
+      (Array.isArray(parsedDraft.newEntry?.media_urls) && parsedDraft.newEntry!.media_urls.length > 0) ||
+      (Array.isArray(parsedDraft.bulkSourceImages) && parsedDraft.bulkSourceImages.length > 0)
+    ) {
+      setCreateDialogOpen(true);
+    } else if (typeof parsedDraft.createDialogOpen === "boolean") {
+      setCreateDialogOpen(parsedDraft.createDialogOpen);
+    }
     if (typeof parsedDraft.sessionId === "string" || parsedDraft.sessionId === null) {
       setActiveSessionId(parsedDraft.sessionId || null);
     }

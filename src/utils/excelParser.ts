@@ -82,7 +82,7 @@ const splitFullName = (value: string) => {
   };
 };
 
-const loadXlsx = () => import("xlsx");
+const loadXlsx = () => import("@/lib/safeSpreadsheet");
 
 export function parseEmployeeExcel(file: File): Promise<ParsedEmployee[]> {
   return new Promise((resolve, reject) => {

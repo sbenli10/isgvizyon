@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import * as XLSX from "xlsx";
+import * as XLSX from "@/lib/safeSpreadsheet";
 import { supabase } from "@/integrations/supabase/client";
 import type { Company, Employee } from "@/types/companies";
 import { addInterFontsToJsPDF } from "@/utils/fonts";

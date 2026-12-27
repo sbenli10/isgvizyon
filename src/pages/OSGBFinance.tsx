@@ -22,7 +22,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import * as XLSX from "xlsx";
+import * as XLSX from "@/lib/safeSpreadsheet";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOsgbManagedCompanies } from "@/hooks/useOsgbManagedCompanies";

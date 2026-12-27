@@ -1,5 +1,3 @@
 {
-  "imports": {
-    "@anthropic-ai/sdk": "https://esm.sh/@anthropic-ai/sdk@0.24.0"
-  }
+  "imports": {}
 }

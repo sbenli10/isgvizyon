@@ -13,6 +13,7 @@ import { ISGVIZYON_CHROME_EXTENSION_ID } from "@/lib/constants/extension";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const OAUTH_INTENT_STORAGE_KEY = "denetron-oauth-intent";
 const EXTENSION_AUTH_STORAGE_KEY = "denetron_extension_auth";
+const EXTENSION_AUTH_FALLBACK_TTL_MS = 60_000;
 
 type ExtensionAuthResult = {
   success: boolean;
@@ -21,9 +22,20 @@ type ExtensionAuthResult = {
 };
 
 function buildExtensionAuthPayload(session: NonNullable<Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"]>) {
+  // Eklentiye yalnızca asgari gerekli oturum/kullanıcı alanlarını aktar
+  const minimalUser = {
+    id: session.user.id,
+    email: session.user.email ?? null,
+    user_metadata: {
+      organization_id: session.user.user_metadata?.organization_id ?? null,
+    },
+    app_metadata: {
+      organization_id: session.user.app_metadata?.organization_id ?? null,
+    },
+  };
+
   return {
-    session,
-    user: session.user,
+    user: minimalUser,
     access_token: session.access_token,
     refresh_token: session.refresh_token,
     expires_at: session.expires_at,
@@ -31,8 +43,34 @@ function buildExtensionAuthPayload(session: NonNullable<Awaited<ReturnType<typeo
   };
 }
 
+let fallbackExpiryTimer: number | null = null;
+
+function clearExtensionAuthFallback() {
+  if (fallbackExpiryTimer !== null) {
+    window.clearTimeout(fallbackExpiryTimer);
+    fallbackExpiryTimer = null;
+  }
+  try {
+    window.localStorage.removeItem(EXTENSION_AUTH_STORAGE_KEY);
+    window.sessionStorage.removeItem(EXTENSION_AUTH_STORAGE_KEY);
+  } catch {
+    // Depolama temizliği başarısız olursa sessizce devam et
+  }
+}
+
 function saveExtensionAuthFallback(authPayload: ReturnType<typeof buildExtensionAuthPayload>) {
-  window.localStorage.setItem(EXTENSION_AUTH_STORAGE_KEY, JSON.stringify(authPayload));
+  clearExtensionAuthFallback();
+  try {
+    window.sessionStorage.setItem(EXTENSION_AUTH_STORAGE_KEY, JSON.stringify({
+      ...authPayload,
+      fallback_expires_at: Date.now() + EXTENSION_AUTH_FALLBACK_TTL_MS,
+    }));
+    fallbackExpiryTimer = window.setTimeout(() => {
+      clearExtensionAuthFallback();
+    }, EXTENSION_AUTH_FALLBACK_TTL_MS);
+  } catch {
+    // sessionStorage kullanılamıyorsa fallback yazılamaz
+  }
 }
 
 function sendExtensionAuthExternal(authPayload: ReturnType<typeof buildExtensionAuthPayload>): Promise<ExtensionAuthResult> {
@@ -127,14 +165,21 @@ function sendExtensionAuthViaPageBridge(authPayload: ReturnType<typeof buildExte
 
 async function sendAuthToExtension(session: NonNullable<Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"]>) {
   const authPayload = buildExtensionAuthPayload(session);
-  saveExtensionAuthFallback(authPayload);
+  clearExtensionAuthFallback();
 
   const bridgeResult = await sendExtensionAuthViaPageBridge(authPayload);
-  if (bridgeResult.success) return bridgeResult;
+  if (bridgeResult.success) {
+    clearExtensionAuthFallback();
+    return bridgeResult;
+  }
 
   const externalResult = await sendExtensionAuthExternal(authPayload);
-  if (externalResult.success) return externalResult;
+  if (externalResult.success) {
+    clearExtensionAuthFallback();
+    return externalResult;
+  }
 
+  saveExtensionAuthFallback(authPayload);
   return {
     success: false,
     channel: "fallback-storage" as const,
@@ -158,7 +203,7 @@ async function ensureOAuthProfile(user: any) {
 
   const { data: existingProfile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, organization_id, full_name, email, avatar_url, role")
+    .select("id, full_name, email, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -166,24 +211,33 @@ async function ensureOAuthProfile(user: any) {
     throw profileError;
   }
 
-  const { error: upsertError } = await supabase
-    .from("profiles")
-    .upsert({
-      id: user.id,
-      full_name: existingProfile?.full_name || fullName,
-      email: existingProfile?.email || user.email || null,
-      avatar_url: existingProfile?.avatar_url || avatarUrl,
-      role: existingProfile?.role || (oauthIntent?.accountType === "individual" ? "staff" : "viewer"),
-      organization_id: existingProfile?.organization_id || null,
-      subscription_plan: existingProfile ? undefined : "free",
-      subscription_status: existingProfile ? undefined : "free",
-      subscription_started_at: existingProfile ? undefined : null,
-      trial_ends_at: existingProfile ? undefined : null,
-      is_active: true,
-    });
+  if (existingProfile) {
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({
+        full_name: existingProfile.full_name || fullName,
+        email: existingProfile.email || user.email || null,
+        avatar_url: existingProfile.avatar_url || avatarUrl,
+      })
+      .eq("id", user.id);
 
-  if (upsertError) {
-    throw upsertError;
+    if (updateError) {
+      throw updateError;
+    }
+  } else {
+    const { error: insertError } = await supabase
+      .from("profiles")
+      .insert({
+        id: user.id,
+        full_name: fullName,
+        email: user.email || null,
+        avatar_url: avatarUrl,
+        role: oauthIntent?.accountType === "individual" ? "staff" : "viewer",
+      });
+
+    if (insertError) {
+      throw insertError;
+    }
   }
 
   window.localStorage.removeItem(OAUTH_INTENT_STORAGE_KEY);
@@ -197,6 +251,12 @@ export default function AuthCallback() {
 
   useEffect(() => {
     void handleCallback();
+    const handleUnload = () => clearExtensionAuthFallback();
+    window.addEventListener("beforeunload", handleUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleUnload);
+      clearExtensionAuthFallback();
+    };
   }, []);
 
   const handleCallback = async () => {

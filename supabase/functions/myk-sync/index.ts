@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
 import { requirePlatformAdmin, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const SOURCE_URL = "https://portal.myk.gov.tr/index.php?option=com_yeterlilik&view=arama&belge_zorunlu=1";
@@ -128,9 +128,9 @@ async function parseMykHtml(html: string): Promise<MykRecord[]> {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     const security = await requireUserSecurity(req, { functionName: "myk-sync", maxBodyBytes: 16 * 1024, rateLimit: 2, rateWindowSeconds: 3600 });

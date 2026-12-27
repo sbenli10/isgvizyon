@@ -1,35 +1,9 @@
 ﻿import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
-
-const ALLOWED_ORIGINS = [
-  "https://isgvizyon.com",
-  "https://www.isgvizyon.com",
-  "https://elmdzekyyoepdrpnfppn.supabase.co",
-  Deno.env.get("PUBLIC_APP_URL"),
-  Deno.env.get("SITE_URL"),
-].filter(Boolean);
-
-function isAllowedOrigin(origin: string) {
-  return (
-    ALLOWED_ORIGINS.includes(origin) ||
-    /^http:\/\/localhost(?::\d+)?$/.test(origin) ||
-    /^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin)
-  );
-}
+import { getCorsHeaders as getCentralCorsHeaders } from "./cors.ts";
 
 export function getCorsHeaders(origin: string | null) {
-  const allowOrigin = origin && isAllowedOrigin(origin) ? origin : ALLOWED_ORIGINS[0] ?? "";
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Credentials": "true",
-  };
+  return getCentralCorsHeaders(origin);
 }
-
-/** @deprecated Use getCorsHeaders(req.headers.get("origin")) instead */
-export const corsHeaders: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 
 export type CertificateRecord = {
   id: string;

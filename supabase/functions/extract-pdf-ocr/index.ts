@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 interface OcrRequestPayload {
@@ -176,9 +176,9 @@ async function runVisionOcr({
 serve(async (request) => {
   const requestId = crypto.randomUUID().slice(0, 8);
 
-  if (request.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(request);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, request);
 
   try {
     await requireUserSecurity(request, { functionName: "extract-pdf-ocr", maxBodyBytes: 30 * 1024 * 1024, rateLimit: 10 });
@@ -191,8 +191,14 @@ serve(async (request) => {
       return jsonResponse(405, { error: "method_not_allowed" });
     }
 
-    const limitResponse = await consumeFeatureOrRespond(request, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(request, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const payload = (await request.json()) as OcrRequestPayload;
     const images = Array.isArray(payload.images)
       ? payload.images.filter((image): image is string => typeof image === "string" && image.trim().length > 0)
@@ -244,6 +250,7 @@ serve(async (request) => {
       textLength: text.length,
       imageCount: images.length,
       source: "google-vision-ocr",
+    });
     });
   } catch (error) {
     console.error(`[extract-pdf-ocr][${requestId}] OCR hatası`, error);

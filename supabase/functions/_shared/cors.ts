@@ -1,35 +1,71 @@
-const configuredOrigins = [
-  "https://isgvizyon.com",
-  "https://www.isgvizyon.com",
-  Deno.env.get("PUBLIC_APP_URL"),
-  Deno.env.get("SITE_URL"),
-].filter((value): value is string => Boolean(value));
+import {
+  buildCorsHeaders,
+  isAllowedCorsOrigin,
+  type CorsEnvConfig,
+} from "./cors_core.ts";
 
-function isAllowedOrigin(origin: string) {
-  return configuredOrigins.includes(origin) || /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin);
-}
-
-export function getCorsHeaders(origin: string | null) {
+function readRuntimeCorsConfig(): CorsEnvConfig {
   return {
-    "Access-Control-Allow-Origin": origin && isAllowedOrigin(origin) ? origin : configuredOrigins[0] ?? "https://isgvizyon.com",
-    "Access-Control-Allow-Headers":
-      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-cron-secret, stripe-signature",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Vary": "Origin",
+    publicAppUrl: Deno.env.get("PUBLIC_APP_URL"),
+    siteUrl: Deno.env.get("SITE_URL"),
+    extraAllowedOrigins: Deno.env.get("CORS_ALLOWED_ORIGINS"),
+    allowedExtensionIds: Deno.env.get("CORS_ALLOWED_EXTENSION_IDS"),
+    allowLocalhost: Deno.env.get("CORS_ALLOW_LOCALHOST"),
+    appEnv: Deno.env.get("APP_ENV") ?? Deno.env.get("DENO_ENV"),
   };
 }
 
-export const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+export function isOriginAllowed(origin: string | null): boolean {
+  return isAllowedCorsOrigin(origin, readRuntimeCorsConfig());
+}
 
-export function jsonResponse(status: number, payload: unknown) {
+export function getCorsHeaders(origin: string | null): Record<string, string> {
+  return buildCorsHeaders(origin, readRuntimeCorsConfig());
+}
+
+export function handleCorsPreflight(req: Request): Response | null {
+  if (req.method !== "OPTIONS") return null;
+
+  const origin = req.headers.get("origin");
+  if (origin && !isOriginAllowed(origin)) {
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: {
+          code: "origin_not_allowed",
+          message: "Bu origin için CORS erişimine izin verilmiyor.",
+        },
+      }),
+      {
+        status: 403,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Origin",
+        },
+      },
+    );
+  }
+
+  return new Response(null, {
+    status: 204,
+    headers: getCorsHeaders(origin),
+  });
+}
+
+export function jsonResponse(
+  status: number,
+  payload: unknown,
+  reqOrOrigin?: Request | string | null,
+): Response {
+  const origin =
+    typeof reqOrOrigin === "string" || reqOrOrigin == null
+      ? reqOrOrigin ?? null
+      : reqOrOrigin.headers.get("origin");
+
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
-      ...corsHeaders,
+      ...getCorsHeaders(origin),
       "Content-Type": "application/json; charset=utf-8",
     },
   });

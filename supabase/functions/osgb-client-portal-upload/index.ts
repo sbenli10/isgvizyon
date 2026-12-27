@@ -1,36 +1,42 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { corsHeaders } from "../_shared/cors.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import {
+  validateUploadMetadata,
+  validateUploadedFileBytes,
+  type AllowedUploadExtension,
+} from "../_shared/file_upload_guard.ts";
 import { requirePublicRequestSecurity, securityErrorResponse } from "../_shared/security.ts";
 
-const jsonResponse = (status: number, payload: unknown) =>
-  new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      ...corsHeaders,
-      "Content-Type": "application/json; charset=utf-8",
-    },
-  });
+const MAX_PORTAL_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const PORTAL_ALLOWED_EXTENSIONS: readonly AllowedUploadExtension[] = [
+  "pdf",
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "docx",
+];
 
-const sanitizeName = (name: string) =>
-  name
-    .normalize("NFKD")
-    .replace(/[^\w.\-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     await requirePublicRequestSecurity(req, {
       functionName: "osgb-client-portal-upload",
       allowedMethods: ["POST"],
       contentTypes: ["multipart/form-data"],
-      maxBodyBytes: 10 * 1024 * 1024,
+      maxBodyBytes: MAX_PORTAL_FILE_BYTES + 256 * 1024,
       rateLimit: 8,
       rateWindowSeconds: 300,
     });
@@ -39,45 +45,71 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !serviceRoleKey) {
+      return jsonResponse(500, { success: false, error: "Sunucu yapılandırması eksik." });
+    }
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
 
     const formData = await req.formData();
-    const token = String(formData.get("token") || "");
-    const note = String(formData.get("note") || "") || null;
-    const submittedByName = String(formData.get("submittedByName") || "") || null;
-    const submittedByEmail = String(formData.get("submittedByEmail") || "") || null;
-    const requiredDocumentId = String(formData.get("requiredDocumentId") || "") || null;
+    const token = String(formData.get("token") || "").trim();
+    const note = String(formData.get("note") || "").trim().slice(0, 1000) || null;
+    const submittedByName = String(formData.get("submittedByName") || "").trim().slice(0, 150) || null;
+    const submittedByEmail = String(formData.get("submittedByEmail") || "").trim().slice(0, 200) || null;
+    const requiredDocumentId = String(formData.get("requiredDocumentId") || "").trim() || null;
     const file = formData.get("file");
 
     if (!token || !(file instanceof File)) {
-      return jsonResponse(400, { success: false, error: "token ve file zorunlu." });
-    }
-    const extensionByMimeType: Record<string, string> = {
-      "application/pdf": "pdf",
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
-    };
-    if (!extensionByMimeType[file.type] || file.size <= 0 || file.size > 10 * 1024 * 1024) {
-      return jsonResponse(415, { success: false, error: "Dosya türü veya boyutu desteklenmiyor." });
+      return jsonResponse(400, { success: false, error: "Portal anahtarı ve dosya zorunludur." });
     }
 
-    const { data: link, error: linkError } = await supabase
+    // 1) Dosyayı belleğe almadan önce ad, uzantı, MIME ve boyut ön kontrolü
+    const preCheck = validateUploadMetadata({
+      fileName: file.name,
+      declaredMimeType: file.type,
+      fileSize: file.size,
+      maxBytes: MAX_PORTAL_FILE_BYTES,
+      allowedExtensions: PORTAL_ALLOWED_EXTENSIONS,
+    });
+    if (!preCheck.ok) {
+      return jsonResponse(preCheck.status, {
+        success: false,
+        code: preCheck.code,
+        error: preCheck.message,
+      });
+    }
+
+    // 2) Portal linkini ve yetki kapsamını dosyayı belleğe almadan önce doğrula
+    //    Öncelikle SHA-256 access_token_hash ile ara; geçiş penceresinde kontrollü legacy fallback uygula.
+    const tokenHash = await sha256Hex(token);
+    let { data: link, error: linkError } = await supabase
       .from("osgb_client_portal_links")
       .select("id, organization_id, company_id, portal_status, expires_at")
-      .eq("access_token", token)
+      .eq("access_token_hash", tokenHash)
       .eq("portal_status", "active")
       .maybeSingle();
 
     if (linkError) throw linkError;
+
     if (!link) {
-      return jsonResponse(404, { success: false, error: "Portal linki bulunamadi veya pasif." });
+      const legacyLookup = await supabase
+        .from("osgb_client_portal_links")
+        .select("id, organization_id, company_id, portal_status, expires_at")
+        .eq("access_token", token)
+        .eq("portal_status", "active")
+        .maybeSingle();
+      if (legacyLookup.error) throw legacyLookup.error;
+      link = legacyLookup.data;
+    }
+
+    if (!link) {
+      return jsonResponse(404, { success: false, error: "Portal linki bulunamadı veya pasif." });
     }
     if (link.expires_at && new Date(link.expires_at) <= new Date()) {
-      return jsonResponse(400, { success: false, error: "Portal linkinin suresi dolmus." });
+      return jsonResponse(400, { success: false, error: "Portal linkinin süresi dolmuş." });
     }
 
     if (requiredDocumentId) {
@@ -91,18 +123,35 @@ serve(async (req) => {
 
       if (documentError) throw documentError;
       if (!requiredDocument) {
-        return jsonResponse(400, { success: false, error: "Secilen evrak bu firma ile eslesmiyor." });
+        return jsonResponse(400, { success: false, error: "Seçilen evrak bu firma ile eşleşmiyor." });
       }
     }
 
-    const extension = extensionByMimeType[file.type];
-    const safeName = sanitizeName(file.name.replace(/\.[^.]+$/, ""));
-    const storagePath = `${link.organization_id}/${link.company_id}/${Date.now()}-${safeName}.${extension}`;
+    // 3) Magic-byte, OOXML arşiv bombası ve uzantı/MIME/içerik üçlü doğrulaması
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const verified = validateUploadedFileBytes({
+      fileName: file.name,
+      declaredMimeType: file.type,
+      fileSize: file.size,
+      bytes,
+      maxBytes: MAX_PORTAL_FILE_BYTES,
+      allowedExtensions: PORTAL_ALLOWED_EXTENSIONS,
+    });
+    if (!verified.ok) {
+      return jsonResponse(verified.status, {
+        success: false,
+        code: verified.code,
+        error: verified.message,
+      });
+    }
+
+    const safeFileName = `${verified.safeBaseName}.${verified.extension}`;
+    const storagePath = `${link.organization_id}/${link.company_id}/${Date.now()}-${safeFileName}`;
 
     const { error: uploadError } = await supabase.storage
       .from("osgb-client-portal")
-      .upload(storagePath, file, {
-        contentType: file.type || "application/octet-stream",
+      .upload(storagePath, bytes, {
+        contentType: verified.canonicalMimeType,
         upsert: false,
       });
 
@@ -115,10 +164,10 @@ serve(async (req) => {
         portal_link_id: link.id,
         company_id: link.company_id,
         required_document_id: requiredDocumentId,
-        file_name: file.name,
+        file_name: safeFileName,
         file_path: storagePath,
-        mime_type: file.type || null,
-        file_size: file.size,
+        mime_type: verified.canonicalMimeType,
+        file_size: bytes.byteLength,
         note,
         submitted_by_name: submittedByName,
         submitted_by_email: submittedByEmail,
@@ -145,10 +194,14 @@ serve(async (req) => {
     return jsonResponse(200, {
       success: true,
       uploadId: uploadRecord.id,
-      fileName: file.name,
+      fileName: safeFileName,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return jsonResponse(500, { success: false, error: message });
+    console.error("osgb-client-portal-upload error:", error);
+    return jsonResponse(500, {
+      success: false,
+      code: "upload_failed",
+      error: "Dosya yükleme işlemi tamamlanamadı. Lütfen daha sonra tekrar deneyin.",
+    });
   }
 });

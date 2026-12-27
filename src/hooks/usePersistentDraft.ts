@@ -35,7 +35,7 @@ type UsePersistentDraftOptions<T> = {
   scope?: DraftScope;
   value?: T;
   initialValue?: T;
-  onRestore?: (value: T, meta: DraftMeta) => void;
+  onRestore?: (value: T) => void;
 };
 
 const PREFIX = "denetron:draft:";
@@ -337,7 +337,7 @@ export function usePersistentDraft<T>({
       storageKey: stableKey,
     };
     latestMetaRef.current = meta;
-    onRestore?.(restoredValue, meta);
+    onRestore?.(restoredValue);
     return restoredValue;
   }, [key, normalizedStorage, onRestore, scope, stableKey, ttlMs, version]);
 

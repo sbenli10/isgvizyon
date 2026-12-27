@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import * as XLSX from "@/lib/safeSpreadsheet";
 import { supabase } from "@/integrations/supabase/client";
 
 export const SAVED_RISK_EXCEL_HEADERS = [

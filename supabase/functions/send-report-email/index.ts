@@ -1,6 +1,7 @@
 ﻿// @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -9,10 +10,16 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
 const VERIFIED_FROM_EMAIL = "noreply@isgvizyon.com";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const escapeHtml = (value: unknown) =>
+  String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
+const sanitizeHeaderValue = (value: unknown) =>
+  String(value ?? "").replace(/[\r\n]+/g, " ").trim();
 
 interface SendReportEmailRequest {
   recipient_email: string;
@@ -42,6 +49,17 @@ const reportTypeLabels = {
 
 const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
+const MAX_REPORT_SIGNED_URL_SECONDS = 60 * 60 * 48; // 48 saat (eski 7 gün yerine sınırlı pencere)
+
+const isSafeStoragePath = (value: string) =>
+  Boolean(value) &&
+  !value.startsWith("/") &&
+  !value.endsWith("/") &&
+  !value.includes("//") &&
+  !value.includes("\\") &&
+  !/(^|\/)\.\.(\/|$)/.test(value) &&
+  !/[\x00-\x1f\x7f]/.test(value);
+
 const parseStorageReference = (value?: string | null): StorageReference | null => {
   if (!value) return null;
 
@@ -50,10 +68,10 @@ const parseStorageReference = (value?: string | null): StorageReference | null =
     const slashIndex = rawRef.indexOf("/");
     if (slashIndex === -1) return null;
 
-    return {
-      bucket: decodeURIComponent(rawRef.slice(0, slashIndex)),
-      path: decodeURIComponent(rawRef.slice(slashIndex + 1)),
-    };
+    const bucket = decodeURIComponent(rawRef.slice(0, slashIndex));
+    const path = decodeURIComponent(rawRef.slice(slashIndex + 1));
+    if (!isSafeStoragePath(path)) return null;
+    return { bucket, path };
   }
 
   try {
@@ -61,16 +79,21 @@ const parseStorageReference = (value?: string | null): StorageReference | null =
     const match = parsedUrl.pathname.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+)$/i);
     if (!match) return null;
 
-    return {
-      bucket: decodeURIComponent(match[1]),
-      path: decodeURIComponent(match[2]),
-    };
+    const bucket = decodeURIComponent(match[1]);
+    const path = decodeURIComponent(match[2]);
+    if (!isSafeStoragePath(path)) return null;
+    return { bucket, path };
   } catch {
     return null;
   }
 };
 
-const resolveReportUrl = async (supabase: ReturnType<typeof createClient>, value: string, userId: string) => {
+const resolveReportUrl = async (
+  supabase: ReturnType<typeof createClient>,
+  value: string,
+  userId: string,
+  organizationId?: string | null,
+) => {
   const storageRef = parseStorageReference(value);
   if (!storageRef || !new Set(["reports", "dof-reports"]).has(storageRef.bucket)) {
     throw new Error("report_url yalnızca güvenli rapor depolama kaydı olabilir");
@@ -84,13 +107,15 @@ const resolveReportUrl = async (supabase: ReturnType<typeof createClient>, value
     .eq("name", storageRef.path)
     .maybeSingle();
   const pathSegments = storageRef.path.split("/").filter(Boolean);
-  if (objectError || !object || (object.owner_id !== userId && !pathSegments.includes(userId))) {
+  const ownedByUser = object?.owner_id === userId || pathSegments[0] === userId;
+  const ownedByOrg = Boolean(organizationId && pathSegments[0] === organizationId);
+  if (objectError || !object || (!ownedByUser && !ownedByOrg)) {
     throw new Error("Bu rapor dosyasını paylaşma yetkiniz yok");
   }
 
   const { data, error } = await supabase.storage
     .from(storageRef.bucket)
-    .createSignedUrl(storageRef.path, 60 * 60 * 24 * 7);
+    .createSignedUrl(storageRef.path, MAX_REPORT_SIGNED_URL_SECONDS);
 
   if (error || !data?.signedUrl) {
     throw new Error("report_url signed URL olusturulamadi");
@@ -100,13 +125,12 @@ const resolveReportUrl = async (supabase: ReturnType<typeof createClient>, value
 };
 
 serve(async (req: Request) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
   const requestId = crypto.randomUUID();
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
   const log = (...args: unknown[]) =>
     console.log(`[send-report-email][${requestId}]`, ...args);
-
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
 
   let security;
   try {
@@ -151,10 +175,26 @@ serve(async (req: Request) => {
       throw new Error("invalid report_type");
     }
 
-    const resolvedReportUrl = await resolveReportUrl(supabase, payload.report_url, security.user.id);
-    const emailSubject = `${reportTypeLabels[payload.report_type]} - ${payload.company_name || "Firma"}`;
+    const resolvedReportUrl = await resolveReportUrl(
+      supabase,
+      payload.report_url,
+      security.user.id,
+      security.organizationId,
+    );
+    const reportTypeLabel = reportTypeLabels[payload.report_type] || "Rapor";
+    const safeCompanyNameHeader = sanitizeHeaderValue(payload.company_name || "Firma");
+    const emailSubject = sanitizeHeaderValue(`${reportTypeLabel} - ${safeCompanyNameHeader}`);
 
-const reportType = reportTypeLabels?.[payload?.report_type] || "Rapor";
+    const safeReportTypeHtml = escapeHtml(reportTypeLabel);
+    const safeCompanyNameHtml = escapeHtml(payload?.company_name || "-");
+    const safeTitleCompanyHtml = escapeHtml(payload?.company_name || "İSGVizyon");
+    const safeRecipientNameHtml = escapeHtml(payload?.recipient_name || "Yetkili");
+    const safeSenderNameHtml = escapeHtml(payload?.sender_name || "İSGVizyon Kullanıcısı");
+    const safeFilenameHtml = escapeHtml(payload?.report_filename || "-");
+    const safeCustomMessageHtml = payload?.custom_message
+      ? escapeHtml(payload.custom_message).replace(/\r?\n/g, "<br/>")
+      : "";
+    const safeReportUrlAttr = escapeHtml(resolvedReportUrl);
 
 const emailBody = `
 <!DOCTYPE html>
@@ -162,7 +202,7 @@ const emailBody = `
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${reportTypeLabels?.[payload?.report_type] || "Rapor"} - ${payload?.company_name || "İSGVizyon"}</title>
+<title>${safeReportTypeHtml} - ${safeTitleCompanyHtml}</title>
 </head>
 
 <body style="margin:0;padding:0;background-color:#f4f7fb;">
@@ -184,34 +224,34 @@ style="background:#ffffff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0
 <td style="padding:36px 40px;color:#0f172a;">
 
 <h2 style="margin:0 0 14px;font-size:20px;font-weight:600;">
-${reportTypeLabels?.[payload?.report_type] || "Rapor"} Paylaşımı
+${safeReportTypeHtml} Paylaşımı
 </h2>
 
 <p style="margin:0 0 14px;font-size:14px;line-height:1.7;color:#334155;">
-Merhaba <strong>${payload?.recipient_name || "Yetkili"}</strong>,
+Merhaba <strong>${safeRecipientNameHtml}</strong>,
 </p>
 
 <p style="margin:0 0 14px;font-size:14px;line-height:1.7;color:#334155;">
-<strong>${payload?.sender_name || "İSGVizyon Kullanıcısı"}</strong> tarafından hazırlanan
-<strong>${reportTypeLabels?.[payload?.report_type] || "rapor"}</strong> raporu sizinle paylaşılmıştır.
+<strong>${safeSenderNameHtml}</strong> tarafından hazırlanan
+<strong>${safeReportTypeHtml}</strong> raporu sizinle paylaşılmıştır.
 </p>
 
 <p style="margin:0 0 14px;font-size:14px;line-height:1.7;color:#334155;">
-Firma: <strong>${payload?.company_name || "-"}</strong><br/>
-Dosya: <strong>${payload?.report_filename || "-"}</strong><br/>
+Firma: <strong>${safeCompanyNameHtml}</strong><br/>
+Dosya: <strong>${safeFilenameHtml}</strong><br/>
 Gönderim Tarihi: <strong>${new Date().toLocaleDateString("tr-TR",{day:"2-digit",month:"long",year:"numeric"})}</strong>
 </p>
 
 ${
-payload?.custom_message
+safeCustomMessageHtml
 ? `<p style="margin:0 0 14px;font-size:14px;line-height:1.7;color:#334155;font-style:italic;">
-"${payload.custom_message}"
+"${safeCustomMessageHtml}"
 </p>`
 : ""
 }
 
 <div style="text-align:center;margin:36px 0;">
-<a href="${resolvedReportUrl}"
+<a href="${safeReportUrlAttr}"
 style="display:inline-block;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;padding:16px 34px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none;letter-spacing:0.3px;box-shadow:0 10px 30px rgba(37,99,235,0.45),inset 0 -2px 0 rgba(255,255,255,0.15);">
 Raporu Görüntüle
 </a>

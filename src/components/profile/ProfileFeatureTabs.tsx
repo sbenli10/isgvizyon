@@ -996,7 +996,7 @@ export function ProfileCompaniesTab() {
   };
 
   const downloadCompanyTemplate = async () => {
-    const XLSX = await import("xlsx");
+    const XLSX = await import("@/lib/safeSpreadsheet");
     const rows = [
       {
         "Firma Ünvanı": "ABC İnşaat",
@@ -1023,7 +1023,7 @@ export function ProfileCompaniesTab() {
 
     setBulkCompanyUploading(true);
     try {
-      const XLSX = await import("xlsx");
+      const XLSX = await import("@/lib/safeSpreadsheet");
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
       const sheetName = workbook.SheetNames[0];
       const sheet = sheetName ? workbook.Sheets[sheetName] : null;
@@ -1687,7 +1687,7 @@ export function ProfileEmployeesTab() {
   };
 
   const downloadEmployeeTemplate = async () => {
-    const XLSX = await import("xlsx");
+    const XLSX = await import("@/lib/safeSpreadsheet");
     const rows = [
       {
         "TC No": "12345678950",
@@ -1716,7 +1716,7 @@ export function ProfileEmployeesTab() {
     }
 
     try {
-      const XLSX = await import("xlsx");
+      const XLSX = await import("@/lib/safeSpreadsheet");
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
       const sheetName = workbook.SheetNames[0];
       const sheet = sheetName ? workbook.Sheets[sheetName] : null;
@@ -2293,7 +2293,7 @@ export function ProfileDocumentsTab() {
   };
 
   const downloadDocumentTemplate = async () => {
-    const XLSX = await import("xlsx");
+    const XLSX = await import("@/lib/safeSpreadsheet");
     const rows = companies.map((company) => {
       const row: GenericRecord = { "Firma ID": company.id, "Firma Adı": company.name };
       documentTypes.forEach((type) => {
@@ -2317,7 +2317,7 @@ export function ProfileDocumentsTab() {
 
     setBulkUploading(true);
     try {
-      const XLSX = await import("xlsx");
+      const XLSX = await import("@/lib/safeSpreadsheet");
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
       const sheetName = workbook.SheetNames[0];
       const sheet = sheetName ? workbook.Sheets[sheetName] : null;
@@ -3347,7 +3347,7 @@ export function ProfileRisksTab() {
     }
 
     try {
-      const XLSX = await import("xlsx");
+      const XLSX = await import("@/lib/safeSpreadsheet");
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
       const sheetName = workbook.SheetNames[0];
       const sheet = sheetName ? workbook.Sheets[sheetName] : null;

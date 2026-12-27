@@ -42,6 +42,7 @@ import { FineKinneyWizard } from "@/components/FineKinneyWizard";
 import { ImageUpload } from "@/components/ImageUpload";
 import { SendReportModal } from "@/components/SendReportModal";
 import { supabase } from "@/integrations/supabase/client";
+import { runWithIdempotentRetry } from "@/lib/ai/idempotency";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageDataTiming } from "@/hooks/usePageDataTiming";
 import {
@@ -361,12 +362,21 @@ export default function Inspections() {
     setAiAnalyzing(true);
     try {
       const images = selectedFile ? [await fileToDataUrl(selectedFile)] : [];
-      const { data, error } = await supabase.functions.invoke("analyze-hazard", {
-        body: {
-          hazardDescription: notes.trim(),
-          images,
+      const { result: hazardResult } = await runWithIdempotentRetry(
+        "analyze-hazard",
+        async (idempotencyKey) => {
+          const response = await supabase.functions.invoke("analyze-hazard", {
+            body: {
+              hazardDescription: notes.trim(),
+              images,
+            },
+            headers: { "x-idempotency-key": idempotencyKey },
+          });
+          if (response.error) throw response.error;
+          return response;
         },
-      });
+      );
+      const { data, error } = hazardResult;
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
