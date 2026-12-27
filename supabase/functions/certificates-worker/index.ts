@@ -1,4 +1,5 @@
-import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/certificate-utils.ts";
+import { bindCorsRequest, jsonResponse } from "../_shared/certificate-utils.ts";
+import { handleCorsPreflight } from "../_shared/cors.ts";
 import { normalizeWorkerConcurrency, runCertificateWorker } from "../_shared/certificate-worker-runner.ts";
 import { requireCronSecurity, securityErrorResponse } from "../_shared/security.ts";
 
@@ -10,9 +11,8 @@ function normalizeText(value: unknown) {
 
 Deno.serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     await requireCronSecurity(req, "certificates-worker", "CERTIFICATE_WORKER_SECRET", { rateLimit: 20, rateWindowSeconds: 60 });

@@ -250,23 +250,32 @@ class PopupController {
             target: { tabId: tab.id },
             func: () => {
               const key = "denetron_extension_auth";
-              const auth = localStorage.getItem(key);
+              const sessionAuth = sessionStorage.getItem(key);
+              const legacyLocalAuth = localStorage.getItem(key);
+              const auth = sessionAuth || legacyLocalAuth;
 
               if (!auth) {
                 return {
                   found: false,
                   key,
-                  localStorageLength: localStorage.length,
-                  availableKeys: Array.from({ length: localStorage.length })
-                    .map((_, index) => localStorage.key(index))
-                    .filter(Boolean)
-                    .slice(0, 30),
                 };
               }
 
               try {
                 const parsed = JSON.parse(auth);
+                sessionStorage.removeItem(key);
                 localStorage.removeItem(key);
+
+                if (
+                  typeof parsed?.fallback_expires_at === "number" &&
+                  Date.now() > parsed.fallback_expires_at
+                ) {
+                  return {
+                    found: false,
+                    expired: true,
+                    key,
+                  };
+                }
 
                 return {
                   found: true,
@@ -275,11 +284,12 @@ class PopupController {
                   rawLength: auth.length,
                 };
               } catch (error) {
+                sessionStorage.removeItem(key);
+                localStorage.removeItem(key);
                 return {
                   found: true,
                   key,
                   parseError: error?.message || String(error),
-                  rawPreview: auth.slice(0, 500),
                   rawLength: auth.length,
                 };
               }

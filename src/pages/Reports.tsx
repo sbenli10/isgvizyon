@@ -1,4 +1,4 @@
-﻿//src\pages\Reports.tsx
+//src\pages\Reports.tsx
 import { useState, useEffect, useMemo, useRef } from "react";
 import { 
   Brain, FileText, CheckCircle, Clock, AlertTriangle, 
@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { runWithIdempotentRetry } from "@/lib/ai/idempotency";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -345,13 +346,22 @@ export default function Reports() {
 
       try {
         const images = await renderPdfPagesForOcr(file);
-        const { data, error } = await supabase.functions.invoke("extract-pdf-ocr", {
-          body: {
-            fileName: file.name,
-            images,
-            languageHints: ["tr", "en"],
+        const { result: ocrResult } = await runWithIdempotentRetry(
+          "extract-pdf-ocr",
+          async (idempotencyKey) => {
+            const response = await supabase.functions.invoke("extract-pdf-ocr", {
+              body: {
+                fileName: file.name,
+                images,
+                languageHints: ["tr", "en"],
+              },
+              headers: { "x-idempotency-key": idempotencyKey },
+            });
+            if (response.error) throw response.error;
+            return response;
           },
-        });
+        );
+        const { data, error } = ocrResult;
 
         if (error) {
           throw new Error(error.message);
@@ -571,12 +581,21 @@ export default function Reports() {
       }
 
       // ✅ Backend'e analiz isteği gönder
-      const { data, error } = await supabase.functions.invoke("analyze-hazard", {
-        body: { 
-          hazardDescription: analysisText.trim(),
-          images: imageUrls,
+      const { result: hazardResult } = await runWithIdempotentRetry(
+        "analyze-hazard",
+        async (idempotencyKey) => {
+          const response = await supabase.functions.invoke("analyze-hazard", {
+            body: {
+              hazardDescription: analysisText.trim(),
+              images: imageUrls,
+            },
+            headers: { "x-idempotency-key": idempotencyKey },
+          });
+          if (response.error) throw response.error;
+          return response;
         },
-      });
+      );
+      const { data, error } = hazardResult;
 
       // ✅ Hata kontrolü
       if (error) throw new Error(error.message);

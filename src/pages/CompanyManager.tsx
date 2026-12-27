@@ -317,7 +317,7 @@ const VISIT_FREQUENCY_OPTIONS = [
   "3 Ayda 1 Defa",
 ] as const;
 
-const loadXlsx = () => import("xlsx");
+const loadXlsx = () => import("@/lib/safeSpreadsheet");
 
 function normalizeTemplateText(value: string) {
   return value

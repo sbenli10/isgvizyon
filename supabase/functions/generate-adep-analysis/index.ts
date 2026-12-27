@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   callGeminiWithRetryAndFallback,
@@ -8,8 +8,7 @@ import {
   getGoogleLiteModel,
   getRequiredGoogleApiKey,
 } from "../_shared/gemini.ts";
-import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
-
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 type ADEPModule =
   | "scenario"
@@ -233,9 +232,9 @@ function getTableName(module: ADEPModule) {
 
 serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   let security;
   try {
@@ -247,8 +246,14 @@ serve(async (req) => {
   const startTime = Date.now();
 
   try {
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const body = (await req.json()) as ADEPRequestBody;
     const { planId, module } = body;
 
@@ -339,6 +344,7 @@ serve(async (req) => {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
+    });
   } catch (error) {
     const duration = Date.now() - startTime;
     const errorMessage = error instanceof Error ? error.message : "Unknown error";

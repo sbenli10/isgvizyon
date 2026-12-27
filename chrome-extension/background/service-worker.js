@@ -134,16 +134,8 @@ class BackgroundService {
     return (
       senderUrl.startsWith("https://www.isgvizyon.com/") ||
       senderUrl.startsWith("https://isgvizyon.com/") ||
-      senderUrl.startsWith("http://localhost/") ||
-      senderUrl.startsWith("http://localhost:") ||
-      senderUrl.startsWith("http://127.0.0.1/") ||
-      senderUrl.startsWith("http://127.0.0.1:") ||
       senderOrigin === "https://www.isgvizyon.com" ||
-      senderOrigin === "https://isgvizyon.com" ||
-      senderOrigin === "http://localhost" ||
-      senderOrigin.startsWith("http://localhost:") ||
-      senderOrigin === "http://127.0.0.1" ||
-      senderOrigin.startsWith("http://127.0.0.1:")
+      senderOrigin === "https://isgvizyon.com"
     );
   }
 

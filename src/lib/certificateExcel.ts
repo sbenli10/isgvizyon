@@ -1,4 +1,4 @@
-﻿import * as XLSX from "xlsx";
+﻿import * as XLSX from "@/lib/safeSpreadsheet";
 import type { CertificateParticipantInput } from "@/types/certificates";
 
 export function parseCertificateParticipantsExcel(file: File): Promise<CertificateParticipantInput[]> {

@@ -22,6 +22,7 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { runWithIdempotentRetry } from "@/lib/ai/idempotency";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -56,7 +57,99 @@ interface CompanyOption {
 }
 
 const MAX_PDF_OCR_PAGES = 5;
+const MAX_PDF_TEXT_PAGES = 40;
+const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
+const MAX_DOCX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024;
+const MAX_DOCX_ENTRIES = 500;
+const MAX_EXTRACTED_TEXT_CHARS = 120_000;
 const DOCUMENT_BUCKET = "document-analysis-files";
+
+class SafeDocumentError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SafeDocumentError";
+  }
+}
+
+const isPdfMagicBytes = (bytes: Uint8Array) =>
+  bytes.length >= 5 &&
+  bytes[0] === 0x25 &&
+  bytes[1] === 0x50 &&
+  bytes[2] === 0x44 &&
+  bytes[3] === 0x46 &&
+  bytes[4] === 0x2d;
+
+const inspectDocxArchiveSafety = (bytes: Uint8Array) => {
+  if (
+    bytes.length < 22 ||
+    bytes[0] !== 0x50 ||
+    bytes[1] !== 0x4b ||
+    (bytes[2] !== 0x03 && bytes[2] !== 0x05)
+  ) {
+    throw new SafeDocumentError("DOCX dosya imzası geçersiz.");
+  }
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocdOffset = -1;
+  const searchFloor = Math.max(0, bytes.length - 65_557);
+  for (let i = bytes.length - 22; i >= searchFloor; i -= 1) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+
+  if (eocdOffset < 0) {
+    throw new SafeDocumentError("DOCX arşivi bozuk veya eksik.");
+  }
+
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  if (totalEntries === 0 || totalEntries > MAX_DOCX_ENTRIES) {
+    throw new SafeDocumentError("DOCX arşivi izin verilen giriş sınırını aşıyor.");
+  }
+
+  const decoder = new TextDecoder("utf-8", { fatal: false });
+  let cursor = cdOffset;
+  let totalUncompressed = 0;
+  let hasWordDocumentXml = false;
+
+  for (let i = 0; i < totalEntries; i += 1) {
+    if (cursor + 46 > bytes.length || view.getUint32(cursor, true) !== 0x02014b50) {
+      throw new SafeDocumentError("DOCX arşiv yapısı doğrulanamadı.");
+    }
+    const uncompressedSize = view.getUint32(cursor + 24, true);
+    const nameLength = view.getUint16(cursor + 28, true);
+    const extraLength = view.getUint16(cursor + 30, true);
+    const commentLength = view.getUint16(cursor + 32, true);
+    const nameEnd = cursor + 46 + nameLength;
+    if (nameEnd > bytes.length) {
+      throw new SafeDocumentError("DOCX giriş başlığı geçersiz.");
+    }
+
+    const entryName = decoder.decode(bytes.subarray(cursor + 46, nameEnd));
+    if (entryName.includes("..") || entryName.startsWith("/") || entryName.includes("\\")) {
+      throw new SafeDocumentError("DOCX arşivi güvensiz dosya yolu içeriyor.");
+    }
+    if (/vbaproject\.bin$/i.test(entryName) || /(^|\/)activex\//i.test(entryName)) {
+      throw new SafeDocumentError("Makro içeren Word dosyaları desteklenmiyor.");
+    }
+    if (entryName === "word/document.xml") {
+      hasWordDocumentXml = true;
+    }
+
+    totalUncompressed += uncompressedSize;
+    if (totalUncompressed > MAX_DOCX_UNCOMPRESSED_BYTES) {
+      throw new SafeDocumentError("DOCX arşivinin açılmış boyutu güvenlik sınırını aşıyor.");
+    }
+
+    cursor = nameEnd + extraLength + commentLength;
+  }
+
+  if (!hasWordDocumentXml) {
+    throw new SafeDocumentError("Dosya geçerli bir Word (.docx) belgesi değil.");
+  }
+};
 
 let pdfJsLoader: Promise<typeof import("pdfjs-dist")> | null = null;
 let documentAnalysisPdfLoader: Promise<typeof import("@/lib/documentAnalysisPdfExport")> | null = null;
@@ -256,6 +349,14 @@ const { clearDraft } = usePersistentDraft({
   };
 
   const openPdfDocument = async (file: File) => {
+    if (file.size <= 0 || file.size > MAX_DOCUMENT_BYTES) {
+      throw new SafeDocumentError("Belge boyutu en fazla 15 MB olmalıdır.");
+    }
+    const headerBytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    if (!isPdfMagicBytes(headerBytes)) {
+      throw new SafeDocumentError("Geçersiz PDF dosya imzası. Lütfen gerçek bir PDF dosyası yükleyin.");
+    }
+
     const pdfjsLib = await loadPdfJs();
     const arrayBuffer = await file.arrayBuffer();
     return pdfjsLib.getDocument({
@@ -267,11 +368,16 @@ const { clearDraft } = usePersistentDraft({
 
   const extractPdfTextDirect = async (file: File) => {
     const pdf = await openPdfDocument(file);
+    const pageLimit = Math.min(pdf.numPages, MAX_PDF_TEXT_PAGES);
     let text = "";
-    for (let index = 1; index <= pdf.numPages; index += 1) {
+    for (let index = 1; index <= pageLimit; index += 1) {
       const page = await pdf.getPage(index);
       const content = await page.getTextContent();
       text += content.items.map((item: any) => item.str).join(" ") + "\n";
+      if (text.length >= MAX_EXTRACTED_TEXT_CHARS) {
+        text = text.slice(0, MAX_EXTRACTED_TEXT_CHARS);
+        break;
+      }
     }
     return text.trim();
   };
@@ -302,34 +408,62 @@ const { clearDraft } = usePersistentDraft({
     try {
       const text = await extractPdfTextDirect(file);
       if (text) return text;
-      throw new Error("PDF içinde seçilebilir metin bulunamadı.");
-    } catch {
+      throw new Error("PDF_NO_SELECTABLE_TEXT");
+    } catch (directError) {
+      if (directError instanceof SafeDocumentError) {
+        throw directError;
+      }
+
       toast.info(`${file.name} taranmış PDF olabilir, OCR ile okunuyor...`, { duration: 5000 });
       const images = await renderPdfPagesForOcr(file);
-      const { data, error } = await supabase.functions.invoke("extract-pdf-ocr", {
-        body: {
-          fileName: file.name,
-          images,
-          languageHints: ["tr", "en"],
+      const { result: ocrResult } = await runWithIdempotentRetry(
+        "extract-pdf-ocr",
+        async (idempotencyKey) => {
+          const response = await supabase.functions.invoke("extract-pdf-ocr", {
+            body: {
+              fileName: file.name,
+              images,
+              languageHints: ["tr", "en"],
+            },
+            headers: { "x-idempotency-key": idempotencyKey },
+          });
+          if (response.error) throw response.error;
+          return response;
         },
-      });
+      );
+      const { data, error } = ocrResult;
 
-      if (error) throw new Error(error.message);
-      const text = typeof data?.text === "string" ? data.text.trim() : "";
-      if (!text) throw new Error(data?.message || "OCR metin çıkaramadı.");
+      if (error) throw new SafeDocumentError("PDF OCR işlemi tamamlanamadı.");
+      const text = typeof data?.text === "string" ? data.text.trim().slice(0, MAX_EXTRACTED_TEXT_CHARS) : "";
+      if (!text) throw new SafeDocumentError("OCR belgeden okunabilir metin çıkaramadı.");
       return text;
     }
   };
 
   const extractWordText = async (file: File) => {
-    const mammoth = await import("mammoth");
+    if (file.size <= 0 || file.size > MAX_DOCUMENT_BYTES) {
+      throw new SafeDocumentError("Belge boyutu en fazla 15 MB olmalıdır.");
+    }
+
     const arrayBuffer = await file.arrayBuffer();
+    inspectDocxArchiveSafety(new Uint8Array(arrayBuffer));
+
+    const mammoth = await import("mammoth");
     const result = await mammoth.extractRawText({ arrayBuffer });
-    return result.value.trim();
+    return result.value.trim().slice(0, MAX_EXTRACTED_TEXT_CHARS);
   };
 
   const extractDocumentText = async (file: File) => {
-    return file.type === "application/pdf" ? extractPdfText(file) : extractWordText(file);
+    const lowerName = file.name.toLowerCase();
+    const isPdf = lowerName.endsWith(".pdf") && (file.type === "application/pdf" || file.type === "");
+    const isDocx =
+      lowerName.endsWith(".docx") &&
+      (file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || file.type === "");
+
+    if (isPdf) return extractPdfText(file);
+    if (isDocx) return extractWordText(file);
+
+    throw new SafeDocumentError("Yalnızca geçerli PDF (.pdf) veya Word (.docx) belgeleri analiz edilebilir.");
   };
 
   const uploadSourceFile = async (file: File) => {
@@ -402,27 +536,36 @@ const { clearDraft } = usePersistentDraft({
       toast.info("Belge metni okunuyor...");
       const text = await extractDocumentText(selectedFile);
       if (!text) {
-        throw new Error("Belgeden okunabilir içerik çıkarılamadı.");
+        throw new SafeDocumentError("Belgeden okunabilir içerik çıkarılamadı.");
       }
 
       const upload = await uploadSourceFile(selectedFile);
       toast.info("AI belge analizi oluşturuluyor...");
 
-      const { data, error } = await supabase.functions.invoke("analyze-document-obligations", {
-        body: {
-          companyName: selectedCompany?.name || null,
-          documentType,
-          fileName: selectedFile.name,
-          text,
-          contextNote,
+      const { result: obligationResult } = await runWithIdempotentRetry(
+        "analyze-document-obligations",
+        async (idempotencyKey) => {
+          const response = await supabase.functions.invoke("analyze-document-obligations", {
+            body: {
+              companyName: selectedCompany?.name || null,
+              documentType,
+              fileName: selectedFile.name,
+              text,
+              contextNote,
+            },
+            headers: { "x-idempotency-key": idempotencyKey },
+          });
+          if (response.error) throw response.error;
+          return response;
         },
-      });
+      );
+      const { data, error } = obligationResult;
 
-      if (error) throw new Error(error.message);
-      if (data?.success === false) throw new Error(data?.error?.message || "Belge analizi başarısız oldu.");
+      if (error) throw new SafeDocumentError("Belge analizi servisi şu anda yanıt veremedi.");
+      if (data?.success === false) throw new SafeDocumentError(data?.error?.message || "Belge analizi başarısız oldu.");
 
       const result = data?.result as DocumentAnalysisResult | undefined;
-      if (!result) throw new Error("Sunucudan analiz sonucu alınamadı.");
+      if (!result) throw new SafeDocumentError("Sunucudan analiz sonucu alınamadı.");
 
       const savedRecord = await persistAnalysis({
         ...result,
@@ -437,9 +580,13 @@ const { clearDraft } = usePersistentDraft({
       setCurrentRecord(savedRecord);
       setAnalysisHistory((prev) => [savedRecord, ...prev.filter((item) => item.id !== savedRecord.id)].slice(0, 12));
       toast.success("Mevzuat belge analizi hazır.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Document analysis failed:", error);
-      toast.error(error?.message || "Belge analizi sırasında bir hata oluştu.");
+      const safeMessage =
+        error instanceof SafeDocumentError
+          ? error.message
+          : "Belge analizi sırasında bir hata oluştu. Lütfen dosya biçimini kontrol edip tekrar deneyin.";
+      toast.error(safeMessage);
     } finally {
       setAnalyzing(false);
     }

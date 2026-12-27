@@ -58,6 +58,7 @@ const isArchiveTab = (tab: LibraryTab) => tab === "archive";
 
 interface ArchiveFile {
   name: string;
+  path: string;
   displayName: string;
   created_at: string;
   size: number;
@@ -267,7 +268,7 @@ const normalizeLegacyHazards = (rows: HazardRow[]): LibraryItem[] =>
   }));
 
 export default function SafetyLibrary() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<LibraryTab>("topics");
@@ -442,17 +443,34 @@ export default function SafetyLibrary() {
     }
   };
 
+  const getLibraryStoragePrefix = () => {
+    if (profile?.organization_id) {
+      return `library/org/${profile.organization_id}`;
+    }
+    if (user?.id) {
+      return `library/user/${user.id}`;
+    }
+    return null;
+  };
+
   const fetchFiles = async () => {
+    const prefix = getLibraryStoragePrefix();
+    if (!prefix) {
+      setFiles([]);
+      return;
+    }
+
     setArchiveLoading(true);
     try {
-      const { data, error } = await supabase.storage.from("safety_documents").list();
+      const { data, error } = await supabase.storage.from("safety_documents").list(prefix);
       if (error) throw error;
 
       setFiles(
         (data || [])
-          .filter((file) => file.id && file.name !== ".emptyFolderPlaceholder")
+          .filter((file) => Boolean(file.id) && file.name !== ".emptyFolderPlaceholder")
           .map((file) => ({
             name: file.name,
+            path: `${prefix}/${file.name}`,
             displayName: getArchiveDisplayName(file.name),
             created_at: file.created_at,
             size: file.metadata?.size || 0,
@@ -464,6 +482,27 @@ export default function SafetyLibrary() {
       toast.error("Doküman arşivi yüklenemedi.");
     } finally {
       setArchiveLoading(false);
+    }
+  };
+
+  const handleOpenLibraryFile = async (file: ArchiveFile) => {
+    const prefix = getLibraryStoragePrefix();
+    if (!prefix || !file.path.startsWith(`${prefix}/`) || file.path.includes("..") || file.path.includes("\\")) {
+      toast.error("Geçersiz dosya yolu.");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.storage
+        .from("safety_documents")
+        .createSignedUrl(file.path, 60 * 15);
+      if (error || !data?.signedUrl) {
+        throw error || new Error("Signed URL unavailable");
+      }
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      console.error("Safety document signed URL failed:", error);
+      toast.error("Doküman erişim bağlantısı oluşturulamadı.");
     }
   };
 
@@ -499,11 +538,28 @@ export default function SafetyLibrary() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    const prefix = getLibraryStoragePrefix();
+    if (!prefix) {
+      toast.error("Dosya yüklemek için oturum bilgisi doğrulanmalıdır.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size <= 0 || file.size > 20 * 1024 * 1024) {
+      toast.error("Dosya boyutu 0 bayttan büyük ve en fazla 20 MB olmalıdır.");
+      event.target.value = "";
+      return;
+    }
+
     setUploading(true);
     try {
-      const safeOriginalName = file.name.replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim();
-      const fileName = `${Date.now()}__${safeOriginalName}`;
-      await uploadFileOptimized("safety_documents", fileName, file);
+      const safeOriginalName = file.name
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\.{2,}/g, ".")
+        .replace(/\s+/g, " ")
+        .trim();
+      const filePath = `${prefix}/${Date.now()}__${safeOriginalName || "dokuman"}`;
+      await uploadFileOptimized("safety_documents", filePath, file);
 
       toast.success("Doküman arşive yüklendi.");
       await fetchFiles();
@@ -516,9 +572,15 @@ export default function SafetyLibrary() {
     }
   };
 
-  const handleDeleteFile = async (fileName: string) => {
+  const handleDeleteFile = async (filePath: string) => {
+    const prefix = getLibraryStoragePrefix();
+    if (!prefix || !filePath.startsWith(`${prefix}/`) || filePath.includes("..") || filePath.includes("\\")) {
+      toast.error("Geçersiz dosya yolu.");
+      return;
+    }
+
     try {
-      const { error } = await supabase.storage.from("safety_documents").remove([fileName]);
+      const { error } = await supabase.storage.from("safety_documents").remove([filePath]);
       if (error) throw error;
       toast.success("Dosya arşivden kaldırıldı.");
       await fetchFiles();
@@ -1243,18 +1305,11 @@ export default function SafetyLibrary() {
                       </div>
                     </div>
                     <div className="mt-5 flex items-center justify-between border-t border-slate-800 pt-4">
-                      <Button variant="ghost" size="sm" className="gap-1 text-slate-300" onClick={async () => {
-                        const { data, error } = await supabase.storage.from("safety_documents").createSignedUrl(file.name, 300);
-                        if (error || !data?.signedUrl) {
-                          toast.error("Dosya açılamadı.");
-                          return;
-                        }
-                        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-                      }}>
+                      <Button variant="ghost" size="sm" className="gap-1 text-slate-300" onClick={() => void handleOpenLibraryFile(file)}>
                         <Download className="h-4 w-4" />
                         Aç
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-9 w-9 text-rose-300" onClick={() => handleDeleteFile(file.name)}>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 text-rose-300" onClick={() => handleDeleteFile(file.path)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

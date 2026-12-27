@@ -1,6 +1,29 @@
 ﻿import * as FabricModule from "fabric";
 
-const NS: any = (FabricModule as any).fabric ?? (FabricModule as any);
+const NS: any = FabricModule;
+
+export const DENETRON_CUSTOM_FABRIC_PROPS = [
+  "denetronMeta",
+  "symbolId",
+  "symbolName",
+  "legendEmoji",
+  "name",
+] as const;
+
+// Preserve Fabric v5 coordinate defaults (originX/originY = left/top) and custom metadata serialization in Fabric v7.
+if (NS?.FabricObject?.ownDefaults) {
+  NS.FabricObject.ownDefaults.originX = "left";
+  NS.FabricObject.ownDefaults.originY = "top";
+}
+
+if (NS?.FabricObject) {
+  const existing = Array.isArray(NS.FabricObject.customProperties)
+    ? NS.FabricObject.customProperties
+    : [];
+  NS.FabricObject.customProperties = Array.from(
+    new Set([...existing, ...DENETRON_CUSTOM_FABRIC_PROPS]),
+  );
+}
 
 export const Fabric = NS;
 
@@ -13,7 +36,8 @@ export const FabricCtors = {
   Polyline: NS.Polyline,
   Triangle: NS.Triangle,
   Group: NS.Group,
-  Image: NS.Image ?? NS.FabricImage,
+  ActiveSelection: NS.ActiveSelection,
+  Image: NS.FabricImage ?? NS.Image,
 };
 
 type LoadedSvgResult = {
@@ -42,6 +66,110 @@ const normalizeLoadedSvgResult = (result: any): LoadedSvgResult => {
 
   return { objects: [], options: {} };
 };
+
+export function isActiveSelectionCompat(obj: any): boolean {
+  const type = typeof obj?.type === "string" ? obj.type.toLowerCase() : "";
+  return type === "activeselection";
+}
+
+export function isGroupCompat(obj: any): boolean {
+  const type = typeof obj?.type === "string" ? obj.type.toLowerCase() : "";
+  return type === "group";
+}
+
+export function sendObjectToBackCompat(canvas: any, obj: any) {
+  if (!obj) return;
+  if (typeof canvas?.sendObjectToBack === "function") {
+    canvas.sendObjectToBack(obj);
+  } else if (typeof obj.sendToBack === "function") {
+    obj.sendToBack();
+  } else if (typeof canvas?.sendToBack === "function") {
+    canvas.sendToBack(obj);
+  }
+}
+
+export function bringObjectToFrontCompat(canvas: any, obj: any) {
+  if (!obj) return;
+  if (typeof canvas?.bringObjectToFront === "function") {
+    canvas.bringObjectToFront(obj);
+  } else if (typeof canvas?.bringToFront === "function") {
+    canvas.bringToFront(obj);
+  } else if (typeof obj.bringToFront === "function") {
+    obj.bringToFront();
+  }
+}
+
+export function getPointerCompat(canvas: any, nativeEvent: any): { x: number; y: number } {
+  if (typeof canvas?.getScenePoint === "function") {
+    const pt = canvas.getScenePoint(nativeEvent);
+    return { x: Number(pt?.x ?? 0), y: Number(pt?.y ?? 0) };
+  }
+  if (typeof canvas?.getPointer === "function") {
+    const pt = canvas.getPointer(nativeEvent);
+    return { x: Number(pt?.x ?? 0), y: Number(pt?.y ?? 0) };
+  }
+  return { x: 0, y: 0 };
+}
+
+export function serializeCanvasCompat(
+  canvas: any,
+  extraProps: readonly string[] = DENETRON_CUSTOM_FABRIC_PROPS,
+): Record<string, any> {
+  if (typeof canvas?.toObject === "function") {
+    return canvas.toObject([...extraProps]);
+  }
+  return canvas.toJSON([...extraProps]);
+}
+
+export async function loadCanvasFromJSONCompat(canvas: any, json: string | Record<string, any>): Promise<void> {
+  if (!canvas || typeof canvas.loadFromJSON !== "function") return;
+  const result = canvas.loadFromJSON(json);
+  if (result && typeof result.then === "function") {
+    await result;
+  }
+  if (typeof canvas.requestRenderAll === "function") {
+    canvas.requestRenderAll();
+  }
+}
+
+export function groupActiveSelectionCompat(canvas: any, active: any): any {
+  if (!canvas || !active || !isActiveSelectionCompat(active)) return null;
+  if (typeof active.toGroup === "function") {
+    return active.toGroup();
+  }
+  const items = typeof active.getObjects === "function" ? active.getObjects().filter(Boolean) : [];
+  if (items.length < 2 || !FabricCtors.Group) return null;
+
+  canvas.discardActiveObject();
+  items.forEach((item: any) => canvas.remove(item));
+  const group = new FabricCtors.Group(items);
+  canvas.add(group);
+  canvas.setActiveObject(group);
+  return group;
+}
+
+export function ungroupSelectionCompat(canvas: any, active: any): any {
+  if (!canvas || !active || !isGroupCompat(active)) return null;
+  if (typeof active.toActiveSelection === "function") {
+    return active.toActiveSelection();
+  }
+  const items =
+    typeof active.removeAll === "function"
+      ? active.removeAll().filter(Boolean)
+      : typeof active.getObjects === "function"
+        ? active.getObjects().filter(Boolean)
+        : [];
+  if (!items.length) return null;
+
+  canvas.remove(active);
+  items.forEach((item: any) => canvas.add(item));
+  if (FabricCtors.ActiveSelection) {
+    const selection = new FabricCtors.ActiveSelection(items, { canvas });
+    canvas.setActiveObject(selection);
+    return selection;
+  }
+  return items;
+}
 
 const svgTextCache = new Map<string, string>();
 
@@ -73,16 +201,7 @@ export async function fetchSVGTextCompat(url: string): Promise<string> {
 }
 
 /**
- * Fabric v5.5.x uyumlu güvenli SVG string yükleyici.
- *
- * Fabric v5 signature:
- *   fabric.loadSVGFromString(svgString, callback, reviver?)
- *
- * callback:
- *   (objects, options) => void
- *
- * Fabric v6+ bazı build'lerde Promise döndürebilir. Bu wrapper v5'i birincil
- * kabul eder, Promise dönüşü varsa da sonucu aynı forma normalize eder.
+ * Fabric v7 Promise-tabanlı güvenli SVG string yükleyici.
  */
 export async function loadSVGFromStringCompat(svg: string): Promise<LoadedSvgResult> {
   const fn = NS.loadSVGFromString;
@@ -95,61 +214,12 @@ export async function loadSVGFromStringCompat(svg: string): Promise<LoadedSvgRes
     throw new Error("SVG içeriği boş veya geçersiz.");
   }
 
-  return new Promise<LoadedSvgResult>((resolve, reject) => {
-    let settled = false;
-
-    const safeResolve = (objects: any[] = [], options: Record<string, any> = {}) => {
-      if (settled) return;
-      settled = true;
-      resolve({
-        objects: Array.isArray(objects) ? objects.filter(Boolean) : [],
-        options: options ?? {},
-      });
-    };
-
-    const safeReject = (error: unknown) => {
-      if (settled) return;
-      settled = true;
-      reject(error instanceof Error ? error : new Error(String(error)));
-    };
-
-    try {
-      /**
-       * IMPORTANT:
-       * Do not pass options as the second argument.
-       * In Fabric v5, the second argument MUST be callback.
-       */
-      const maybePromise = fn.call(
-        NS,
-        svg,
-        (objects: any[], options: Record<string, any>) => {
-          safeResolve(objects, options);
-        },
-      );
-
-      /**
-       * Some Fabric v6 / ESM builds return a Promise. In Fabric v5 this is
-       * usually undefined, so this branch is inert.
-       */
-      if (maybePromise && typeof maybePromise.then === "function") {
-        maybePromise
-          .then((resolved: any) => {
-            const normalized = normalizeLoadedSvgResult(resolved);
-            safeResolve(normalized.objects, normalized.options);
-          })
-          .catch(safeReject);
-      }
-    } catch (error) {
-      safeReject(error);
-    }
-  });
+  const resolved = await fn.call(NS, svg);
+  return normalizeLoadedSvgResult(resolved);
 }
 
 /**
  * Fabric SVG parser output'unu tek bir canvas objesine dönüştürür.
- *
- * Fabric util.groupSVGElements(elements, options) SVG viewBox/width/height
- * bilgisini options üzerinden kullanır. Bu nedenle options kaybedilmemelidir.
  */
 export function groupSVGElementsCompat(objects: any[] = [], options: Record<string, any> = {}) {
   const cleanObjects = objects.filter(Boolean);
@@ -194,7 +264,7 @@ export function groupSVGElementsCompat(objects: any[] = [], options: Record<stri
 }
 
 /**
- * Fabric v5/v6 uyumlu görsel yükleme katmanı.
+ * Fabric v7 Promise-tabanlı görsel yükleme katmanı.
  */
 export async function createImageFromURLCompat(src: string): Promise<any> {
   const imageClass = FabricCtors.Image;
@@ -207,41 +277,9 @@ export async function createImageFromURLCompat(src: string): Promise<any> {
     throw new Error("Görsel kaynağı boş veya geçersiz.");
   }
 
-  return new Promise((resolve, reject) => {
-    let settled = false;
-
-    const safeResolve = (img: any) => {
-      if (settled) return;
-      settled = true;
-
-      if (!img) {
-        reject(new Error("Fabric görsel nesnesini oluşturamadı."));
-        return;
-      }
-
-      resolve(img);
-    };
-
-    const safeReject = (error: unknown) => {
-      if (settled) return;
-      settled = true;
-      reject(error instanceof Error ? error : new Error(String(error)));
-    };
-
-    try {
-      const maybePromise = imageClass.fromURL(
-        src,
-        (img: any) => {
-          safeResolve(img);
-        },
-        { crossOrigin: "anonymous" },
-      );
-
-      if (maybePromise && typeof maybePromise.then === "function") {
-        maybePromise.then(safeResolve).catch(safeReject);
-      }
-    } catch (error) {
-      safeReject(error);
-    }
-  });
+  const img = await imageClass.fromURL(src, { crossOrigin: "anonymous" });
+  if (!img) {
+    throw new Error("Fabric görsel nesnesini oluşturamadı.");
+  }
+  return img;
 }

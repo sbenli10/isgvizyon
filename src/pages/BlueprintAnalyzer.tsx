@@ -24,6 +24,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { runWithIdempotentRetry } from "@/lib/ai/idempotency";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
@@ -458,13 +459,22 @@ export default function BlueprintAnalyzer() {
       // ✅ Call Edge Function
       console.log("📡 Calling analyze-blueprint Edge Function...");
       
-      const { data, error } = await supabase.functions.invoke("analyze-blueprint", {
-        body: { 
-          image: blueprintImage,
-          project_name: projectName || "Adsız Proje",
-          user_notes: manualNotes
+      const { result: invokeResult } = await runWithIdempotentRetry(
+        "analyze-blueprint",
+        async (idempotencyKey) => {
+          const response = await supabase.functions.invoke("analyze-blueprint", {
+            body: {
+              image: blueprintImage,
+              project_name: projectName || "Adsız Proje",
+              user_notes: manualNotes,
+            },
+            headers: { "x-idempotency-key": idempotencyKey },
+          });
+          if (response.error) throw response.error;
+          return response;
         },
-      });
+      );
+      const { data, error } = invokeResult;
 
       clearInterval(interval);
       setLoadingProgress(100);

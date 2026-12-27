@@ -1,5 +1,5 @@
-import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { bindCorsRequest, handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
@@ -192,9 +192,9 @@ function parseGeneratedInstruction(rawText: string, workName: string): Generated
 
 Deno.serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     await requireUserSecurity(req, { functionName: "work-instruction-generate", maxBodyBytes: 256 * 1024, rateLimit: 20 });
@@ -210,8 +210,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
     const body = (await req.json()) as RequestBody;
     const workName = typeof body?.workName === "string" ? body.workName.trim() : "";
     const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, 600) : "";
@@ -254,6 +260,7 @@ Deno.serve(async (req) => {
       success: true,
       model,
       instruction,
+    });
     });
   } catch (error) {
     console.error("work-instruction-generate failed", error);

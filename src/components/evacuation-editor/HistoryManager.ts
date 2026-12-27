@@ -1,5 +1,11 @@
 
 
+import {
+  DENETRON_CUSTOM_FABRIC_PROPS,
+  loadCanvasFromJSONCompat,
+  serializeCanvasCompat,
+} from "./FabricCompat";
+
 export class HistoryManager {
   private canvas: any;
   private snapshots: string[] = [];
@@ -16,7 +22,7 @@ export class HistoryManager {
   }
 
   private serialize(): string {
-    const json = this.canvas.toJSON(["denetronMeta", "symbolId", "symbolName", "legendEmoji", "name"] as any);
+    const json = serializeCanvasCompat(this.canvas, DENETRON_CUSTOM_FABRIC_PROPS);
     return JSON.stringify(json);
   }
 
@@ -85,8 +91,7 @@ export class HistoryManager {
     if (!snapshot) return;
 
     this.isApplying = true;
-    await this.canvas.loadFromJSON(snapshot);
-    this.canvas.requestRenderAll();
+    await loadCanvasFromJSONCompat(this.canvas, snapshot);
     this.isApplying = false;
   }
 }

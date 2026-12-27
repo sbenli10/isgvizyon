@@ -19,7 +19,6 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-aspect-ratio": "^1.1.7",
@@ -58,14 +57,13 @@
     "docx": "^9.6.0",
     "docxtemplater": "^3.68.7",
     "embla-carousel-react": "^8.6.0",
-    "fabric": "^5.5.2",
-    "fabric-history": "^2.0.0",
+    "fabric": "^7.4.0",
     "file-saver": "^2.0.5",
-    "framer-motion": "^12.38.0",
     "html2canvas": "^1.4.1",
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.0",
     "jspdf-autotable": "^5.0.7",
+    "jszip": "^3.10.1",
     "lucide-react": "^0.462.0",
     "mammoth": "^1.11.0",
     "next-themes": "^0.3.0",
@@ -78,17 +76,21 @@
     "react-dropzone": "^15.0.0",
     "react-hook-form": "^7.61.1",
     "react-resizable-panels": "^2.1.9",
-    "react-router-dom": "^6.30.1",
+    "react-router-dom": "^7.18.8",
     "react-window": "^1.8.9",
     "recharts": "^2.15.4",
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
-    "ua-parser-js": "^2.0.9",
     "vaul": "^0.9.9",
-    "xlsx": "^0.18.5",
-    "xlsx-js-style": "^1.2.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "fabric": {
+      "jsdom": {
+        "parse5": "^8.1.1"
+      }
+    }
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
@@ -102,8 +104,6 @@
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
     "@types/react-window": "^1.8.8",
-    "@types/ua-parser-js": "^0.7.39",
-    "@types/xlsx": "^0.0.35",
     "@vitejs/plugin-react-swc": "^3.11.0",
     "autoprefixer": "^10.4.21",
     "eslint": "^9.32.0",

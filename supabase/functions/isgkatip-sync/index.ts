@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { assertResolvedHostIsPublic, validateRemoteIntegrationUrl } from "../_shared/remote-url-guard.ts";
 import { requireOrganizationAccess, requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
-import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
-
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 interface CompanyData {
   sgkNo: string;
@@ -56,10 +56,12 @@ serve(async (req: Request) => {
   
   console.log(`[ISG-KATIP-SYNC] [REQUEST_START] Metot: ${requestMethod} | URL: ${requestUrl}`);
 
-  if (requestMethod === "OPTIONS") {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) {
     console.log("[ISG-KATIP-SYNC] [CORS_OPTIONS] OPTIONS isteği alındı, CORS başlıkları dönülüyor.");
-    return new Response("ok", { headers: getCorsHeaders(req) });
+    return preflight;
   }
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   let security;
   try {
@@ -1041,11 +1043,14 @@ async function pullRemoteAndSync(supabase: SupabaseClient, authContext: AuthCont
 }
 
 async function fetchRemoteCompanies(integration: Record<string, unknown>) {
-  const baseUrl = String(integration.base_url || "").replace(/\/+$/, "");
-  const apiPath = String(integration.api_path || "/companies");
-  const url = `${baseUrl}${apiPath.startsWith("/") ? apiPath : `/${apiPath}`}`;
+  const validatedUrl = validateRemoteIntegrationUrl(
+    String(integration.base_url || ""),
+    String(integration.api_path || "/companies"),
+    Deno.env.get("ISGKATIP_REMOTE_ALLOWED_HOSTS"),
+  );
+  await assertResolvedHostIsPublic(validatedUrl.hostname);
 
-  console.log(`[ISG-KATIP-SYNC] [fetchRemoteCompanies] İstek atılan uç nokta (Endpoint): ${url}`);
+  console.log(`[ISG-KATIP-SYNC] [fetchRemoteCompanies] Doğrulanmış uç nokta: ${validatedUrl.origin}${validatedUrl.pathname}`);
 
   const headers: Record<string, string> = { Accept: "application/json" };
   const authHeaderName = Deno.env.get("ISGKATIP_REMOTE_AUTH_HEADER") || "x-api-key";
@@ -1055,7 +1060,12 @@ async function fetchRemoteCompanies(integration: Record<string, unknown>) {
   if (apiKey) headers[authHeaderName] = apiKey;
   if (bearerToken) headers.Authorization = `Bearer ${bearerToken}`;
 
-  const response = await fetch(url, { method: "GET", headers });
+  const response = await fetch(validatedUrl.toString(), {
+    method: "GET",
+    headers,
+    redirect: "error",
+    signal: AbortSignal.timeout(15_000),
+  });
   if (!response.ok) {
     console.error(`[ISG-KATIP-SYNC] [fetchRemoteCompanies] İstek başarısız oldu. Durum kodu: ${response.status}`);
     throw new Error(`Dış kaynak cevabı başarısız: ${response.status}`);

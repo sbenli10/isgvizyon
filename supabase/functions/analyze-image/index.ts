@@ -1,7 +1,15 @@
-import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.24.0";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { bindCorsRequest, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
+import {
+  callGeminiWithRetryAndFallback,
+  cleanJsonText,
+  extractTextFromGeminiResponse,
+  GeminiHttpError,
+  getRequiredGoogleApiKey,
+  toInlineDataPart,
+  type GeminiInlineImage,
+} from "../_shared/gemini.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
-import { bindCorsRequest, getCorsHeaders } from "../_shared/cors.ts";
 
 interface AnalysisResult {
   description: string;
@@ -12,73 +20,136 @@ interface AnalysisResult {
 }
 
 interface RequestBody {
-  imageUrl: string;
-  context: string;
+  imageUrl?: string;
+  context?: string;
 }
 
+const ALLOWED_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMPORTANCE_LEVELS = new Set<AnalysisResult["importance_level"]>(["Normal", "Yüksek", "Kritik"]);
+
+function jsonResponse(corsHeaders: Record<string, string>, status: number, payload: unknown) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders },
+  });
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  const chunks: string[] = [];
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.byteLength));
+    chunks.push(String.fromCharCode(...slice));
+  }
+  return btoa(chunks.join(""));
+}
+
+async function convertUrlToInlineImage(imageUrl: string): Promise<GeminiInlineImage> {
+  const trimmed = imageUrl.trim();
+
+  if (trimmed.startsWith("data:")) {
+    const match = trimmed.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+    if (!match) {
+      throw new Error("Unsupported image data URL");
+    }
+    const mimeType = match[1].toLowerCase();
+    const base64Data = match[2];
+    if (Math.floor((base64Data.length * 3) / 4) > MAX_IMAGE_BYTES) {
+      throw new Error("Image data URL exceeds maximum size");
+    }
+    return { mimeType, data: base64Data };
+  }
+
+  const parsedUrl = new URL(trimmed);
+  const supabaseUrl = new URL(Deno.env.get("SUPABASE_URL") ?? "https://invalid.local");
+  if (
+    parsedUrl.protocol !== "https:" ||
+    parsedUrl.host !== supabaseUrl.host ||
+    !parsedUrl.pathname.startsWith("/storage/v1/object/")
+  ) {
+    throw new Error("Only project storage image URLs are allowed");
+  }
+
+  const response = await fetch(parsedUrl, {
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image: ${response.status}`);
+  }
+
+  const contentType = response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() ?? "";
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(contentType)) {
+    throw new Error("Unsupported remote image type");
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  if (arrayBuffer.byteLength === 0 || arrayBuffer.byteLength > MAX_IMAGE_BYTES) {
+    throw new Error("Remote image size is invalid");
+  }
+
+  return {
+    mimeType: contentType,
+    data: bytesToBase64(new Uint8Array(arrayBuffer)),
+  };
+}
+
+function normalizeAnalysisResult(parsed: Record<string, unknown>): AnalysisResult {
+  const rawImportance = String(parsed.importance_level ?? "Normal").trim() as AnalysisResult["importance_level"];
+  const importanceLevel = ALLOWED_IMPORTANCE_LEVELS.has(rawImportance) ? rawImportance : "Normal";
+
+  return {
+    description: String(parsed.description ?? "").trim(),
+    riskDefinition: String(parsed.riskDefinition ?? "").trim(),
+    correctiveAction: String(parsed.correctiveAction ?? "").trim(),
+    preventiveAction: String(parsed.preventiveAction ?? "").trim(),
+    importance_level: importanceLevel,
+  };
+}
 
 Deno.serve(async (req) => {
   bindCorsRequest(req);
-  // CORS preflight
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   try {
-    await requireUserSecurity(req, { functionName: "analyze-image", maxBodyBytes: 128 * 1024, rateLimit: 15 });
+    await requireUserSecurity(req, {
+      functionName: "analyze-image",
+      maxBodyBytes: 128 * 1024,
+      rateLimit: 15,
+    });
   } catch (error) {
     return securityErrorResponse(req, error);
   }
 
+  let quotaLease: FeatureQuotaLease | null = null;
   try {
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly");
-    if (limitResponse) return limitResponse;
-    const { imageUrl } = (await req.json()) as RequestBody;
+    const body = (await req.json()) as RequestBody;
+    const imageUrl = typeof body?.imageUrl === "string" ? body.imageUrl.trim() : "";
+    const safeContext = typeof body?.context === "string" ? body.context.trim().slice(0, 1000) : "";
 
     if (!imageUrl) {
-      return new Response(
-        JSON.stringify({ error: "imageUrl is required" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
+      return jsonResponse(corsHeaders, 400, { error: "imageUrl is required" });
     }
 
-    // Fotoğrafı base64'e dönüştür
-    const imageBase64 = await convertUrlToBase64(imageUrl);
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.risk_generation_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
+    if (limitResponse) return limitResponse;
 
-    // Claude API anahtarını al
-    const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-    if (!apiKey) {
-      console.error("ANTHROPIC_API_KEY not set");
-      return new Response(
-        JSON.stringify({ error: "Server configuration error" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
-      );
-    }
+    return await finalizeFeatureQuota(quotaLease, async () => {
+      try {
+        const inlineImage = await convertUrlToInlineImage(imageUrl);
+        const apiKey = getRequiredGoogleApiKey();
 
-    const client = new Anthropic({ apiKey });
-
-    // ✅ DOĞRU FORMAT: base64 ile
-    const message = await client.messages.create({
-      model: "claude-3-5-sonnet-20241022",
-      max_tokens: 1024,
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "image",
-              source: {
-                type: "base64",
-                media_type: "image/jpeg",
-                data: imageBase64,
-              },
-            },
-            {
-              type: "text",
-              text: `You are a professional occupational health and safety (OHS) expert analyzing workplace hazards in images.
+        const promptText = `You are a professional occupational health and safety (OHS) expert analyzing workplace hazards in images.
 
 Analyze this image for workplace hazards and provide a detailed response in Turkish (Türkçe).
-
+${safeContext ? `\nEk saha bağlamı: ${safeContext}\n` : ""}
 Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
 {
   "description": "Bulgu açıklaması - ne gördünüz? (2-3 cümle, Türkçe)",
@@ -88,86 +159,54 @@ Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
   "importance_level": "Normal"
 }
 
-Always respond with valid JSON only. Do not add any markdown formatting.`,
+importance_level must be one of: "Normal", "Yüksek", "Kritik".
+Always respond with valid JSON only. Do not add any markdown formatting.`;
+
+        const { payload } = await callGeminiWithRetryAndFallback({
+          apiKey,
+          modelPreference: "lite",
+          requestLabel: "analyze-image:vision",
+          body: {
+            contents: [
+              {
+                role: "user",
+                parts: [toInlineDataPart(inlineImage), { text: promptText }],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 1024,
+              responseMimeType: "application/json",
             },
-          ],
-        },
-      ],
-    });
+          },
+        });
 
-    const textContent = message.content.find((c) => c.type === "text");
-    if (!textContent || textContent.type !== "text") {
-      throw new Error("No text response from Claude");
-    }
+        const rawText = extractTextFromGeminiResponse(payload);
+        const parsed = JSON.parse(cleanJsonText(rawText)) as Record<string, unknown>;
+        const analysis = normalizeAnalysisResult(parsed);
 
-    // JSON'u parse et (markdown formatting'i kaldır)
-    let jsonText = textContent.text.trim();
-    if (jsonText.startsWith("```json")) {
-      jsonText = jsonText.replace(/^```json\n/, "").replace(/\n```$/, "");
-    } else if (jsonText.startsWith("```")) {
-      jsonText = jsonText.replace(/^```\n/, "").replace(/\n```$/, "");
-    }
+        return jsonResponse(corsHeaders, 200, { analysis });
+      } catch (error) {
+        console.error("Analysis error:", error);
 
-    const analysis: AnalysisResult = JSON.parse(jsonText);
+        if (error instanceof GeminiHttpError) {
+          return jsonResponse(corsHeaders, error.status, {
+            error: "Görsel analizi tamamlanamadı.",
+            code: error.code,
+          });
+        }
 
-    return new Response(JSON.stringify({ analysis }), {
-      headers: { "Content-Type": "application/json", ...getCorsHeaders(req) },
+        return jsonResponse(corsHeaders, 500, {
+          error: "İşlem tamamlanamadı.",
+          code: "internal_error",
+        });
+      }
     });
   } catch (error) {
-    console.error("Analysis error:", error);
-
-    return new Response(
-      JSON.stringify({
-        error: "İşlem tamamlanamadı.", code: "internal_error",
-      }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...getCorsHeaders(req) },
-      }
-    );
+    console.error("Analysis request error:", error);
+    return jsonResponse(corsHeaders, 500, {
+      error: "İşlem tamamlanamadı.",
+      code: "internal_error",
+    });
   }
 });
-
-// ✅ URL'den Base64'e dönüştür
-async function convertUrlToBase64(imageUrl: string): Promise<string> {
-  try {
-    // Data URL ise doğrudan işle
-    if (imageUrl.startsWith("data:")) {
-      const match = imageUrl.match(/^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
-      if (!match || Math.floor((match[1].length * 3) / 4) > 5 * 1024 * 1024) {
-        throw new Error("Unsupported image data URL");
-      }
-      return match[1];
-    }
-
-    const parsedUrl = new URL(imageUrl);
-    const supabaseUrl = new URL(Deno.env.get("SUPABASE_URL") ?? "https://invalid.local");
-    if (parsedUrl.protocol !== "https:" || parsedUrl.host !== supabaseUrl.host || !parsedUrl.pathname.startsWith("/storage/v1/object/")) {
-      throw new Error("Only project storage image URLs are allowed");
-    }
-
-    const response = await fetch(parsedUrl, { signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.statusText}`);
-    }
-
-    const contentType = response.headers.get("content-type")?.split(";", 1)[0].toLowerCase() ?? "";
-    if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-      throw new Error("Unsupported remote image type");
-    }
-
-    const arrayBuffer = await response.arrayBuffer();
-    if (arrayBuffer.byteLength > 5 * 1024 * 1024) throw new Error("Remote image is too large");
-    const bytes = new Uint8Array(arrayBuffer);
-    
-    // Base64'e çevir
-    let binary = "";
-    for (let i = 0; i < bytes.byteLength; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return btoa(binary);
-  } catch (error) {
-    console.error("Error converting image to base64:", error);
-    throw error;
-  }
-}

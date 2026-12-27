@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef } from "react";
-import { Fabric, FabricCtors } from "./FabricCompat";
+import { Fabric, FabricCtors, getPointerCompat } from "./FabricCompat";
 
 type CanvasToolMode =
   | "select"
@@ -340,7 +340,7 @@ export function CanvasWorkspace({
         Math.max(MIN_ZOOM, currentZoom * Math.pow(0.999, delta)),
       );
 
-      const pointer = canvas.getPointer(nativeEvent);
+      const pointer = getPointerCompat(canvas, nativeEvent);
       const point = Fabric?.Point
         ? new Fabric.Point(pointer.x, pointer.y)
         : ({ x: pointer.x, y: pointer.y } as any);
@@ -501,7 +501,7 @@ export function CanvasWorkspace({
       if (isSpacePressedRef.current) return;
       if (activeToolRef.current === "select") return;
 
-      const pointer = canvas.getPointer(event.e);
+      const pointer = getPointerCompat(canvas, event.e);
       const tool = activeToolRef.current;
 
       if (tool === "text" && FabricCtors.IText) {
@@ -657,7 +657,7 @@ export function CanvasWorkspace({
 
       if (!draft) return;
 
-      const pointer = canvas.getPointer(event.e);
+      const pointer = getPointerCompat(canvas, event.e);
 
       if (
         draft._customType === "Line" ||

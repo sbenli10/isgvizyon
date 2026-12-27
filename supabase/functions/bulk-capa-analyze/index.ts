@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { bindCorsRequest, getCorsHeaders, corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { consumeFeatureOrRespond } from "../_shared/feature_limits.ts";
+import { bindCorsRequest, handleCorsPreflight, jsonResponse as corsJsonResponse } from "../_shared/cors.ts";
+import { consumeFeatureOrRespond, finalizeFeatureQuota, type FeatureQuotaLease } from "../_shared/feature_limits.ts";
 import { requireUserSecurity, securityErrorResponse } from "../_shared/security.ts";
 import {
   GeminiHttpError,
@@ -355,6 +355,7 @@ function parseAiCapaSuggestions(text: string, photoPaths: string[]): AiCapaSugge
 }
 
 async function handleAiCapaStorage(req: Request, body: RequestBody) {
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
   const authorization = req.headers.get("Authorization") ?? "";
   if (!authorization.startsWith("Bearer ")) return jsonResponse(401, { success: false, error: { code: "not_authenticated", message: "Oturum doğrulanamadı." } });
   const userClient = buildUserClient(authorization);
@@ -441,9 +442,9 @@ async function updateSessionStatus(
 
 Deno.serve(async (req) => {
   bindCorsRequest(req);
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+  const jsonResponse = (status: number, payload: unknown) => corsJsonResponse(status, payload, req);
 
   try {
     await requireUserSecurity(req, { functionName: "bulk-capa-analyze", maxBodyBytes: 25 * 1024 * 1024, rateLimit: 10 });
@@ -478,8 +479,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const limitResponse = await consumeFeatureOrRespond(req, "ai.bulk_capa_analysis_monthly");
+    let quotaLease: FeatureQuotaLease | null = null;
+    const limitResponse = await consumeFeatureOrRespond(req, "ai.bulk_capa_analysis_monthly", 1, 0, {
+      onLease: (lease) => {
+        quotaLease = lease;
+      },
+    });
     if (limitResponse) return limitResponse;
+    return await finalizeFeatureQuota(quotaLease, async () => {
 
     if (mode === "direct") {
       const { analysis, text, resolvedModel } = await runBulkCapaAnalysis(images, prompt);
@@ -704,6 +711,7 @@ ${generatedEntries
       });
       throw jobError;
     }
+    });
   } catch (error) {
     if (error instanceof GeminiHttpError) {
       console.error("bulk-capa-analyze gemini error:", {

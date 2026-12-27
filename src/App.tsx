@@ -284,7 +284,7 @@ const ProtectedShell = () => {
             <Route path="/incidents" element={<IncidentManagement />} />
             <Route path="/incident-reports" element={<IncidentInvestigationReport />} />
             <Route path="/osgb" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB modülü OSGB paketinde açılır" description="OSGB dashboard, kapasite, finans, görev, belge ve ekip operasyonları yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBModule /></OsgbAccessGate></FeatureAccessGate>} />
-            <Route path="/osgb/dashboard" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB dashboard OSGB paketinde açılır" description="OSGB dashboard yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBDashboard /></OsgbAccessGate></FeatureAccessGate>} />
+            <Route path="/osgb/dashboard" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB başlangıç ekranı OSGB paketinde açılır" description="OSGB operasyon paneli, firma havuzu ve ekip süreçleri yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBDashboard /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/personnel" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB personel ekranı OSGB paketinde açılır" description="OSGB personel planlama, uzman dağılımı ve ekip takibi yalnızca OSGB paketine dahildir."><OsgbAccessGate><OSGBPersonnel /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/assignments" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB görevlendirme ekranı OSGB paketinde açılır" description="OSGB görevlendirme, uzman atama ve takip akışları yalnızca OSGB üyelikte kullanılabilir."><OsgbAccessGate><OSGBAssignments /></OsgbAccessGate></FeatureAccessGate>} />
             <Route path="/osgb/company-tracking" element={<FeatureAccessGate featureKey="osgb.access" title="OSGB firma takibi OSGB paketinde açılır" description="Çoklu firma takibi, sözleşme ve portföy yönetimi yalnızca OSGB modülüne dahildir."><OsgbAccessGate><OSGBCompanyTracking /></OsgbAccessGate></FeatureAccessGate>} />
@@ -407,7 +407,6 @@ const ProtectedShell = () => {
             <Route path="/myk-zorunluluk-sorgula" element={<MykMandatoryQuery />} />
             <Route path="/myk-sorgula" element={<Navigate to="/myk-zorunluluk-sorgula" replace />} />
             <Route path="/is-ilanlari" element={<ISGJobBoard />} />
-            <Route path="/platform-admin" element={<PlatformAdmin />} />
 
             {/* ============================================ */}
             {/* KVKK & PRIVACY */}
@@ -490,12 +489,7 @@ const App = () => {
           <OverlayPortalProvider>
             <Toaster />
             <Sonner />
-            <BrowserRouter
-              future={{
-                v7_startTransition: true,
-                v7_relativeSplatPath: true,
-              }}
-            >
+            <BrowserRouter>
               <AuthProvider>
                 <SentryRuntimeContext />
                 <RouteSeo />
@@ -505,10 +499,10 @@ const App = () => {
                 <RouteStatePersistence />
                 <CookieConsent />
                 <Routes>
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/admin-login" element={<Auth />} />
-              <Route path="/admin/login" element={<Auth />} />
-              <Route path="/admin" element={<Auth />} />
+              <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
+              <Route path="/admin-login" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
+              <Route path="/admin/login" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
+              <Route path="/admin" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
               <Route path="/landing" element={<Suspense fallback={<PageLoader />}><Index /></Suspense>} />
               <Route path="/landing/product" element={<Suspense fallback={<PageLoader />}><LandingProduct /></Suspense>} />
               <Route path="/landing/features" element={<Suspense fallback={<PageLoader />}><LandingFeatures /></Suspense>} />
