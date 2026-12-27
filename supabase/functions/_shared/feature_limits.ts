@@ -195,28 +195,29 @@ export async function runWithFeatureQuota(
   );
 
   if (limitResponse) return limitResponse;
-  if (!lease) {
+  const activeLease = lease as FeatureQuotaLease | null;
+  if (!activeLease) {
     return quotaErrorResponse(req, 503, "feature_check_failed", "Kota rezervasyonu alınamadı.");
   }
 
   const startedAt = Date.now();
   try {
-    const response = await executor(lease);
+    const response = await executor(activeLease);
     const metadata: ProviderCostMetadata = {
       httpStatus: response.status,
       durationMs: Date.now() - startedAt,
     };
 
     if (response.ok) {
-      await lease.commit(metadata);
+      await activeLease.commit(metadata);
     } else {
-      await lease.refund(`http_${response.status}`, metadata);
+      await activeLease.refund(`http_${response.status}`, metadata);
     }
 
     return response;
   } catch (error) {
     const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    await lease.refund(reason, {
+    await activeLease.refund(reason, {
       durationMs: Date.now() - startedAt,
       errorCode: error instanceof Error ? error.name : "unexpected_error",
     });
