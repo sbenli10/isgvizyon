@@ -38,3 +38,21 @@ export const writePageSessionCache = <T>(key: string, data: T) => {
     // ignore cache write failures
   }
 };
+
+export const clearPageSessionCache = (keyPrefix?: string) => {
+  if (typeof window === "undefined") return;
+
+  try {
+    const fullPrefix = keyPrefix ? `${PREFIX}${keyPrefix}` : PREFIX;
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < window.sessionStorage.length; i += 1) {
+      const storageKey = window.sessionStorage.key(i);
+      if (storageKey && storageKey.startsWith(fullPrefix)) {
+        keysToRemove.push(storageKey);
+      }
+    }
+    keysToRemove.forEach((storageKey) => window.sessionStorage.removeItem(storageKey));
+  } catch {
+    // ignore storage errors
+  }
+};

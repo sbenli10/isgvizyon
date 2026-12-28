@@ -1,3 +1,5 @@
+import { registerCacheClearer } from "@/lib/queryClient";
+
 type CacheEnvelope<T> = {
   savedAt: number;
   data: T;
@@ -36,6 +38,8 @@ export function invalidateOsgbQueryCache(prefix?: string) {
     if (key.startsWith(prefix)) inflight.delete(key);
   }
 }
+
+registerCacheClearer(() => invalidateOsgbQueryCache());
 
 export async function cachedOsgbQuery<T>(
   key: string,

@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Notification } from "@/types/notification";
 import { toast } from "sonner";
 import { readPageSessionCache, writePageSessionCache } from "@/lib/pageSessionCache";
+import { registerCacheClearer } from "@/lib/queryClient";
 
 type NotificationState = {
   notifications: Notification[];
@@ -15,6 +16,8 @@ type Listener = (state: NotificationState) => void;
 
 const STALE_MS = 60 * 1000;
 const getNotificationsCacheKey = (userId: string) => `notifications:${userId}`;
+const NOTIFICATION_SELECT_COLUMNS =
+  "id, user_id, type, category, title, message, action_url, action_label, related_id, related_table, is_read, read_at, priority, created_at, expires_at, metadata";
 
 const emptyState: NotificationState = {
   notifications: [],
@@ -55,7 +58,7 @@ const patchState = (patch: Partial<NotificationState>) => {
   setState({ ...store.state, ...patch });
 };
 
-const resetStore = () => {
+export const resetNotificationStore = () => {
   if (store.channel) {
     supabase.removeChannel(store.channel);
     store.channel = null;
@@ -66,6 +69,9 @@ const resetStore = () => {
   store.lastFetchedAt = 0;
   setState(emptyState);
 };
+
+const resetStore = resetNotificationStore;
+registerCacheClearer(resetNotificationStore);
 
 const fetchNotifications = async (userId: string, force = false) => {
   const isFresh =
@@ -86,7 +92,7 @@ const fetchNotifications = async (userId: string, force = false) => {
       const [{ data, error }, unreadResult] = await Promise.all([
         supabase
           .from("notifications")
-          .select("*")
+          .select(NOTIFICATION_SELECT_COLUMNS)
           .eq("user_id", userId)
           .or("expires_at.is.null,expires_at.gt.now()")
           .order("created_at", { ascending: false })
@@ -172,6 +178,10 @@ export const useNotifications = () => {
 
     return () => {
       store.listeners.delete(setLocalState);
+      if (store.listeners.size === 0 && store.channel) {
+        supabase.removeChannel(store.channel);
+        store.channel = null;
+      }
     };
   }, []);
 
