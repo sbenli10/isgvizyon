@@ -5646,7 +5646,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                         {bulkSourceImages.map((imageUrl, imageIndex) => (
                           <div key={buildMediaKey(imageUrl, imageIndex)} className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/40">
-                            <img src={imageUrl} alt={`Toplu DÖF fotoğraf ${imageIndex + 1}`} className="h-32 w-full object-cover" />
+                            <img src={imageUrl} alt={`Toplu DÖF fotoğraf ${imageIndex + 1}`} loading="lazy" decoding="async" className="h-32 w-full object-cover" />
                             <div className="flex items-center justify-between px-3 py-2">
                               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                                 Fotoğraf {imageIndex + 1}
@@ -5780,7 +5780,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {newEntry.media_urls.map((url, idx) => (
                       <div key={buildMediaKey(url, idx)} className="group relative">
-                        <img src={url} alt={`Upload ${idx}`} className="h-24 w-full rounded-2xl border border-white/10 object-cover" />
+                        <img src={url} alt={`Upload ${idx}`} loading="lazy" decoding="async" className="h-24 w-full rounded-2xl border border-white/10 object-cover" />
                         <button
                           type="button"
                           onClick={() => handleRemoveImage(idx)}

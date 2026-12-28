@@ -1505,7 +1505,7 @@ export default function Inspections() {
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         {resolvedInspectionMediaUrls.map((url, idx) => (
                           <div key={idx} className="overflow-hidden rounded-xl border border-white/10 aspect-video bg-slate-950/40">
-                            <img src={url} alt={`Fotoğraf ${idx + 1}`} className="h-full w-full object-cover" />
+                            <img src={url} alt={`Fotoğraf ${idx + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                           </div>
                         ))}
                       </div>

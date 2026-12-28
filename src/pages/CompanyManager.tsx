@@ -3160,7 +3160,7 @@ export default function CompanyManager() {
                         <div className="flex items-center gap-3">
                           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
                             {company.logo_url ? (
-                              <img src={company.logo_url} alt={company.company_name} className="h-8 w-8 rounded-xl object-contain" />
+                              <img src={company.logo_url} alt={company.company_name} loading="lazy" decoding="async" width={32} height={32} className="h-8 w-8 rounded-xl object-contain" />
                             ) : (
                               <Building2 className="h-5 w-5 text-cyan-200" />
                             )}
@@ -3339,7 +3339,7 @@ export default function CompanyManager() {
                         <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-slate-950/55 p-4">
                           <div className="flex h-36 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
                             {viewingCompany.logo_url ? (
-                              <img src={viewingCompany.logo_url} alt="Firma logosu" className="max-h-full max-w-full object-contain" />
+                              <img src={viewingCompany.logo_url} alt="Firma logosu" loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
                             ) : (
                               <div className="flex flex-col items-center gap-2 text-slate-500">
                                 <Building2 className="h-10 w-10" />

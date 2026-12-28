@@ -87,7 +87,7 @@ export default function EvacuationHistory() {
           <div key={project.id} className="rounded-xl border border-slate-700/70 bg-slate-950/50 p-3">
             <div className="mb-2 overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
               {project.thumbnail_data_url ? (
-                <img src={project.thumbnail_data_url} alt={project.project_name} className="h-44 w-full object-cover" />
+                <img src={project.thumbnail_data_url} alt={project.project_name} loading="lazy" decoding="async" className="h-44 w-full object-cover" />
               ) : (
                 <div className="flex h-44 items-center justify-center text-xs text-slate-400">Önizleme yok</div>
               )}
