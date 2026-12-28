@@ -24,47 +24,48 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': [
-            'react', 
-            'react-dom', 
-            'react-router-dom'
-          ],
-          'ui-vendor': [
-            '@radix-ui/react-dialog',
-            '@radix-ui/react-select',
-            '@radix-ui/react-checkbox',
-            '@radix-ui/react-label',
-            '@radix-ui/react-slot',
-            '@radix-ui/react-toast',
-            '@radix-ui/react-tooltip',
-            '@radix-ui/react-switch',
-            '@radix-ui/react-separator',
-            'lucide-react',
-            'sonner'
-          ],
-          'charts-vendor': [
-            'recharts',
-            'd3-scale',
-            'd3-shape'
-          ],
-          'supabase-vendor': [
-            '@supabase/supabase-js'
-          ],
-          'form-vendor': [
-            'react-hook-form',
-            'zod'
-          ],
-          'utils-vendor': [
-            'date-fns',
-            'clsx',
-            'tailwind-merge',
-            'class-variance-authority'
-          ],
-          // ✅ YENİ: PDF.js ayrı chunk
-          'pdfjs-vendor': [
-            'pdfjs-dist'
-          ]
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, "/");
+          if (
+            normalized.includes("commonjsHelpers") ||
+            normalized.includes("vite/preload-helper") ||
+            /\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|clsx|tailwind-merge|class-variance-authority)\//.test(normalized)
+          ) {
+            return "react-vendor";
+          }
+          if (!normalized.includes("/node_modules/")) return undefined;
+
+          if (normalized.includes("/node_modules/@tanstack/react-query/")) {
+            return "query-vendor";
+          }
+          if (normalized.includes("/node_modules/@supabase/")) {
+            return "supabase-vendor";
+          }
+          if (normalized.includes("/node_modules/@sentry/")) {
+            return "sentry-vendor";
+          }
+          if (/\/node_modules\/(recharts|d3-[^/]+|victory-vendor)\//.test(normalized)) {
+            return "charts-vendor";
+          }
+          if (normalized.includes("/node_modules/pdfjs-dist/")) {
+            return "pdfjs-vendor";
+          }
+          if (normalized.includes("/node_modules/fabric/")) {
+            return "fabric-vendor";
+          }
+          if (/\/node_modules\/(jspdf|jspdf-autotable|html2canvas)\//.test(normalized)) {
+            return "pdf-export-vendor";
+          }
+          if (/\/node_modules\/(docx|docxtemplater|pizzip|jszip|mammoth)\//.test(normalized)) {
+            return "office-vendor";
+          }
+          if (/\/node_modules\/(react-hook-form|zod)\//.test(normalized)) {
+            return "form-vendor";
+          }
+          if (normalized.includes("/node_modules/lucide-react/")) {
+            return "icons-vendor";
+          }
+          return undefined;
         }
       }
     },

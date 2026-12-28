@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -13,6 +14,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { Sentry } from "@/lib/sentry";
 import { clearUserDrafts } from "@/hooks/usePersistentDraft";
 import { clearPlatformAdminSession } from "@/lib/platformAdminSession";
+import { clearAllClientCaches } from "@/lib/queryClient";
 
 type AuthProfile = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -159,6 +161,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           : null,
       );
 
+      const prevUserId = profileRef.current?.id ?? null;
+      const nextUserId = nextSession?.user?.id ?? null;
+      if (prevUserId && prevUserId !== nextUserId) {
+        clearAllClientCaches();
+      }
+
       if (nextSession?.user?.id && profileRef.current?.id === nextSession.user.id) {
         setProfileInitialized(true);
         setProfileLoading(false);
@@ -273,13 +281,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchProfile]);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     const activeUserId = session?.user?.id ?? null;
     let signOutError: unknown = null;
 
     try {
       signOutInProgressRef.current = true;
       clearPlatformAdminSession();
+      clearAllClientCaches();
       profileRef.current = null;
       setSession(null);
       setProfile(null);
@@ -313,7 +322,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (signOutError) {
       throw signOutError;
     }
-  };
+  }, [session?.user?.id]);
+
+  const refreshProfile = useCallback(async () => {
+    await fetchProfile(session?.user?.id ?? null);
+  }, [fetchProfile, session?.user?.id]);
 
   const isAuthLoading = loading || !authInitialized || (Boolean(session) && !profileInitialized);
   const isAuthenticated = authInitialized && Boolean(session);
@@ -323,25 +336,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ? "authenticated"
       : "unauthenticated";
 
+  const contextValue = useMemo<AuthContextType>(
+    () => ({
+      session,
+      user: session?.user ?? null,
+      profile,
+      refreshProfile,
+      loading: isAuthLoading,
+      authInitialized,
+      profileInitialized,
+      profileLoading,
+      isAuthLoading,
+      isAuthenticated,
+      authStatus,
+      signOut,
+    }),
+    [
+      session,
+      profile,
+      refreshProfile,
+      isAuthLoading,
+      authInitialized,
+      profileInitialized,
+      profileLoading,
+      isAuthenticated,
+      authStatus,
+      signOut,
+    ],
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        session,
-        user: session?.user ?? null,
-        profile,
-        refreshProfile: async () => {
-          await fetchProfile(session?.user?.id ?? null);
-        },
-        loading: isAuthLoading,
-        authInitialized,
-        profileInitialized,
-        profileLoading,
-        isAuthLoading,
-        isAuthenticated,
-        authStatus,
-        signOut,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

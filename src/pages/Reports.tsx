@@ -941,7 +941,7 @@ Yasal Atıf: ${analysis.legalReference}`,
             <div className="flex flex-wrap gap-3">
               {imageUrls.map((url, idx) => (
                 <div key={idx} className="group relative h-20 w-20 overflow-hidden rounded-lg border border-slate-600 bg-slate-900">
-                  <img src={url} alt={`Fotoğraf ${idx + 1}`} className="h-full w-full object-cover" />
+                  <img src={url} alt={`Fotoğraf ${idx + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <button onClick={() => removeImage(idx)} className="absolute right-1 top-1 rounded-full bg-black/70 p-1 text-white transition hover:bg-rose-600">
                     <X className="h-3 w-3" />
                   </button>

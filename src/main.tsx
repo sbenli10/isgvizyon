@@ -1,8 +1,9 @@
 //src\main.tsx
+import { Component, type ErrorInfo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { initSentry, sentryEnabled, Sentry } from "@/lib/sentry";
+import { initSentry, Sentry } from "@/lib/sentry";
 import { AppCrashFallback } from "@/components/AppCrashFallback";
 import { installDomMutationGuards } from "@/lib/domMutationGuards";
 import { installAppRecoveryHandlers } from "@/lib/appRecovery";
@@ -12,19 +13,39 @@ installDomMutationGuards();
 installAppRecoveryHandlers();
 initSentry();
 
-const root = createRoot(document.getElementById("root")!);
-const app = (
-  <RouteErrorBoundary routeKey="root">
-    <App />
-  </RouteErrorBoundary>
-);
+class RootCrashBoundary extends Component<
+  { children: ReactNode },
+  { error: unknown | null }
+> {
+  state: { error: unknown | null } = { error: null };
 
+  static getDerivedStateFromError(error: unknown) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    Sentry.captureException(error, {
+      extra: { componentStack: info.componentStack },
+    });
+  }
+
+  resetError = () => {
+    this.setState({ error: null });
+  };
+
+  render() {
+    if (this.state.error) {
+      return <AppCrashFallback error={this.state.error} resetError={this.resetError} />;
+    }
+    return this.props.children;
+  }
+}
+
+const root = createRoot(document.getElementById("root")!);
 root.render(
-  sentryEnabled ? (
-    <Sentry.ErrorBoundary fallback={({ error, resetError }) => <AppCrashFallback error={error} resetError={resetError} />}>
-      {app}
-    </Sentry.ErrorBoundary>
-  ) : (
-    app
-  ),
+  <RootCrashBoundary>
+    <RouteErrorBoundary routeKey="root">
+      <App />
+    </RouteErrorBoundary>
+  </RootCrashBoundary>,
 );

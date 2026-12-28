@@ -409,6 +409,7 @@ export default function ComplianceReport() {
     a.href = url;
     a.download = `compliance_report_${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     toast.success("Rapor indirildi");
   };

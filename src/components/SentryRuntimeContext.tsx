@@ -18,27 +18,37 @@ export function SentryRuntimeContext() {
   const [observationTick, setObservationTick] = useState(0);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!sentryEnabled || typeof window === "undefined") return;
 
-    const handleResize = () => setObservationTick((current) => current + 1);
-    window.addEventListener("resize", handleResize);
+    let timer: number | null = null;
+    const handleResize = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setObservationTick((current) => current + 1);
+      }, 300);
+    };
+    window.addEventListener("resize", handleResize, { passive: true });
     return () => {
+      if (timer !== null) window.clearTimeout(timer);
       window.removeEventListener("resize", handleResize);
     };
   }, []);
 
-  const deviceInfo = useMemo(() => getRuntimeDeviceInfo(), [observationTick]);
+  const deviceInfo = useMemo(
+    () => (sentryEnabled ? getRuntimeDeviceInfo() : null),
+    [observationTick],
+  );
   const routeInfo = useMemo(
     () => collectRoutePayload(location.pathname, location.search, location.hash),
     [location.pathname, location.search, location.hash],
   );
   const uiDiagnostics = useMemo(
-    () => getRuntimeUiDiagnostics(location.pathname),
+    () => (sentryEnabled ? getRuntimeUiDiagnostics(location.pathname) : null),
     [location.pathname, observationTick],
   );
 
   useEffect(() => {
-    if (!sentryEnabled) return;
+    if (!sentryEnabled || !deviceInfo || !uiDiagnostics) return;
 
     Sentry.setContext("runtime_device", {
       browser_name: deviceInfo.browserName,

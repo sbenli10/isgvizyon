@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { registerCacheClearer } from "@/lib/queryClient";
 import type { BillingCatalogPlan, BillingOverview, BillingPeriod, SubscriptionPlan } from "@/types/subscription";
 
 interface EdgeBillingResponse {
@@ -174,24 +175,39 @@ function assertBillingOverview(payload: unknown): BillingOverview {
 }
 
 let billingOverviewInflight: Promise<BillingOverview> | null = null;
-let billingOverviewCache: { savedAt: number; data: BillingOverview } | null = null;
+let billingOverviewInflightUserId: string | null = null;
+let billingOverviewCache: { userId: string | null; savedAt: number; data: BillingOverview } | null = null;
 let billingCatalogInflight: Promise<BillingCatalogPlan[]> | null = null;
 let billingCatalogCache: { savedAt: number; data: BillingCatalogPlan[] } | null = null;
-const BILLING_CACHE_TTL_MS = 60_000;
+const BILLING_OVERVIEW_CACHE_TTL_MS = 60_000;
+const BILLING_CATALOG_CACHE_TTL_MS = 10 * 60_000;
 
 export function invalidateBillingCache() {
   billingOverviewInflight = null;
+  billingOverviewInflightUserId = null;
   billingOverviewCache = null;
   billingCatalogInflight = null;
   billingCatalogCache = null;
 }
 
+registerCacheClearer(invalidateBillingCache);
+
 export async function getBillingOverview(): Promise<BillingOverview> {
-  if (billingOverviewCache && Date.now() - billingOverviewCache.savedAt < BILLING_CACHE_TTL_MS) {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const activeUserId = sessionData?.session?.user?.id ?? null;
+
+  if (
+    billingOverviewCache &&
+    billingOverviewCache.userId === activeUserId &&
+    Date.now() - billingOverviewCache.savedAt < BILLING_OVERVIEW_CACHE_TTL_MS
+  ) {
     return billingOverviewCache.data;
   }
-  if (billingOverviewInflight) return billingOverviewInflight;
+  if (billingOverviewInflight && billingOverviewInflightUserId === activeUserId) {
+    return billingOverviewInflight;
+  }
 
+  billingOverviewInflightUserId = activeUserId;
   billingOverviewInflight = (async () => {
     const { data, error } = await (supabase as any).rpc("get_my_billing_overview");
 
@@ -200,17 +216,18 @@ export async function getBillingOverview(): Promise<BillingOverview> {
     }
 
     const overview = assertBillingOverview(data);
-    billingOverviewCache = { savedAt: Date.now(), data: overview };
+    billingOverviewCache = { userId: activeUserId, savedAt: Date.now(), data: overview };
     return overview;
   })().finally(() => {
     billingOverviewInflight = null;
+    billingOverviewInflightUserId = null;
   });
 
   return billingOverviewInflight;
 }
 
 export async function getBillingCatalog(): Promise<BillingCatalogPlan[]> {
-  if (billingCatalogCache && Date.now() - billingCatalogCache.savedAt < BILLING_CACHE_TTL_MS) {
+  if (billingCatalogCache && Date.now() - billingCatalogCache.savedAt < BILLING_CATALOG_CACHE_TTL_MS) {
     return billingCatalogCache.data;
   }
   if (billingCatalogInflight) return billingCatalogInflight;

@@ -2,13 +2,11 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { AppLayout } from "@/components/AppLayout";
-import { OsgbAccessGate } from "@/components/OsgbAccessGate";
-import { FeatureAccessGate } from "@/components/FeatureAccessGate";
 import { RouteTimingObserver } from "@/components/RouteTimingObserver";
 import { RouteWarmup } from "@/components/RouteWarmup";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -16,16 +14,32 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { Suspense, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import CookieConsent from "@/components/CookieConsent";
 import { RouteSeo } from "@/components/RouteSeo";
 import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
-import { SentryRuntimeContext } from "@/components/SentryRuntimeContext";
 import { OverlayPortalProvider } from "@/components/overlay/OverlayPortalProvider";
-import { SupabaseServiceStatusOverlay } from "@/components/SupabaseServiceStatusOverlay";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { RouteStatePersistence } from "@/components/RouteStatePersistence";
 import { APP_RELOAD_REQUEST_EVENT, installAppRecoveryHandlers } from "@/lib/appRecovery";
 import { toast } from "sonner";
+
+const AppLayout = lazyWithRetry("app-layout", () =>
+  import("@/components/AppLayout").then((m) => ({ default: m.AppLayout })),
+);
+const OsgbAccessGate = lazyWithRetry("osgb-access-gate", () =>
+  import("@/components/OsgbAccessGate").then((m) => ({ default: m.OsgbAccessGate })),
+);
+const FeatureAccessGate = lazyWithRetry("feature-access-gate", () =>
+  import("@/components/FeatureAccessGate").then((m) => ({ default: m.FeatureAccessGate })),
+);
+const CookieConsent = lazyWithRetry("cookie-consent", () => import("@/components/CookieConsent"));
+const SentryRuntimeContext = lazyWithRetry("sentry-runtime-context", () =>
+  import("@/components/SentryRuntimeContext").then((m) => ({ default: m.SentryRuntimeContext })),
+);
+const SupabaseServiceStatusOverlay = lazyWithRetry("supabase-service-status", () =>
+  import("@/components/SupabaseServiceStatusOverlay").then((m) => ({
+    default: m.SupabaseServiceStatusOverlay,
+  })),
+);
 
 // ============================================
 // CORE PAGES
@@ -174,28 +188,7 @@ const routeWarmupTasks = [
 
 
 
-// ============================================
-// QUERY CLIENT CONFIGURATION
-// ============================================
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 30 * 60 * 1000,
-      retry: (failureCount, error) => {
-        const status = Number((error as { status?: number })?.status);
-        const retryable = [408, 429, 502, 503, 504].includes(status) || String((error as { message?: string })?.message || "").toLowerCase().includes("network");
-        return retryable && failureCount < 2;
-      },
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      refetchOnMount: false,
-    },
-    mutations: {
-      retry: 0,
-    },
-  },
-});
+// Query client is centralized in @/lib/queryClient so AuthContext can clear it on signOut/org switch.
 
 // ============================================
 // PAGE LOADER COMPONENT
@@ -261,6 +254,7 @@ const ProtectedShell = () => {
   return (
     <ProtectedRoute>
       <RouteWarmup enabled={!loading && !!session} tasks={routeWarmupTasks} />
+      <Suspense fallback={<PageLoader />}>
       <AppLayout>
         <RouteErrorBoundary routeKey={location.pathname}>
         <Suspense fallback={<PageLoader />}>
@@ -421,6 +415,7 @@ const ProtectedShell = () => {
         </Suspense>
         </RouteErrorBoundary>
       </AppLayout>
+      </Suspense>
     </ProtectedRoute>
   );
 };
@@ -491,13 +486,15 @@ const App = () => {
             <Sonner />
             <BrowserRouter>
               <AuthProvider>
-                <SentryRuntimeContext />
+                <Suspense fallback={null}>
+                  <SentryRuntimeContext />
+                  <SupabaseServiceStatusOverlay />
+                  <CookieConsent />
+                </Suspense>
                 <RouteSeo />
                 <OfflineBanner />
-                <SupabaseServiceStatusOverlay />
                 <RouteTimingObserver />
                 <RouteStatePersistence />
-                <CookieConsent />
                 <Routes>
               <Route path="/auth" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
               <Route path="/admin-login" element={<Suspense fallback={<PageLoader />}><Auth /></Suspense>} />
