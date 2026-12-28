@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 import { dateOrBlank, emptyLine, safeFilePart, valueOrBlank } from "@/lib/blankFormOutput";
 
@@ -36,11 +37,7 @@ const formatDate = (value?: string) => dateOrBlank(value);
 
 const safeText = (value?: string | number | null, fallback = emptyLine) => valueOrBlank(value, fallback);
 
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[\\/:*?"<>|]+/g, "-")
-    .replace(/\s+/g, "-")
-    .trim();
+
 
 const getAssignmentSubject = (data: AssignmentLetterDocumentData) => {
   if (data.assignmentType === "risk_assessment_team") {

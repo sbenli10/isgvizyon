@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable, { type CellHookData } from "jspdf-autotable";
+import { sanitizeFileName } from "@/lib/formatters";
 import { addInterFontsToJsPDF } from "@/utils/fonts";
 import type { AnnualWorkPlanCompanyInfo, AnnualWorkPlanRow } from "@/lib/annualWorkPlanOfficialDocx";
 
@@ -33,13 +34,6 @@ const COLORS = {
   redSoft: [254, 226, 226] as [number, number, number],
   white: [255, 255, 255] as [number, number, number],
 };
-
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[<>:"/\\|?*]+/g, "-")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
 
 const normalizeRows = (rows: AnnualWorkPlanRow[]) =>
   rows.map((row) => ({

@@ -2,19 +2,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/serverPagination";
 import type { Company } from "@/types/companies";
 import { generatedSuggestionCatalog } from "./suggestionLedgerCatalog.generated";
+import type { SuggestionCatalogItem, SuggestionPriority } from "./suggestionLedgerTypes";
 
-export type SuggestionPriority = "Yüksek Öncelik" | "Orta Öncelik" | "Bilgilendirme" | "Genel";
-
-export interface SuggestionCatalogItem {
-  id: string;
-  category: string;
-  subCategory: string;
-  priority: SuggestionPriority;
-  finding: string;
-  suggestion: string;
-  legalReference: string;
-  tags: string[];
-}
+export type { SuggestionCatalogItem, SuggestionPriority } from "./suggestionLedgerTypes";
 
 export interface SuggestionLedgerEntry {
   id: string;

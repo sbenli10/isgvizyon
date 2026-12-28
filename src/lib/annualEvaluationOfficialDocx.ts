@@ -1,5 +1,6 @@
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
+import { sanitizeFileName as sharedSanitizeFileName } from "@/lib/formatters";
 
 export const ANNUAL_EVALUATION_TEMPLATE_PATH = "/templates/YILLIK DEĞERLENDİRME RAPORU.docx";
 
@@ -252,11 +253,7 @@ const bindWorkItems = (paragraphs: ParagraphMeta[], works: AnnualEvaluationWorkI
 };
 
 const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[<>:"/\\|?*]+/g, "-")
-    .replace(/\s+/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^_|_$/g, "");
+  sharedSanitizeFileName(value, { separator: "_" });
 
 const buildDocumentBlob = async (payload: AnnualEvaluationOfficialDocxPayload) => {
   const response = await fetch(ANNUAL_EVALUATION_TEMPLATE_PATH);

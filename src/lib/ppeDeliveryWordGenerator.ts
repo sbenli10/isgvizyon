@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 
 export interface PpeDeliveryDocumentItem {
@@ -31,11 +32,7 @@ const safeText = (value?: string | null, fallback = "-") => {
   return normalized ? normalized : fallback;
 };
 
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[\\/:*?"<>|]+/g, "-")
-    .replace(/\s+/g, "-")
-    .trim();
+
 
 export async function generatePpeDeliveryWord(data: PpeDeliveryDocumentData) {
   const {

@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 import { dateOrBlank, emptyLine, safeFilePart, valueOrBlank } from "@/lib/blankFormOutput";
 
@@ -30,11 +31,7 @@ const safeText = (value?: string | null, fallback = emptyLine) => valueOrBlank(v
 
 const formatDate = (value?: string | null) => dateOrBlank(value);
 
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[\\/:*?"<>|]+/g, "-")
-    .replace(/\s+/g, "-")
-    .trim();
+
 
 export async function generateRootCauseInvestigationWord(data: RootCauseInvestigationData) {
   const {

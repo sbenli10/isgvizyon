@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import jsPDF from "jspdf";
 
 import { addInterFontsToJsPDF } from "@/utils/fonts";
@@ -49,9 +50,7 @@ const COLORS = {
   slate: [51, 65, 85] as const,
 };
 
-function sanitizeFileName(value: string) {
-  return value.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
-}
+
 
 function setFont(doc: jsPDF, weight: "normal" | "bold" = "normal") {
   doc.setFont("Inter", weight);

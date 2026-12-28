@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
@@ -127,12 +128,7 @@ const setSignatureCell = (cell: Element | undefined, value: string) => {
   ensureParagraphText(valueParagraph, value);
 };
 
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[<>:"/\\|?*]+/g, "-")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+
 
 const getRowText = (row: Element | undefined) =>
   getCells(row)
