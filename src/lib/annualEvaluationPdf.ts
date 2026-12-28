@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import jsPDF from "jspdf";
 import autoTable, { type CellHookData } from "jspdf-autotable";
 
@@ -23,12 +24,6 @@ const COLORS = {
   white: [255, 255, 255] as [number, number, number],
 };
 
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[<>:"/\\|?*]+/g, "-")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
 
 const safeText = (value?: string | null) => {
   const text = String(value || "").trim();

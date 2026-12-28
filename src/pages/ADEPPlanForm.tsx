@@ -1,4 +1,5 @@
-﻿
+import { getErrorMessage } from "@/lib/formatters";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -96,7 +97,7 @@ export default function ADEPPlanForm() {
         sector: data.sector || "",
         plan_data: planData,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Plan fetch error:", error);
       toast.error("Plan yüklenemedi");
     } finally {
@@ -167,9 +168,9 @@ export default function ADEPPlanForm() {
         toast.success("Plan oluşturuldu");
         navigate(`/adep-plans/${data.id}/edit`);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
-      toast.error("Kaydetme hatası: " + error.message);
+      toast.error("Kaydetme hatası: " + getErrorMessage(error, ""));
     } finally {
       setSaving(false);
     }
@@ -185,7 +186,7 @@ export default function ADEPPlanForm() {
       toast.info("PDF oluşturuluyor...");
       await generateADEPPDF(id);
       toast.success("PDF başarıyla oluşturuldu");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("PDF generation error:", error);
       toast.error("PDF oluşturulamadı");
     }
@@ -202,9 +203,9 @@ export default function ADEPPlanForm() {
       const { downloadADEPWordDocument } = await loadAdepWordGenerator();
       await downloadADEPWordDocument(id);
       toast.success("Word belgesi indirildi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Word generation error:", error);
-      toast.error(error?.message || "Word oluşturulamadı");
+      toast.error(getErrorMessage(error, "") || "Word oluşturulamadı");
     }
   };
 

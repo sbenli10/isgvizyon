@@ -158,7 +158,7 @@ export default function CertificateJobDetail() {
       await generateCertificateJob(certificate.id);
       await loadDetail(certificate.id);
       toast.success("Tekrar basım kuyruğa alındı");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSubmitting(false);

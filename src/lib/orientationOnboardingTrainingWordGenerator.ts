@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 import { ONBOARDING_TOPICS, ORIENTATION_TOPICS, type TopicStatus } from "@/components/assignment-letters/OrientationOnboardingTrainingModal";
 import { dateOrBlank, emptyLine, safeFilePart, valueOrBlank } from "@/lib/blankFormOutput";
@@ -21,11 +22,7 @@ export interface OrientationOnboardingTrainingData {
 
 const safeText = (value?: string | null, fallback = emptyLine) => valueOrBlank(value, fallback);
 
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[\\/:*?"<>|]+/g, "-")
-    .replace(/\s+/g, "-")
-    .trim();
+
 
 const mark = (status: TopicStatus, target: "provided" | "not_provided") => (status === target ? "☒" : "☐");
 

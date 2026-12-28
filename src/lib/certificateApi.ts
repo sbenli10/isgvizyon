@@ -1,4 +1,6 @@
 ﻿import { supabase } from "@/integrations/supabase/client";
+import { retryIdempotent } from "@/lib/safeRetry";
+import { safeJsonParse } from "@/lib/safeJson";
 import type {
   CertificateDesignConfig,
   CertificateFormValues,
@@ -7,6 +9,37 @@ import type {
   CertificateParticipantInput,
   CertificateRecord,
 } from "@/types/certificates";
+
+const DEFAULT_CERTIFICATE_API_TIMEOUT_MS = 30_000;
+
+interface CertificateApiErrorPayload {
+  error?: string;
+  message?: string;
+}
+
+interface RawCertificateStatusItem extends CertificateJobItem {
+  certificate_participants?: unknown;
+}
+
+async function readJsonSafely<T>(response: Response): Promise<T | null> {
+  const rawText = await response.text().catch(() => "");
+  if (!rawText) return null;
+  return safeJsonParse<T | null>(rawText, null);
+}
+
+function buildTimedInit(options: RequestInit, timeoutMs = DEFAULT_CERTIFICATE_API_TIMEOUT_MS): RequestInit {
+  if (options.signal || typeof AbortSignal === "undefined" || typeof AbortSignal.timeout !== "function") {
+    return options;
+  }
+  return {
+    ...options,
+    signal: AbortSignal.timeout(timeoutMs),
+  };
+}
+
+function createApiError(message: string, status?: number): Error & { status?: number } {
+  return Object.assign(new Error(message), { status });
+}
 
 async function getAccessToken() {
   const { data } = await supabase.auth.getSession();
@@ -93,26 +126,47 @@ function normalizeCertificatePayload(input: CertificateFormValues, participants:
 
 async function callFunction<T>(name: string, options: RequestInit = {}, query?: Record<string, string>) {
   const token = await getAccessToken();
+  if (!token) {
+    throw createApiError("Oturum bulunamadı. Lütfen yeniden giriş yapın.", 401);
+  }
+
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const url = new URL(`${supabaseUrl}/functions/v1/${name}`);
+  const method = String(options.method || "GET").toUpperCase();
 
   Object.entries(query || {}).forEach(([key, value]) => url.searchParams.set(key, value));
 
-  const response = await fetch(url.toString(), {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-      ...(options.headers || {}),
-    },
-  });
+  const execute = async () => {
+    const response = await fetch(
+      url.toString(),
+      buildTimedInit({
+        ...options,
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+          ...(options.headers || {}),
+        },
+      }),
+    );
 
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload.error || "Request failed");
-  }
-  return payload as T;
+    const payload = await readJsonSafely<T & CertificateApiErrorPayload>(response);
+    if (!response.ok) {
+      throw createApiError(
+        payload?.error || payload?.message || `Sunucu isteği başarısız oldu (${response.status}).`,
+        response.status,
+      );
+    }
+    if (payload === null) {
+      throw createApiError("Sunucudan geçersiz yanıt alındı.", response.status);
+    }
+    return payload as T;
+  };
+
+  return method === "GET"
+    ? retryIdempotent(execute, { method: "GET", retries: 2, signal: options.signal ?? undefined })
+    : execute();
 }
 
 export async function createCertificate(input: CertificateFormValues, participants: CertificateParticipantInput[]) {
@@ -130,7 +184,7 @@ export async function generateCertificateJob(certificateId: string, options?: { 
 }
 
 export async function getCertificateStatus(certificateId: string) {
-  const payload = await callFunction<{ certificate: CertificateRecord; job: CertificateJobRecord; items: CertificateJobItem[] }>(
+  const payload = await callFunction<{ certificate: CertificateRecord; job: CertificateJobRecord; items: RawCertificateStatusItem[] }>(
     "certificates-status",
     { method: "GET" },
     { certificateId }
@@ -138,7 +192,7 @@ export async function getCertificateStatus(certificateId: string) {
 
   return {
     ...payload,
-    items: (payload.items || []).map((item: any) => ({
+    items: (payload.items || []).map((item) => ({
       ...item,
       participant_name: normalizePrimitiveText(item.participant_name) || normalizePrimitiveText(item.certificate_participants) || null,
     })),
@@ -161,14 +215,30 @@ export async function getCertificateVerification(code: string) {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const url = new URL(`${supabaseUrl}/functions/v1/certificates-verify`);
   url.searchParams.set("code", code);
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+
+  return retryIdempotent(
+    async () => {
+      const response = await fetch(
+        url.toString(),
+        buildTimedInit({
+          method: "GET",
+          headers: {
+            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+          },
+        }),
+      );
+      const payload = await readJsonSafely<Record<string, unknown> & CertificateApiErrorPayload>(response);
+      if (!response.ok) {
+        throw createApiError(
+          payload?.error || payload?.message || `Doğrulama isteği başarısız oldu (${response.status}).`,
+          response.status,
+        );
+      }
+      if (payload === null) {
+        throw createApiError("Doğrulama yanıtı okunamadı.", response.status);
+      }
+      return payload;
     },
-  });
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload.error || "Verification failed");
-  }
-  return payload;
+    { method: "GET", retries: 2 },
+  );
 }

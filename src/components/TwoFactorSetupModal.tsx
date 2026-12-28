@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useState } from 'react';
 import {
   Dialog,
@@ -106,19 +107,19 @@ export function TwoFactorSetupModal({
       onSuccess();
       onOpenChange(false);
       setVerificationCode('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('❌ 2FA verify error:', err);
       
       let errorMessage = 'Doğrulama başarısız';
-      let errorDescription = err.message;
+      let errorDescription = getErrorMessage(err, "");
 
-      if (err.message?.includes('Invalid code')) {
+      if (getErrorMessage(err, "")?.includes('Invalid code')) {
         errorMessage = 'Geçersiz kod';
         errorDescription = 'Lütfen Google Authenticator\'dan güncel kodu girin';
-      } else if (err.message?.includes('expired')) {
+      } else if (getErrorMessage(err, "")?.includes('expired')) {
         errorMessage = 'Kod süresi doldu';
         errorDescription = 'Yeni bir kod deneyin';
-      } else if (err.message?.includes('Factor ID')) {
+      } else if (getErrorMessage(err, "")?.includes('Factor ID')) {
         errorMessage = 'Teknik hata';
         errorDescription = 'Lütfen 2FA\'yı kapatıp tekrar açın';
       }

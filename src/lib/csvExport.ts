@@ -1,4 +1,4 @@
-import { withTemporaryBodyChild } from "@/lib/safeDom";
+import { triggerBlobDownload } from "@/lib/formatters";
 
 export const downloadCsv = (
   filename: string,
@@ -15,14 +15,5 @@ export const downloadCsv = (
     .join("\n");
 
   const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-
-  withTemporaryBodyChild(anchor, () => {
-    anchor.click();
-  });
-
-  URL.revokeObjectURL(url);
+  triggerBlobDownload(blob, filename);
 };

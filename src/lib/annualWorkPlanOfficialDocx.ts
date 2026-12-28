@@ -1,5 +1,6 @@
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
+import { sanitizeFileName } from "@/lib/formatters";
 
 export const ANNUAL_WORK_PLAN_TEMPLATE_PATH =
   "/templates/İŞ SAĞLIĞI ve GÜVENLİĞİ YILLIK ÇALIŞMA PLANI.docx";
@@ -113,13 +114,6 @@ const setMonthCellMarker = (cell: Element | undefined, active: boolean) => {
   runProperties.appendChild(bold);
   runProperties.appendChild(color);
 };
-
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[<>:"/\\|?*]+/g, "-")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
 
 const normalizeRows = (rows: AnnualWorkPlanRow[]) =>
   rows.map((row) => ({

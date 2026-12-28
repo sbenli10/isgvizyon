@@ -129,7 +129,7 @@ export default function ADEPDrillsTab({ planId }: ADEPDrillsTabProps) {
 
       if (error) throw error;
       setDrills((data || []) as Drill[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch error:", error);
       toast.error("Veriler yüklenemedi");
     } finally {
@@ -189,7 +189,7 @@ export default function ADEPDrillsTab({ planId }: ADEPDrillsTabProps) {
       setManualDialogOpen(false);
       resetForm();
       fetchDrills();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
@@ -224,7 +224,7 @@ export default function ADEPDrillsTab({ planId }: ADEPDrillsTabProps) {
       if (error) throw error;
       toast.success("Tatbikat silindi");
       fetchDrills();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası");
     }
@@ -249,7 +249,7 @@ export default function ADEPDrillsTab({ planId }: ADEPDrillsTabProps) {
       toast.success(`${selectedItems.length} tatbikat silindi`);
       setSelectedItems([]);
       fetchDrills();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk delete error:", error);
       toast.error("Toplu silme hatası");
     }
@@ -407,7 +407,7 @@ export default function ADEPDrillsTab({ planId }: ADEPDrillsTabProps) {
       setUploadDialogOpen(false);
       setParsedData([]);
       fetchDrills();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk insert error:", error);
       toast.error("Toplu ekleme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",

@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useState, useEffect, useCallback, useRef, useLayoutEffect, useMemo } from "react";
 import type { ChangeEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
@@ -752,7 +753,7 @@ useEffect(() => {
         .update({ updated_at: new Date().toISOString() })
         .eq("id", assessment.id);
       if (error) throw error;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Auto-save error:", error);
     } finally {
       setSaving(false);
@@ -779,7 +780,7 @@ useEffect(() => {
       if (error) throw error;
 
       setCompanies(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch companies error:", error);
       toast.error("Firmalar yüklenemedi", {
         description: getUserFacingErrorDescription(error)
@@ -837,7 +838,7 @@ useEffect(() => {
 
       setRiskPackages(packages);
       
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch library error:", error);
       toast.error("Risk kütüphanesi yüklenemedi", {
         description: getUserFacingErrorDescription(error)
@@ -860,7 +861,7 @@ useEffect(() => {
 
       if (error) throw error;
       setRiskTemplates((data || []) as RiskAssessmentTemplateRecord[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch risk templates error:", error);
       toast.error("Risk şablonları yüklenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -879,7 +880,7 @@ useEffect(() => {
 
       if (error) throw error;
       setAssessment((prev) => (prev ? { ...prev, [field]: value } : prev));
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Update assessment field error:", error);
       toast.error("Değerlendirme güncellenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -898,7 +899,7 @@ useEffect(() => {
 
       if (error) throw error;
       setAssessment((prev) => (prev ? { ...prev, ...values } : prev));
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Update assessment fields error:", error);
       toast.error("Değerlendirme güncellenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -949,7 +950,7 @@ useEffect(() => {
       toast.success("Şablon kaydedildi");
       setTemplateName("");
       void fetchRiskTemplates();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save risk template error:", error);
       toast.error("Şablon kaydedilemedi", {
         description: getUserFacingErrorDescription(error),
@@ -1037,7 +1038,7 @@ useEffect(() => {
       setRiskItems((data || []) as RiskItem[]);
       setSelectedTemplateId(template.id);
       toast.success("Şablon uygulandı");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Apply risk template error:", error);
       toast.error("Şablon uygulanamadı", {
         description: getUserFacingErrorDescription(error),
@@ -1070,7 +1071,7 @@ useEffect(() => {
 
       toast.success("Şablon silindi");
       void fetchRiskTemplates();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete risk template error:", error);
       toast.error("Şablon silinemedi", {
         description: getUserFacingErrorDescription(error),
@@ -1367,7 +1368,7 @@ useEffect(() => {
 
       toast.success("Excel şablonu içe aktarıldı");
       void fetchRiskTemplates();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Import risk template error:", error);
       toast.error("Excel şablonu içe aktarılamadı", {
         description: getUserFacingErrorDescription(error),
@@ -1388,7 +1389,7 @@ useEffect(() => {
       toast.success("Risk değerlendirme editöre taşındı.", {
         description: "Sihirbazdan gelen kayıt detaylı madde yönetimi için açıldı.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch assessment by id error:", error);
       toast.error("Risk değerlendirme kaydı açılamadı", { description: getUserFacingErrorDescription(error) });
     }
@@ -1428,7 +1429,7 @@ useEffect(() => {
 
       setRiskItems(mappedData);
       
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch risk items error:", error);
       toast.error("Risk maddeleri yüklenemedi");
     }
@@ -1524,19 +1525,19 @@ useEffect(() => {
           : "Sunucu tarafında güvenli AI analizi ile oluşturuldu.",
         duration: 5000
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Gemini generation error:", error);
       
       let errorMessage = "Yapay zeka analizi başarısız";
-      let errorDescription = error.message || "Bilinmeyen hata";
+      let errorDescription = getErrorMessage(error, "") || "Bilinmeyen hata";
 
-      if (error.message?.includes("API key")) {
+      if (getErrorMessage(error, "")?.includes("API key")) {
         errorMessage = "AI Servis Yapılandırma Hatası";
         errorDescription = "Sunucu tarafındaki AI secret ayarlarını kontrol edin.";
-      } else if (error.message?.includes("quota")) {
+      } else if (getErrorMessage(error, "")?.includes("quota")) {
         errorMessage = "Kota Aşıldı";
         errorDescription = "Günlük istek limitine ulaşıldı";
-      } else if (error.message?.includes("safety")) {
+      } else if (getErrorMessage(error, "")?.includes("safety")) {
         errorMessage = "Güvenlik Filtresi";
         errorDescription = "Farklı bir sektör ifadesi deneyin";
       }
@@ -1668,7 +1669,7 @@ useEffect(() => {
             duration: 5000
         });
         }
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Add AI risks error:", error);
         toast.error("Ekleme hatası", {
         description: getUserFacingErrorDescription(error)
@@ -1777,7 +1778,7 @@ useEffect(() => {
           duration: 5000
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Create assessment error:", error);
       toast.error("Oluşturma hatası", {
         description: getUserFacingErrorDescription(error)
@@ -1867,7 +1868,7 @@ useEffect(() => {
         duration: 5000
         });
     }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Add package error:", error);
       toast.error("Paket ekleme hatası", {
         description: getUserFacingErrorDescription(error)
@@ -1933,7 +1934,7 @@ useEffect(() => {
         setRiskItems(prev => [...prev, newItem]);
         toast.success("Boş risk eklendi");
     }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Add risk error:", error);
       toast.error("Ekleme hatası", {
         description: getUserFacingErrorDescription(error)
@@ -1997,7 +1998,7 @@ useEffect(() => {
         prev.map(i => i.id === itemId ? { ...i, ...updateData } : i)
       );
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Update error:", error);
       toast.error("Güncelleme hatası", {
         description: getUserFacingErrorDescription(error)
@@ -2018,7 +2019,7 @@ useEffect(() => {
 
       setRiskItems(prev => prev.filter(item => item.id !== itemId));
       toast.success("Risk silindi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası", {
         description: getUserFacingErrorDescription(error)
@@ -2100,10 +2101,10 @@ useEffect(() => {
       setAssessment((prev) => (prev ? { ...prev, ...payload } : prev));
       await updateAssessmentFields(payload);
       toast.success("Risk analizi logosu eklendi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Risk logo upload error:", error);
       toast.error("Logo yüklenemedi", {
-        description: error?.message || "Bilinmeyen hata",
+        description: getErrorMessage(error, "") || "Bilinmeyen hata",
       });
     } finally {
       event.target.value = "";
@@ -2176,7 +2177,7 @@ useEffect(() => {
 
       await updateRiskItem(itemId, "photo_url", buildStorageObjectRef("risk-item-photos", storagePath));
       toast.success("Risk maddesi fotoğrafı yüklendi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Risk photo upload error:", error);
       toast.error("Fotoğraf yüklenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -2197,7 +2198,7 @@ useEffect(() => {
 
       await updateRiskItem(itemId, "photo_url", null);
       toast.success("Risk maddesi fotoğrafı kaldırıldı");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Risk photo remove error:", error);
       toast.error("Fotoğraf kaldırılamadı", {
         description: getUserFacingErrorDescription(error),
@@ -3717,7 +3718,7 @@ const AIResultsDialog = () => {
 
       doc.save(`Risk-Analiz-${assessment.id.substring(0, 8)}.pdf`);
       toast.success("PDF rapor indirildi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("PDF error:", error);
       toast.error("PDF oluşturma hatası");
     }
@@ -3761,9 +3762,9 @@ const exportToPDFAndShare = async () => {
 
     try {
       await uploadFileOptimized("reports", storagePath, pdfFile);
-    } catch (uploadError: any) {
+    } catch (uploadError: unknown) {
       console.error("Storage upload error:", uploadError);
-      toast.error("Dosya yüklenemedi", { description: uploadError.message });
+      toast.error("Dosya yüklenemedi", { description: getErrorMessage(uploadError, "") });
       return;
     }
 
@@ -3800,7 +3801,7 @@ const exportToPDFAndShare = async () => {
     setCurrentReportUrl(reportUrl);
     setCurrentReportFilename(fileName);
     setSendModalOpen(true);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("PDF export error:", error);
     toast.error(getUserFacingErrorDescription(error));
   } finally {
@@ -4188,7 +4189,7 @@ const exportToPDFAndShare = async () => {
       toast.success("Excel dosyası indirildi", {
         description: fileName
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Export error:", error);
       toast.error("Dışa aktarma hatası");
     }

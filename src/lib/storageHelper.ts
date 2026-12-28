@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { hasControlCharacters } from "@/lib/formatters";
 import { optimizeImage } from "./fileOptimizer";
 import { assertUploadableFile } from "./uploadValidation";
 
@@ -40,7 +41,7 @@ export function assertSafeClientUpload(filePath: string, file: File, maxBytes = 
     trimmedPath.includes("//") ||
     trimmedPath.includes("\\") ||
     /(^|\/)\.\.(\/|$)/.test(trimmedPath) ||
-    /[\x00-\x1f\x7f]/.test(trimmedPath)
+    hasControlCharacters(trimmedPath)
   ) {
     throw new Error("Güvensiz dosya yolu reddedildi.");
   }

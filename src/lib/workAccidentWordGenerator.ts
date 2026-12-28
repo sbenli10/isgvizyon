@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 import { dateOrBlank, emptyLine, safeFilePart, valueOrBlank } from "@/lib/blankFormOutput";
 
@@ -21,11 +22,7 @@ const formatDate = (value?: string) => dateOrBlank(value);
 
 const safeText = (value?: string | null, fallback = emptyLine) => valueOrBlank(value, fallback);
 
-const sanitizeFileName = (value: string) =>
-  value
-    .replace(/[\\/:*?"<>|]+/g, "-")
-    .replace(/\s+/g, "-")
-    .trim();
+
 
 async function loadPhotoBytes(files: File[] = []) {
   return Promise.all(

@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useState } from "react";
 import { format, addMonths } from "date-fns";
 import { toast } from "sonner";
@@ -353,9 +354,9 @@ export default function RiskAnalyzer() {
 
       toast.success(`${newAlerts.length} tahmin oluşturuldu`);
       await loadRiskAnalysis();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Predictive analysis error:", error);
-      toast.error(error?.message || "Tahminleme hatası");
+      toast.error(getErrorMessage(error, "") || "Tahminleme hatası");
     } finally {
       setRunningPrediction(false);
     }

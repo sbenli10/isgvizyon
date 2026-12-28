@@ -153,7 +153,7 @@ export default function BoardMeetings() {
         getBoardMeetingsCacheKey(user.id),
         JSON.stringify(meetingsWithCounts)
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Board meetings load error:", error);
       toast.error("Toplant\u0131lar y\u00fcklenemedi");
     } finally {
@@ -174,7 +174,7 @@ export default function BoardMeetings() {
 
       setMeetings((prev) => prev.filter((meeting) => meeting.id !== meetingId));
       toast.success("Toplant\u0131 silindi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete meeting error:", error);
       toast.error("Toplant\u0131 silinemedi");
     }

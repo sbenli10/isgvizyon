@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useState, useEffect } from "react";
 import {
   Type,
@@ -205,17 +206,17 @@ export default function FormBuilder() {
         } else {
           toast.success("✅ Şablon başarıyla kaydedildi!");
         }
-      } catch (dbError: any) {
+      } catch (dbError: unknown) {
         console.warn(
           "Veritabanı hatası (beklenen):",
-          dbError.message
+          getErrorMessage(dbError, "")
         );
         toast.success(
           "✅ Şablon hazırlandı! (Veritabanı: Tablo oluşturulması bekleniyor)"
         );
       }
-    } catch (error: any) {
-      toast.error(error.message || "Şablon kaydedilirken hata oluştu");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Şablon kaydedilirken hata oluştu");
       console.error(error);
     } finally {
       setSaving(false);

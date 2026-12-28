@@ -124,7 +124,7 @@ export default function ADEPRACITab({ planId }: ADEPRACITabProps) {
 
       if (error) throw error;
       setRaciMatrix((data || []) as RACIItem[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch error:", error);
       toast.error("Veriler yüklenemedi");
     } finally {
@@ -176,7 +176,7 @@ export default function ADEPRACITab({ planId }: ADEPRACITabProps) {
       setManualDialogOpen(false);
       resetForm();
       fetchRaciMatrix();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
@@ -213,7 +213,7 @@ export default function ADEPRACITab({ planId }: ADEPRACITabProps) {
       if (error) throw error;
       toast.success("RACI silindi");
       fetchRaciMatrix();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası");
     }
@@ -238,7 +238,7 @@ export default function ADEPRACITab({ planId }: ADEPRACITabProps) {
       toast.success(`${selectedItems.length} RACI silindi`);
       setSelectedItems([]);
       fetchRaciMatrix();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk delete error:", error);
       toast.error("Toplu silme hatası");
     }
@@ -375,7 +375,7 @@ export default function ADEPRACITab({ planId }: ADEPRACITabProps) {
       setUploadDialogOpen(false);
       setParsedData([]);
       fetchRaciMatrix();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk insert error:", error);
       toast.error("Toplu ekleme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",

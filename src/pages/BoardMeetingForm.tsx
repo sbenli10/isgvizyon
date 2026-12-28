@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -230,7 +231,7 @@ export default function BoardMeetingForm() {
 
       if (error) throw error;
       setCompanies(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch companies error:", error);
       toast.error("Firmalar yüklenemedi");
     }
@@ -286,9 +287,9 @@ export default function BoardMeetingForm() {
       if (typedEmployees.length === 0) {
         toast.info("Bu firmaya kayıtlı çalışan bulunamadı");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Fetch employees error:", error);
-      toast.error("Çalışanlar yüklenemedi: " + error.message);
+      toast.error("Çalışanlar yüklenemedi: " + getErrorMessage(error, ""));
       setEmployees([]);
     }
   };
@@ -381,7 +382,7 @@ export default function BoardMeetingForm() {
       if (!hasRestoredDraftRef.current) {
         setAgendaItems(typedAgenda);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch meeting error:", error);
       toast.error("Toplantı yüklenemedi");
     } finally {
@@ -587,7 +588,7 @@ export default function BoardMeetingForm() {
       setHasRestoredDraft(false);
       setRestoredDraftLabel(null);
       navigate(`/board-meetings/${meetingId}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save meeting error:", error);
       toast.error("Toplantı kaydedilemedi");
     } finally {

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { hasControlCharacters } from "@/lib/formatters";
 
 const STORAGE_REF_PREFIX = "storage://";
 const DEFAULT_SIGNED_URL_SECONDS = 60 * 15; // 15 dakika
@@ -17,7 +18,7 @@ export const isSafeStorageObjectPath = (value?: string | null): boolean => {
   if (trimmed.startsWith("/") || trimmed.endsWith("/")) return false;
   if (trimmed.includes("//") || trimmed.includes("\\")) return false;
   if (/(^|\/)\.\.(\/|$)/.test(trimmed)) return false;
-  if (/[\x00-\x1f\x7f]/.test(trimmed)) return false;
+  if (hasControlCharacters(trimmed)) return false;
   return true;
 };
 

@@ -124,7 +124,7 @@ const instrumentedSupabaseFetch: typeof fetch = async (input, init) => {
         }
         if (isIdempotentMethod(method)) {
           const [nextInput, nextInit] = await withFreshAuthorization(input, init);
-          return nativeFetch(nextInput, nextInit);
+          return nativeFetch(nextInput, withTimeout(nextInit, requestUrl));
         }
       }
     }

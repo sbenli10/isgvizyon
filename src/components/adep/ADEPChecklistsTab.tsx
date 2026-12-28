@@ -127,7 +127,7 @@ export default function ADEPChecklistsTab({ planId }: ADEPChecklistsTabProps) {
 
       if (error) throw error;
       setChecklists((data || []) as Checklist[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch error:", error);
       toast.error("Veriler yüklenemedi");
     } finally {
@@ -184,7 +184,7 @@ export default function ADEPChecklistsTab({ planId }: ADEPChecklistsTabProps) {
       setManualDialogOpen(false);
       resetForm();
       fetchChecklists();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
@@ -222,7 +222,7 @@ export default function ADEPChecklistsTab({ planId }: ADEPChecklistsTabProps) {
       if (error) throw error;
       toast.success("Checklist silindi");
       fetchChecklists();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası");
     }
@@ -247,7 +247,7 @@ export default function ADEPChecklistsTab({ planId }: ADEPChecklistsTabProps) {
       toast.success(`${selectedItems.length} checklist silindi`);
       setSelectedItems([]);
       fetchChecklists();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk delete error:", error);
       toast.error("Toplu silme hatası");
     }
@@ -403,7 +403,7 @@ export default function ADEPChecklistsTab({ planId }: ADEPChecklistsTabProps) {
       setUploadDialogOpen(false);
       setParsedData([]);
       fetchChecklists();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk insert error:", error);
       toast.error("Toplu ekleme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",

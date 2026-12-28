@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { getErrorMessage } from "@/lib/formatters";
+import { useState, useEffect, useRef } from "react";
 import {
   Settings as SettingsIcon,
   Shield,
@@ -423,7 +424,7 @@ useEffect(() => {
       );
 
       console.log("Settings data loaded");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Settings error:", err);
       toast.error("Ayarlar yüklenemedi", {
         description: getUserFacingErrorDescription(err),
@@ -467,7 +468,7 @@ useEffect(() => {
       toast.success("Profil bilgileri kaydedildi", {
         description: "Değişiklikler başarıyla uygulandı",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Profile save error:", err);
       toast.error("Kayıt başarısız", {
         description: getUserFacingErrorDescription(err),
@@ -510,7 +511,7 @@ useEffect(() => {
 
       setProfileData((prev) => (prev ? { ...prev, stamp_url: previewUrl } : prev));
       toast.success("İSG uzmanı kaşesi güncellendi");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Stamp upload error:", err);
       toast.error("Kaşe yüklenemedi", {
         description: getUserFacingErrorDescription(err),
@@ -540,7 +541,7 @@ useEffect(() => {
 
       setProfileData((prev) => (prev ? { ...prev, stamp_url: null } : prev));
       toast.success("Kaşe kaldırıldı");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Remove stamp error:", err);
       toast.error("Kaşe kaldırılamadı", {
         description: getUserFacingErrorDescription(err),
@@ -572,7 +573,7 @@ useEffect(() => {
       toast.success("Şirket bilgileri kaydedildi", {
         description: "Organizasyon ayarları güncellendi",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Organization save error:", err);
       toast.error("Kayıt başarısız", {
         description: getUserFacingErrorDescription(err),
@@ -612,7 +613,7 @@ useEffect(() => {
       toast.success("Parola başarıyla güncellendi", {
         description: "Yeni parolanızla giriş yapabilirsiniz",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Password change error:", err);
       toast.error("Parola güncellenemedi", {
         description: getUserFacingErrorDescription(err),
@@ -683,7 +684,7 @@ const handleToggle2FA = async (enabled: boolean) => {
               console.log('??? Removing unverified factor:', factor.id);
               await supabase.auth.mfa.unenroll({ factorId: factor.id });
               console.log('? Factor removed:', factor.id);
-            } catch (unenrollErr: any) {
+            } catch (unenrollErr: unknown) {
               console.error('?? Failed to remove factor:', factor.id, unenrollErr);
             }
           }
@@ -762,7 +763,7 @@ const handleToggle2FA = async (enabled: boolean) => {
             });
             
             console.log('? Factor removed:', factor.id);
-          } catch (unenrollErr: any) {
+          } catch (unenrollErr: unknown) {
             console.error('?? Failed to remove factor:', factor.id, unenrollErr);
             // Devam et, diger factor'leri de dene
           }
@@ -784,20 +785,20 @@ const handleToggle2FA = async (enabled: boolean) => {
         description: "Tüm 2FA ayarları temizlendi",
       });
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('? 2FA toggle error:', err);
     
     let errorMessage = "İşlem başarısız";
     let errorDescription = "İki faktörlü doğrulama güncellenemedi. Lütfen tekrar deneyin.";
 
     // Specific error messages
-    if (err.message?.includes('already exists')) {
+    if (getErrorMessage(err, "")?.includes('already exists')) {
       errorMessage = "2FA çakışması tespit edildi";
       errorDescription = "Lütfen \"2FA'yı Sıfırla\" butonunu kullanın veya sayfayı yenileyin";
-    } else if (err.message?.includes('not found')) {
+    } else if (getErrorMessage(err, "")?.includes('not found')) {
       errorMessage = "Doğrulama kaydı bulunamadı";
       errorDescription = "Sayfayı yenileyip tekrar deneyin";
-    } else if (err.message?.includes('TOTP data')) {
+    } else if (getErrorMessage(err, "")?.includes('TOTP data')) {
       errorMessage = "QR kod oluşturulamadı";
       errorDescription = "Lütfen sayfayı yenileyip tekrar deneyin";
     }
@@ -857,7 +858,7 @@ const handleForceReset2FA = async () => {
     setTimeout(() => {
       window.location.reload();
     }, 1500);
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Force reset error:', err);
     toast.error("Sıfırlama başarısız");
   } finally {
@@ -936,7 +937,7 @@ const handleForceReset2FA = async () => {
       setTimeout(() => {
         window.location.reload();
       }, 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Force clean error:", err);
       toast.error("Temizleme başarısız", {
         description: getUserFacingErrorDescription(err),
@@ -1012,7 +1013,7 @@ const handleForceReset2FA = async () => {
           ? `${createdInvite.code} kodu ekibinizle paylaşılabilir.`
           : "Yeni katılım kodu hazır.",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error("Davet kodu oluşturulamadı", {
         description: getUserFacingErrorDescription(err),
       });
@@ -1071,7 +1072,7 @@ const handleForceReset2FA = async () => {
       );
 
       toast.success("Davet kodu pasifleştirildi");
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error("Davet kodu pasifleştirilemedi", {
         description: getUserFacingErrorDescription(err),
       });
@@ -1106,7 +1107,7 @@ const handleForceReset2FA = async () => {
           ? `Yeni kod hazır: ${regeneratedInvite.code}`
           : "Yeni davet kodu oluşturuldu.",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error("Davet kodu yenilenemedi", {
         description: getUserFacingErrorDescription(err),
       });
@@ -1130,7 +1131,7 @@ const handleForceReset2FA = async () => {
         void fetchSettingsData(true);
       }
       toast.success(decision === "approved" ? "Katılım isteği onaylandı" : "Katılım isteği reddedildi");
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error("İstek işlenemedi", {
         description: getUserFacingErrorDescription(err),
       });
@@ -1153,7 +1154,7 @@ const handleForceReset2FA = async () => {
 
       setOrganizationMembers((prev) => prev.filter((item) => item.member_id !== member.member_id));
       toast.success("Üye ekipten çıkarıldı");
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error("Üye çıkarılamadı", {
         description: getUserFacingErrorDescription(err),
       });

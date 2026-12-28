@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { classifyError } from "@/lib/httpErrors";
+import { structuredLog } from "@/lib/structuredLog";
 
 export type UserFacingErrorDetails = {
   title: string;
@@ -43,6 +44,13 @@ const TECHNICAL_TEXT_PATTERNS = [
   /jwt/i,
   /supabase/i,
   /postgrest/i,
+  /pgrst\d+/i,
+  /postgres/i,
+  /relation\s+"[^"]+"/i,
+  /column\s+"[^"]+"/i,
+  /bearer\s+[a-z0-9._-]+/i,
+  /eyJ[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9._-]+/,
+  /service_role|sb_secret|api[_-]?key/i,
   /edge function/i,
   /internal server error/i,
   /nace code/i,
@@ -134,26 +142,6 @@ export function getUserFacingError(error: unknown): UserFacingErrorDetails {
 
   if (!rawText) return DEFAULT_ERROR;
 
-  if (matches(text, ["invalid login credentials", "invalid credentials", "invalid grant", "wrong password"])) {
-    return {
-      title: "Giriş bilgileri doğrulanamadı",
-      description: "E-posta veya şifre eşleşmedi.",
-      action: "Bilgilerinizi kontrol edin. Şifrenizi unuttuysanız şifre sıfırlama bağlantısını kullanın.",
-      severity: "warning",
-      code: "invalid_credentials",
-    };
-  }
-
-  if (matches(text, ["email not confirmed", "e-posta doğrulanmamış", "email confirmation"])) {
-    return {
-      title: "E-posta doğrulaması gerekli",
-      description: "Hesabınız oluşturulmuş olabilir ancak e-posta onayı bekleniyor.",
-      action: "Gelen kutunuzu ve spam klasörünü kontrol edin. Gerekirse doğrulama e-postasını yeniden gönderin.",
-      severity: "warning",
-      code: "email_not_confirmed",
-    };
-  }
-
   if (matches(text, ["row-level security", "violates row-level security policy", "rls"])) {
     return {
       title: "Bu kayıt için erişim izni yok",
@@ -184,7 +172,10 @@ export function getUserFacingError(error: unknown): UserFacingErrorDetails {
     };
   }
 
-  if (matches(text, ["storage", "upload", "bucket", "dosya", "file", "object"])) {
+  if (
+    !isTechnicalText(rawText) &&
+    /\b(storage|upload|bucket|dosya|file|object)\b/i.test(text)
+  ) {
     return {
       title: "Dosya işlemi tamamlanamadı",
       description: "Dosya yükleme, indirme veya depolama işlemi sırasında sorun oluştu.",
@@ -245,11 +236,20 @@ export function getUserFacingErrorMessage(error: unknown) {
 }
 
 export function notifyUserFacingError(error: unknown, options: ToastOptions = {}) {
+  const details = getUserFacingError(error);
+
   if (options.logLabel) {
-    console.error(options.logLabel, error);
+    const status =
+      error && typeof error === "object" && "status" in error
+        ? Number((error as { status?: unknown }).status)
+        : undefined;
+    structuredLog("error", options.logLabel, {
+      errorCode: details.code,
+      status: Number.isFinite(status) ? status : undefined,
+      errorMessage: getErrorText(error),
+    });
   }
 
-  const details = getUserFacingError(error);
   const title =
     options.title ||
     (details.code === "unknown" ? options.fallbackTitle : undefined) ||

@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 
 import type { HazardReportPdfItem } from "@/lib/reportsPdfExport";
@@ -23,8 +24,7 @@ const toDisplayDate = (value?: string | null) => {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("tr-TR");
 };
 
-const sanitizeFileName = (value: string) =>
-  value.replace(/[^ws-]/g, "").trim().replace(/s+/g, "-");
+
 
 const inferDocxImageType = (value?: string | null): DocxImageKind => {
   if (!value) return "png";

@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { getErrorMessage } from "@/lib/formatters";
+import { useEffect, useMemo, useState } from "react";
 import { FileText, Settings, ShieldCheck, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -517,7 +518,7 @@ export default function AssignmentLetters() {
     setLoading(true);
     try {
       await Promise.all([loadCompanies(), loadEmployees(), loadHistory(), loadLetterSettings()]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
@@ -563,9 +564,9 @@ export default function AssignmentLetters() {
       });
       setHistoryRows(data);
       return;
-    } catch (error: any) {
-      const missingOwnerColumn = String(error.message || "").toLocaleLowerCase("tr-TR").includes("user_id")
-        || String(error.message || "").toLocaleLowerCase("tr-TR").includes("organization_id");
+    } catch (error: unknown) {
+      const missingOwnerColumn = String(getErrorMessage(error, "") || "").toLocaleLowerCase("tr-TR").includes("user_id")
+        || String(getErrorMessage(error, "") || "").toLocaleLowerCase("tr-TR").includes("organization_id");
       if (!missingOwnerColumn) throw error;
       const fallback = await fetchAllRows<any>((from, to) =>
         (supabase as any)
@@ -1010,7 +1011,7 @@ export default function AssignmentLetters() {
 
       toast.success("Belge ayarları kaydedildi.");
       await loadLetterSettings();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSettingsSaving(false);
@@ -1106,7 +1107,7 @@ export default function AssignmentLetters() {
       toast.success(editingId ? "Atama yazısı güncellendi." : "Atama yazısı oluşturuldu.");
       resetModalState();
       await loadHistory();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSaving(false);
@@ -1167,7 +1168,7 @@ export default function AssignmentLetters() {
 
       setHistoryRows((prev) => prev.filter((item) => item.id !== id));
       toast.success("Atama yazısı silindi.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     }
   }
@@ -1203,7 +1204,7 @@ export default function AssignmentLetters() {
 
       toast.success("İş kazası tutanağı Word çıktısı hazırlandı.");
       resetWorkAccidentModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setWorkAccidentSaving(false);
@@ -1243,7 +1244,7 @@ export default function AssignmentLetters() {
 
       toast.success("İşe dönüş ilave eğitim katılım formu Word çıktısı hazırlandı.");
       resetReturnTrainingModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setReturnTrainingSaving(false);
@@ -1291,7 +1292,7 @@ export default function AssignmentLetters() {
 
       toast.success("Kök neden araştırma formu Word çıktısı hazırlandı.");
       resetRootCauseModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setRootCauseSaving(false);
@@ -1329,7 +1330,7 @@ export default function AssignmentLetters() {
 
       toast.success("Ramak kala olay bildirim formu Word çıktısı hazırlandı.");
       resetNearMissModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setNearMissSaving(false);
@@ -1354,7 +1355,7 @@ export default function AssignmentLetters() {
 
       toast.success("Acil durum tatbikatı katılım kayıt formu Word çıktısı hazırlandı.");
       resetEmergencyDrillModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setEmergencyDrillSaving(false);
@@ -1397,7 +1398,7 @@ export default function AssignmentLetters() {
 
       toast.success("Tatbikat formu Word çıktısı hazırlandı.");
       resetDrillFormModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDrillFormSaving(false);
@@ -1452,7 +1453,7 @@ export default function AssignmentLetters() {
 
       toast.success("Kaza / olay araştırma raporu Word çıktısı hazırlandı.");
       resetIncidentInvestigationModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setIncidentInvestigationSaving(false);
@@ -1506,7 +1507,7 @@ export default function AssignmentLetters() {
 
       toast.success("Çalışan temsilcisi atama formu Word çıktısı hazırlandı.");
       resetEmployeeRepresentativeAppointmentModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setEmployeeRepresentativeAppointmentSaving(false);
@@ -1538,7 +1539,7 @@ export default function AssignmentLetters() {
 
       toast.success("Oryantasyon ve işbaşı eğitimi formu Word çıktısı hazırlandı.");
       resetOrientationOnboardingTrainingModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setOrientationOnboardingTrainingSaving(false);
@@ -1569,7 +1570,7 @@ export default function AssignmentLetters() {
 
       toast.success("Talimatlar teslim tutanağı Word çıktısı hazırlandı.");
       resetGeneralInstructionsDeliveryModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setGeneralInstructionsDeliverySaving(false);

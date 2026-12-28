@@ -1,4 +1,4 @@
-import type { SuggestionCatalogItem } from "./suggestionLedger";
+import type { SuggestionCatalogItem } from "./suggestionLedgerTypes";
 
 export const generatedSuggestionCatalog = [
   {

@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import { saveAs } from "file-saver";
 
 import type { DocumentAnalysisRecord, DocumentAnalysisType } from "@/lib/documentAnalysisTypes";
@@ -15,8 +16,7 @@ const safeText = (value?: string | null, fallback = "Belirtilmedi") => {
   return normalized ? normalized : fallback;
 };
 
-const sanitizeFileName = (value: string) =>
-  value.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+
 
 export async function generateDocumentAnalysisWord(record: DocumentAnalysisRecord) {
   const {

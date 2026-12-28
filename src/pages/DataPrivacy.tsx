@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 //src\pages\DataPrivacy.tsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -196,9 +197,9 @@ export default function DataPrivacy() {
       toast.success("Düzeltme talebiniz kaydedildi. En kısa sürede değerlendirilecektir.");
       setShowCorrectionDialog(false);
       setCorrectionNote("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Table might not exist yet
-      toast.error(error.message || "Talep kaydedilirken hata oluştu");
+      toast.error(getErrorMessage(error, "") || "Talep kaydedilirken hata oluştu");
     } finally {
       setLoading(null);
     }
@@ -222,8 +223,8 @@ export default function DataPrivacy() {
       );
       setShowDeletionDialog(false);
       setDeletionConfirmed(false);
-    } catch (error: any) {
-      toast.error(error.message || "Talep kaydedilirken hata oluştu");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Talep kaydedilirken hata oluştu");
     } finally {
       setLoading(null);
     }
@@ -248,8 +249,8 @@ export default function DataPrivacy() {
       toast.success("İtiraz talebiniz kaydedildi. En kısa sürede değerlendirilecektir.");
       setShowObjectionDialog(false);
       setObjectionNote("");
-    } catch (error: any) {
-      toast.error(error.message || "Talep kaydedilirken hata oluştu");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Talep kaydedilirken hata oluştu");
     } finally {
       setLoading(null);
     }

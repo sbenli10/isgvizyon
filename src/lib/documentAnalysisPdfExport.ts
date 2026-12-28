@@ -1,3 +1,4 @@
+import { sanitizeFileName } from "@/lib/formatters";
 import jsPDF from "jspdf";
 
 import { addInterFontsToJsPDF } from "@/utils/fonts";
@@ -49,9 +50,7 @@ function setFillColor(doc: jsPDF, color: readonly [number, number, number]) {
   doc.setFillColor(color[0], color[1], color[2]);
 }
 
-function sanitizeFileName(value: string) {
-  return value.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
-}
+
 
 function splitText(doc: jsPDF, text: string, width: number) {
   return doc.splitTextToSize(text || "-", width) as string[];

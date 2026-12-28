@@ -155,7 +155,7 @@ export default function ADEPScenariosTab({ planId }: ADEPScenariosTabProps) {
 
       if (error) throw error;
       setScenarios(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Scenarios fetch error:", error);
     } finally {
       setLoading(false);
@@ -180,7 +180,7 @@ export default function ADEPScenariosTab({ planId }: ADEPScenariosTabProps) {
       
       toast.success("Standart senaryolar eklendi");
       fetchScenarios();
-    } catch (error: any) {
+    } catch (error: unknown) {
       notifyUserFacingError(error, {
         fallbackTitle: "Acil durum senaryoları yüklenemedi",
         fallbackDescription: "Kayıtlı senaryolar şu anda getirilemedi. Sayfayı yenileyip tekrar deneyin.",
@@ -239,7 +239,7 @@ export default function ADEPScenariosTab({ planId }: ADEPScenariosTabProps) {
 
       setDialogOpen(false);
       fetchScenarios();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save scenario error:", error);
       notifyUserFacingError(error, {
         fallbackTitle: "Senaryo kaydedilemedi",
@@ -260,7 +260,7 @@ export default function ADEPScenariosTab({ planId }: ADEPScenariosTabProps) {
       if (error) throw error;
       toast.success("Senaryo silindi");
       fetchScenarios();
-    } catch (error: any) {
+    } catch (error: unknown) {
       notifyUserFacingError(error, {
         fallbackTitle: "Senaryo silinemedi",
         fallbackDescription: "Acil durum senaryosu şu anda silinemedi. Sayfayı yenileyip tekrar deneyin.",

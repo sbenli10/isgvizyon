@@ -527,7 +527,7 @@ export default function Reports() {
         
         allContent += `\n--- ${file.name} İçeriği (MEVZUAT/KANIT) ---\n${content}\n`;
         successCount += 1;
-      } catch (error: any) {
+      } catch (error: unknown) {
         failedCount += 1;
         toast.error(`${file.name} okunamadı`, { description: getUserFacingErrorDescription(error) });
       }
@@ -670,7 +670,7 @@ export default function Reports() {
         });
       }
 
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("🔴 Analiz Hatası:", e);
       
       // ✅ Farklı hata türleri için özel mesajlar
