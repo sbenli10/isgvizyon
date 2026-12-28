@@ -128,7 +128,7 @@ export default function ADEPRiskSourcesTab({
 
       if (error) throw error;
       setRiskSources((data || []) as RiskSource[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch error:", error);
       toast.error("Veriler yüklenemedi");
     } finally {
@@ -188,7 +188,7 @@ export default function ADEPRiskSourcesTab({
       setManualDialogOpen(false);
       resetForm();
       fetchRiskSources();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
@@ -225,7 +225,7 @@ export default function ADEPRiskSourcesTab({
       if (error) throw error;
       toast.success("Risk kaynağı silindi");
       fetchRiskSources();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası");
     }
@@ -250,7 +250,7 @@ export default function ADEPRiskSourcesTab({
       toast.success(`${selectedItems.length} risk kaynağı silindi`);
       setSelectedItems([]);
       fetchRiskSources();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk delete error:", error);
       toast.error("Toplu silme hatası");
     }
@@ -414,7 +414,7 @@ export default function ADEPRiskSourcesTab({
       setUploadDialogOpen(false);
       setParsedData([]);
       fetchRiskSources();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk insert error:", error);
       toast.error("Toplu ekleme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",

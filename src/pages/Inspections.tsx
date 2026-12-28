@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 //src\pages\Inspections.tsx
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -293,7 +294,7 @@ export default function Inspections() {
       if (listCacheKey) {
         writePageSessionCache(listCacheKey, pageData);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Denetimler yüklenirken hata oluştu");
       console.error(error);
     } finally {
@@ -404,8 +405,8 @@ export default function Inspections() {
           ? `✅ ${data.photoAnalyses.length} fotoğraf analiz edildi`
           : `✅ AI Analizi: Risk = ${primaryAnalysis?.riskScore || primaryAnalysis?.riskLevel || "hesaplandı"}`,
       );
-    } catch (e: any) {
-      const message = String(e?.message || "");
+    } catch (e: unknown) {
+      const message = String(getErrorMessage(e, "") || "");
       if (message.toLowerCase().includes("unauthorized")) {
         toast.error("AI analiz servisine erişim doğrulanamadı. Oturumu yenileyip tekrar deneyin.");
       } else {
@@ -464,8 +465,8 @@ export default function Inspections() {
       setDialogOpen(false);
       setPage(0);
       await refreshInspectionData();
-    } catch (error: any) {
-      toast.error(error.message || "Denetim oluşturulurken hata oluştu");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Denetim oluşturulurken hata oluştu");
       console.error(error);
     } finally {
       setSubmitting(false);
@@ -567,8 +568,8 @@ export default function Inspections() {
           return;
         }
         window.open(accessUrl, "_blank", "noopener,noreferrer");
-      } catch (error: any) {
-        toast.error(error?.message || "Rapor açılamadı");
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, "") || "Rapor açılamadı");
       }
     })();
   };
@@ -588,8 +589,8 @@ export default function Inspections() {
       link.download = filename;
       withTemporaryBodyChild(link, () => link.click());
       URL.revokeObjectURL(objectUrl);
-    } catch (error: any) {
-      toast.error(error?.message || "Rapor indirilemedi");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Rapor indirilemedi");
     }
   };
 
@@ -618,9 +619,9 @@ export default function Inspections() {
       setCurrentReportUrl("");
       setCurrentReportFilename("");
       toast.success("Rapor silindi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Linked report delete error:", error);
-      toast.error(error?.message || "Rapor silinemedi");
+      toast.error(getErrorMessage(error, "") || "Rapor silinemedi");
     } finally {
       setDeletingLinkedReport(false);
     }
@@ -691,9 +692,9 @@ export default function Inspections() {
       setCurrentReportUrl(buildStorageObjectRef("reports", storagePath));
       setCurrentReportFilename(fileName);
       setSendModalOpen(true);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Inspection report share error:", error);
-      toast.error(error?.message || "E-posta gönderimi için rapor hazırlanamadı");
+      toast.error(getErrorMessage(error, "") || "E-posta gönderimi için rapor hazırlanamadı");
     } finally {
       setSharePreparing(false);
     }
@@ -717,9 +718,9 @@ export default function Inspections() {
       const message = `Merhaba, ${selectedInspection.location_name} için oluşturulan ${reportKind} raporunu paylaşıyorum.\n\nRapor: ${reportUrl}\n\nİSGVizyon üzerinden oluşturulmuştur.`;
       const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("WhatsApp share error:", error);
-      toast.error(error?.message || "WhatsApp paylaşımı başlatılamadı");
+      toast.error(getErrorMessage(error, "") || "WhatsApp paylaşımı başlatılamadı");
     } finally {
       setWhatsAppPreparing(false);
     }

@@ -154,7 +154,7 @@ export default function BoardMeetingView() {
       }));
 
       setAgenda(typedAgenda);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch meeting error:", error);
       toast.error("Toplantı yüklenemedi");
     } finally {
@@ -228,7 +228,7 @@ export default function BoardMeetingView() {
 
       toast.success("✅ Toplantı silindi");
       navigate(`/board-meetings${contextSuffix}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Toplantı silinemedi");
     }

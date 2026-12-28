@@ -136,7 +136,7 @@ export default function CertificatesHistory() {
         return;
       }
       window.open(payload.downloadUrl, "_blank", "noopener,noreferrer");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     }
   }

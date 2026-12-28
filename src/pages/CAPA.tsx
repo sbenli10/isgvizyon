@@ -1,4 +1,5 @@
-﻿//src\pages\CAPA.tsx
+import { getErrorMessage } from "@/lib/formatters";
+//src\pages\CAPA.tsx
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import {
@@ -873,7 +874,7 @@ export default function CAPA() {
       setEscalationCountMap(nextEscalationCountMap);
       saveCapaCache(user.id, allRecords);
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("CAPA yükleme hatası:", error);
       toast.error(getUserFacingErrorDescription(error));
     } finally {
@@ -1376,9 +1377,9 @@ export default function CAPA() {
       resetForm();
       setDialogOpen(false);
       void fetchRecords();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Submit error:", error);
-      toast.error(error.message || "İşlem başarısız.");
+      toast.error(getErrorMessage(error, "") || "İşlem başarısız.");
     }
   };
 
@@ -1420,7 +1421,7 @@ export default function CAPA() {
       setDetailsOpen(false);
       setDetailRecord(null);
       toast.success("DÖF kaydı silindi.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme işlemi başarısız.");
     }
@@ -1476,7 +1477,7 @@ export default function CAPA() {
         return next;
       });
       toast.success(`Durum güncellendi: ${status}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Update status error:", error);
       toast.error("Durum güncellenemedi.");
     }

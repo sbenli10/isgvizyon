@@ -79,7 +79,7 @@ export default function ADEPContactsTab({ planId }: ADEPContactsTabProps) {
 
       if (error) throw error;
       setContacts(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Contacts fetch error:", error);
     } finally {
       setLoading(false);
@@ -104,7 +104,7 @@ export default function ADEPContactsTab({ planId }: ADEPContactsTabProps) {
       
       toast.success("Standart numaralar eklendi");
       fetchContacts();
-    } catch (error: any) {
+    } catch (error: unknown) {
       notifyUserFacingError(error, {
         fallbackTitle: "Acil durum numaraları yüklenemedi",
         fallbackDescription: "Kayıtlı irtibat numaraları şu anda getirilemedi. Sayfayı yenileyip tekrar deneyin.",
@@ -163,7 +163,7 @@ export default function ADEPContactsTab({ planId }: ADEPContactsTabProps) {
 
       setDialogOpen(false);
       fetchContacts();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save contact error:", error);
       notifyUserFacingError(error, {
         fallbackTitle: "İrtibat numarası kaydedilemedi",
@@ -184,7 +184,7 @@ export default function ADEPContactsTab({ planId }: ADEPContactsTabProps) {
       if (error) throw error;
       toast.success("İletişim silindi");
       fetchContacts();
-    } catch (error: any) {
+    } catch (error: unknown) {
       notifyUserFacingError(error, {
         fallbackTitle: "İrtibat numarası silinemedi",
         fallbackDescription: "Acil durum irtibat bilgisi şu anda silinemedi. Sayfayı yenileyip tekrar deneyin.",

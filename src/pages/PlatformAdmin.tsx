@@ -41,7 +41,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { callUntypedRpc, fromUntypedTable } from "@/lib/supabaseRpc";
 import { clearPlatformAdminSession, hasPlatformAdminSession } from "@/lib/platformAdminSession";
 import {
   createManualPaymentReceiptSignedUrl,
@@ -57,196 +57,29 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
-type JobStatus = "pending" | "approved" | "rejected" | "archived";
-type AdminView = "overview" | "users" | "activity" | "modules" | "pricing" | "payments" | "security" | "system" | "audit" | "moderation" | "announcements";
-
-type JobPost = {
-  id: string;
-  title: string;
-  content: string;
-  city: string | null;
-  source_name: string | null;
-  source_type: string;
-  contact_phone: string | null;
-  contact_email: string | null;
-  status: JobStatus;
-  created_at: string | null;
-  published_at: string | null;
-};
-
-type JobComment = {
-  id: string;
-  job_post_id: string;
-  author_name: string | null;
-  comment: string;
-  status: "pending" | "approved" | "rejected";
-  created_at: string | null;
-};
-
-type TrendPoint = {
-  label: string;
-  day?: string;
-  value: number;
-};
-
-type PlatformUser = {
-  id: string;
-  email: string | null;
-  full_name: string | null;
-  role: string | null;
-  subscription_plan: string | null;
-  subscription_status: string | null;
-  is_active: boolean | null;
-  is_platform_admin: boolean | null;
-  created_at: string | null;
-  last_login_at: string | null;
-};
-
-type ModuleMetric = {
-  label: string;
-  total: number;
-  today: number;
-};
-
-type UserActivity = {
-  id: string;
-  module: string;
-  action: string;
-  detail: string | null;
-  created_at: string | null;
-};
-
-type PlatformOverview = {
-  generated_at?: string;
-  users: {
-    total: number;
-    today_signups: number;
-    today_logins: number;
-    active: number;
-    platform_admins: number;
-  };
-  jobs: {
-    pending_posts: number;
-    approved_posts: number;
-    pending_comments: number;
-  };
-  modules: Record<string, ModuleMetric>;
-  daily_signups: TrendPoint[];
-  daily_logins: TrendPoint[];
-  latest_users: PlatformUser[];
-  alerts: Array<{ label: string; value: number }>;
-};
-
-type PlatformPlanPrice = {
-  plan_code: string;
-  code: string | null;
-  plan_name: string | null;
-  name: string | null;
-  description: string | null;
-  price: number | null;
-  currency: string | null;
-  billing_period: string | null;
-  is_active: boolean | null;
-  updated_at: string | null;
-};
-
-type PlanPriceFormState = Record<
-  string,
-  {
-    price: string;
-    currency: string;
-    billing_period: string;
-    is_active: boolean;
-    description: string;
-  }
->;
-
-type DemoSettingsForm = {
-  duration_days: string;
-  title: string;
-  description: string;
-};
-
-type PlatformPlanComparisonFormRow = {
-  id?: string | null;
-  feature_key: string;
-  feature_label: string;
-  free_value: string;
-  premium_value: string;
-  osgb_value: string;
-  sort_order: number;
-  is_active: boolean;
-};
-
-type PlatformPlanFeatureRow = {
-  plan_code: string;
-  feature_key: string;
-  limit_value: string;
-  is_enabled: boolean;
-  period: "monthly" | "lifetime" | "";
-};
-
-type PlatformAdminSecuritySettings = {
-  guard_enabled: boolean;
-  guard_configured: boolean;
-  session_ttl_minutes: string;
-  maintenance_mode: boolean;
-  registration_enabled: boolean;
-  job_moderation_required: boolean;
-  readonly_mode: boolean;
-  support_email: string;
-  platform_notice: string;
-  notice_enabled: boolean;
-};
-
-type PlatformAdminAuditLog = {
-  id: string;
-  admin_email: string | null;
-  action: string;
-  target_type: string | null;
-  target_id: string | null;
-  metadata: Record<string, unknown> | null;
-  created_at: string | null;
-};
-
-type PaymentFilter = ManualPaymentStatus | "all";
-
-type BankSettingsForm = {
-  accountHolder: string;
-  iban: string;
-  bankName: string;
-  instructions: string;
-};
-
-const emptyOverview: PlatformOverview = {
-  users: { total: 0, today_signups: 0, today_logins: 0, active: 0, platform_admins: 0 },
-  jobs: { pending_posts: 0, approved_posts: 0, pending_comments: 0 },
-  modules: {},
-  daily_signups: [],
-  daily_logins: [],
-  latest_users: [],
-  alerts: [],
-};
-
-const defaultSecuritySettings: PlatformAdminSecuritySettings = {
-  guard_enabled: false,
-  guard_configured: false,
-  session_ttl_minutes: "45",
-  maintenance_mode: false,
-  registration_enabled: true,
-  job_moderation_required: true,
-  readonly_mode: false,
-  support_email: "",
-  platform_notice: "",
-  notice_enabled: false,
-};
-
-const defaultBankSettings: BankSettingsForm = {
-  accountHolder: "",
-  iban: "",
-  bankName: "",
-  instructions: "Ödeme onayı 1 iş günü içinde yapılır.",
-};
+import {
+  defaultBankSettings,
+  defaultSecuritySettings,
+  emptyOverview,
+  type AdminView,
+  type BankSettingsForm,
+  type DemoSettingsForm,
+  type JobComment,
+  type JobPost,
+  type JobStatus,
+  type ModuleMetric,
+  type PaymentFilter,
+  type PlanPriceFormState,
+  type PlatformAdminAuditLog,
+  type PlatformAdminSecuritySettings,
+  type PlatformOverview,
+  type PlatformPlanComparisonFormRow,
+  type PlatformPlanFeatureRow,
+  type PlatformPlanPrice,
+  type PlatformUser,
+  type TrendPoint,
+  type UserActivity,
+} from "@/lib/platformAdminTypes";
 
 const statusLabels: Record<JobStatus, string> = {
   pending: "Onay Bekliyor",
@@ -556,7 +389,7 @@ export default function PlatformAdmin() {
     setActivityBusy(true);
 
     try {
-      const { data, error } = await (supabase as any).rpc("get_platform_admin_user_activity", {
+      const { data, error } = await callUntypedRpc("get_platform_admin_user_activity", {
         p_user_id: member.id,
       });
 
@@ -575,7 +408,7 @@ export default function PlatformAdmin() {
     if (!canManage) return defaultSecuritySettings;
 
     try {
-      const { data, error } = await (supabase as any).rpc("get_platform_admin_security_state");
+      const { data, error } = await callUntypedRpc("get_platform_admin_security_state");
       if (error) throw error;
 
       const payload = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
@@ -672,9 +505,9 @@ export default function PlatformAdmin() {
 
     try {
       const [{ data, error }, { data: configData, error: configError }, { data: featureData, error: featureError }] = await Promise.all([
-        (supabase as any).rpc("get_platform_admin_plan_prices"),
-        (supabase as any).rpc("get_platform_admin_plan_configuration"),
-        (supabase as any).rpc("get_platform_admin_plan_features"),
+        callUntypedRpc("get_platform_admin_plan_prices"),
+        callUntypedRpc("get_platform_admin_plan_configuration"),
+        callUntypedRpc("get_platform_admin_plan_features"),
       ]);
       if (error) throw error;
 
@@ -727,13 +560,11 @@ export default function PlatformAdmin() {
       }
 
       const [{ data: overviewData, error: overviewError }, { data: postsData, error: postsError }, { data: commentsData, error: commentsError }] = await Promise.all([
-        (supabase as any).rpc("get_platform_admin_overview"),
-        (supabase as any)
-          .from("isg_job_posts")
+        callUntypedRpc("get_platform_admin_overview"),
+        fromUntypedTable("isg_job_posts")
           .select("id,title,content,city,source_name,source_type,contact_phone,contact_email,status,created_at,published_at")
           .order("created_at", { ascending: false }),
-        (supabase as any)
-          .from("isg_job_comments")
+        fromUntypedTable("isg_job_comments")
           .select("id,job_post_id,author_name,comment,status,created_at")
           .order("created_at", { ascending: false }),
       ]);
@@ -796,7 +627,7 @@ export default function PlatformAdmin() {
         published_at: status === "approved" ? new Date().toISOString() : null,
       };
 
-      const { error } = await (supabase as any).from("isg_job_posts").update(patch).eq("id", postId);
+      const { error } = await fromUntypedTable("isg_job_posts").update(patch).eq("id", postId);
       if (error) throw error;
 
       toast.success(status === "approved" ? "İlan yayına alındı." : status === "rejected" ? "İlan reddedildi." : "İlan arşive alındı.");
@@ -813,8 +644,7 @@ export default function PlatformAdmin() {
     setActionId(commentId);
 
     try {
-      const { error } = await (supabase as any)
-        .from("isg_job_comments")
+      const { error } = await fromUntypedTable("isg_job_comments")
         .update({
           status,
           approved_at: status === "approved" ? new Date().toISOString() : null,
@@ -845,7 +675,7 @@ export default function PlatformAdmin() {
     setActionId("announcement");
 
     try {
-      const { error } = await (supabase as any).from("isg_job_announcements").insert({
+      const { error } = await fromUntypedTable("isg_job_announcements").insert({
         title,
         message,
         type: "info",
@@ -892,7 +722,7 @@ export default function PlatformAdmin() {
     setPricingActionId(planCode);
 
     try {
-      const { error } = await (supabase as any).rpc("update_platform_admin_plan_price", {
+      const { error } = await callUntypedRpc("update_platform_admin_plan_price", {
         p_plan_code: planCode,
         p_price: price,
         p_currency: form?.currency || "TRY",
@@ -949,7 +779,7 @@ export default function PlatformAdmin() {
     setPricingActionId("demo-settings");
 
     try {
-      const { data, error } = await (supabase as any).rpc("update_platform_admin_demo_settings", {
+      const { data, error } = await callUntypedRpc("update_platform_admin_demo_settings", {
         p_duration_days: durationDays,
         p_title: demoSettings.title,
         p_description: demoSettings.description,
@@ -981,7 +811,7 @@ export default function PlatformAdmin() {
     setPricingActionId("comparison-rows");
 
     try {
-      const { data, error } = await (supabase as any).rpc("upsert_platform_admin_plan_comparison_rows", {
+      const { data, error } = await callUntypedRpc("upsert_platform_admin_plan_comparison_rows", {
         p_rows: normalizedRows,
       });
 
@@ -1031,7 +861,7 @@ export default function PlatformAdmin() {
     setPricingActionId("plan-features");
 
     try {
-      const { data, error } = await (supabase as any).rpc("update_platform_admin_plan_features", {
+      const { data, error } = await callUntypedRpc("update_platform_admin_plan_features", {
         p_rows: rows,
       });
 
@@ -1056,7 +886,7 @@ export default function PlatformAdmin() {
     setActionId("verify-admin-guard");
 
     try {
-      const { data, error } = await (supabase as any).rpc("verify_platform_admin_guard", {
+      const { data, error } = await callUntypedRpc("verify_platform_admin_guard", {
         p_guard_phrase: guardPhrase,
       });
 
@@ -1096,7 +926,7 @@ export default function PlatformAdmin() {
     setActionId("save-security-settings");
 
     try {
-      const { data, error } = await (supabase as any).rpc("update_platform_admin_security_settings", {
+      const { data, error } = await callUntypedRpc("update_platform_admin_security_settings", {
         p_settings: {
           ...securitySettings,
           session_ttl_minutes: ttl,

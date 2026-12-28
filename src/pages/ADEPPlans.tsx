@@ -1,5 +1,4 @@
-﻿
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
@@ -353,7 +352,7 @@ export default function ADEPPlans() {
 
       if (error) throw error;
       setPlans((data as ADEPPlan[]) || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Plan fetch error:", error);
       toast.error("Planlar yüklenemedi");
     } finally {
@@ -374,8 +373,8 @@ export default function ADEPPlans() {
 
       toast.success("Plan silindi");
       void fetchPlans();
-    } catch (error: any) {
-      toast.error("Plan silinemedi: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Plan silinemedi: " + getErrorMessage(error, ""));
     }
   };
 
@@ -1166,9 +1165,9 @@ export default function ADEPPlans() {
                         try {
                           const { downloadADEPWordDocument } = await loadAdepWordGenerator();
                           await downloadADEPWordDocument(previewPlan.id);
-                        } catch (error: any) {
+                        } catch (error: unknown) {
                           console.error(error);
-                          toast.error(error?.message || "Word belgesi oluşturulamadı");
+                          toast.error(getErrorMessage(error, "") || "Word belgesi oluşturulamadı");
                         }
                       }}
                     >

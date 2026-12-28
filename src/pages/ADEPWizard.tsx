@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -363,10 +364,10 @@ export default function ADEPWizard() {
             }),
           );
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("ADEP load failed:", error);
         toast.error("ADEP verisi yüklenemedi", {
-          description: error?.message || "Beklenmeyen hata",
+          description: getErrorMessage(error, "") || "Beklenmeyen hata",
         });
       } finally {
         setLoading(false);
@@ -743,10 +744,10 @@ export default function ADEPWizard() {
       setSearchParams(nextParams, { replace: true });
       toast.success("ADEP taslağı kaydedildi");
       return savedId;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("ADEP save failed:", error);
       toast.error("ADEP kaydedilemedi", {
-        description: error?.message || "Beklenmeyen hata",
+        description: getErrorMessage(error, "") || "Beklenmeyen hata",
       });
       return null;
     } finally {
@@ -763,10 +764,10 @@ export default function ADEPWizard() {
       const { downloadADEPWordDocument } = await import("@/lib/adepOfficialDocx");
       await downloadADEPWordDocument(savedId);
       toast.success("Word raporu indirildi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("ADEP Word export failed:", error);
       toast.error("Word raporu oluşturulamadı", {
-        description: error?.message || "Beklenmeyen hata",
+        description: getErrorMessage(error, "") || "Beklenmeyen hata",
       });
     }
   };

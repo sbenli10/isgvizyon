@@ -1,4 +1,6 @@
-﻿import { useState, useRef, useCallback,useEffect } from "react";
+import { getErrorMessage } from "@/lib/formatters";
+import { structuredLog } from "@/lib/structuredLog";
+import { useState, useRef, useCallback,useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   Upload, Building2, Shield, AlertTriangle, CheckCircle2, Loader2, 
@@ -407,7 +409,7 @@ export default function BlueprintAnalyzer() {
 
       await fetchHistory();
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("💥 Save operation failed:", error);
       
       toast.error("❌ Kaydetme hatası", {
@@ -547,12 +549,12 @@ export default function BlueprintAnalyzer() {
 
         await fetchHistory();
 
-      } catch (saveError: any) {
+      } catch (saveError: unknown) {
         console.error("💥 Save operation failed:", saveError);
         
         // Non-critical error, show warning but don't block
         toast.warning("⚠️ Analiz tamamlandı ama kaydedilemedi", {
-          description: saveError.message || "Veritabanı hatası",
+          description: getErrorMessage(saveError, "") || "Veritabanı hatası",
           duration: 5000
         });
       }
@@ -585,34 +587,33 @@ export default function BlueprintAnalyzer() {
 
       console.log("🎉 Analysis completed successfully!");
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       clearInterval(interval);
-      
-      console.error("💥 Analysis failed:", error);
-      console.error("📄 Error details:", {
-        name: error.name,
-        message: error.message,
-        stack: error.stack
+      const rawMessage = getErrorMessage(error, "");
+
+      structuredLog("error", "blueprint_analysis_failed", {
+        errorName: error instanceof Error ? error.name : "UnknownError",
+        errorMessage: rawMessage,
       });
 
       let errorMessage = "Analiz sırasında hata oluştu";
       let errorDescription = "Lütfen tekrar deneyin";
 
       // ✅ User-friendly error messages
-      if (error.message?.includes("timeout") || error.message?.includes("timed out")) {
+      if (rawMessage.includes("timeout") || rawMessage.includes("timed out")) {
         errorMessage = "⏱️ İstek zaman aşımına uğradı";
         errorDescription = "Daha küçük bir görsel deneyin veya internet bağlantınızı kontrol edin";
-      } else if (error.message?.includes("fetch") || error.message?.includes("network")) {
+      } else if (rawMessage.includes("fetch") || rawMessage.includes("network")) {
         errorMessage = "🌐 Sunucuya bağlanılamadı";
         errorDescription = "İnternet bağlantınızı kontrol edin";
-      } else if (error.message?.includes("CORS")) {
+      } else if (rawMessage.includes("CORS")) {
         errorMessage = "🔒 Güvenlik hatası";
         errorDescription = "Edge function CORS ayarları kontrol ediliyor";
-      } else if (error.message?.includes("API")) {
+      } else if (rawMessage.includes("API")) {
         errorMessage = "🤖 AI servisi hatası";
-        errorDescription = error.message;
-      } else if (error.message) {
-        errorMessage = error.message;
+        errorDescription = rawMessage;
+      } else if (rawMessage) {
+        errorMessage = rawMessage;
       }
 
       toast.error(errorMessage, {

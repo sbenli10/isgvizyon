@@ -200,7 +200,7 @@ export default function ComplianceReport() {
 
         setFlags(enrichedFlags);
         toast.success("Compliance raporu yüklendi");
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("❌ Load error:", error);
         toast.error("Rapor yüklenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -239,7 +239,7 @@ export default function ComplianceReport() {
       setResolutionNotes("");
       setSelectedFlag(null);
       await loadComplianceReport();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("İşlem başarısız", { description: getUserFacingErrorDescription(error) });
     }
   };
@@ -258,7 +258,7 @@ export default function ComplianceReport() {
 
       toast.success("Flag görmezden gelindi");
       await loadComplianceReport();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("İşlem başarısız");
     }
   };
@@ -279,7 +279,7 @@ export default function ComplianceReport() {
 
       toast.success("Flag yeniden açıldı");
       await loadComplianceReport();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("İşlem başarısız");
     }
   };

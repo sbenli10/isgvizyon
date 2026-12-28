@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { supabase } from "@/integrations/supabase/client";
 import { runWithIdempotentRetry } from "@/lib/ai/idempotency";
 import { toast } from "sonner";
@@ -328,24 +329,24 @@ JSON çıktısını VER:`;
     });
 
     return validAgenda;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("❌ AI agenda generation error:", error);
 
     // User-friendly error messages
     let errorMessage = "AI gündem oluşturulamadı";
     let errorDescription = "Varsayılan gündem kullanılıyor";
 
-    if (error.message?.includes("not configured")) {
+    if (getErrorMessage(error, "")?.includes("not configured")) {
       errorMessage = "Sistem yapılandırma hatası";
       errorDescription = "Lütfen yöneticinize bildirin";
-    } else if (error.message?.includes("API hatası: 500")) {
+    } else if (getErrorMessage(error, "")?.includes("API hatası: 500")) {
       errorMessage = "Sunucu hatası";
       errorDescription = "API anahtarı eksik olabilir";
-    } else if (error.message?.includes("Oturum")) {
+    } else if (getErrorMessage(error, "")?.includes("Oturum")) {
       errorMessage = "Oturum süresi dolmuş";
       errorDescription = "Lütfen yeniden giriş yapın";
-    } else if (error.message) {
-      errorDescription = error.message;
+    } else if (getErrorMessage(error, "")) {
+      errorDescription = getErrorMessage(error, "");
     }
 
     toast.error(errorMessage, {

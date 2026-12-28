@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { BadgeCheck, Loader2, ShieldCheck, ShieldX } from "lucide-react";
@@ -19,8 +20,8 @@ export default function CertificateVerifyPage() {
       try {
         const data = await getCertificateVerification(code);
         setPayload(data);
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err: unknown) {
+        setError(getErrorMessage(err, ""));
       } finally {
         setLoading(false);
       }

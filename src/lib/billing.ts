@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { callUntypedRpc, fromUntypedTable } from "@/lib/supabaseRpc";
 import { registerCacheClearer } from "@/lib/queryClient";
 import type { BillingCatalogPlan, BillingOverview, BillingPeriod, SubscriptionPlan } from "@/types/subscription";
 
@@ -209,7 +210,7 @@ export async function getBillingOverview(): Promise<BillingOverview> {
 
   billingOverviewInflightUserId = activeUserId;
   billingOverviewInflight = (async () => {
-    const { data, error } = await (supabase as any).rpc("get_my_billing_overview");
+    const { data, error } = await callUntypedRpc("get_my_billing_overview");
 
     if (error) {
       throw new Error(error.message || "Abonelik bilgileri getirilemedi.");
@@ -244,12 +245,10 @@ export async function getBillingCatalog(): Promise<BillingCatalogPlan[]> {
 
 async function loadBillingCatalog(): Promise<BillingCatalogPlan[]> {
   const [{ data: planRows, error: plansError }, { data: featureRows, error: featuresError }] = await Promise.all([
-    (supabase as any)
-      .from("subscription_plans")
+    fromUntypedTable("subscription_plans")
       .select("plan_code, plan_name, price, currency, billing_period, is_active")
       .eq("is_active", true),
-    (supabase as any)
-      .from("plan_features")
+    fromUntypedTable("plan_features")
       .select("plan_code, feature_key, limit_value, is_enabled, period"),
   ]);
 
@@ -352,7 +351,7 @@ export async function startPremiumTrial(): Promise<BillingOverview> {
 }
 
 export async function backfillMyFeatureUsage() {
-  const { data, error } = await (supabase as any).rpc("backfill_my_feature_usage");
+  const { data, error } = await callUntypedRpc("backfill_my_feature_usage");
 
   if (error) {
     throw new Error(error.message || "Kullanim ozeti senkronize edilemedi.");
@@ -472,7 +471,7 @@ function normalizeStorageName(fileName: string) {
 }
 
 export async function getBankTransferSettings(): Promise<BankTransferSettings> {
-  const { data, error } = await (supabase as any).rpc("get_public_bank_transfer_settings");
+  const { data, error } = await callUntypedRpc("get_public_bank_transfer_settings");
 
   if (error) {
     throw new Error(error.message || "Havale / EFT bilgileri alınamadı.");
@@ -486,7 +485,7 @@ export async function createManualBankTransferPaymentRequest(
   period: BillingPeriod,
   invoiceInfo: ManualPaymentInvoiceInfo,
 ): Promise<{ request: ManualPaymentRequest; bank: BankTransferSettings; message: string }> {
-  const { data, error } = await (supabase as any).rpc("create_manual_bank_transfer_payment_request", {
+  const { data, error } = await callUntypedRpc("create_manual_bank_transfer_payment_request", {
     p_plan_code: planCode,
     p_billing_period: period,
     p_invoice_info: invoiceInfo,
@@ -513,7 +512,7 @@ export async function attachManualPaymentReceipt(
   receiptFilePath: string,
   receiptFileName: string,
 ): Promise<{ request: ManualPaymentRequest; message: string }> {
-  const { data, error } = await (supabase as any).rpc("attach_manual_payment_receipt", {
+  const { data, error } = await callUntypedRpc("attach_manual_payment_receipt", {
     p_request_id: requestId,
     p_receipt_file_path: receiptFilePath,
     p_receipt_file_name: receiptFileName,
@@ -561,7 +560,7 @@ export async function submitManualPaymentReceipt(requestId: string, file: File) 
 }
 
 export async function getMyManualPaymentRequests(): Promise<ManualPaymentRequest[]> {
-  const { data, error } = await (supabase as any).rpc("get_my_manual_payment_requests");
+  const { data, error } = await callUntypedRpc("get_my_manual_payment_requests");
 
   if (error) {
     throw new Error(error.message || "Ödeme geçmişi alınamadı.");
@@ -571,7 +570,7 @@ export async function getMyManualPaymentRequests(): Promise<ManualPaymentRequest
 }
 
 export async function getPlatformAdminManualPaymentRequests(status: ManualPaymentStatus | "all" = "pending") {
-  const { data, error } = await (supabase as any).rpc("get_platform_admin_manual_payment_requests", {
+  const { data, error } = await callUntypedRpc("get_platform_admin_manual_payment_requests", {
     p_status: status,
     p_limit: 150,
   });
@@ -589,7 +588,7 @@ export async function getPlatformAdminManualPaymentRequests(status: ManualPaymen
 }
 
 export async function reviewManualPaymentRequest(requestId: string, decision: "approved" | "rejected", note = "") {
-  const { data, error } = await (supabase as any).rpc("review_manual_payment_request", {
+  const { data, error } = await callUntypedRpc("review_manual_payment_request", {
     p_request_id: requestId,
     p_decision: decision,
     p_note: note,
@@ -608,7 +607,7 @@ export async function updateBankTransferSettings(settings: {
   bankName?: string;
   instructions?: string;
 }) {
-  const { data, error } = await (supabase as any).rpc("update_platform_admin_bank_transfer_settings", {
+  const { data, error } = await callUntypedRpc("update_platform_admin_bank_transfer_settings", {
     p_account_holder: settings.accountHolder,
     p_iban: settings.iban,
     p_bank_name: settings.bankName || "",

@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import pdfWorkerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -642,8 +643,8 @@ const { clearDraft } = usePersistentDraft({
       });
       toast.success("Belge analizinden DÖF kaydı oluşturuldu.");
       navigate("/capa");
-    } catch (error: any) {
-      toast.error(error?.message || "DÖF oluşturulamadı.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "DÖF oluşturulamadı.");
     } finally {
       setCreatingAction(null);
     }
@@ -686,8 +687,8 @@ const { clearDraft } = usePersistentDraft({
       });
       toast.success("Belge analizi denetim/checklist kaydına dönüştürüldü.");
       navigate("/inspections", { state: { focusInspectionId: data?.id } });
-    } catch (error: any) {
-      toast.error(error?.message || "Denetim kaydı oluşturulamadı.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Denetim kaydı oluşturulamadı.");
     } finally {
       setCreatingAction(null);
     }
@@ -755,8 +756,8 @@ const { clearDraft } = usePersistentDraft({
       setAnalysisHistory((prev) => prev.map((item) => (item.id === normalized.id ? normalized : item)));
       await createActionLog(currentRecord.id, "archive", archiveItem?.id || null, "Firma arşivine kaydedildi");
       toast.success("Analiz Safety Library kurum içi arşivine kaydedildi.");
-    } catch (error: any) {
-      toast.error(error?.message || "Firma arşivine kaydedilemedi.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Firma arşivine kaydedilemedi.");
     } finally {
       setSavingArchive(false);
     }
@@ -770,8 +771,8 @@ const { clearDraft } = usePersistentDraft({
       await generateDocumentAnalysisPdf(currentRecord);
       await createActionLog(currentRecord.id, "report", currentRecord.id, "PDF raporu indirildi", { format: "pdf" });
       toast.success("PDF raporu hazırlandı.");
-    } catch (error: any) {
-      toast.error(error?.message || "PDF raporu hazırlanamadı.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "PDF raporu hazırlanamadı.");
     } finally {
       setCreatingAction(null);
     }
@@ -785,8 +786,8 @@ const { clearDraft } = usePersistentDraft({
       await generateDocumentAnalysisWord(currentRecord);
       await createActionLog(currentRecord.id, "report", currentRecord.id, "Word raporu indirildi", { format: "word" });
       toast.success("Word raporu hazırlandı.");
-    } catch (error: any) {
-      toast.error(error?.message || "Word raporu hazırlanamadı.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "") || "Word raporu hazırlanamadı.");
     } finally {
       setCreatingAction(null);
     }

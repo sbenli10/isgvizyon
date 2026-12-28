@@ -135,7 +135,7 @@ export default function DeletedCompanies() {
       if (data && data.length > 0) {
         toast.success(`${data.length} silinmiş firma bulundu`);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Load deleted companies error:", error);
       toast.error("Silinmiş firmalar yüklenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -176,7 +176,7 @@ export default function DeletedCompanies() {
 
       // Reload list
       await loadDeletedCompanies();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Restore error:", error);
       toast.error("Firma geri getirilemedi", {
         description: getUserFacingErrorDescription(error),
@@ -219,7 +219,7 @@ export default function DeletedCompanies() {
 
       // Reload list
       await loadDeletedCompanies();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Permanent delete error:", error);
       toast.error("Firma kalıcı olarak silinemedi", {
         description: getUserFacingErrorDescription(error),

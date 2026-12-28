@@ -388,7 +388,7 @@ export default function ISGBotCommandCenter() {
           ? current
           : companyRows[0]?.id ?? ""
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("ISG bot command center load error:", error);
       toast.error("Bot komuta merkezi yüklenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -1071,7 +1071,7 @@ export default function ISGBotCommandCenter() {
         .replace(/[^a-z0-9]+/gi, "-")
         .replace(/^-+|-+$/g, "");
       doc.save(`isgvizyon-yonetici-ozeti-${safeName || "firma"}.pdf`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Yonetici PDF ozeti olusturulamadi", {
         description: getUserFacingErrorDescription(error),
       });
@@ -1146,7 +1146,7 @@ export default function ISGBotCommandCenter() {
       });
       setSelectedAction(null);
       setTaskDraft(null);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("ISG bot task create error:", error);
       toast.error("Görev oluşturulamadı", {
         description: getUserFacingErrorDescription(error),

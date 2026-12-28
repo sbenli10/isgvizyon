@@ -1,4 +1,5 @@
 import PizZip from "pizzip";
+import { stripXmlControlCharacters } from "@/lib/formatters";
 
 export interface CellAddress {
   r: number;
@@ -194,8 +195,7 @@ function normalizeOrigin(origin?: string | CellAddress | number): CellAddress {
 }
 
 function escapeXml(value: string): string {
-  return value
-    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
+  return stripXmlControlCharacters(value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")

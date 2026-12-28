@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -961,7 +962,7 @@ export function ProfileCompaniesTab() {
       toast.success(editingCompany ? "Firma güncellendi." : "Firma kaydedildi.");
       setDialogOpen(false);
       loadCompanies();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Firma kaydedilemedi.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setSavingCompany(false);
@@ -981,7 +982,7 @@ export function ProfileCompaniesTab() {
       if (!(data as { success?: boolean } | null)?.success) throw new Error("Firma silme işlemi tamamlanamadı.");
       toast.success("Firma ve bağlı kayıtları kalıcı olarak silindi.");
       loadCompanies();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Firma silinemedi.", { description: getUserFacingErrorDescription(error) });
     }
   };
@@ -1000,7 +1001,7 @@ export function ProfileCompaniesTab() {
         description: `${result?.deletedRelatedRecords || 0} bağlı kayıt temizlendi.`,
       });
       loadCompanies();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Pasif firma kayıtları temizlenemedi.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setPurgingInactiveCompanies(false);
@@ -1078,7 +1079,7 @@ export function ProfileCompaniesTab() {
       toast.success(`${payload.length} firma yüklendi.`);
       setBulkCompanyOpen(false);
       loadCompanies();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Toplu firma yükleme başarısız.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setBulkCompanyUploading(false);
@@ -1801,7 +1802,7 @@ export function ProfileEmployeesTab() {
       toast.success(`${payload.length} çalışan seçili firmaya eklendi.`);
       setBulkUploadOpen(false);
       loadEmployees();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[Profile] toplu çalışan yükleme başarısız", error);
       toast.error("Toplu çalışan yükleme başarısız.", { description: getFriendlyEmployeeError(error) });
     } finally {
@@ -1880,7 +1881,7 @@ export function ProfileEmployeesTab() {
       toast.success(editingEmployee ? "Çalışan güncellendi." : "Çalışan kaydedildi.");
       setDialogOpen(false);
       loadEmployees();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[Profile] çalışan kaydı başarısız", error);
       toast.error("Çalışan kaydedilemedi.", { description: getFriendlyEmployeeError(error) });
     } finally {
@@ -1894,7 +1895,7 @@ export function ProfileEmployeesTab() {
       if (error) throw error;
       toast.success("Çalışan pasife alındı.");
       loadEmployees();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Çalışan pasife alınamadı.", { description: getUserFacingErrorDescription(error) });
     }
   };
@@ -2221,7 +2222,7 @@ export function ProfileTrainingsTab() {
       toast.success("Eğitim kaydı oluşturuldu.");
       setForm({ title: "", starts_at: "", ends_at: "", valid_until: "", duration: "", description: "" });
       setSelectedEmployees([]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Eğitim kaydı oluşturulamadı.", { description: getUserFacingErrorDescription(error) });
     }
   };
@@ -2376,7 +2377,7 @@ export function ProfileDocumentsTab() {
       toast.success(`${payload.length} evrak kaydı eklendi.`);
       setBulkOpen(false);
       void load();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Toplu evrak yükleme başarısız.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setBulkUploading(false);
@@ -2708,7 +2709,7 @@ export function ProfileCompanyFollowTab() {
       setOpen(false);
       resetForm();
       void loadTracking();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Takip kaydı kaydedilemedi.", { description: getUserFacingErrorDescription(error) });
     } finally {
       setSaving(false);
@@ -3103,8 +3104,8 @@ export function ProfileArchiveTab() {
       setOpen(false);
       resetForm();
       void load();
-    } catch (error: any) {
-      toast.error("Arşiv dosyası kaydedilemedi.", { description: error?.message || "Dosya yükleme sırasında hata oluştu." });
+    } catch (error: unknown) {
+      toast.error("Arşiv dosyası kaydedilemedi.", { description: getErrorMessage(error, "") || "Dosya yükleme sırasında hata oluştu." });
     } finally {
       setSaving(false);
     }
@@ -3669,9 +3670,9 @@ export function ProfileReportsTab() {
       const { data, error } = await supabase.storage.from(storageRef.bucket).createSignedUrl(storageRef.path, 60 * 60);
       if (error || !data?.signedUrl) throw error || new Error("Signed URL oluşturulamadı");
       window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[Profile] rapor indirme bağlantısı oluşturulamadı", error);
-      const message = String(error?.message || "");
+      const message = String(getErrorMessage(error, "") || "");
       if (message.toLocaleLowerCase("tr-TR").includes("bucket not found")) {
         toast.error("Rapor dosya alanı bulunamadı", {
           description: `"${storageRef.bucket}" storage bucket'ı canlı veritabanında oluşturulmamış. Lütfen reports bucket migration'ını uygulayın.`,

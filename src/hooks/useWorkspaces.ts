@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -65,9 +66,9 @@ export function useWorkspaces() {
         await refreshProfile();
         await loadWorkspaces();
         toast.success(workspaceId ? "Kurumsal çalışma alanına geçildi" : "Kişisel hesaba geçildi");
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("Workspace switch failed:", error);
-        toast.error(error?.message || "Çalışma alanı değiştirilemedi");
+        toast.error(getErrorMessage(error, "") || "Çalışma alanı değiştirilemedi");
       } finally {
         setSwitching(false);
       }

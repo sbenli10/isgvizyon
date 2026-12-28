@@ -968,7 +968,7 @@ export default function CertificatesDashboard() {
       const statusPayload = await getCertificateStatus(certificateId);
       setActiveJob(statusPayload.job);
       setJobItems(statusPayload.items || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Sertifika durumu alınamadı:", error);
     }
   }
@@ -1056,7 +1056,7 @@ export default function CertificatesDashboard() {
         );
         toast.info("Bu firmaya ait kayıtlı çalışan bulunamadı");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setEmployeeLoadState("empty");
       setEmployeeLoadMessage(
         "Çalışanlar otomatik yüklenemedi. Katılımcıları manuel ekleyebilir veya Excel ile yükleyebilirsiniz.",
@@ -1174,7 +1174,7 @@ export default function CertificatesDashboard() {
       const parsed = await parseCertificateParticipantsExcel(file);
       setParticipants(parsed);
       toast.success(`${parsed.length} katılımcı yüklendi`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     }
   }
@@ -1188,7 +1188,7 @@ export default function CertificatesDashboard() {
       setForm((prev) => ({ ...prev, logo_url: fileName }));
       await syncLogoPreview(fileName);
       toast.success("Logo yüklendi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       setLogoPreviewUrl("");
       toast.error(getUserFacingErrorDescription(error));
     } finally {
@@ -1212,7 +1212,7 @@ export default function CertificatesDashboard() {
       }));
       await syncOsgbLogoPreview(fileName);
       toast.success("OSGB logosu yüklendi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       setOsgbLogoPreviewUrl("");
       toast.error(getUserFacingErrorDescription(error));
     } finally {
@@ -1281,7 +1281,7 @@ export default function CertificatesDashboard() {
       await loadRecentCertificates();
       toast.success("Sertifika işi oluşturuldu");
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
       return null;
     } finally {
@@ -1308,7 +1308,7 @@ export default function CertificatesDashboard() {
       setActiveJob(response.job);
       await refreshJobStatus(certificate.id);
       toast.success("Sertifika üretimi başlatıldı");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setSubmitting(false);
@@ -1327,7 +1327,7 @@ export default function CertificatesDashboard() {
         return;
       }
       window.open(payload.downloadUrl, "_blank", "noopener,noreferrer");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     }
   }
@@ -1426,7 +1426,7 @@ export default function CertificatesDashboard() {
       }
 
       toast.success("Sertifika kaydı silindi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDeletingCertificateId(null);

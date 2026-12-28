@@ -76,7 +76,7 @@ export default function AIGenerateButton({
       } else {
         throw new Error(response.error || "Kayıt eklenemedi");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("AI generation error:", error);
       toast.error("AI ile oluşturma başarısız", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",

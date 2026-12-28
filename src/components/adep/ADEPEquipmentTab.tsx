@@ -133,7 +133,7 @@ export default function ADEPEquipmentTab({ planId }: ADEPEquipmentTabProps) {
 
       if (error) throw error;
       setEquipment((data || []) as EquipmentItem[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch error:", error);
       toast.error("Veriler yüklenemedi");
     } finally {
@@ -196,7 +196,7 @@ export default function ADEPEquipmentTab({ planId }: ADEPEquipmentTabProps) {
       setManualDialogOpen(false);
       resetForm();
       fetchEquipment();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
@@ -232,7 +232,7 @@ export default function ADEPEquipmentTab({ planId }: ADEPEquipmentTabProps) {
       if (error) throw error;
       toast.success("Ekipman silindi");
       fetchEquipment();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası");
     }
@@ -257,7 +257,7 @@ export default function ADEPEquipmentTab({ planId }: ADEPEquipmentTabProps) {
       toast.success(`${selectedItems.length} ekipman silindi`);
       setSelectedItems([]);
       fetchEquipment();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk delete error:", error);
       toast.error("Toplu silme hatası");
     }
@@ -489,7 +489,7 @@ export default function ADEPEquipmentTab({ planId }: ADEPEquipmentTabProps) {
         setDuplicates([]);
         setDuplicateAction("skip");
         fetchEquipment();
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Bulk insert error:", error);
         toast.error("Toplu ekleme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",

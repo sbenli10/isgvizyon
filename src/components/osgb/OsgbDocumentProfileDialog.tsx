@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList, FileCheck2, FileText, Loader2, Save, ShieldAlert, Users, X } from "lucide-react";
@@ -180,8 +181,8 @@ export function OsgbDocumentProfileDialog({
       const nextRecord = await getOsgbCompanyDocumentProfile(organizationId, company.id);
       setRecord(nextRecord);
       toast.success("Evrak profili kaydedildi");
-    } catch (error: any) {
-      toast.error("Evrak profili kaydedilemedi", { description: error?.message || "Beklenmeyen hata" });
+    } catch (error: unknown) {
+      toast.error("Evrak profili kaydedilemedi", { description: getErrorMessage(error, "") || "Beklenmeyen hata" });
     } finally {
       setSaving(false);
     }

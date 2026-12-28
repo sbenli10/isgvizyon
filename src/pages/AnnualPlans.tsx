@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Building2, Download, FileSpreadsheet, FileText, Plus, Save, Trash2 } from "lucide-react";
@@ -779,10 +780,10 @@ export default function AnnualPlans() {
             }));
           }
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("Annual plans load failed:", error);
         toast.error("Yıllık çalışma planı yüklenemedi", {
-          description: error?.message || "Beklenmeyen hata",
+          description: getErrorMessage(error, "") || "Beklenmeyen hata",
         });
       } finally {
         setLoading(false);
@@ -1023,10 +1024,10 @@ export default function AnnualPlans() {
       }
 
       toast.success("Değişiklikler kaydedildi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Annual work plan save failed:", error);
       toast.error("Plan kaydedilemedi", {
-        description: error?.message || "Beklenmeyen hata",
+        description: getErrorMessage(error, "") || "Beklenmeyen hata",
       });
     } finally {
       setSaving(false);
@@ -1084,10 +1085,10 @@ export default function AnnualPlans() {
       );
 
       toast.success("Excel çıktısı indirildi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Annual work plan excel export failed:", error);
       toast.error("Excel çıktısı oluşturulamadı", {
-        description: error?.message || "Beklenmeyen hata",
+        description: getErrorMessage(error, "") || "Beklenmeyen hata",
       });
     } finally {
       setExportingExcel(false);
@@ -1104,10 +1105,10 @@ export default function AnnualPlans() {
         rows,
       });
       toast.success("Resmi Word çıktısı indirildi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Annual work plan word export failed:", error);
       toast.error("Word çıktısı oluşturulamadı", {
-        description: error?.message || "Beklenmeyen hata",
+        description: getErrorMessage(error, "") || "Beklenmeyen hata",
       });
     } finally {
       setExportingWord(false);
@@ -1124,10 +1125,10 @@ export default function AnnualPlans() {
         rows,
       });
       toast.success("PDF çıktısı indirildi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Annual work plan pdf export failed:", error);
       toast.error("PDF çıktısı oluşturulamadı", {
-        description: error?.message || "Beklenmeyen hata",
+        description: getErrorMessage(error, "") || "Beklenmeyen hata",
       });
     } finally {
       setExportingPdf(false);

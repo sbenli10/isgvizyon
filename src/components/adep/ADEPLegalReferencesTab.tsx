@@ -126,7 +126,7 @@ export default function ADEPLegalReferencesTab({
 
       if (error) throw error;
       setLegalRefs((data || []) as LegalReference[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch error:", error);
       toast.error("Veriler yüklenemedi");
     } finally {
@@ -181,7 +181,7 @@ export default function ADEPLegalReferencesTab({
       setManualDialogOpen(false);
       resetForm();
       fetchLegalRefs();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
@@ -219,7 +219,7 @@ export default function ADEPLegalReferencesTab({
       if (error) throw error;
       toast.success("Mevzuat referansı silindi");
       fetchLegalRefs();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası");
     }
@@ -244,7 +244,7 @@ export default function ADEPLegalReferencesTab({
       toast.success(`${selectedItems.length} mevzuat referansı silindi`);
       setSelectedItems([]);
       fetchLegalRefs();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk delete error:", error);
       toast.error("Toplu silme hatası");
     }
@@ -392,7 +392,7 @@ export default function ADEPLegalReferencesTab({
       setUploadDialogOpen(false);
       setParsedData([]);
       fetchLegalRefs();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Bulk insert error:", error);
       toast.error("Toplu ekleme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",

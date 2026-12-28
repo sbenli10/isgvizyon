@@ -1,4 +1,5 @@
-﻿//src\components\SendReportModal.tsx
+import { getErrorMessage } from "@/lib/formatters";
+//src\components\SendReportModal.tsx
 import { useState } from "react";
 import {
   Dialog,
@@ -121,7 +122,7 @@ export function SendReportModal({
 
       setFormData({ recipientEmail: "", recipientPhone: "", recipientName: "", customMessage: "" });
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Email send error:", error);
       toast.error("❌ E-posta gönderilemedi", {
         description: getUserFacingErrorDescription(error),
@@ -151,10 +152,10 @@ export function SendReportModal({
       toast.success("WhatsApp paylaşımı hazırlandı", {
         description: "Rapor bağlantısı WhatsApp penceresinde açıldı.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("WhatsApp send error:", error);
       toast.error("WhatsApp gönderimi başlatılamadı", {
-        description: error?.message || "Rapor bağlantısı hazırlanırken bir sorun oluştu.",
+        description: getErrorMessage(error, "") || "Rapor bağlantısı hazırlanırken bir sorun oluştu.",
       });
     } finally {
       setWhatsAppSending(false);

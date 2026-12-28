@@ -1,4 +1,6 @@
 ﻿import { useState, useEffect, useMemo } from "react";
+import { getErrorMessage } from "@/lib/formatters";
+import { structuredLog } from "@/lib/structuredLog";
 import { ListPagination } from "@/components/ListPagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { DEFAULT_LIST_PAGE_SIZE, fetchAllRows, ilikePattern, pageRange } from "@/lib/serverPagination";
@@ -699,14 +701,15 @@ export default function CompanyManager() {
       setCompanyTotalCount(count || 0);
       void loadCompanyStats();
       
-    } catch (e: any) {
-      console.error("❌ Firmalar yüklenemedi:", {
-        message: e?.message,
-        code: e?.code,
-        details: e?.details,
-        hint: e?.hint,
+    } catch (e: unknown) {
+      const errorMsg = getErrorMessage(e, "Bilinmeyen hata");
+      const errorCode =
+        e && typeof e === "object" && "code" in e ? String((e as { code?: unknown }).code ?? "") : undefined;
+      structuredLog("error", "companies_load_failed", {
+        errorCode,
+        errorMessage: errorMsg,
       });
-      toast.error(`Firmalar yüklenemedi: ${e.message}`);
+      toast.error(`Firmalar yüklenemedi: ${errorMsg}`);
     } finally {
       setLoading(false);
     }
@@ -734,7 +737,7 @@ export default function CompanyManager() {
       })) as RiskTemplate[];
       
       setRiskTemplates(templates);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("Risk templates yüklenemedi:", e);
     }
   };
@@ -856,7 +859,7 @@ export default function CompanyManager() {
 
       if (error) throw error;
       setExistingEmployees(((data || []) as Employee[]).map(normalizeEmployeeRecord));
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Çalışanlar yüklenemedi:", error);
       toast.error("Firma çalışanları yüklenemedi.", {
         description: "Çalışan listesine erişilemedi. Lütfen oturumunuzu, firma yetkinizi ve internet bağlantınızı kontrol edip tekrar deneyin.",
@@ -1014,7 +1017,7 @@ export default function CompanyManager() {
 
       toast.success("Çalışan bilgileri güncellendi.");
       cancelEmployeeEdit();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Çalışan güncelleme başarısız:", error);
       toast.error("Çalışan güncellenemedi.", {
         description: getFriendlyEmployeeSaveError(error),
@@ -1038,7 +1041,7 @@ export default function CompanyManager() {
       if (editingEmployeeId === employee.id) {
         cancelEmployeeEdit();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setDeletingEmployeeId(null);
@@ -1084,7 +1087,7 @@ export default function CompanyManager() {
       setFormData((prev) => ({ ...prev, logo_url: fileName }));
       await syncCompanyLogoPreview(fileName);
       toast.success("Firma logosu yüklendi");
-    } catch (error: any) {
+    } catch (error: unknown) {
       setLogoPreviewUrl("");
       toast.error(getUserFacingErrorDescription(error));
     } finally {
@@ -1202,7 +1205,7 @@ export default function CompanyManager() {
 
       toast.success(`✅ "${companyName}" firması ve bağlı kayıtları kalıcı olarak silindi`);
       void loadCompanies();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete company error:", error);
       toast.error(getUserFacingErrorDescription(error));
     }
@@ -1234,7 +1237,7 @@ export default function CompanyManager() {
       const employees = await parseEmployeeExcel(file);
       setParsedEmployees(employees);
       toast.success(`✅ ${employees.length} çalışan bulundu`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
       setEmployeeFile(null);
     }
@@ -1320,7 +1323,7 @@ export default function CompanyManager() {
       setNaceOpen(false);
       setBulkImportFileName(file.name);
       toast.success(`${rows.length} firma satırı hazırlandı`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFacingErrorDescription(error));
     }
   };

@@ -1,4 +1,5 @@
-﻿//src\pages\BulkCAPA.tsx
+import { getErrorMessage } from "@/lib/formatters";
+//src\pages\BulkCAPA.tsx
 import { Component, ReactNode, Suspense, lazy, useMemo, useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { usePersistentFormDraft } from "@/hooks/usePersistentFormDraft";
@@ -1999,7 +2000,7 @@ const generateWordDocument = async (
     const blob = await Packer.toBlob(doc);
     return blob;
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Word generation error:", error);
     throw error; // ? Hata firlat, handleSaveAndExport yakalayacak
   }
@@ -4101,7 +4102,7 @@ ${bulkPhotoAnalysisMode === "grouped"
         createMode: "single",
       });
       toast.success(`${total} fotograf için analiz session işine yazıldı.`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(getUserFriendlyErrorMessage(error, "analysis"));
       console.error("Analysis error:", error);
     } finally {
@@ -4158,7 +4159,7 @@ ${entries
         sessionJobType: "overall_analysis",
       });
       toast.success("Genel analiz backend işine yazıldı.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Genel analiz hatasi:", error);
       toast.error(getUserFriendlyErrorMessage(error, "overall-analysis"));
     } finally {
@@ -4468,7 +4469,7 @@ ${entries
 
         try {
           savedReportUrl = await uploadFileOptimized("dof-reports", storagePath, singleWordFile);
-        } catch (error: any) {
+        } catch (error: unknown) {
           uploadError = error;
           console.warn("Single DOF storage upload failed:", error);
           toast.warning("Arşiv yüklemesi başarısız oldu, dosya yine de indirilecek.");
@@ -4789,10 +4790,10 @@ const handleSaveAndExport = async (options?: { keepDialogOpen?: boolean }) => {
 
       try {
         savedReportUrl = await uploadFileOptimized("dof-reports", storagePath, wordFile);
-      } catch (error: any) {
+      } catch (error: unknown) {
         uploadError = error;
         console.error("Storage upload error:", error);
-        toast.error(getUserFriendlyErrorMessage(`storage upload: ${error.message}`, "export"));
+        toast.error(getUserFriendlyErrorMessage(`storage upload: ${getErrorMessage(error, "")}`, "export"));
       }
     }
 
@@ -4933,7 +4934,7 @@ const handleSaveAndExport = async (options?: { keepDialogOpen?: boolean }) => {
     setTimeout(() => {
       navigate("/inspections");
     }, 3000);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error:", error);
     toast.error(getUserFriendlyErrorMessage(error, "export"));
   } finally {

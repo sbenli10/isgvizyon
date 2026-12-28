@@ -113,7 +113,7 @@ export default function ADEPTeamsTab({ planId }: ADEPTeamsTabProps) {
 
       if (error) throw error;
       setEmployees(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Employees fetch error:", error);
       setEmployees([]);
     }
@@ -151,7 +151,7 @@ export default function ADEPTeamsTab({ planId }: ADEPTeamsTabProps) {
       }));
 
       setTeams(typedTeams);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Teams fetch error:", error);
     } finally {
       setLoading(false);
@@ -208,7 +208,7 @@ export default function ADEPTeamsTab({ planId }: ADEPTeamsTabProps) {
 
       setDialogOpen(false);
       fetchTeams();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save team error:", error);
       notifyUserFacingError(error, {
         fallbackTitle: "Ekip kaydedilemedi",
@@ -226,7 +226,7 @@ export default function ADEPTeamsTab({ planId }: ADEPTeamsTabProps) {
       if (error) throw error;
       toast.success("Ekip silindi");
       fetchTeams();
-    } catch (error: any) {
+    } catch (error: unknown) {
       notifyUserFacingError(error, {
         fallbackTitle: "Ekip silinemedi",
         fallbackDescription: "Acil durum ekibi şu anda silinemedi. Sayfayı yenileyip tekrar deneyin.",

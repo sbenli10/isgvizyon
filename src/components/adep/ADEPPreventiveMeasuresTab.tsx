@@ -99,7 +99,7 @@ export default function ADEPPreventiveMeasuresTab({
 
       if (error) throw error;
       setMeasures((data || []) as PreventiveMeasure[]);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Fetch error:", error);
       toast.error("Veriler yüklenemedi");
     } finally {
@@ -158,7 +158,7 @@ export default function ADEPPreventiveMeasuresTab({
       setDialogOpen(false);
       resetForm();
       fetchMeasures();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save error:", error);
       toast.error("Kaydetme hatası", {
         description: getUserFacingErrorDescription(error) || "Bilinmeyen hata",
@@ -180,7 +180,7 @@ export default function ADEPPreventiveMeasuresTab({
       if (error) throw error;
       toast.success("Tedbir silindi");
       fetchMeasures();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
       toast.error("Silme hatası");
     }

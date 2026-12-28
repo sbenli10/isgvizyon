@@ -1,7 +1,8 @@
-﻿// src/components/isg-bot/ISGBotDashboard.tsx
+// src/components/isg-bot/ISGBotDashboard.tsx
 
 "use client";
 
+import { getErrorMessage } from "@/lib/formatters";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -289,7 +290,7 @@ export default function ISGBotDashboard() {
 
       setCompanyToDelete(null);
       await loadDashboard();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Delete error:", error);
       toast.error("Firma silinemedi", {
         description: getUserFacingErrorDescription(error),
@@ -371,7 +372,7 @@ export default function ISGBotDashboard() {
       });
 
       await loadDashboard();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       console.error("❌ SENKRON SONLANDIRMA HATASI");
       console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
@@ -429,7 +430,7 @@ export default function ISGBotDashboard() {
       toast.success("Rapor oluşturuldu", {
         description: "Rapor indirildi",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Rapor oluşturulamadı", {
         description: getUserFacingErrorDescription(error),
       });
@@ -479,7 +480,7 @@ export default function ISGBotDashboard() {
       toast.success("Firma İSGVizyon firmalarına eklendi", {
         description: company.company_name,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("İSGVizyon company add error:", error);
       toast.error("Firma eklenemedi", {
         description: getUserFacingErrorDescription(error),
@@ -626,12 +627,12 @@ export default function ISGBotDashboard() {
       console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       console.log("✅ DASHBOARD BAŞARIYLA YÜKLENDİ");
       console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       console.error("❌ DASHBOARD YÜKLEME HATASI");
       console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       console.error("Hata:", error);
-      setError(error.message || "Dashboard yüklenemedi");
+      setError(getErrorMessage(error, "") || "Dashboard yüklenemedi");
       toast.error("Dashboard yüklenemedi", {
         description: getUserFacingErrorDescription(error),
       });
@@ -651,7 +652,7 @@ export default function ISGBotDashboard() {
     try {
       await loadDashboard();
       toast.success("Senkronizasyon tamamlandı");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Senkronizasyon hatası");
     } finally {
       setSyncing(false);
@@ -723,7 +724,7 @@ export default function ISGBotDashboard() {
 
       toast.success(`${flagsCreated} yeni bayrak oluşturuldu`);
       await loadDashboard();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Compliance kontrol hatası");
     } finally {
       setSyncing(false);

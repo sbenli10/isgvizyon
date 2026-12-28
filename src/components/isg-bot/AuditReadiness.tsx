@@ -204,7 +204,7 @@ export default function AuditReadiness() {
       });
 
       toast.success("Denetim kontrolü tamamlandı");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Audit check error:", error);
       toast.error("Denetim kontrolü hatası");
     } finally {

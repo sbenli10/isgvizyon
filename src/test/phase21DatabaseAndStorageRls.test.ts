@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { hasControlCharacters } from "@/lib/formatters";
 
 const readRepoFile = (relativePath: string) =>
   readFileSync(resolve(process.cwd(), relativePath), "utf8");
@@ -15,7 +16,7 @@ function isSafeStorageObjectPathMirror(objectName: string | null | undefined): b
   if (objectName.startsWith("/") || objectName.endsWith("/")) return false;
   if (objectName.includes("//") || objectName.includes("\\")) return false;
   if (/(^|\/)\.\.(\/|$)/.test(objectName)) return false;
-  if (/[\x00-\x1f\x7f]/.test(objectName)) return false;
+  if (hasControlCharacters(objectName)) return false;
   return true;
 }
 
