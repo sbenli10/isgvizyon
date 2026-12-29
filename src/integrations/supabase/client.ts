@@ -12,6 +12,7 @@ import { isAbortError } from "@/lib/httpErrors";
 import { isIdempotentMethod, retryIdempotent } from "@/lib/safeRetry";
 import { redirectToSignInForExpiredSession, singleFlightRefresh } from "@/lib/sessionRefresh";
 import { createRequestId, structuredLog } from "@/lib/structuredLog";
+import { Sentry } from "@/lib/sentry";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -100,11 +101,18 @@ const instrumentedSupabaseFetch: typeof fetch = async (input, init) => {
           route: typeof window !== "undefined" ? window.location.pathname : "",
         });
       } else if (isSupabaseServiceError(response.status) && isEdgeFunctionUrl(requestUrl)) {
+        const functionPath = (requestUrl.split("/functions/v1/")[1] || "").split("?")[0];
         structuredLog("error", "edge_function_http_error", {
           requestId,
           status: response.status,
           method,
-          functionPath: requestUrl.split("/functions/v1/")[1] || "",
+          functionPath,
+        });
+        Sentry.addBreadcrumb({
+          category: "edge-function",
+          level: "error",
+          message: `Edge function ${functionPath} returned HTTP ${response.status}`,
+          data: { requestId, status: response.status, method, functionPath },
         });
       } else if (response.ok || [400, 401, 403, 404, 406, 409, 422, 429].includes(response.status)) {
         if (isPlatformCriticalUrl(requestUrl) && response.ok) {

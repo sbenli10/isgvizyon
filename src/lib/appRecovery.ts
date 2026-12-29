@@ -1,3 +1,7 @@
+import { Sentry } from "@/lib/sentry";
+import { structuredLog } from "@/lib/structuredLog";
+import { isAbortError } from "@/lib/httpErrors";
+
 const CHUNK_RECOVERY_KEY = "isgvizyon:chunk-recovery";
 export const APP_RELOAD_REQUEST_EVENT = "denetron:reload-requested";
 let appRecoveryInstalled = false;
@@ -56,8 +60,21 @@ export const installAppRecoveryHandlers = () => {
   });
 
   window.addEventListener("unhandledrejection", (event) => {
-    if (!isChunkLoadError(event.reason)) return;
-    event.preventDefault();
-    requestAppReload("chunk-rejection");
+    if (isChunkLoadError(event.reason)) {
+      event.preventDefault();
+      requestAppReload("chunk-rejection");
+      return;
+    }
+
+    if (isAbortError(event.reason)) return;
+
+    structuredLog("error", "unhandled_promise_rejection", {
+      route: window.location.pathname,
+      reason: getErrorText(event.reason),
+    });
+    Sentry.captureException(
+      event.reason instanceof Error ? event.reason : new Error(getErrorText(event.reason)),
+      { tags: { source: "unhandledrejection", route: window.location.pathname } },
+    );
   });
 };

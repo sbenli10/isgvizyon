@@ -1,8 +1,69 @@
+import { sanitizeLogContext } from "@/lib/structuredLog";
+
 type SentryModule = typeof import("@sentry/react");
 
 const dsn = import.meta.env.VITE_SENTRY_DSN;
 
 export const sentryEnabled = Boolean(dsn);
+
+const REDACT_URL_PARAMS = /(access_token|refresh_token|token|apikey|api_key|code|secret|password|email)=[^&]+/gi;
+
+export function scrubSensitiveString(value?: string | null): string {
+  if (!value) return "";
+  return value
+    .replace(/(bearer\s+)[a-z0-9._-]+/gi, "$1[redacted]")
+    .replace(/eyJ[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9._-]+/g, "[redacted]")
+    .replace(/([A-Z0-9._%+-]+)@([A-Z0-9.-]+\.[A-Z]{2,})/gi, "[redacted-email]")
+    .replace(REDACT_URL_PARAMS, "$1=[redacted]");
+}
+
+export function sanitizeSentryEvent<T extends Record<string, unknown>>(event: T): T {
+  const clone = { ...event } as Record<string, unknown>;
+
+  if (clone.user && typeof clone.user === "object") {
+    const u = clone.user as Record<string, unknown>;
+    clone.user = u.id ? { id: String(u.id) } : undefined;
+  }
+
+  if (clone.request && typeof clone.request === "object") {
+    const req = { ...(clone.request as Record<string, unknown>) };
+    if (typeof req.url === "string") req.url = scrubSensitiveString(req.url);
+    if (typeof req.query_string === "string") req.query_string = scrubSensitiveString(req.query_string);
+    if (req.headers && typeof req.headers === "object") {
+      req.headers = sanitizeLogContext(req.headers as Record<string, unknown>);
+    }
+    delete req.cookies;
+    delete req.data;
+    clone.request = req;
+  }
+
+  if (clone.extra && typeof clone.extra === "object") {
+    clone.extra = sanitizeLogContext(clone.extra as Record<string, unknown>);
+  }
+
+  if (typeof clone.message === "string") {
+    clone.message = scrubSensitiveString(clone.message);
+  }
+
+  if (Array.isArray(clone.breadcrumbs)) {
+    clone.breadcrumbs = clone.breadcrumbs.map((b) =>
+      b && typeof b === "object" ? sanitizeSentryBreadcrumb(b as Record<string, unknown>) : b,
+    );
+  }
+
+  return clone as T;
+}
+
+export function sanitizeSentryBreadcrumb<T extends Record<string, unknown>>(breadcrumb: T): T {
+  const clone = { ...breadcrumb } as Record<string, unknown>;
+  if (typeof clone.message === "string") {
+    clone.message = scrubSensitiveString(clone.message);
+  }
+  if (clone.data && typeof clone.data === "object") {
+    clone.data = sanitizeLogContext(clone.data as Record<string, unknown>);
+  }
+  return clone as T;
+}
 
 let loadedSentry: SentryModule | null = null;
 let loadPromise: Promise<SentryModule | null> | null = null;
@@ -32,10 +93,17 @@ function loadSentrySdk(): Promise<SentryModule | null> {
         dsn,
         environment: import.meta.env.MODE,
         enabled: true,
+        sendDefaultPii: false,
         integrations: [sdk.browserTracingIntegration()],
         tracesSampleRate: 0.1,
         replaysSessionSampleRate: 0,
         replaysOnErrorSampleRate: 0,
+        beforeSend(event) {
+          return sanitizeSentryEvent(event as unknown as Record<string, unknown>) as unknown as typeof event;
+        },
+        beforeBreadcrumb(breadcrumb) {
+          return sanitizeSentryBreadcrumb(breadcrumb as unknown as Record<string, unknown>) as unknown as typeof breadcrumb;
+        },
       });
       loadedSentry = sdk;
       while (pendingCalls.length > 0) {
