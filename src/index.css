@@ -1,120 +1,9 @@
 @import "./styles/corporate.css";
+@import "./styles/industrial.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@layer base {
-  :root {
-    /* Sidebar yüzeyi (light) */
-    --sidebar: 0 0% 100%;
-    --sidebar-foreground: 222.2 84% 4.9%;
-    --sidebar-border: 214.3 31.8% 91.4%;
-  }
-
-  .dark {
-    /* Sidebar yüzeyi (dark) */
-    --sidebar: 222.2 84% 4.9%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
-  }
-}
-
-@layer base {
-  :root {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-
-    --card: 217 33% 17%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 217 33% 17%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 252 91% 64%;
-    --primary-foreground: 222 47% 11%;
-
-    --secondary: 217 33% 22%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 55%;
-
-    --accent: 217 33% 22%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217 33% 22%;
-    --input: 217 33% 22%;
-    --ring: 252 91% 64%;
-
-    --radius: 0.75rem;
-
-    --success: 142 76% 36%;
-    --success-foreground: 210 40% 98%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 222 47% 11%;
-    --info: 199 89% 48%;
-    --info-foreground: 222 47% 11%;
-
-    --sidebar-background: 224 46% 8%;
-    --sidebar-foreground: 214 24% 82%;
-    --sidebar-primary: 252 91% 64%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 224 38% 12%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 223 31% 16%;
-    --sidebar-ring: 252 91% 64%;
-  }
-
-  .light {
-    --background: 220 23% 97%;
-    --foreground: 222 47% 11%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-
-    --primary: 252 91% 60%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 220 16% 94%;
-    --secondary-foreground: 222 47% 11%;
-
-    --muted: 220 16% 94%;
-    --muted-foreground: 215 16% 46%;
-
-    --accent: 220 20% 92%;
-    --accent-foreground: 222 47% 11%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 220 14% 90%;
-    --input: 220 14% 90%;
-    --ring: 252 91% 60%;
-
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 222 47% 11%;
-    --info: 199 89% 48%;
-    --info-foreground: 0 0% 100%;
-
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 252 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 95%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 220 14% 90%;
-    --sidebar-ring: 252 91% 60%;
-  }
-}
 
 @layer base {
   * {
@@ -143,52 +32,9 @@
   color: hsl(var(--foreground));
 }
 
-.light :is(
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  span,
-  label,
-  strong,
-  small,
-  li,
-  td,
-  th,
-  a,
-  button,
-  input,
-  textarea,
-  select
-) {
-  color: hsl(var(--foreground));
-}
-
-.dark :is(
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  span,
-  label,
-  strong,
-  small,
-  li,
-  td,
-  th,
-  a,
-  button,
-  input,
-  textarea,
-  select
-) {
-  color: hsl(var(--foreground));
+/* Let semantic utility classes and inherited surface colors take precedence. */
+:where(.light, .dark) :where(h1,h2,h3,h4,h5,h6,p,span,label,strong,small,li,td,th,a,button,input,textarea,select) {
+  color: inherit;
 }
 
 .dark :is(input, textarea, select, [role="combobox"], [data-radix-select-trigger]) {
@@ -249,117 +95,7 @@
   transition: background-color 9999s ease-in-out 0s;
 }
 
-/*
-  Okunabilirlik önceliği:
-  Durum rozetleri ve istatistik kartları dahil, light modda koyu metin;
-  dark modda açık metin kullan.
-*/
-.light :is(
-  [class*="bg-primary"],
-  [class*="bg-success"],
-  [class*="bg-info"],
-  [class*="bg-destructive"],
-  [class*="bg-cyan-"],
-  [class*="bg-sky-"],
-  [class*="bg-blue-"],
-  [class*="bg-violet-"],
-  [class*="bg-fuchsia-"],
-  [class*="bg-purple-"],
-  [class*="bg-emerald-"],
-  [class*="bg-teal-"],
-  [class*="bg-green-"],
-  [class*="bg-orange-"],
-  [class*="bg-amber-"],
-  [class*="bg-rose-"],
-  [class*="bg-red-"],
-  [class*="bg-gradient"],
-  [class*="from-cyan-"],
-  [class*="from-sky-"],
-  [class*="from-blue-"],
-  [class*="from-violet-"],
-  [class*="from-fuchsia-"],
-  [class*="from-purple-"],
-  [class*="from-emerald-"],
-  [class*="from-teal-"],
-  [class*="from-green-"],
-  [class*="from-orange-"],
-  [class*="from-amber-"],
-  [class*="from-rose-"],
-  [class*="from-red-"]
-) :is(
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  span,
-  label,
-  strong,
-  small,
-  li,
-  td,
-  th,
-  a,
-  button
-) {
-  color: hsl(var(--foreground)) !important;
-}
-
-.dark :is(
-  [class*="bg-primary"],
-  [class*="bg-success"],
-  [class*="bg-info"],
-  [class*="bg-destructive"],
-  [class*="bg-cyan-"],
-  [class*="bg-sky-"],
-  [class*="bg-blue-"],
-  [class*="bg-violet-"],
-  [class*="bg-fuchsia-"],
-  [class*="bg-purple-"],
-  [class*="bg-emerald-"],
-  [class*="bg-teal-"],
-  [class*="bg-green-"],
-  [class*="bg-orange-"],
-  [class*="bg-amber-"],
-  [class*="bg-rose-"],
-  [class*="bg-red-"],
-  [class*="bg-gradient"],
-  [class*="from-cyan-"],
-  [class*="from-sky-"],
-  [class*="from-blue-"],
-  [class*="from-violet-"],
-  [class*="from-fuchsia-"],
-  [class*="from-purple-"],
-  [class*="from-emerald-"],
-  [class*="from-teal-"],
-  [class*="from-green-"],
-  [class*="from-orange-"],
-  [class*="from-amber-"],
-  [class*="from-rose-"],
-  [class*="from-red-"]
-) :is(
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  span,
-  label,
-  strong,
-  small,
-  li,
-  td,
-  th,
-  a,
-  button
-) {
-  color: hsl(var(--foreground)) !important;
-}
-
+/* Explicit foreground tokens take precedence on colored surfaces. */
 /*
   Sadece sayfa bazlı okunabilirlik düzeltmesi gereken ekranlar için:
   EmailHistory, BoardMeetings, AssignmentLetters.
@@ -764,25 +500,25 @@
   Bu köprü, light mod aktifken en sık kullanılan koyu utility'leri
   temanın açık renk değişkenlerine yaklaştırır.
 */
-.light [class*="bg-slate-950"],
-.light [class*="bg-slate-900"],
-.light [class*="bg-slate-800"],
-.light [class*="bg-slate-700"],
-.light [class*="bg-zinc-950"],
-.light [class*="bg-zinc-900"],
-.light [class*="bg-zinc-800"],
-.light [class*="bg-black"] {
+.light [class*="bg-slate-950"]:not([data-sidebar] *),
+.light [class*="bg-slate-900"]:not([data-sidebar] *),
+.light [class*="bg-slate-800"]:not([data-sidebar] *),
+.light [class*="bg-slate-700"]:not([data-sidebar] *),
+.light [class*="bg-zinc-950"]:not([data-sidebar] *),
+.light [class*="bg-zinc-900"]:not([data-sidebar] *),
+.light [class*="bg-zinc-800"]:not([data-sidebar] *),
+.light [class*="bg-black"]:not([data-sidebar] *) {
   background-color: hsl(var(--card)) !important;
 }
 
-.light [class*="bg-slate-950/"],
-.light [class*="bg-slate-900/"],
-.light [class*="bg-slate-800/"],
-.light [class*="bg-slate-700/"],
-.light [class*="bg-zinc-950/"],
-.light [class*="bg-zinc-900/"],
-.light [class*="bg-zinc-800/"],
-.light [class*="bg-black/"] {
+.light [class*="bg-slate-950/"]:not([data-sidebar] *),
+.light [class*="bg-slate-900/"]:not([data-sidebar] *),
+.light [class*="bg-slate-800/"]:not([data-sidebar] *),
+.light [class*="bg-slate-700/"]:not([data-sidebar] *),
+.light [class*="bg-zinc-950/"]:not([data-sidebar] *),
+.light [class*="bg-zinc-900/"]:not([data-sidebar] *),
+.light [class*="bg-zinc-800/"]:not([data-sidebar] *),
+.light [class*="bg-black/"]:not([data-sidebar] *) {
   background-color: hsl(var(--card) / 0.72) !important;
 }
 
@@ -818,20 +554,20 @@
   border-color: hsl(var(--border)) !important;
 }
 
-.light [class*="text-white"] {
+.light [class*="text-white"]:not([data-sidebar] *) {
   color: hsl(var(--foreground)) !important;
 }
 
-.light [class*="text-slate-50"],
-.light [class*="text-slate-100"],
-.light [class*="text-slate-200"],
-.light [class*="text-slate-300"] {
+.light [class*="text-slate-50"]:not([data-sidebar] *),
+.light [class*="text-slate-100"]:not([data-sidebar] *),
+.light [class*="text-slate-200"]:not([data-sidebar] *),
+.light [class*="text-slate-300"]:not([data-sidebar] *) {
   color: hsl(var(--foreground) / 0.9) !important;
 }
 
-.light [class*="text-slate-400"],
-.light [class*="text-slate-500"],
-.light [class*="text-slate-600"] {
+.light [class*="text-slate-400"]:not([data-sidebar] *),
+.light [class*="text-slate-500"]:not([data-sidebar] *),
+.light [class*="text-slate-600"]:not([data-sidebar] *) {
   color: hsl(var(--muted-foreground)) !important;
 }
 
@@ -845,15 +581,15 @@
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08) !important;
 }
 
-.light [class*="bg-white/5"],
-.light [class*="bg-white/8"],
-.light [class*="bg-white/10"],
-.light [class*="bg-white/15"],
-.light [class*="bg-white/[0.03]"],
-.light [class*="bg-white/[0.04]"],
-.light [class*="bg-white/[0.05]"],
-.light [class*="bg-white/[0.06]"],
-.light [class*="bg-white/[0.08]"] {
+.light [class*="bg-white/5"]:not([data-sidebar] *),
+.light [class*="bg-white/8"]:not([data-sidebar] *),
+.light [class*="bg-white/10"]:not([data-sidebar] *),
+.light [class*="bg-white/15"]:not([data-sidebar] *),
+.light [class*="bg-white/[0.03]"]:not([data-sidebar] *),
+.light [class*="bg-white/[0.04]"]:not([data-sidebar] *),
+.light [class*="bg-white/[0.05]"]:not([data-sidebar] *),
+.light [class*="bg-white/[0.06]"]:not([data-sidebar] *),
+.light [class*="bg-white/[0.08]"]:not([data-sidebar] *) {
   background-color: hsl(var(--accent)) !important;
 }
 

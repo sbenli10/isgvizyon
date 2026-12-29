@@ -2012,6 +2012,7 @@ export function BulkCAPAContent() {
   const location = useLocation();
   const { user } = useAuth();
   const initialDraftSnapshotRef = useRef<Partial<BulkCAPADraftSnapshot> | null>(readStoredBulkCapaDraft());
+  const createTriggerRef = useRef<HTMLButtonElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bulkFileInputRef = useRef<HTMLInputElement>(null);
   const clientLogoInputRef = useRef<HTMLInputElement>(null);
@@ -5108,7 +5109,10 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
         <section className="grid gap-4 md:grid-cols-2">
           <Button
             type="button"
-            onClick={() => handleStartCreateFlow("single")}
+            onClick={(event) => {
+              createTriggerRef.current = event.currentTarget;
+              handleStartCreateFlow("single");
+            }}
             className="h-[68px] rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-lg font-black text-white shadow-xl shadow-violet-950/30 hover:from-indigo-500 hover:to-fuchsia-500"
           >
             <CheckCircle2 className="mr-3 h-5 w-5" />
@@ -5116,7 +5120,10 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
           </Button>
           <Button
             type="button"
-            onClick={() => handleStartCreateFlow("bulk")}
+            onClick={(event) => {
+              createTriggerRef.current = event.currentTarget;
+              handleStartCreateFlow("bulk");
+            }}
             className="h-[68px] rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-lg font-black text-white shadow-xl shadow-emerald-950/25 hover:from-emerald-500 hover:to-teal-500"
           >
             <Users className="mr-3 h-5 w-5" />
@@ -5133,7 +5140,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
             if (!open) setCreateStep(createMode === "bulk" ? "general" : "items");
           }}
         >
-          <DialogContent className={cn("flex max-h-[90vh] w-[calc(100vw-0.75rem)] max-w-[calc(100vw-0.75rem)] flex-col overflow-hidden border-primary/20 bg-slate-950/95 p-0 text-slate-100 sm:w-full", createMode === "single" ? "sm:max-w-xl lg:max-w-[860px]" : "sm:max-w-2xl lg:max-w-3xl")}>
+          <DialogContent returnFocusRef={createTriggerRef} className={cn("flex max-h-[90dvh] w-[calc(100vw-0.75rem)] max-w-[calc(100vw-0.75rem)] flex-col overflow-hidden border-primary/20 bg-slate-950/95 p-0 text-slate-100 sm:w-full", createMode === "single" ? "sm:max-w-xl lg:max-w-[860px]" : "sm:max-w-2xl lg:max-w-3xl")}>
             <DialogHeader className={cn("border-b border-white/10 text-left", createMode === "single" ? "bg-[linear-gradient(135deg,rgba(8,145,178,0.92),rgba(16,185,129,0.86))] px-4 py-3 sm:px-5 sm:py-3.5" : "bg-[linear-gradient(135deg,rgba(124,58,237,0.92),rgba(168,85,247,0.86))] px-4 py-3 sm:px-6 sm:py-4")}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div>

@@ -1,20 +1,6 @@
-"use client"
+import { ThemeProvider as NextThemesProvider } from "next-themes";
+import type { ComponentProps } from "react";
 
-import * as React from "react"
-import { ThemeProvider as NextThemesProvider } from "next-themes"
-import { type ThemeProviderProps } from "next-themes/dist/types"
-
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  React.useEffect(() => {
-    document.documentElement.classList.remove("light");
-    document.documentElement.classList.add("dark");
-    document.documentElement.style.colorScheme = "dark";
-    window.localStorage.setItem("denetron-theme", "dark");
-  }, []);
-
-  return (
-    <NextThemesProvider {...props} forcedTheme="dark" enableSystem={false}>
-      {children}
-    </NextThemesProvider>
-  )
+export function ThemeProvider(props: ComponentProps<typeof NextThemesProvider>) {
+  return <NextThemesProvider {...props} />;
 }
