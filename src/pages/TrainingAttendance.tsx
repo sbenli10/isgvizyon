@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader, SectionHeader } from "@/components/ui/industrial";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -514,30 +515,18 @@ export default function TrainingAttendance() {
   }
 
   return (
-    <div className="min-h-screen min-w-0 max-w-full space-y-5 p-4 lg:p-6">
-      <Card className="overflow-hidden border-border/60 bg-card/80 shadow-sm">
-        <CardContent className="flex flex-col gap-5 p-5 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex min-w-0 items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight">Eğitim Katılım Formu</h1>
-                <Badge className={cn("border", statusBadgeVariant(record.status))}>{record.status}</Badge>
-              </div>
-              <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-                Eğitim bilgilerini, katılımcıları ve konu planını tek ekrandan yönetin.
-              </p>
-            </div>
-          </div>
+    <div className="training-pilot min-h-screen min-w-0 max-w-full space-y-5 p-1 lg:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <PageHeader icon={GraduationCap} title="Eğitim Katılım Formu"
+            description="Eğitim bilgileri, günler ve katılımcılar"
+            actions={<Badge variant="secondary">{record.status}</Badge>} />
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex min-w-0 flex-wrap gap-2">
             <Button variant="outline" onClick={newRecord} className="gap-2">
               <Plus className="h-4 w-4" />
               Yeni Katılım
             </Button>
-            <Button variant="secondary" onClick={() => void saveRecord("Kaydedildi")} disabled={saving} className="gap-2">
+            <Button variant="secondary" onClick={() => void saveRecord("Kaydedildi")} disabled={saving} className="gap-2" aria-busy={saving}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Taslağı Kaydet
             </Button>
@@ -549,7 +538,7 @@ export default function TrainingAttendance() {
               <FileText className="h-4 w-4" />
               Word İndir
             </Button>
-            <Button onClick={() => void sendToCertificates()} className="gap-2 bg-emerald-600 text-white hover:bg-emerald-500">
+            <Button onClick={() => void sendToCertificates()} variant="outline" className="gap-2">
               <Award className="h-4 w-4" />
               Sertifika Oluştur
             </Button>
@@ -558,25 +547,21 @@ export default function TrainingAttendance() {
               Geçmiş
             </Button>
           </div>
-        </CardContent>
-      </Card>
+      </div>
 
-      <div className="grid grid-cols-12 gap-5">
-        <main className="col-span-12 min-w-0 space-y-5 xl:col-span-9">
-          <Card className="border-border/60 bg-card/80">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <main className="min-w-0 space-y-5 xl:col-span-9">
+          <Card className="bg-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-cyan-400" />
-                Firma ve Eğitim Bilgileri
-              </CardTitle>
+              <SectionHeader icon={Building2} title="Firma ve Eğitim Bilgileri" />
               <CardDescription>Firma, eğitim kapsamı, eğitmen ve belge ayarlarını belirleyin.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div className="space-y-2">
-                  <Label>Firma *</Label>
+                  <Label htmlFor="training-company">Firma *</Label>
                   <Select value={record.companyId} onValueChange={(value) => void handleCompanyChange(value)}>
-                    <SelectTrigger>
+                    <SelectTrigger id="training-company">
                       <SelectValue placeholder="Firma seçin" />
                     </SelectTrigger>
                     <SelectContent className="z-[140]">
@@ -590,9 +575,9 @@ export default function TrainingAttendance() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Eğitim başlığı *</Label>
+                  <Label htmlFor="training-title">Eğitim başlığı *</Label>
                   <Select value={selectedTrainingTitleValue} onValueChange={handleTrainingTitleChange}>
-                    <SelectTrigger className="font-semibold">
+                    <SelectTrigger id="training-title" className="font-semibold">
                       <SelectValue placeholder="Eğitim başlığı seçin" />
                     </SelectTrigger>
                     <SelectContent className="z-[140] max-h-[420px]">
@@ -605,6 +590,7 @@ export default function TrainingAttendance() {
                   </Select>
                   {selectedTrainingTitleValue === manualTrainingTitle && (
                     <Input
+                      aria-label="Manuel eğitim başlığı"
                       value={record.title}
                       onChange={(e) => patchRecord({ title: e.target.value })}
                       placeholder="Manuel eğitim başlığını yazın"
@@ -613,8 +599,8 @@ export default function TrainingAttendance() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Eğitim tarihi *</Label>
-                  <Input
+                  <Label htmlFor="training-date">Eğitim tarihi *</Label>
+                  <Input id="training-date"
                     type="date"
                     value={record.trainingDate}
                     onChange={(e) =>
@@ -627,7 +613,7 @@ export default function TrainingAttendance() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Eğitim süresi</Label>
+                  <Label htmlFor="training-duration">Eğitim süresi</Label>
                   <Select
                     value={String(record.durationHours)}
                     onValueChange={(value) => {
@@ -644,7 +630,7 @@ export default function TrainingAttendance() {
                       });
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="training-duration">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="z-[140]">
@@ -671,7 +657,7 @@ export default function TrainingAttendance() {
 
                 <div className="space-y-2">
                   <Label>Eğitimi günlere böl</Label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {([2, 3, 4] as const).map((count) => (
                       <Button
                         key={count}
@@ -686,7 +672,7 @@ export default function TrainingAttendance() {
                             record.trainerNames[0] || "",
                           ),
                         })}
-                        className="h-10 px-2"
+                        className="h-auto min-h-11 whitespace-normal px-2"
                       >
                         {count} gün
                       </Button>
@@ -696,9 +682,9 @@ export default function TrainingAttendance() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Eğitim türü</Label>
+                  <Label htmlFor="training-type">Eğitim türü</Label>
                   <Select value={record.trainingType} onValueChange={(value) => patchRecord({ trainingType: value })}>
-                    <SelectTrigger>
+                    <SelectTrigger id="training-type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="z-[140]">
@@ -712,9 +698,9 @@ export default function TrainingAttendance() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Eğitim yöntemi</Label>
+                  <Label htmlFor="training-method">Eğitim yöntemi</Label>
                   <Select value={record.trainingMethod} onValueChange={(value) => patchRecord({ trainingMethod: value })}>
-                    <SelectTrigger>
+                    <SelectTrigger id="training-method">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="z-[140]">
@@ -728,8 +714,8 @@ export default function TrainingAttendance() {
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label>Eğitmenler</Label>
-                  <Input
+                  <Label htmlFor="training-trainers">Eğitmenler</Label>
+                  <Input id="training-trainers"
                     value={record.trainerNames.join(", ")}
                     onChange={(e) => patchRecord({ trainerNames: e.target.value.split(",").map((item) => item.trim()).filter(Boolean) })}
                     placeholder="Virgül ile birden fazla eğitmen ekleyin"
@@ -737,12 +723,12 @@ export default function TrainingAttendance() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Eğitim yeri</Label>
-                  <Input value={record.location} onChange={(e) => patchRecord({ location: e.target.value })} />
+                  <Label htmlFor="training-location">Eğitim yeri</Label>
+                  <Input id="training-location" value={record.location} onChange={(e) => patchRecord({ location: e.target.value })} />
                 </div>
               </div>
 
-              <div className="grid gap-3 rounded-2xl border border-border/60 bg-background/40 p-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 rounded-lg border border-border/60 bg-background/40 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 {Object.entries({
                   safetyExpertSignature: "İş Güvenliği Uzmanı imza alanı",
                   doctorSignature: "İşyeri Hekimi imza alanı",
@@ -753,7 +739,7 @@ export default function TrainingAttendance() {
                   isgVizyonLogo: "İSGVizyon logosunu göster",
                   pageNumbers: "Sayfa numarası göster",
                 }).map(([key, label]) => (
-                  <label key={key} className="flex items-center gap-2 text-sm text-foreground">
+                  <label key={key} className="flex min-w-0 items-center gap-2 text-sm text-foreground">
                     <input
                       type="checkbox"
                       checked={Boolean(record.documentSettings[key as keyof typeof record.documentSettings])}
@@ -762,7 +748,7 @@ export default function TrainingAttendance() {
                           documentSettings: { ...record.documentSettings, [key]: e.target.checked },
                         })
                       }
-                      className="h-4 w-4 accent-primary"
+                      className="size-6 shrink-0 accent-primary"
                     />
                     {label}
                   </label>
@@ -770,13 +756,13 @@ export default function TrainingAttendance() {
               </div>
 
               <div className="space-y-2">
-                <Label>Açıklama / notlar</Label>
-                <Textarea value={record.description} onChange={(e) => patchRecord({ description: e.target.value })} placeholder="PDF'ye aktarılacak eğitim notu..." />
+                <Label htmlFor="training-notes">Açıklama / notlar</Label>
+                <Textarea id="training-notes" value={record.description} onChange={(e) => patchRecord({ description: e.target.value })} placeholder="PDF'ye aktarılacak eğitim notu..." />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border/60 bg-card/80">
+          <Card className="bg-card">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -796,25 +782,26 @@ export default function TrainingAttendance() {
             </CardHeader>
             <CardContent className="space-y-4">
               {durationMismatch && (
-                <div className="rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-sm text-amber-100">
+                <div className="rounded-lg border border-warning/30 bg-card p-3 text-sm text-warning">
                   Seçilen konu süreleri toplam eğitim süresiyle uyuşmuyor. PDF oluşturabilirsiniz ancak süreyi kontrol etmeniz önerilir.
                 </div>
               )}
 
               {record.days.map((day, dayIndex) => (
-                <div key={day.id} className="rounded-2xl border border-slate-200/80 bg-[#111827]/90 p-3 text-white shadow-sm">
+                <div key={day.id} className="min-w-0 rounded-lg border bg-secondary p-3">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-violet-600/70 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-white">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-card px-3 py-1 text-sm font-semibold">
                         {dayIndex + 1}. Gün
                       </span>
                       <Input
                         type="date"
+                        aria-label={`${dayIndex + 1}. gün tarihi`}
                         value={day.trainingDate}
                         onChange={(e) => updateDay(day.id, { trainingDate: e.target.value })}
-                        className="h-8 w-[150px] border-slate-300/80 bg-slate-950/50 text-xs font-semibold text-white"
+                        className="h-11 w-[150px] max-w-full bg-card"
                       />
-                      <div className="flex h-8 items-center rounded-md border border-slate-300/80 bg-slate-950/50 px-3 text-xs font-bold">
+                      <div className="flex h-11 items-center rounded-md border bg-card px-3 text-sm font-semibold">
                         {Math.round((getTrainingDayDurationMinutes(day) / 60) * 10) / 10} Saat
                       </div>
                       <Input
@@ -822,29 +809,30 @@ export default function TrainingAttendance() {
                         value={day.startTime}
                         onChange={(e) => updateDay(day.id, { startTime: e.target.value })}
                         aria-label={`${dayIndex + 1}. gün başlangıç saati`}
-                        className="h-8 w-[112px] border-slate-300/80 bg-slate-950/50 text-xs font-semibold text-white"
+                        className="h-11 w-[112px] max-w-full bg-card"
                       />
                       <Input
                         type="time"
                         value={day.endTime}
                         onChange={(e) => updateDay(day.id, { endTime: e.target.value })}
                         aria-label={`${dayIndex + 1}. gün bitiş saati`}
-                        className="h-8 w-[112px] border-slate-300/80 bg-slate-950/50 text-xs font-semibold text-white"
+                        className="h-11 w-[112px] max-w-full bg-card"
                       />
                       <Input
                         value={record.location}
                         onChange={(e) => patchRecord({ location: e.target.value })}
+                        aria-label={`${dayIndex + 1}. gün eğitim yeri`}
                         placeholder="Örn: T. Salonu"
-                        className="h-8 w-[170px] border-slate-300/80 bg-slate-950/50 text-xs font-semibold text-white placeholder:text-slate-400"
+                        className="h-11 w-[170px] max-w-full bg-card"
                       />
-                      <div className="flex items-center gap-2 pl-1 text-xs font-semibold">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2 pl-1 text-xs font-semibold">
                         {methods.map((method) => (
-                          <label key={method} className="flex items-center gap-1">
+                          <label key={method} className="flex min-w-0 items-center gap-1">
                             <input
                               type="radio"
                               checked={record.trainingMethod === method}
                               onChange={() => patchRecord({ trainingMethod: method })}
-                              className="h-3 w-3 accent-emerald-400"
+                              className="size-6 shrink-0 accent-primary"
                             />
                             {method}
                           </label>
@@ -863,12 +851,12 @@ export default function TrainingAttendance() {
                     </Button>
                   </div>
 
-                  <div className="rounded-lg border border-violet-500/70 bg-violet-950/20 px-3 py-2">
-                    <div className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-wide text-violet-300">
+                  <div className="rounded-lg border bg-card px-3 py-2">
+                    <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-primary">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {record.title || "Eğitim konuları"}
                     </div>
-                    <ol className="space-y-1 pl-5 text-[11px] font-bold uppercase leading-tight text-white">
+                    <ol className="space-y-1 pl-5 text-sm leading-5">
                       {day.topics.map((topic) => (
                         <li key={topic.id} className="list-decimal">
                           {topic.title}
@@ -877,7 +865,7 @@ export default function TrainingAttendance() {
                     </ol>
                   </div>
 
-                  <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_280px]">
+                  <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
                     <details className="overflow-hidden rounded-xl border border-border/60 bg-card/70 text-foreground">
                       <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-foreground">
                         Konu süreleri ve eğitmenleri düzenle
@@ -896,13 +884,13 @@ export default function TrainingAttendance() {
                           {day.topics.map((topic, index) => (
                             <TableRow key={topic.id}>
                               <TableCell>
-                                <Input value={topic.title} onChange={(e) => updateTopic(day.id, topic.id, { title: e.target.value })} />
+                                <Input aria-label="Konu" value={topic.title} onChange={(e) => updateTopic(day.id, topic.id, { title: e.target.value })} />
                               </TableCell>
                               <TableCell>
-                                <Input type="number" min={1} value={topic.durationMinutes} onChange={(e) => updateTopic(day.id, topic.id, { durationMinutes: Number(e.target.value) })} />
+                                <Input type="number" min={1} aria-label="Süre (dakika)" value={topic.durationMinutes} onChange={(e) => updateTopic(day.id, topic.id, { durationMinutes: Number(e.target.value) })} />
                               </TableCell>
                               <TableCell>
-                                <Input value={topic.trainerName} onChange={(e) => updateTopic(day.id, topic.id, { trainerName: e.target.value })} />
+                                <Input aria-label="Eğitmen" value={topic.trainerName} onChange={(e) => updateTopic(day.id, topic.id, { trainerName: e.target.value })} />
                               </TableCell>
                               <TableCell>
                                 <div className="flex gap-1">
@@ -927,7 +915,7 @@ export default function TrainingAttendance() {
                     <div className="rounded-xl border border-border/60 bg-card/70 p-3 text-foreground">
                       <div className="relative mb-3">
                         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input className="pl-9" value={topicSearch} onChange={(e) => setTopicSearch(e.target.value)} placeholder="Konu ara..." />
+                        <Input className="pl-9" aria-label="Konu ara" value={topicSearch} onChange={(e) => setTopicSearch(e.target.value)} placeholder="Konu ara..." />
                       </div>
                       <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
                         {topicCatalog.map((group) => {
@@ -956,10 +944,10 @@ export default function TrainingAttendance() {
           </Card>
         </main>
 
-        <aside className="col-span-12 xl:col-span-3">
+        <aside className="min-w-0 xl:col-span-3">
           <Card className="sticky top-24 border-border/60 bg-card/85">
             <CardHeader>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-lg">
                     <Users className="h-5 w-5 text-emerald-400" />
@@ -971,7 +959,7 @@ export default function TrainingAttendance() {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="rounded-2xl border border-border/60 bg-background/40 p-3">
+              <div className="rounded-lg border border-border/60 bg-background/40 p-3">
                 <p className="mb-2 text-sm font-semibold">Firma çalışanları</p>
                 {!record.companyId ? (
                   <p className="text-sm text-muted-foreground">Katılımcıları görüntülemek için önce firma seçin.</p>
@@ -982,9 +970,9 @@ export default function TrainingAttendance() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <Input value={employeeSearch} onChange={(e) => setEmployeeSearch(e.target.value)} placeholder="Çalışan ara..." />
+                    <Input aria-label="Çalışan ara" value={employeeSearch} onChange={(e) => setEmployeeSearch(e.target.value)} placeholder="Çalışan ara..." />
                     <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Departman filtresi">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="z-[140]">
@@ -994,7 +982,7 @@ export default function TrainingAttendance() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button variant="outline" size="sm" onClick={() => setSelectedEmployeeIds(filteredEmployees.map((employee) => employee.id))}>Tümünü seç</Button>
                       <Button variant="outline" size="sm" onClick={() => setSelectedEmployeeIds([])}>Temizle</Button>
                     </div>
@@ -1009,7 +997,7 @@ export default function TrainingAttendance() {
                                 e.target.checked ? [...current, employee.id] : current.filter((id) => id !== employee.id),
                               )
                             }
-                            className="mt-1 h-4 w-4 accent-primary"
+                            className="mt-1 size-6 shrink-0 accent-primary"
                           />
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{employee.full_name || `${employee.first_name} ${employee.last_name}`}</span>
@@ -1028,7 +1016,7 @@ export default function TrainingAttendance() {
 
               <div className="rounded-2xl border border-border/60 bg-background/40 p-3">
                 <p className="mb-2 text-sm font-semibold">Excel işlemleri</p>
-                <div className="grid gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   <Button variant="outline" className="gap-2" onClick={() => void downloadTrainingExcelTemplate()}>
                     <FileSpreadsheet className="h-4 w-4" />
                     Şablon İndir
@@ -1064,7 +1052,7 @@ export default function TrainingAttendance() {
         </aside>
       </div>
 
-      <Card className="border-border/60 bg-card/80">
+      <Card className="bg-card">
         <CardHeader>
           <CardTitle>Seçilen Katılımcılar</CardTitle>
           <CardDescription>Katılım, imza ve sertifika durumlarını buradan yönetin.</CardDescription>
@@ -1103,24 +1091,24 @@ export default function TrainingAttendance() {
                     <TableRow key={participant.id}>
                       <TableCell>{index + 1}</TableCell>
                       <TableCell className="min-w-48">
-                        <Input value={participant.fullName} onChange={(e) => updateParticipant(participant.id, { fullName: e.target.value })} />
+                        <Input aria-label="Ad soyad" value={participant.fullName} onChange={(e) => updateParticipant(participant.id, { fullName: e.target.value })} />
                       </TableCell>
                       <TableCell>{maskNationalId(participant.nationalId)}</TableCell>
                       <TableCell className="min-w-36">
-                        <Input value={participant.jobTitle} onChange={(e) => updateParticipant(participant.id, { jobTitle: e.target.value })} />
+                        <Input aria-label="Görev" value={participant.jobTitle} onChange={(e) => updateParticipant(participant.id, { jobTitle: e.target.value })} />
                       </TableCell>
                       <TableCell className="min-w-36">
-                        <Input value={participant.department} onChange={(e) => updateParticipant(participant.id, { department: e.target.value })} />
+                        <Input aria-label="Departman" value={participant.department} onChange={(e) => updateParticipant(participant.id, { department: e.target.value })} />
                       </TableCell>
                       <TableCell>{participant.source}</TableCell>
                       <TableCell>
-                        <StatusSelect value={participant.attendanceStatus} values={attendanceStatuses} onChange={(value) => updateParticipant(participant.id, { attendanceStatus: value as AttendanceStatus })} />
+                        <StatusSelect value={participant.attendanceStatus} label="Katılım durumu" values={attendanceStatuses} onChange={(value) => updateParticipant(participant.id, { attendanceStatus: value as AttendanceStatus })} />
                       </TableCell>
                       <TableCell>
-                        <StatusSelect value={participant.signatureStatus} values={signatureStatuses} onChange={(value) => updateParticipant(participant.id, { signatureStatus: value as SignatureStatus })} />
+                        <StatusSelect value={participant.signatureStatus} label="İmza durumu" values={signatureStatuses} onChange={(value) => updateParticipant(participant.id, { signatureStatus: value as SignatureStatus })} />
                       </TableCell>
                       <TableCell>
-                        <StatusSelect value={participant.certificateStatus} values={certificateStatuses} onChange={(value) => updateParticipant(participant.id, { certificateStatus: value as CertificateStatus })} />
+                        <StatusSelect value={participant.certificateStatus} label="Sertifika durumu" values={certificateStatuses} onChange={(value) => updateParticipant(participant.id, { certificateStatus: value as CertificateStatus })} />
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-1">
@@ -1273,17 +1261,19 @@ export default function TrainingAttendance() {
 }
 
 function StatusSelect({
+  label,
   value,
   values,
   onChange,
 }: {
+  label: string;
   value: string;
   values: string[];
   onChange: (value: string) => void;
 }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-36">
+      <SelectTrigger className="w-36" aria-label={label}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="z-[140]">

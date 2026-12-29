@@ -1,3 +1,4 @@
+import { ThemeMenu } from "@/components/ThemeMenu";
 import { AppSidebar } from "@/components/AppSidebar";
 import NotificationBell from "@/components/NotificationBell";
 import { OrganizationCreateButton } from "@/components/OrganizationCreateButton";
@@ -85,7 +86,7 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-dvh w-full max-w-full bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.08),transparent_24%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.08),transparent_22%),hsl(var(--background))]">
+    <div className="min-h-dvh w-full max-w-full bg-background">
       <AppSidebar />
 
       <div
@@ -93,35 +94,35 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
         style={{ paddingLeft: 0 }}
       >
         <div
-          className="relative z-0 hidden md:block"
+          className="relative z-0 min-w-0 hidden md:block"
           style={{
             paddingLeft: desktopOffset,
           }}
         >
           <header
-            className="fixed right-0 top-0 z-50 border-b border-border/60 bg-background/78 px-4 py-3 shadow-[0_18px_48px_-36px_rgba(15,23,42,0.22)] backdrop-blur-2xl lg:px-6"
+            className="fixed right-0 top-0 z-50 border-b border-border/60 bg-card px-4 py-3 shadow-[0_18px_48px_-36px_rgba(15,23,42,0.22)] backdrop-blur-2xl lg:px-6"
             style={{
               left: desktopOffset,
               height: NAVBAR_HEIGHT,
             }}
           >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.10),transparent_24%)]" />
-            <div className="relative flex h-full items-center justify-between gap-4">
+
+            <div className="relative flex h-full items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-[linear-gradient(135deg,hsl(var(--primary)/0.22),rgba(255,255,255,0.92))] shadow-[0_16px_38px_-24px_hsl(var(--primary)/0.85)] dark:bg-[linear-gradient(135deg,hsl(var(--primary)/0.28),rgba(15,23,42,0.96))]">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-cyan-400 to-indigo-500 text-primary-foreground shadow-sm">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-[linear-gradient(135deg,hsl(var(--primary)/0.22),rgba(255,255,255,0.92))] shadow-[0_16px_38px_-24px_hsl(var(--primary)/0.85)] dark:bg-[linear-gradient(135deg,hsl(var(--primary)/0.28),rgba(15,23,42,0.96))]">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                       <ShieldCheck className="h-4 w-4" />
                     </div>
                   </div>
 
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-normal text-muted-foreground">
                       <span>İSGVİZYON</span>
                       <ChevronRight className="h-3 w-3" />
                       <span className="truncate">{activeMeta.section}</span>
                     </div>
-                    <div className="truncate text-lg font-semibold tracking-tight text-foreground">
+                    <div className="truncate text-lg font-semibold tracking-normal text-foreground">
                       {activeMeta.label}
                     </div>
                   </div>
@@ -129,33 +130,31 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="hidden items-center gap-2 xl:flex">
-                <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <div className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-medium text-success">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   Sistem hazır
                 </div>
                 {isPaidPlan && status !== "past_due" && membershipLabel && (
-                  <div className="flex items-center gap-2 rounded-full border border-amber-500/25 bg-[linear-gradient(135deg,rgba(245,158,11,0.16),rgba(251,191,36,0.08))] px-3 py-2 text-xs font-semibold text-amber-800 shadow-sm dark:text-amber-200">
+                  <div className="flex items-center gap-2 rounded-md border border-border bg-secondary px-3 py-2 text-xs font-semibold">
                     <Sparkles className="h-3.5 w-3.5" />
                     {membershipLabel} aktif
                   </div>
                 )}
-                <div className="flex items-center gap-2 rounded-full border border-primary/15 bg-primary/8 px-3 py-2 text-xs font-medium text-foreground/80">
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
-                  Yeni nesil operasyon arayüzü
-                </div>
+
               </div>
 
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
                   onClick={() => navigate("/dashboard")}
-                  className="hidden h-10 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 px-4 text-sm font-bold text-white shadow-[0_14px_34px_-18px_rgba(124,58,237,0.9)] transition hover:from-violet-500 hover:via-fuchsia-500 hover:to-indigo-500 xl:inline-flex"
+                  className="hidden h-10 rounded-lg xl:inline-flex"
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Panel
                 </Button>
                 {showOrganizationCreateCta ? <OrganizationCreateButton nextPath="/osgb" className="hidden xl:inline-flex" /> : null}
-                <div className="hidden items-center gap-2 rounded-2xl border border-border/70 bg-background/80 px-3 py-2 shadow-sm md:flex">
+                <div className="hidden items-center gap-1 md:flex">
+                  <ThemeMenu />
                   <NotificationBell />
                 </div>
 
@@ -163,7 +162,7 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="relative h-auto rounded-2xl border border-border/70 bg-background/82 px-2 py-2 shadow-sm transition hover:bg-accent/60"
+                      className="relative h-auto rounded-lg border border-border/70 bg-background/82 px-2 py-2 shadow-sm transition hover:bg-accent/60"
                     >
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10 ring-2 ring-primary/15">
@@ -181,7 +180,7 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
                       </div>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-64 rounded-2xl border border-border/70 p-2" align="end">
+                  <DropdownMenuContent className="w-64 rounded-lg border border-border/70 p-2" align="end">
                     <DropdownMenuLabel className="rounded-xl bg-muted/40 px-3 py-3 font-normal">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
@@ -232,7 +231,7 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
             <SubscriptionBanner />
 
             <div className="relative z-0 w-full min-w-0 p-3 pt-3 sm:p-4 lg:p-6 lg:pt-4">
-              <div className="app-page-surface relative z-0 min-w-0 max-w-full rounded-2xl border border-border/50 bg-background/38 px-1 py-1 shadow-[0_26px_90px_-48px_rgba(15,23,42,0.22)] backdrop-blur-xl lg:rounded-[24px] lg:px-2 lg:py-2">
+              <div className="app-page-surface relative z-0 min-w-0 max-w-full px-1 py-1 lg:px-2 lg:py-2">
                 {children}
               </div>
             </div>
@@ -240,33 +239,34 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="relative z-0 min-w-0 max-w-full md:hidden">
-          <header className="sticky top-0 z-50 border-b border-border/60 bg-background/78 px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-2xl">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.10),transparent_28%),radial-gradient(circle_at_top_right,rgba(99,102,241,0.10),transparent_24%)]" />
-            <div className="relative flex min-w-0 items-center justify-between gap-2">
+          <header className="sticky top-0 z-50 border-b border-border/60 bg-card px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-2xl">
+
+            <div className="relative flex min-w-0 flex-wrap items-center justify-between gap-1">
               <div className="flex min-w-0 items-center gap-2">
-                <SidebarTrigger className="h-10 w-10 shrink-0 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm hover:bg-accent" />
+                <SidebarTrigger className="ui-icon-button h-10 w-10 shrink-0 rounded-lg border border-border/70 bg-background/80 text-foreground shadow-sm hover:bg-accent" />
                 <div className="min-w-0">
-                  <div className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <div className="hidden min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-normal text-muted-foreground min-[390px]:flex">
                     <span className="shrink-0">İSGVİZYON</span>
                     <ChevronRight className="h-3 w-3 shrink-0" />
                     <span className="truncate">{activeMeta.section}</span>
                   </div>
-                  <div className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                  <div className="truncate text-base font-semibold tracking-normal text-foreground sm:text-lg">
                     {activeMeta.label}
                   </div>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-0.5">
                 <Button
                   type="button"
                   onClick={() => navigate("/dashboard")}
                   aria-label="Panele git"
-                  className="h-10 w-10 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 p-0 text-white shadow-sm hover:from-violet-500 hover:via-fuchsia-500 hover:to-indigo-500"
+                  className="h-10 w-10 rounded-lg ui-icon-button p-0"
                 >
                   <LayoutDashboard className="h-4 w-4" />
                 </Button>
                 {showOrganizationCreateCta ? <OrganizationCreateButton nextPath="/osgb" compact /> : null}
+                <ThemeMenu />
                 <NotificationBell />
               </div>
             </div>
@@ -275,8 +275,8 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
           <main className="relative z-0 min-h-dvh min-w-0 w-full max-w-full flex-1 overflow-y-auto bg-transparent pb-[env(safe-area-inset-bottom)]">
             <SubscriptionBanner />
 
-            <div className="relative z-0 w-full min-w-0 p-3 pt-3">
-              <div className="app-page-surface relative z-0 min-w-0 max-w-full rounded-2xl border border-border/50 bg-background/38 px-1 py-1 shadow-[0_26px_90px_-48px_rgba(15,23,42,0.22)] backdrop-blur-xl">
+            <div className="relative z-0 w-full min-w-0 p-2 pt-3">
+              <div className="app-page-surface relative z-0 min-w-0 max-w-full px-1 py-1">
                 {children}
               </div>
             </div>

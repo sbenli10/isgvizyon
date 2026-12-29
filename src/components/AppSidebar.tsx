@@ -78,28 +78,28 @@ const SIDEBAR_SECTIONS_STORAGE_KEY = "isgvizyon-sidebar-sections";
 const SIDEBAR_FAVORITES_STORAGE_KEY = "isgvizyon-sidebar-favorites";
 
 const sidebarShell = cn(
-  "border-r border-[rgba(148,163,184,0.12)] bg-[#111C31] text-[#E5EDF9]",
+  "border-r border-[rgba(148,163,184,0.12)] bg-sidebar text-sidebar-foreground",
   "shadow-none",
 );
 
-const sidebarGlow = "bg-[#111C31]";
+const sidebarGlow = "bg-sidebar";
 
 const sectionLabel =
-  "mb-1 mt-2 flex h-6 w-full items-center justify-between rounded-md px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7890B8] transition-colors hover:bg-white/[0.03] hover:text-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400/45";
+  "mb-1 mt-2 flex h-6 w-full items-center justify-between rounded-md px-2 text-xs font-semibold uppercase tracking-normal text-[#B4C2C6] transition-colors hover:bg-white/[0.03] hover:text-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring";
 
 const menuItemBase =
-  "group relative flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-[13.5px] font-medium leading-tight outline-none transition-all duration-150 focus-visible:ring-1 focus-visible:ring-indigo-400/45";
+  "group relative flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium leading-tight outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-sidebar-ring";
 
 const menuItemIdle =
-  "text-[#E5EDF9] hover:bg-white/[0.04] hover:text-white active:bg-white/[0.06]";
+  "text-sidebar-foreground hover:bg-white/[0.04] hover:text-white active:bg-white/[0.06]";
 
 const menuItemActive = cn(
-  "bg-indigo-500/[0.12] text-white font-semibold",
-  "shadow-[inset_2px_0_0_#8B5CF6]",
+  "bg-sidebar-accent text-sidebar-primary font-semibold",
+  "shadow-[inset_2px_0_0_#6BE0CB]",
 );
 
 const submenuItemBase =
-  "group relative flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12.5px] font-medium leading-tight outline-none transition-all duration-150 focus-visible:ring-1 focus-visible:ring-indigo-400/45";
+  "group relative flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium leading-tight outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-sidebar-ring";
 
 const menuTitleClass =
   "min-w-0 flex-1 overflow-hidden text-left leading-[1.15] line-clamp-2 break-normal";
@@ -110,13 +110,13 @@ const subtleLine =
 const subtleLineActive = "opacity-100";
 
 const actionButton = cn(
-  "flex h-9 w-9 items-center justify-center rounded-lg text-slate-300/80 transition-all duration-150",
-  "hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400/45",
+  "flex h-9 w-9 max-md:size-11 items-center justify-center rounded-lg text-slate-300/80 transition-colors duration-150",
+  "hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
 );
 
 const collapsedUtilityButton = cn(
-  "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-500/20 bg-[#16233A] text-slate-300 transition",
-  "hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400/45",
+  "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-500/20 max-md:size-11 bg-sidebar-accent text-slate-300 transition",
+  "hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
 );
 
 const badgeClassNames = (badge: MenuItem["badge"]) => {
@@ -147,12 +147,12 @@ function PillBadge({ value }: { value: string | number }) {
   return (
     <span
       className={cn(
-        "ml-auto inline-flex h-[18px] items-center gap-0.5 rounded-md px-1.5 text-[9px] font-semibold uppercase tracking-[0.06em]",
+        "ml-auto inline-flex h-[18px] items-center gap-0.5 rounded-md px-1.5 text-[11px] font-semibold uppercase",
         badgeClassNames(value),
       )}
     >
       {value === "AI" ? <Sparkles className="h-3 w-3" /> : null}
-      {value}
+      {value === "NEW" ? "Yeni" : value}
     </span>
   );
 }
@@ -713,7 +713,7 @@ export function AppSidebar() {
           "--sidebar-width-icon": "4.25rem",
         } as React.CSSProperties
       }
-      className={cn("top-0 z-[60] h-screen bg-[#111C31] p-0")}
+      className={cn("top-0 z-[60] h-dvh bg-sidebar p-0")}
     >
       <div
         className={cn(
@@ -747,23 +747,24 @@ export function AppSidebar() {
         >
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 stroke-[1.9] text-[#7890B8]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 stroke-[1.9] text-[#B4C2C6]" />
               <Input
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
+                aria-label="Menüde ara"
                 placeholder="Menüde ara..."
                 className={cn(
-                  "h-8 rounded-xl border border-slate-500/25 bg-[#16233A] pl-8 pr-2 text-[12.5px] text-slate-100 shadow-none",
-                  "placeholder:text-[#7890B8]/75 hover:bg-[#1A2942] focus-visible:border-indigo-400/45 focus-visible:ring-1 focus-visible:ring-indigo-400/30",
+                  "h-8 rounded-xl border border-slate-500/25 bg-sidebar-accent pl-8 pr-2 text-sm text-slate-100 shadow-none",
+                  "placeholder:text-[#B4C2C6]/75 hover:bg-sidebar-accent focus-visible:border-indigo-400/45 focus-visible:ring-1 focus-visible:ring-indigo-400/30",
                 )}
               />
             </div>
 
             <button
-              onClick={toggleSidebar}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-500/20 bg-[#16233A] text-slate-300 transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400/45"
-              title={collapsed ? "Menüyü aç" : "Menüyü daralt"}
-              aria-label={collapsed ? "Menüyü aç" : "Menüyü daralt"}
+              onClick={isMobile ? closeMobileSidebar : toggleSidebar}
+              className="flex h-8 w-8 max-md:size-11 items-center justify-center rounded-lg border border-slate-500/20 bg-sidebar-accent text-slate-300 transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring"
+              title={isMobile ? "Menüyü kapat" : collapsed ? "Menüyü aç" : "Menüyü daralt"}
+              aria-label={isMobile ? "Menüyü kapat" : collapsed ? "Menüyü aç" : "Menüyü daralt"}
               type="button"
             >
               {collapsed ? (
@@ -778,7 +779,7 @@ export function AppSidebar() {
         <SidebarContent className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 pt-2 overscroll-contain [scrollbar-color:rgba(120,144,184,0.28)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/25 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400/35">
           {!collapsed && !normalizedSearch && (
             <SidebarGroup className="px-1 pb-1 pt-0">
-              <div className="mb-1 mt-2 flex h-6 items-center gap-2 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7890B8]">
+              <div className="mb-1 mt-2 flex h-6 items-center gap-2 px-2 text-xs font-semibold uppercase tracking-normal text-[#B4C2C6]">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                 <span>Sık Kullanılanlar</span>
               </div>
@@ -825,14 +826,14 @@ export function AppSidebar() {
                     })}
                   </SidebarMenu>
                 ) : (
-                  <div className="px-2 py-1 text-[11px] text-[#7890B8]/70">Henüz favori yok.</div>
+                  <div className="px-2 py-1 text-[11px] text-[#B4C2C6]/70">Henüz favori yok.</div>
                 )}
               </SidebarGroupContent>
             </SidebarGroup>
           )}
 
           {!collapsed && normalizedSearch && displayGroups.length === 0 && (
-            <div className="m-2 rounded-lg border border-white/[0.08] bg-white/[0.03] p-3 text-center text-xs text-[#7890B8]">
+            <div className="m-2 rounded-lg border border-white/[0.08] bg-white/[0.03] p-3 text-center text-xs text-[#B4C2C6]">
               Menü bulunamadı.
             </div>
           )}
@@ -1021,7 +1022,7 @@ export function AppSidebar() {
             style={{ top: flyoutMenu.top, left: flyoutMenu.left }}
           >
             <div className="border-b border-white/[0.06] px-4 pb-2">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#7890B8]">
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B4C2C6]">
                 {flyoutMenu.item.title}
               </p>
             </div>
@@ -1042,9 +1043,9 @@ export function AppSidebar() {
                     }}
                     aria-current={childActive ? "page" : undefined}
                     className={cn(
-                      "group relative flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-[13.5px] font-medium text-slate-200 transition",
-                      "hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400/45",
-                      childActive && "bg-indigo-500/[0.16] text-white shadow-[inset_2px_0_0_#8B5CF6]",
+                      "group relative flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-200 transition",
+                      "hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
+                      childActive && "bg-indigo-500/[0.16] text-white shadow-[inset_2px_0_0_#6BE0CB]",
                     )}
                     activeClassName=""
                   >
@@ -1073,7 +1074,7 @@ export function AppSidebar() {
           </div>
         ) : null}
 
-        <SidebarFooter className="border-t border-white/[0.08] bg-[#0D1729] px-2 py-2">
+        <SidebarFooter className="border-t border-sidebar-border bg-sidebar px-2 py-2">
           <div
             className={cn(
               "flex items-center gap-1.5 [&_button]:h-9 [&_button]:w-9 [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-slate-300/80 [&_button]:shadow-none [&_button]:backdrop-blur-0 [&_button:hover]:bg-white/[0.06] [&_button:hover]:text-white",

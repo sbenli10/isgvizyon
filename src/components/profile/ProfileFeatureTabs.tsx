@@ -836,6 +836,7 @@ export function ProfileCompaniesTab() {
   const [bulkCompanyOpen, setBulkCompanyOpen] = useState(false);
   const [bulkCompanyUploading, setBulkCompanyUploading] = useState(false);
   const [purgingInactiveCompanies, setPurgingInactiveCompanies] = useState(false);
+  const companyTriggerRef = useRef<HTMLButtonElement | null>(null);
   const companyFileInputRef = useRef<HTMLInputElement | null>(null);
   const [savingCompany, setSavingCompany] = useState(false);
   const [companyForm, setCompanyForm] = useState({
@@ -1242,7 +1243,7 @@ export function ProfileCompaniesTab() {
     <PanelShell
       title="Firmalar"
       description="Firma kayıtlarını tablo görünümünde izleyin, yeni firma ekleyin ve firma içi atama alanlarını yönetin."
-      action={<Button onClick={() => openCompanyDialog()} className="rounded-xl bg-blue-600 text-white hover:bg-blue-700"><Plus className="mr-2 h-4 w-4" />Ekle</Button>}
+      action={<Button onClick={(event) => { companyTriggerRef.current = event.currentTarget; openCompanyDialog(); }} className="rounded-xl bg-blue-600 text-white hover:bg-blue-700"><Plus className="mr-2 h-4 w-4" />Ekle</Button>}
     >
       <Toolbar>
         <div className="relative flex-1">
@@ -1297,8 +1298,8 @@ export function ProfileCompaniesTab() {
                   <td className="px-4 py-3"><Badge className="bg-emerald-500/10 text-emerald-300">{company.hazard_class || "Az Tehlikeli"}</Badge></td>
                   <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
                     <div className="flex gap-2">
-                      <Button size="icon" variant="ghost" onClick={() => openCompanyDialog(company)}><Edit2 className="h-4 w-4" /></Button>
-                      <Button size="icon" variant="ghost" onClick={() => archiveCompany(company)}><Trash2 className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" aria-label={`${company.name} firmasını düzenle`} onClick={(event) => { companyTriggerRef.current = event.currentTarget; openCompanyDialog(company); }}><Edit2 className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" aria-label={`${company.name} firmasını arşivle`} onClick={() => archiveCompany(company)}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </td>
                 </tr>
@@ -1342,7 +1343,7 @@ export function ProfileCompaniesTab() {
         </DialogContent>
       </Dialog>
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="w-[calc(100vw-24px)] max-w-[860px] max-h-[calc(100dvh-32px)] overflow-y-auto border-slate-700 bg-slate-900 text-slate-100 sm:max-w-[860px]">
+        <DialogContent returnFocusRef={companyTriggerRef} className="w-[calc(100vw-24px)] max-w-[860px] max-h-[calc(100dvh-32px)] overflow-y-auto border-slate-700 bg-slate-900 text-slate-100 sm:max-w-[860px]">
           <DialogHeader className="sr-only">
             <DialogTitle>{editingCompany ? "Firma Düzenle" : "Firma Ekle"}</DialogTitle>
           </DialogHeader>

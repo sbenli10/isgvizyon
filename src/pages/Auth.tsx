@@ -941,7 +941,7 @@ export default function Auth() {
                             <button
                               type="button"
                               onClick={() => setShowPassword((value) => !value)}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-950"
+                              className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:text-slate-950"
                               aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
                               disabled={isBusy}
                             >
@@ -950,7 +950,7 @@ export default function Auth() {
                           </div>
 
                           <div className="flex items-center justify-between">
-                            <label className="flex items-center gap-2 text-xs text-slate-600">
+                            <label className="flex min-h-11 items-center gap-2 text-xs text-slate-600">
                               <input type="checkbox" className="h-3.5 w-3.5 rounded border-slate-300 accent-[#2b2b2b]" />
                               Beni hatırla
                             </label>
@@ -961,7 +961,7 @@ export default function Auth() {
                                 setForgotEmail(formData.email.trim());
                                 setFieldError("forgotEmail", undefined);
                               }}
-                              className="text-xs font-medium text-slate-800 transition hover:text-slate-500"
+                              className="min-h-11 text-xs font-medium text-slate-800 transition hover:text-slate-500"
                               disabled={isBusy}
                             >
                               Şifremi sıfırla
@@ -1061,7 +1061,7 @@ export default function Auth() {
 
                             <p className="text-sm text-slate-500">
                               Hesabınız yok mu?{" "}
-                              <button type="button" onClick={() => switchMode("register")} disabled={isBusy} className="font-bold text-slate-950 hover:text-slate-600">
+                              <button type="button" onClick={() => switchMode("register")} disabled={isBusy} className="min-h-11 font-bold text-slate-950 hover:text-slate-600">
                                 Kayıt Ol
                               </button>
                             </p>

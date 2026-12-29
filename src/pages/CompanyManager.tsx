@@ -26,6 +26,7 @@ import {
   LayoutGrid,
   Rows3
 } from "lucide-react";
+import { PageHeader, KpiCard, IconButton, RiskIndicator } from "@/components/ui/industrial";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1827,7 +1828,7 @@ export default function CompanyManager() {
       template: hasTemplate
         ? {
             label: "Şablon hazır",
-            className: "border-cyan-400/20 bg-cyan-500/10 text-cyan-100",
+            className: "border-cyan-400/20 bg-secondary text-primary",
           }
         : {
             label: "Şablon bekliyor",
@@ -2536,102 +2537,34 @@ export default function CompanyManager() {
   // ============================================
 
   return (
-    <div className="theme-page-readable space-y-8 pb-8">
+    <div className="company-pilot min-w-0 space-y-5 pb-8">
       <div ref={overlayContainerRef} data-companies-overlay-root />
-      <section className="overflow-hidden rounded-[30px] border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_28%),radial-gradient(circle_at_top_right,rgba(168,85,247,0.18),transparent_24%),linear-gradient(135deg,rgba(15,23,42,0.98),rgba(2,6,23,0.94))] shadow-[0_28px_80px_rgba(2,6,23,0.45)]">
-        <div className="grid gap-6 px-6 py-7 lg:grid-cols-[1.6fr_0.9fr] lg:px-8">
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge className="rounded-full border border-cyan-400/20 bg-cyan-500/10 px-3 py-1 text-[11px] uppercase tracking-[0.24em] text-cyan-100">
-                Firma Operasyon Merkezi
-              </Badge>
-              <Badge variant="outline" className="rounded-full border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-slate-300">
-                {stats.total} aktif kayıt
-              </Badge>
-            </div>
-
-            <div>
-              <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight text-white lg:text-[2.55rem]">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-500/10 shadow-[0_10px_30px_rgba(34,211,238,0.2)]">
-                  <Building2 className="h-6 w-6 text-cyan-200" />
-                </span>
-                Firma Yönetimi
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-                Müşteri firmalarınızı, tehlike sınıflarını, NACE eşleşmelerini ve çalışan yoğunluklarını daha premium bir operasyon paneli içinde yönetin. Bu görünüm, portföy baskısını ve öncelikli firmaları tek bakışta gösterecek şekilde yeniden kurgulandı.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-slate-400">Portföy Yoğunluğu</p>
-                <p className="mt-3 text-2xl font-black text-white">{stats.total}</p>
-                <p className="mt-1 text-xs text-slate-400">Sistemde takip edilen toplam müşteri firma</p>
-              </div>
-              <div className="rounded-2xl border border-red-400/15 bg-red-500/5 p-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-red-200/80">Kritik Sınıf</p>
-                <p className="mt-3 text-2xl font-black text-white">{stats.veryHazardous}</p>
-                <p className="mt-1 text-xs text-slate-400">Çok tehlikeli sınıfta öncelikli takip</p>
-              </div>
-              <div className="rounded-2xl border border-emerald-400/15 bg-emerald-500/5 p-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-200/80">Kurumsal Ölçek</p>
-                <p className="mt-3 text-2xl font-black text-white">{companyStats.employeeSum}</p>
-                <p className="mt-1 text-xs text-slate-400">Toplam çalışan kapasitesi</p>
-              </div>
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-4">
+            <PageHeader icon={Building2} title="Firma Yönetimi" description="Firma bilgileri, tehlike sınıfları ve çalışan sayıları" />
+            <div className="ui-metrics">
+              <KpiCard title="Aktif firma" value={stats.total} icon={Building2} />
+              <KpiCard title="Çok tehlikeli" value={stats.veryHazardous} icon={Factory} className="text-destructive" />
+              <KpiCard title="Çalışan" value={companyStats.employeeSum} icon={Users} />
             </div>
           </div>
 
-          <div className="rounded-[26px] border border-white/10 bg-white/[0.05] p-5 backdrop-blur-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-slate-400">Operasyon Özeti</p>
-                <h2 className="mt-2 text-lg font-bold text-white">Portföy baskısını gösteren görünüm</h2>
-              </div>
-              <Badge className="rounded-full border border-white/10 bg-white/[0.06] text-slate-200">Canlı</Badge>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Tehlike Dağılımı</p>
-                    <p className="mt-2 text-sm font-semibold text-white">Çok tehlikeli ve tehlikeli portföy dengesi</p>
-                  </div>
-                  <Factory className="h-5 w-5 text-cyan-300" />
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl border border-red-400/15 bg-red-500/5 px-3 py-2">
-                    <p className="text-lg font-black text-white">{stats.veryHazardous}</p>
-                    <p className="text-[11px] text-slate-400">Çok Tehlikeli</p>
-                  </div>
-                  <div className="rounded-xl border border-orange-400/15 bg-orange-500/5 px-3 py-2">
-                    <p className="text-lg font-black text-white">{stats.hazardous}</p>
-                    <p className="text-[11px] text-slate-400">Tehlikeli</p>
-                  </div>
-                  <div className="rounded-xl border border-emerald-400/15 bg-emerald-500/5 px-3 py-2">
-                    <p className="text-lg font-black text-white">{stats.lessHazardous}</p>
-                    <p className="text-[11px] text-slate-400">Az Tehlikeli</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-cyan-400/15 bg-cyan-500/5 p-4">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-200/80">Yönetim Notu</p>
-                <p className="mt-2 text-sm leading-6 text-slate-300">
-                  Firma kartlarını tehlike sınıfına göre filtreleyin, düzenleyin ve çalışan yüklemeleriyle risk şablonlarını aynı akışta yönetin.
-                </p>
-              </div>
+          <div className="min-w-0 rounded-lg border bg-card p-4">
+            <h2 className="ui-section">Tehlike sınıfları</h2>
+            <div className="mt-3 grid gap-2 text-sm">
+              <div className="flex items-center justify-between gap-2"><RiskIndicator tone="danger">Çok tehlikeli</RiskIndicator><span className="ui-number">{stats.veryHazardous}</span></div>
+              <div className="flex items-center justify-between gap-2"><RiskIndicator tone="warning">Tehlikeli</RiskIndicator><span className="ui-number">{stats.hazardous}</span></div>
+              <div className="flex items-center justify-between gap-2"><RiskIndicator tone="success">Az tehlikeli</RiskIndicator><span className="ui-number">{stats.lessHazardous}</span></div>
             </div>
           </div>
-        </div>
       </section>
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant={workspaceMode === "list" ? "default" : "outline"}
             size="lg"
-            className="gap-2 rounded-2xl"
+            className="gap-2 rounded-lg"
             onClick={() => setWorkspaceMode("list")}
           >
             <Rows3 className="h-5 w-5" />
@@ -2640,7 +2573,7 @@ export default function CompanyManager() {
           <Button
             variant={workspaceMode === "wizard" ? "default" : "outline"}
             size="lg"
-            className="gap-2 rounded-2xl"
+            className="gap-2 rounded-lg"
             onClick={() => {
               if (!editingCompanyId) {
                 resetWizard();
@@ -2655,7 +2588,7 @@ export default function CompanyManager() {
           <Button
             variant={workspaceMode === "import" ? "default" : "outline"}
             size="lg"
-            className="gap-2 rounded-2xl"
+            className="gap-2 rounded-lg"
             onClick={() => setWorkspaceMode("import")}
           >
             <Upload className="h-5 w-5" />
@@ -2663,8 +2596,8 @@ export default function CompanyManager() {
           </Button>
         </div>
         {runtimeMode.safeMode ? (
-          <Badge className="rounded-full border border-amber-400/20 bg-amber-500/10 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-amber-100">
-            Safe mode aktif · kart görünümü ve düşük veri modu açık
+          <Badge variant="outline" className="border-warning/40 text-warning">
+            Güvenli mod · Kart görünümü ve düşük veri kullanımı
           </Badge>
         ) : null}
       </div>
@@ -2706,7 +2639,7 @@ export default function CompanyManager() {
                   <p className="text-[11px] uppercase tracking-[0.24em] text-cyan-200/75">Kurulum Akışı</p>
                   <p className="mt-2 text-sm text-slate-300">Firma kaydını temel bilgi, risk şablonu ve çalışan akışıyla birlikte yönetin.</p>
                 </div>
-                <Badge className="rounded-full border border-cyan-400/20 bg-cyan-500/10 text-cyan-100">
+                <Badge className="rounded-full border border-cyan-400/20 bg-secondary text-primary">
                   Adım {currentStep}/3
                 </Badge>
               </div>
@@ -2744,7 +2677,7 @@ export default function CompanyManager() {
                         <Badge
                           className={cn(
                             "rounded-full border text-[10px] uppercase tracking-[0.18em]",
-                            isActive && "border-cyan-400/20 bg-cyan-500/10 text-cyan-100",
+                            isActive && "border-cyan-400/20 bg-secondary text-primary",
                             isCompleted && "border-emerald-400/20 bg-emerald-500/10 text-emerald-100",
                             !isActive && !isCompleted && "border-white/10 bg-white/[0.04] text-slate-400"
                           )}
@@ -2873,89 +2806,30 @@ export default function CompanyManager() {
       {workspaceMode === "list" && (
       <RouteErrorBoundary routeKey="companies:list" componentName="CompanyManagerList">
       <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card 
-          className={cn(
-            "cursor-pointer border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(15,23,42,0.82))] shadow-[0_18px_45px_rgba(2,6,23,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_24px_60px_rgba(2,6,23,0.42)]",
-            hazardFilter === null && "ring-2 ring-cyan-400/60"
-          )}
-          onClick={() => setHazardFilter(null)}
-        >
-          <CardContent className="pt-6">
-            <div className="text-2xl font-black text-white">
-              {stats.total}
-            </div>
-            <p className="text-xs text-slate-400">Toplam Firma</p>
-            {hazardFilter === null && (
-              <Badge className="mt-2 border-cyan-400/20 bg-cyan-500/10 text-cyan-100" variant="default">Aktif görünüm</Badge>
-            )}
-          </CardContent>
-        </Card>
-        
-        <Card 
-          className={cn(
-            "cursor-pointer border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(15,23,42,0.82))] shadow-[0_18px_45px_rgba(2,6,23,0.35)] transition-all hover:-translate-y-0.5 hover:border-red-500/40 hover:shadow-[0_24px_60px_rgba(2,6,23,0.42)]",
-            hazardFilter === "Çok Tehlikeli" && "ring-2 ring-red-500/70 bg-red-500/10"
-          )}
-          onClick={() => setHazardFilter("Çok Tehlikeli")}
-        >
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-red-600">
-              {stats.veryHazardous}
-            </div>
-            <p className="text-xs text-slate-400">Çok Tehlikeli</p>
-            {hazardFilter === "Çok Tehlikeli" && (
-              <Badge className="mt-2 bg-red-600">Filtrelendi</Badge>
-            )}
-          </CardContent>
-        </Card>
-        
-        <Card 
-          className={cn(
-            "cursor-pointer border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(15,23,42,0.82))] shadow-[0_18px_45px_rgba(2,6,23,0.35)] transition-all hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-[0_24px_60px_rgba(2,6,23,0.42)]",
-            hazardFilter === "Tehlikeli" && "ring-2 ring-orange-500/70 bg-orange-500/10"
-          )}
-          onClick={() => setHazardFilter("Tehlikeli")}
-        >
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-orange-600">
-              {stats.hazardous}
-            </div>
-            <p className="text-xs text-slate-400">Tehlikeli</p>
-            {hazardFilter === "Tehlikeli" && (
-              <Badge className="mt-2 bg-orange-600">Filtrelendi</Badge>
-            )}
-          </CardContent>
-        </Card>
-        
-        <Card 
-          className={cn(
-            "cursor-pointer border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(15,23,42,0.82))] shadow-[0_18px_45px_rgba(2,6,23,0.35)] transition-all hover:-translate-y-0.5 hover:border-green-500/40 hover:shadow-[0_24px_60px_rgba(2,6,23,0.42)]",
-            hazardFilter === "Az Tehlikeli" && "ring-2 ring-green-500/70 bg-green-500/10"
-          )}
-          onClick={() => setHazardFilter("Az Tehlikeli")}
-        >
-          <CardContent className="pt-6">
-            <div className="text-2xl font-bold text-green-600">
-              {stats.lessHazardous}
-            </div>
-            <p className="text-xs text-slate-400">Az Tehlikeli</p>
-            {hazardFilter === "Az Tehlikeli" && (
-              <Badge className="mt-2 bg-green-600">Filtrelendi</Badge>
-            )}
-          </CardContent>
-        </Card>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Tehlike sınıfı filtresi">
+        {([
+          [null, "Toplam Firma", stats.total],
+          ["Çok Tehlikeli", "Çok Tehlikeli", stats.veryHazardous],
+          ["Tehlikeli", "Tehlikeli", stats.hazardous],
+          ["Az Tehlikeli", "Az Tehlikeli", stats.lessHazardous],
+        ] as const).map(([filter, label, total]) => (
+          <Button key={label} type="button" variant={hazardFilter === filter ? "default" : "outline"}
+            aria-pressed={hazardFilter === filter} onClick={() => setHazardFilter(filter)}
+            className="h-auto min-h-11 whitespace-normal">
+            {label} <span className="tabular-nums whitespace-nowrap">{total}</span>
+          </Button>
+        ))}
       </div>
 
       {/* Search & Filter */}
       <div className="flex flex-col gap-4 lg:flex-row">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input
             placeholder="Firma adı, vergi no veya NACE kodu ile ara..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-12 rounded-2xl border-white/10 bg-slate-950/70 pl-10 text-slate-100 placeholder:text-slate-500"
+            aria-label="Firma ara" className="pl-10"
           />
         </div>
         {hazardFilter && (
@@ -2968,15 +2842,15 @@ export default function CompanyManager() {
             Filtreyi Kaldır
           </Button>
         )}
-        <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-1">
           {!runtimeMode.safeMode ? (
             <Button
               type="button"
               variant="ghost"
               onClick={() => setCompanyViewMode("table")}
               className={cn(
-                "h-10 rounded-xl px-3 text-slate-300 hover:bg-white/[0.08] hover:text-white",
-                companyViewMode === "table" && "bg-cyan-500/10 text-cyan-100"
+                "h-10 rounded-lg px-3 text-muted-foreground",
+                companyViewMode === "table" && "bg-secondary text-primary"
               )}
             >
               <Rows3 className="mr-2 h-4 w-4" />
@@ -2988,8 +2862,8 @@ export default function CompanyManager() {
             variant="ghost"
             onClick={() => setCompanyViewMode("cards")}
             className={cn(
-              "h-10 rounded-xl px-3 text-slate-300 hover:bg-white/[0.08] hover:text-white",
-              companyViewMode === "cards" && "bg-cyan-500/10 text-cyan-100"
+              "h-10 rounded-lg px-3 text-muted-foreground",
+              companyViewMode === "cards" && "bg-secondary text-primary"
             )}
           >
             <LayoutGrid className="mr-2 h-4 w-4" />
@@ -2999,9 +2873,10 @@ export default function CompanyManager() {
       </div>
       <div className="flex justify-end">
         <select
+          aria-label="Firmaları sırala"
           value={companySort}
           onChange={(event) => setCompanySort(event.target.value as "created_at" | "name" | "employee_count")}
-          className="h-10 rounded-xl border border-white/10 bg-slate-950/70 px-3 text-sm text-slate-100"
+          className="h-11 max-w-full rounded-lg border border-input bg-card px-3 text-sm"
         >
           <option value="created_at">En yeni</option>
           <option value="name">Ada göre</option>
@@ -3010,10 +2885,10 @@ export default function CompanyManager() {
       </div>
 
       {/* Companies Table */}
-      <Card className="overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(15,23,42,0.9))] shadow-[0_24px_60px_rgba(2,6,23,0.38)]">
+      <Card className="bg-card">
         <CardHeader>
-          <CardTitle className="text-white">Firmalar ({companyTotalCount})</CardTitle>
-          <CardDescription className="text-slate-400">
+          <CardTitle className="text-foreground">Firmalar ({companyTotalCount})</CardTitle>
+          <CardDescription className="text-muted-foreground">
             {hazardFilter 
               ? `${hazardFilter} sınıfındaki firmalar` 
               : "Kayıtlı firmalarınızın listesi"
@@ -3022,13 +2897,14 @@ export default function CompanyManager() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="text-center py-12">
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-cyan-400 border-t-transparent" />
+            <div className="text-center py-12" role="status">
+              <div className="mx-auto size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <span className="sr-only">Firmalar yükleniyor</span>
             </div>
           ) : displayedCompanies.length === 0 ? (
             <div className="text-center py-12">
               <Building2 className="mx-auto mb-4 h-12 w-12 text-slate-600" />
-              <p className="text-slate-400">
+              <p className="text-muted-foreground">
                 {hazardFilter 
                   ? `${hazardFilter} sınıfında firma bulunamadı` 
                   : "Henüz firma eklenmemiş"
@@ -3038,14 +2914,14 @@ export default function CompanyManager() {
           ) : companyViewMode === "table" ? (
             <Table>
               <TableHeader>
-                <TableRow className="border-white/10 hover:bg-transparent">
-                  <TableHead className="text-slate-300">Firma Ünvanı</TableHead>
-                  <TableHead className="text-slate-300">Vergi No</TableHead>
-                  <TableHead className="text-slate-300">NACE</TableHead>
-                  <TableHead className="text-slate-300">Tehlike Sınıfı</TableHead>
-                  <TableHead className="text-slate-300">Çalışan</TableHead>
-                  <TableHead className="text-slate-300">Şehir</TableHead>
-                  <TableHead className="text-right text-slate-300">İşlemler</TableHead>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-muted-foreground">Firma Ünvanı</TableHead>
+                  <TableHead className="text-muted-foreground">Vergi No</TableHead>
+                  <TableHead className="text-muted-foreground">NACE</TableHead>
+                  <TableHead className="text-muted-foreground">Tehlike Sınıfı</TableHead>
+                  <TableHead className="text-muted-foreground">Çalışan</TableHead>
+                  <TableHead className="text-muted-foreground">Şehir</TableHead>
+                  <TableHead className="text-right text-muted-foreground">İşlemler</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -3053,43 +2929,37 @@ export default function CompanyManager() {
                   <TableRow
                     key={company.id}
                     data-company-row
-                    className="border-white/10 hover:bg-white/[0.04]"
+                    className="border-border hover:bg-secondary"
                   >
-                    <TableCell className="font-semibold text-white">
+                    <TableCell className="font-semibold text-foreground">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-cyan-200">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
                           <Building2 className="h-4 w-4" />
                         </span>
                         <div>
-                          <p className="font-semibold text-white">{company.company_name}</p>
+                          <p className="font-semibold text-foreground">{company.company_name}</p>
                           <p className="text-xs text-slate-500">{company.industry_sector || "Sektör bilgisi yok"}</p>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-300">
+                    <TableCell className="font-mono text-xs text-muted-foreground">
                       {company.tax_number}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="border-white/10 bg-white/[0.04] text-slate-200">{company.nace_code}</Badge>
+                      <Badge variant="outline" className="text-foreground">{company.nace_code}</Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge className={
-                        company.hazard_class === "Çok Tehlikeli"
-                          ? "bg-red-500/15 text-red-200 border-red-400/20"
-                          : company.hazard_class === "Tehlikeli"
-                          ? "bg-orange-500/15 text-orange-200 border-orange-400/20"
-                          : "bg-green-500/15 text-green-200 border-green-400/20"
-                      }>
+                      <RiskIndicator tone={company.hazard_class === "Çok Tehlikeli" ? "danger" : company.hazard_class === "Tehlikeli" ? "warning" : "success"}>
                         {company.hazard_class}
-                      </Badge>
+                      </RiskIndicator>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1 text-slate-200">
+                      <div className="flex items-center gap-1 text-foreground">
                         <Users className="h-3 w-3" />
                         {company.employee_count}
                       </div>
                     </TableCell>
-                    <TableCell className="text-slate-300">{company.city || "-"}</TableCell>
+                    <TableCell className="text-muted-foreground">{company.city || "-"}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         <Button 
@@ -3098,6 +2968,7 @@ export default function CompanyManager() {
                           onClick={() => handleViewCompany(company.id)}
                           className="hover:bg-blue-500/10 hover:text-blue-500"
                           title="Görüntüle"
+                          aria-label={`${company.company_name} firmasını görüntüle`}
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
@@ -3108,6 +2979,7 @@ export default function CompanyManager() {
                           onClick={() => handleEditCompany(company)}
                           className="hover:bg-yellow-500/10 hover:text-yellow-500"
                           title="Düzenle"
+                          aria-label={`${company.company_name} firmasını düzenle`}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -3118,6 +2990,7 @@ export default function CompanyManager() {
                           onClick={() => handleDeleteCompany(company.id, company.company_name)}
                           className="text-destructive hover:bg-red-500/10"
                           title="Sil"
+                          aria-label={`${company.company_name} firmasını sil`}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -3128,7 +3001,7 @@ export default function CompanyManager() {
               </TableBody>
             </Table>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {displayedCompanies.map((company) => {
                 const companyRisk = getCompanyRiskSummary(company);
                 const companyWorkflow = getCompanyWorkflowBadges(company);
@@ -3137,12 +3010,12 @@ export default function CompanyManager() {
                   <div
                     key={company.id}
                     data-company-card
-                    className="rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(15,23,42,0.82))] p-5 shadow-[0_18px_45px_rgba(2,6,23,0.32)] transition-all hover:-translate-y-0.5 hover:border-cyan-400/20 hover:shadow-[0_24px_60px_rgba(2,6,23,0.4)]"
+                    className="min-w-0 rounded-lg border bg-card p-4"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1">
-                        <div className="mb-3 flex items-center justify-between gap-3 text-[11px] text-slate-500">
-                          <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 uppercase tracking-[0.18em]">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1 basis-40">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+                          <span className="rounded-md border bg-secondary px-2.5 py-1 font-medium">
                             Portföy kartı
                           </span>
                           <span>
@@ -3150,7 +3023,7 @@ export default function CompanyManager() {
                             {new Date(((company as any).updated_at || (company as any).created_at || Date.now()) as string).toLocaleDateString("tr-TR")}
                           </span>
                         </div>
-                        <div className="mb-3 flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
                           <span>
                             Oluşturulma{" "}
                             {new Date(((company as any).created_at || Date.now()) as string).toLocaleDateString("tr-TR")}
@@ -3160,31 +3033,33 @@ export default function CompanyManager() {
                             {(company as any).updated_by_name || "Sistem"}
                           </span>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-secondary">
                             {company.logo_url ? (
                               <img src={company.logo_url} alt={company.company_name} loading="lazy" decoding="async" width={32} height={32} className="h-8 w-8 rounded-xl object-contain" />
                             ) : (
-                              <Building2 className="h-5 w-5 text-cyan-200" />
+                              <Building2 className="h-5 w-5 text-primary" />
                             )}
                           </div>
                           <div>
-                            <p className="text-base font-bold text-white">{company.company_name}</p>
-                            <p className="mt-1 text-xs text-slate-500">{company.industry_sector || "Sektör bilgisi yok"}</p>
+                            <p className="text-base font-semibold">{company.company_name}</p>
+                            <p className="mt-1 text-xs text-muted-foreground">{company.industry_sector || "Sektör bilgisi yok"}</p>
                           </div>
                         </div>
                       </div>
-                      <Badge className={cn("border", companyRisk.tone)}>{company.hazard_class}</Badge>
+                      <RiskIndicator tone={company.hazard_class === "Çok Tehlikeli" ? "danger" : company.hazard_class === "Tehlikeli" ? "warning" : "success"}>
+                        {company.hazard_class}
+                      </RiskIndicator>
                     </div>
 
-                    <div className="mt-5 grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">NACE</p>
-                        <p className="mt-2 text-sm font-semibold text-slate-100">{company.nace_code || "—"}</p>
+                    <div className="mt-5 ui-metrics">
+                      <div className="rounded-lg border bg-secondary p-3">
+                        <p className="text-xs font-medium text-muted-foreground">NACE</p>
+                        <p className="mt-2 text-sm font-semibold text-foreground">{company.nace_code || "—"}</p>
                       </div>
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Çalışan</p>
-                        <p className="mt-2 text-sm font-semibold text-slate-100">{company.employee_count || 0}</p>
+                      <div className="rounded-lg border bg-secondary p-3">
+                        <p className="text-xs font-medium text-muted-foreground">Çalışan</p>
+                        <p className="mt-2 ui-number">{company.employee_count || 0}</p>
                       </div>
                     </div>
 
@@ -3192,23 +3067,23 @@ export default function CompanyManager() {
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Badge className={cn("rounded-full border cursor-default", companyWorkflow.template.className)}>
+                            <Badge variant="secondary" className="cursor-default">
                               <FileSpreadsheet className="mr-1.5 h-3.5 w-3.5" />
                               {companyWorkflow.template.label}
                             </Badge>
                           </TooltipTrigger>
-                          <TooltipContent className="border-white/10 bg-slate-950 text-slate-100">
+                          <TooltipContent className="border-white/10 bg-slate-950 text-foreground">
                             Sektör ve NACE bilgisine göre risk şablonu eşleşme durumunu gösterir.
                           </TooltipContent>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Badge className={cn("rounded-full border cursor-default", companyWorkflow.employee.className)}>
+                            <Badge variant="secondary" className="cursor-default">
                               <Users className="mr-1.5 h-3.5 w-3.5" />
                               {companyWorkflow.employee.label}
                             </Badge>
                           </TooltipTrigger>
-                          <TooltipContent className="border-white/10 bg-slate-950 text-slate-100">
+                          <TooltipContent className="border-white/10 bg-slate-950 text-foreground">
                             Firma için çalışan yükleme akışının tamamlanma seviyesini gösterir.
                           </TooltipContent>
                         </Tooltip>
@@ -3216,27 +3091,27 @@ export default function CompanyManager() {
                     </div>
 
                     <div className={cn("mt-4 rounded-2xl border p-3", companyRisk.tone)}>
-                      <p className="text-[11px] uppercase tracking-[0.2em] opacity-80">Firma Risk Özeti</p>
+                      <p className="text-xs font-medium">Firma Risk Özeti</p>
                       <p className="mt-2 text-sm font-semibold">{companyRisk.summary}</p>
-                      <p className="mt-1 text-xs leading-5 text-slate-300">{companyRisk.action}</p>
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{companyRisk.action}</p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                       <span>{company.city || "Şehir bilgisi yok"}</span>
                       <span>{company.phone || "Telefon bilgisi yok"}</span>
                     </div>
 
-                    <div className="mt-5 flex gap-2">
-                      <Button size="sm" variant="outline" className="flex-1 rounded-xl border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/[0.08]" onClick={() => handleViewCompany(company.id)}>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" className="flex-1 min-h-11" onClick={() => handleViewCompany(company.id)}>
                         <Eye className="mr-2 h-4 w-4" />
                         Görüntüle
                       </Button>
-                      <Button size="sm" variant="outline" className="rounded-xl border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/[0.08]" onClick={() => handleEditCompany(company)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button size="sm" variant="outline" className="rounded-xl border-red-500/30 bg-red-500/5 text-red-300 hover:bg-red-500/10" onClick={() => handleDeleteCompany(company.id, company.company_name)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <IconButton label={`${company.company_name} firmasını düzenle`} variant="outline" onClick={() => handleEditCompany(company)}>
+                        <Edit />
+                      </IconButton>
+                      <IconButton label={`${company.company_name} firmasını sil`} variant="outline" className="text-destructive" onClick={() => handleDeleteCompany(company.id, company.company_name)}>
+                        <Trash2 />
+                      </IconButton>
                     </div>
                   </div>
                 );
