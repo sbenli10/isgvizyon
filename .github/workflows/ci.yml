@@ -15,9 +15,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run typecheck
-      - run: npx tsc -p tsconfig.app.json --noEmit
-      - run: npx tsc -p tsconfig.node.json --noEmit
       - run: npm run build
+      - run: node scripts/ci-quality-guard.mjs
       - run: npm test
