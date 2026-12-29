@@ -151,12 +151,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return nextSession;
       });
 
-      // 2. Sentry Kullanıcı Güncellemesi
+      // 2. Sentry Kullanıcı Güncellemesi (KVKK veri minimizasyonu: yalnızca anonimleştirilmiş user id)
       Sentry.setUser(
         nextSession?.user
           ? {
               id: nextSession.user.id,
-              email: nextSession.user.email,
             }
           : null,
       );
