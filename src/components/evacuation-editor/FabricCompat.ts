@@ -99,6 +99,20 @@ export function bringObjectToFrontCompat(canvas: any, obj: any) {
   }
 }
 
+export function setCanvasDimensionsCompat(
+  canvas: { setDimensions?: (dimensions: { width: number; height: number }) => void; setWidth?: (width: number) => void; setHeight?: (height: number) => void } | null | undefined,
+  width: number,
+  height: number,
+) {
+  if (!canvas) return;
+  if (typeof canvas.setDimensions === "function") {
+    canvas.setDimensions({ width, height });
+    return;
+  }
+  if (typeof canvas.setWidth === "function") canvas.setWidth(width);
+  if (typeof canvas.setHeight === "function") canvas.setHeight(height);
+}
+
 export function getPointerCompat(canvas: any, nativeEvent: any): { x: number; y: number } {
   if (typeof canvas?.getScenePoint === "function") {
     const pt = canvas.getScenePoint(nativeEvent);
