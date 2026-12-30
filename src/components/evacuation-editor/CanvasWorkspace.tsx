@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef } from "react";
-import { Fabric, FabricCtors, getPointerCompat } from "./FabricCompat";
+import { Fabric, FabricCtors, getPointerCompat, setCanvasDimensionsCompat } from "./FabricCompat";
 
 type CanvasToolMode =
   | "select"
@@ -302,8 +302,7 @@ export function CanvasWorkspace({
 
     canvasRef.current = canvas;
 
-    canvas.setWidth(CANVAS_WIDTH);
-    canvas.setHeight(CANVAS_HEIGHT);
+    setCanvasDimensionsCompat(canvas, CANVAS_WIDTH, CANVAS_HEIGHT);
     canvas.set("backgroundColor", "#ffffff");
     canvas.calcOffset();
     normalizeFabricDom(canvas);

@@ -54,6 +54,9 @@ const TECHNICAL_TEXT_PATTERNS = [
   /edge function/i,
   /internal server error/i,
   /nace code/i,
+  /is not a function/i,
+  /is not defined/i,
+  /cannot read propert/i,
 ];
 
 function getErrorText(error: unknown) {
@@ -215,7 +218,14 @@ export function getUserFacingError(error: unknown): UserFacingErrorDetails {
     };
   }
 
-  if (isTechnicalText(rawText) || looksEnglishTechnical(rawText)) return DEFAULT_ERROR;
+  if (
+    error instanceof TypeError ||
+    error instanceof ReferenceError ||
+    isTechnicalText(rawText) ||
+    looksEnglishTechnical(rawText)
+  ) {
+    return DEFAULT_ERROR;
+  }
 
   return {
     title: "İşlem tamamlanamadı",
