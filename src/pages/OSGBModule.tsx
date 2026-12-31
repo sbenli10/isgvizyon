@@ -18,7 +18,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { OsgbManagementTab } from "@/components/osgb/OSGBManagementDialog";
-import { PageHeader } from "@/components/ui/industrial";
 
 const OSGBManagementDialog = lazy(() =>
   import("@/components/osgb/OSGBManagementDialog").then((module) => ({ default: module.OSGBManagementDialog })),
@@ -146,44 +145,58 @@ export default function OSGBModule() {
   };
 
   return (
-    <div className="ii-module w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {hideMarketingShell ? (
-        <div className="flex min-h-[240px] items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
+        <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-700/60 bg-slate-900/70 text-sm text-slate-300">
           OSGB paneli açılıyor...
         </div>
       ) : (
       <>
-      <section className="overflow-hidden rounded-xl border border-border bg-card p-6 shadow-[var(--ui-shadow)] lg:p-8">
+      <section className="overflow-hidden rounded-2xl border border-blue-500/30 bg-gradient-to-br from-blue-700/40 via-purple-700/35 to-fuchsia-700/30 p-6 shadow-2xl shadow-slate-950/40 lg:p-8">
         <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
           <div className="space-y-6">
-            <PageHeader
-              icon={Briefcase}
-              eyebrow="OSGB ve sistem"
-              title="OSGB yönetimi"
-              description="Personel, görevlendirme, finans, ziyaret ve İSG-KATİP akışı aynı operasyon panelinde."
-            />
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-300/30 bg-cyan-400/15 text-cyan-100 shadow-lg shadow-cyan-950/40">
+                <Briefcase className="h-8 w-8" />
+              </div>
+              <div>
+                <Badge className="border border-emerald-400/25 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/15">
+                  Profesyonel OSGB Yönetim Çözümü
+                </Badge>
+                <h1 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  OSGB Yönetim Modülü
+                </h1>
+              </div>
+            </div>
+
+            <p className="max-w-3xl text-base leading-7 text-slate-200 sm:text-lg">
+              Firma, personel, atama, evrak ve finans yönetimini tek bir yerden yapın. İSG-KATİP entegrasyonu ile operasyonlarınızı kolaylaştırın.
+            </p>
+
             <div className="flex flex-wrap gap-3">
-              <Button type="button" variant="outline" onClick={scrollToHowTo}>
+              <Button type="button" variant="outline" className="border-white/20 bg-white/10 text-white hover:bg-white/15 hover:text-white" onClick={scrollToHowTo}>
                 Nasıl Kullanılır?
               </Button>
-              <Badge variant="outline">Tek panel · Çoklu operasyon</Badge>
+              <Badge variant="outline" className="border-cyan-300/25 bg-slate-950/20 px-3 py-2 text-cyan-100">
+                <Sparkles className="mr-2 h-4 w-4" /> Tek panel · Çoklu operasyon
+              </Badge>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-secondary p-5">
+          <div className="rounded-2xl border border-white/10 bg-slate-950/45 p-5 shadow-2xl shadow-black/30 backdrop-blur">
             <div className="space-y-4">
-              <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-                <KeyRound className="h-5 w-5 text-primary" />
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-4">
+                <KeyRound className="h-5 w-5 text-cyan-200" />
                 <div>
-                  <p className="font-semibold text-foreground">Yönetim paneli hazır</p>
-                  <p className="text-sm text-muted-foreground">Tüm OSGB operasyonlarını tablar üzerinden açın.</p>
+                  <p className="font-bold text-white">Yönetim paneli hazır</p>
+                  <p className="text-sm text-slate-400">Tüm OSGB operasyonlarını tablar üzerinden açın.</p>
                 </div>
               </div>
-              <Button type="button" size="lg" className="w-full justify-between" onClick={() => setManualManagementOpen(true)}>
+              <Button type="button" size="lg" className="w-full justify-between bg-cyan-500 text-slate-950 hover:bg-cyan-400" onClick={() => setManualManagementOpen(true)}>
                 OSGB Modülünü Aç
                 <ArrowRight className="h-5 w-5" />
               </Button>
-              <Button type="button" size="lg" variant="outline" className="w-full" onClick={() => setManualManagementOpen(true)}>
+              <Button type="button" size="lg" variant="outline" className="w-full border-slate-600 bg-slate-950/40 text-slate-100 hover:bg-slate-900 hover:text-white" onClick={() => setManualManagementOpen(true)}>
                 Hemen Başla
               </Button>
             </div>
@@ -191,62 +204,37 @@ export default function OSGBModule() {
         </div>
       </section>
 
-      <div className="mb-1 flex flex-wrap gap-1">
-        {[
-          ["dashboard", "Dashboard"],
-          ["personnel", "Personel Havuzu"],
-          ["companies", "OSGB Firmaları"],
-          ["tracking", "Firma Takip"],
-          ["finance", "Finans"],
-          ["assignments", "Personel Görevlendirme"],
-          ["katip", "İSG-KATİP"],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className="h-9 shrink-0 whitespace-nowrap rounded-lg bg-secondary px-3 text-[13px] text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              const params = new URLSearchParams(location.search);
-              params.set("panel", id);
-              navigate({ pathname: location.pathname, search: `?${params.toString()}` });
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <section className="space-y-4">
         <div>
-          <h2 className="ui-section text-foreground">Operasyon modülleri</h2>
-          <p className="mt-2 text-sm text-muted-foreground">OSGB ekiplerinin günlük operasyonunu hızlandıran ana yetenekler.</p>
+          <h2 className="text-2xl font-black tracking-tight text-white">Özellikler</h2>
+          <p className="mt-2 text-sm text-slate-400">OSGB ekiplerinin günlük operasyonunu hızlandıran ana yetenekler.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {features.map((feature) => {
             const Icon = feature.icon;
             return (
-              <div key={feature.title} className="rounded-xl border border-border bg-card p-5 transition hover:border-primary/40">
+              <div key={feature.title} className="rounded-2xl border border-slate-700/60 bg-slate-900/70 p-5 transition hover:border-cyan-400/40 hover:bg-slate-900">
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-500/10 text-cyan-200">
                     <Icon className="h-5 w-5" />
                   </div>
                   {feature.badge ? <Badge className="bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/15">{feature.badge}</Badge> : null}
                 </div>
-                <h3 className="text-base font-semibold text-foreground">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.description}</p>
+                <h3 className="text-base font-bold text-white">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">{feature.description}</p>
               </div>
             );
           })}
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-5 lg:p-6">
-        <h2 className="ui-section text-foreground">OSGB Modülü ile Neler Kazanırsınız?</h2>
+      <section className="rounded-2xl border border-slate-700/60 bg-slate-900/70 p-5 lg:p-6">
+        <h2 className="text-2xl font-black tracking-tight text-white">OSGB Modülü ile Neler Kazanırsınız?</h2>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
           {benefits.map((benefit) => (
-            <div key={benefit} className="flex items-start gap-3 rounded-xl border border-border bg-secondary p-4">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-              <span className="text-sm leading-6 text-foreground">{benefit}</span>
+            <div key={benefit} className="flex items-start gap-3 rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+              <span className="text-sm leading-6 text-slate-200">{benefit}</span>
             </div>
           ))}
         </div>
@@ -254,29 +242,29 @@ export default function OSGBModule() {
 
       <section ref={howToRef} className="space-y-4 scroll-mt-6">
         <div>
-          <h2 className="ui-section text-foreground">Nasıl Kullanılır?</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Dört adımda OSGB yönetim akışınızı canlıya alın.</p>
+          <h2 className="text-2xl font-black tracking-tight text-white">Nasıl Kullanılır?</h2>
+          <p className="mt-2 text-sm text-slate-400">Dört adımda OSGB yönetim akışınızı canlıya alın.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {steps.map((step, index) => (
-            <div key={step.title} className="rounded-xl border border-border bg-card p-5">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+            <div key={step.title} className="rounded-2xl border border-slate-700/60 bg-slate-900/70 p-5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-cyan-500 text-sm font-black text-slate-950">
                 {index + 1}
               </div>
-              <h3 className="text-base font-semibold text-foreground">{step.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
+              <h3 className="text-base font-bold text-white">{step.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-400">{step.description}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="rounded-xl border border-primary/20 bg-secondary p-5">
+      <section className="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-3">
-            <ClipboardCheck className="mt-1 h-5 w-5 text-primary" />
+            <ClipboardCheck className="mt-1 h-5 w-5 text-cyan-200" />
             <div>
-              <p className="font-semibold text-foreground">Operasyon paneline geçmeye hazır mısınız?</p>
-              <p className="mt-1 text-sm text-muted-foreground">Dashboard, personel, firma, finans, arşiv ve İSG-KATİP senkronizasyonunu tek dialog içinde yönetin.</p>
+              <p className="font-bold text-white">Operasyon paneline geçmeye hazır mısınız?</p>
+              <p className="mt-1 text-sm text-slate-300">Dashboard, personel, firma, finans, arşiv ve İSG-KATİP senkronizasyonunu tek dialog içinde yönetin.</p>
             </div>
           </div>
           <Button type="button" onClick={() => setManualManagementOpen(true)}>
