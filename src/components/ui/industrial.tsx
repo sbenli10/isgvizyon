@@ -51,7 +51,7 @@ export function StatusIndicator({ tone, children }: { tone: Tone; children: Reac
 
 export function RiskIndicator({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className="ui-status" data-tone={tone}>
+    <span className="ui-status ui-risk" data-tone={tone}>
       <ShieldAlert aria-hidden className="size-4" />
       <span>Risk: {children}</span>
     </span>

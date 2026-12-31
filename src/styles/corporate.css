@@ -1,28 +1,37 @@
-:root {
-  --corp-space-1: 0.25rem;
-  --corp-space-2: 0.5rem;
-  --corp-space-3: 0.75rem;
-  --corp-space-4: 1rem;
-  --corp-space-5: 1.5rem;
-  --corp-space-6: 2rem;
-  --corp-radius-sm: 0.5rem;
-  --corp-radius-md: 0.5rem;
-  --corp-radius-lg: 0.75rem;
-  --corp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --corp-shadow-md: 0 10px 30px -18px rgba(15, 23, 42, 0.35);
-  --corp-page-gutter: 0.75rem;
-  --corp-touch: 2.75rem;
+:root, .light, .dark {
+  --corp-space-1: var(--space-1);
+  --corp-space-2: var(--space-2);
+  --corp-space-3: var(--space-3);
+  --corp-space-4: var(--space-4);
+  --corp-space-5: var(--space-6);
+  --corp-space-6: var(--space-8);
+  --corp-radius-sm: var(--radius-md);
+  --corp-radius-md: var(--radius-md);
+  --corp-radius-lg: var(--radius-xl);
+  --corp-shadow-sm: var(--shadow-sm);
+  --corp-shadow-md: var(--shadow-md);
+  --corp-touch: var(--control-touch);
 }
 
-@media (min-width: 768px) {
+:root {
+  --corp-page-gutter: var(--space-3);
+}
+
+@media (min-width: 390px) {
   :root {
-    --corp-page-gutter: 1.25rem;
+    --corp-page-gutter: var(--space-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --corp-page-gutter: var(--space-5);
   }
 }
 
 @media (min-width: 1280px) {
   :root {
-    --corp-page-gutter: 1.5rem;
+    --corp-page-gutter: var(--space-6);
   }
 }
 
@@ -60,8 +69,7 @@ svg {
 }
 
 .app-page-surface h1 {
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font: 700 var(--ui-heading) var(--font-sans);
   letter-spacing: 0;
 }
 

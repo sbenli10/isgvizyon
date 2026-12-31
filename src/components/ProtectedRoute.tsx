@@ -14,9 +14,9 @@ function AuthRedirect({ intendedPath }: { intendedPath: string }) {
 
 export function AppBootScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#08111f] px-4 text-slate-100">
-      <div className="flex items-center gap-3 rounded-2xl border border-slate-700/70 bg-slate-950/85 px-4 py-3 text-sm shadow-2xl">
-        <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-[var(--shadow-md)]">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" />
         Oturum doğrulanıyor...
       </div>
     </div>

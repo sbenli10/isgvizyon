@@ -40,10 +40,10 @@ export function ProfileTabs({ tabs, activeTab, onChange }: ProfileTabsProps) {
               type="button"
               onClick={() => onChange(tab.id)}
               className={cn(
-                "inline-flex h-11 items-center gap-2 rounded-2xl border px-3.5 text-sm font-black transition-all",
+                "inline-flex min-h-11 items-center gap-2 rounded-2xl border px-3.5 text-sm font-black transition-colors duration-fast",
                 active
-                  ? "border-cyan-300/35 bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-cyan-950/25"
-                  : "border-white/5 bg-white/[0.04] text-slate-300 hover:border-cyan-300/25 hover:bg-cyan-400/10 hover:text-white",
+                  ? "ui-action border-primary bg-primary text-primary-foreground shadow-[var(--shadow-sm)]"
+                  : "border-border bg-surface-subtle text-foreground hover:border-primary hover:bg-primary-subtle",
               )}
             >
               <Icon className="h-4 w-4" />

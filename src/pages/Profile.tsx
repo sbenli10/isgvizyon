@@ -179,10 +179,10 @@ export default function Profile() {
   const planLabel = isPaidSubscriptionActive ? "Aktif paket" : demoState.isActive ? "Demo aktif" : "Standart erişim";
   const workspaceLabel = profile?.organization_id ? "Organizasyon bağlı" : "Kişisel çalışma alanı";
   const quickStats = [
-    { label: "Aktif Sekme", value: activeTabConfig.label, icon: activeTabConfig.icon, tone: "from-cyan-400/20 to-blue-500/10" },
-    { label: "Modül", value: PROFILE_TABS.length, icon: LayoutGrid, tone: "from-violet-400/20 to-fuchsia-500/10" },
-    { label: "Çalışma Alanı", value: workspaceLabel, icon: Building2, tone: "from-emerald-400/20 to-teal-500/10" },
-    { label: "Üyelik", value: planLabel, icon: CreditCard, tone: "from-amber-400/20 to-orange-500/10" },
+    { label: "Aktif Sekme", value: activeTabConfig.label, icon: activeTabConfig.icon },
+    { label: "Modül", value: PROFILE_TABS.length, icon: LayoutGrid },
+    { label: "Çalışma Alanı", value: workspaceLabel, icon: Building2 },
+    { label: "Üyelik", value: planLabel, icon: CreditCard },
   ];
 
   return (
@@ -194,16 +194,16 @@ export default function Profile() {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(14,165,233,0.12),transparent_42%,rgba(168,85,247,0.12))]" />
         <div className="relative flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
-            <Badge className="rounded-full border border-cyan-300/30 bg-cyan-400/12 px-3 py-1 text-cyan-100 shadow-lg shadow-cyan-950/20">
+            <Badge className="rounded-full border border-primary/30 bg-primary-subtle px-3 py-1 text-primary shadow-[var(--shadow-sm)]">
               <Sparkles className="mr-1.5 h-3.5 w-3.5" />
               İSGVizyon Yönetim Merkezi
             </Badge>
             <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600 to-cyan-400 shadow-xl shadow-blue-950/25">
-                <ShieldCheck className="h-8 w-8 text-white" />
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-primary shadow-[var(--shadow-sm)]">
+                <ShieldCheck className="h-8 w-8 text-primary-foreground" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-2xl font-black tracking-tight text-white sm:text-4xl">Profilim</h1>
+                <h1 className="text-2xl font-black tracking-normal text-foreground">Profilim</h1>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
                   {profileName} için firma, çalışan, eğitim, evrak, rapor, ziyaret ve abonelik yönetimini tek profesyonel panelde toplayın.
                 </p>
@@ -215,14 +215,14 @@ export default function Profile() {
             {quickStats.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className={"rounded-3xl border border-white/10 bg-gradient-to-br p-3 shadow-lg shadow-black/10 " + item.tone}>
+                <div key={item.label} className="rounded-lg border border-border bg-card p-3 shadow-[var(--shadow-sm)]">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">{item.label}</p>
-                      <p className="mt-2 truncate text-sm font-black text-white">{item.value}</p>
+                    <div className="min-w-0 break-words">
+                      <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>
+                      <p className="mt-2 break-words text-sm font-black tabular-nums text-foreground">{item.value}</p>
                     </div>
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/10">
-                      <Icon className="h-4 w-4 text-cyan-100" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary-subtle">
+                      <Icon className="h-4 w-4 text-primary" />
                     </div>
                   </div>
                 </div>
@@ -240,8 +240,8 @@ export default function Profile() {
               className={
                 "min-h-11 rounded-2xl px-5 text-xs font-black shadow-lg transition " +
                 (showDemoStatusBadge
-                  ? "border border-amber-300/25 bg-amber-400/10 text-amber-100 hover:bg-amber-400/10 disabled:opacity-80"
-                  : "bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-amber-500/20 hover:from-amber-300 hover:to-yellow-400")
+                  ? "border border-warning/25 bg-warning-subtle text-warning hover:bg-warning-subtle disabled:opacity-80"
+                  : "bg-warning text-warning-foreground hover:bg-warning/90")
               }
             >
               <Sparkles className="mr-2 h-4 w-4" />
@@ -281,7 +281,7 @@ export default function Profile() {
               type="button"
               disabled={startingDemo}
               onClick={() => void handleConfirmStartDemo()}
-              className="bg-gradient-to-r from-amber-400 to-yellow-500 font-black text-slate-950 hover:from-amber-300 hover:to-yellow-400"
+              className="bg-warning font-black text-warning-foreground hover:bg-warning/90"
             >
               {startingDemo ? "Başlatılıyor..." : "Demoyu Başlat"}
             </Button>

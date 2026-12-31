@@ -764,14 +764,14 @@ export function ProfileOverview() {
   }, [profile?.organization_id, user?.id]);
 
   const cards = [
-    ["Aktif Firma", stats.companies, "Sistemde takip edilen firma", Building2, "border-cyan-400/20 bg-gradient-to-br from-cyan-600 to-blue-700"],
-    ["Toplam Çalışan", stats.employees, "Firma çalışan kayıtları", Users, "border-emerald-400/20 bg-gradient-to-br from-emerald-600 to-teal-700"],
-    ["Açık DÖF", stats.capa, "Takip edilen uygunsuzluk ve aksiyon", AlertTriangle, "border-rose-400/20 bg-gradient-to-br from-rose-600 to-red-700"],
-    ["Yaklaşan Periyodik Kontrol", stats.controls, "Planlanan kontrol kayıtları", CalendarDays, "border-amber-400/20 bg-gradient-to-br from-amber-600 to-orange-700"],
-    ["Taslak Kurul Toplantısı", stats.meetings, "Kurul toplantısı kayıtları", ShieldCheck, "border-violet-400/20 bg-gradient-to-br from-violet-600 to-purple-700"],
-    ["Bu Ay Oluşturulan Rapor", stats.reports, "Rapor ve çıktı arşivi", ClipboardList, "border-sky-400/20 bg-gradient-to-br from-sky-600 to-blue-700"],
-    ["Eğitim Bekleyen Çalışan", stats.trainings, "Eğitim kayıt merkezi", GraduationCap, "border-indigo-400/20 bg-gradient-to-br from-indigo-600 to-blue-700"],
-    ["Açık Evrak / Belge", stats.documents, "Evrak takip matrisi", FileText, "border-fuchsia-400/20 bg-gradient-to-br from-fuchsia-600 to-pink-700"],
+    ["Aktif Firma", stats.companies, "Sistemde takip edilen firma", Building2, "border-border bg-surface-elevated"],
+    ["Toplam Çalışan", stats.employees, "Firma çalışan kayıtları", Users, "border-border bg-surface-elevated"],
+    ["Açık DÖF", stats.capa, "Takip edilen uygunsuzluk ve aksiyon", AlertTriangle, "border-border bg-surface-elevated"],
+    ["Yaklaşan Periyodik Kontrol", stats.controls, "Planlanan kontrol kayıtları", CalendarDays, "border-border bg-surface-elevated"],
+    ["Taslak Kurul Toplantısı", stats.meetings, "Kurul toplantısı kayıtları", ShieldCheck, "border-border bg-surface-elevated"],
+    ["Bu Ay Oluşturulan Rapor", stats.reports, "Rapor ve çıktı arşivi", ClipboardList, "border-border bg-surface-elevated"],
+    ["Eğitim Bekleyen Çalışan", stats.trainings, "Eğitim kayıt merkezi", GraduationCap, "border-border bg-surface-elevated"],
+    ["Açık Evrak / Belge", stats.documents, "Evrak takip matrisi", FileText, "border-border bg-surface-elevated"],
   ] as const;
 
   return (
@@ -792,7 +792,7 @@ export function ProfileOverview() {
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/30 p-3">
                 <span>{label}</span>
-                <Badge className="bg-slate-800 text-slate-100">{value}</Badge>
+                <Badge variant="secondary">{value}</Badge>
               </div>
             ))}
           </div>
