@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 import { ListPagination } from "@/components/ListPagination";
@@ -237,6 +237,7 @@ export default function Employees() {
   const [companyIndex, setCompanyIndex] = useState<Array<{ company_id: string; is_active: boolean }>>([]);
   const [employeePpeItems, setEmployeePpeItems] = useState<EmployeePpeRecord[]>([]);
   const [employeeHealthItems, setEmployeeHealthItems] = useState<EmployeeHealthRecord[]>([]);
+  const createTriggerRef = useRef<HTMLButtonElement>(null);
   const addInputRef = useRef<HTMLInputElement | null>(null);
   const removeInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -762,14 +763,14 @@ export default function Employees() {
 
   return (
     <div className="theme-page-readable space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
           {id && (
-            <Button variant="ghost" size="icon" onClick={() => navigate("/employees")}>
+            <Button variant="ghost" size="icon" aria-label="Çalışanlara dön" onClick={() => navigate("/employees")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
-          <Users className="h-8 w-8 text-sky-500" />
+          <Users className="h-8 w-8 shrink-0 text-primary" />
           <div>
             <h1 className="text-3xl font-bold">{id ? "Çalışan Detayı" : "Çalışanlar"}</h1>
             <p className="text-sm text-muted-foreground">Personel yönetimi, eğitim takibi ve KKD işlemleri.</p>
@@ -777,7 +778,7 @@ export default function Employees() {
         </div>
 
         {!id && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex min-w-0 flex-wrap gap-2 [&>button]:max-w-full [&>button]:whitespace-normal [&>button]:h-auto [&>button]:py-2">
             <Button variant="outline" className="gap-2" onClick={() => navigate("/ppe-management")}>
               <Shield className="h-4 w-4" />
               KKD Zimmet
@@ -806,7 +807,7 @@ export default function Employees() {
               <FileSpreadsheet className="h-4 w-4" />
               Excel Dışa Aktar
             </Button>
-            <Button className="gap-2" onClick={() => setDialogOpen(true)}>
+            <Button ref={createTriggerRef} className="gap-2" onClick={() => setDialogOpen(true)}>
               <Plus className="h-4 w-4" />
               Yeni Çalışan Ekle
             </Button>
@@ -816,7 +817,7 @@ export default function Employees() {
 
       {!id && (
         <div className="grid gap-4 lg:grid-cols-2">
-            <Alert className="border-sky-500/20 bg-sky-500/5 text-slate-100">
+            <Alert className="border-info/20 bg-info-subtle text-foreground">
             <FileSpreadsheet className="h-4 w-4" />
             <AlertTitle>Toplu çalışan ekleme</AlertTitle>
             <AlertDescription>
@@ -824,7 +825,7 @@ export default function Employees() {
               Desteklenen alanlar arasında `Tc Kimlik No`, `İşe Giriş Tar.`, `İşten Çık.Tar.`, `Cinsiyeti`, `Sigortalı Mes. Kodu`, `Sigortalı Mes. İsmi`, `Telefon`, `E-Posta` yer alır.
             </AlertDescription>
           </Alert>
-          <Alert className="border-amber-500/20 bg-amber-500/5 text-slate-100">
+          <Alert className="border-warning/20 bg-warning-subtle text-foreground">
             <Trash2 className="h-4 w-4" />
             <AlertTitle>Toplu çalışan çıkarma</AlertTitle>
             <AlertDescription>
@@ -837,34 +838,34 @@ export default function Employees() {
 
       {!id && (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <Card className="border-slate-800 bg-slate-950/60">
+          <Card className="border-border bg-surface-elevated">
             <CardHeader className="pb-2">
               <CardDescription>Toplam çalışan</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.total}</CardTitle>
+              <CardTitle className="ui-number text-foreground">{summary.total}</CardTitle>
             </CardHeader>
           </Card>
-          <Card className="border-slate-800 bg-slate-950/60">
+          <Card className="border-border bg-surface-elevated">
             <CardHeader className="pb-2">
               <CardDescription>Aktif çalışan</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.active}</CardTitle>
+              <CardTitle className="ui-number text-foreground">{summary.active}</CardTitle>
             </CardHeader>
           </Card>
-          <Card className="border-amber-500/20 bg-amber-500/5">
+          <Card className="border-warning/20 bg-warning-subtle">
             <CardHeader className="pb-2">
               <CardDescription>Pasif çalışan</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.passive}</CardTitle>
+              <CardTitle className="ui-number text-foreground">{summary.passive}</CardTitle>
             </CardHeader>
           </Card>
-          <Card className="border-sky-500/20 bg-sky-500/5">
+          <Card className="border-info/20 bg-info-subtle">
             <CardHeader className="pb-2">
               <CardDescription>Görünen firma</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.companies}</CardTitle>
+              <CardTitle className="ui-number text-foreground">{summary.companies}</CardTitle>
             </CardHeader>
           </Card>
-          <Card className="border-emerald-500/20 bg-emerald-500/5">
+          <Card className="border-success/20 bg-success-subtle">
             <CardHeader className="pb-2">
               <CardDescription>Filtre sonucu</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.filtered}</CardTitle>
+              <CardTitle className="ui-number text-foreground">{summary.filtered}</CardTitle>
             </CardHeader>
           </Card>
         </div>
@@ -1074,25 +1075,25 @@ export default function Employees() {
                         key={group.companyId}
                         type="button"
                         onClick={() => setSelectedCompanyId(group.companyId)}
-                        className={`rounded-2xl border p-5 text-left transition ${
+                        className={`min-w-0 rounded-lg border p-4 text-left transition-colors duration-fast ${
                           isSelected
-                            ? "border-sky-400/60 bg-sky-500/10 shadow-lg shadow-sky-900/20"
-                            : "border-slate-800 bg-slate-950/50 hover:border-slate-700 hover:bg-slate-900/70"
+                            ? "border-primary bg-primary-subtle shadow-[var(--shadow-sm)]"
+                            : "border-border bg-card hover:border-primary hover:bg-surface-subtle"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <div className="space-y-2">
-                            <p className="text-lg font-semibold text-white">{group.companyName}</p>
-                            <p className="text-sm text-slate-400">
+                          <div className="min-w-0 space-y-2">
+                            <p className="break-words text-lg font-semibold text-foreground">{group.companyName}</p>
+                            <p className="text-sm text-muted-foreground">
                               {group.totalEmployees} çalışan, {group.activeCount} aktif, {group.passiveCount} pasif
                             </p>
                           </div>
-                          <ChevronRight className={`h-5 w-5 ${isSelected ? "text-sky-300" : "text-slate-500"}`} />
+                          <ChevronRight className={`h-5 w-5 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
                         </div>
                         <div className="mt-4 flex flex-wrap gap-2">
-                          <Badge variant="outline" className="border-emerald-500/30 text-emerald-300">
+                          <StatusBadge tone="success">
                             Aktif {group.activeCount}
-                          </Badge>
+                          </StatusBadge>
                           <Badge variant="secondary">
                             Pasif {group.passiveCount}
                           </Badge>
@@ -1103,21 +1104,21 @@ export default function Employees() {
                 </div>
 
                 {selectedCompanyGroup ? (
-                  <div className="rounded-3xl border border-slate-800 bg-slate-950/50 p-5">
+                  <div className="min-w-0 rounded-lg border border-border bg-card p-4">
                     <div className="flex flex-col gap-3 border-b border-slate-800 pb-5 lg:flex-row lg:items-end lg:justify-between">
                       <div>
-                        <h3 className="text-2xl font-bold text-white">{selectedCompanyGroup.companyName}</h3>
-                        <p className="text-sm text-slate-400">
+                        <h3 className="break-words text-2xl font-bold text-foreground">{selectedCompanyGroup.companyName}</h3>
+                        <p className="text-sm text-muted-foreground">
                           Bu firmaya bağlı tüm çalışanlar tek ekranda listelenir. Kart değiştirerek firma ekipleri arasında hızlıca geçebilirsiniz.
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <Badge variant="outline" className="border-sky-500/30 text-sky-300">
+                        <StatusBadge tone="info">
                           Toplam {selectedCompanyGroup.totalEmployees}
-                        </Badge>
-                        <Badge variant="outline" className="border-emerald-500/30 text-emerald-300">
+                        </StatusBadge>
+                        <StatusBadge tone="success">
                           Aktif {selectedCompanyGroup.activeCount}
-                        </Badge>
+                        </StatusBadge>
                         <Badge variant="secondary">
                           Pasif {selectedCompanyGroup.passiveCount}
                         </Badge>
@@ -1125,7 +1126,7 @@ export default function Employees() {
                     </div>
 
                     <Tabs defaultValue="active" className="mt-5 space-y-4">
-                      <TabsList className="h-auto w-full justify-start rounded-xl bg-slate-900/70 p-1">
+                      <TabsList className="h-auto w-full justify-start">
                         <TabsTrigger value="active">
                           Aktif Çalışanlar ({selectedCompanyGroup.activeCount})
                         </TabsTrigger>
@@ -1157,14 +1158,14 @@ export default function Employees() {
                                   <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate(`/employees/${employee.id}`)}>
                                     <TableCell>
                                       <div>
-                                        <p className="font-medium text-white">{employee.first_name} {employee.last_name}</p>
-                                        <p className="text-xs text-slate-400">{employee.department || "Departman yok"}</p>
+                                        <p className="font-medium text-foreground">{employee.first_name} {employee.last_name}</p>
+                                        <p className="text-xs text-muted-foreground">{employee.department || "Departman yok"}</p>
                                       </div>
                                     </TableCell>
                                     <TableCell>{employee.job_title}</TableCell>
                                     <TableCell>{employee.phone || employee.email || "-"}</TableCell>
                                     <TableCell>
-                                      <Badge variant="outline">Aktif</Badge>
+                                      <StatusBadge tone="success">Aktif</StatusBadge>
                                     </TableCell>
                                   </TableRow>
                                 ))
@@ -1204,8 +1205,8 @@ export default function Employees() {
                                   <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate(`/employees/${employee.id}`)}>
                                     <TableCell>
                                       <div>
-                                        <p className="font-medium text-white">{employee.first_name} {employee.last_name}</p>
-                                        <p className="text-xs text-slate-400">{employee.department || "Departman yok"}</p>
+                                        <p className="font-medium text-foreground">{employee.first_name} {employee.last_name}</p>
+                                        <p className="text-xs text-muted-foreground">{employee.department || "Departman yok"}</p>
                                       </div>
                                     </TableCell>
                                     <TableCell>{employee.job_title}</TableCell>
@@ -1251,7 +1252,7 @@ export default function Employees() {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent returnFocusRef={createTriggerRef} className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Yeni Çalışan Ekle</DialogTitle>
             <DialogDescription>Zorunlu alanlar: firma, ad, soyad ve sigortalı meslek/görev bilgisi.</DialogDescription>
@@ -1281,12 +1282,10 @@ export default function Employees() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Vazgeç</Button>
-            <Button onClick={() => void handleCreateEmployee()} disabled={saving}>{saving ? "Kaydediliyor..." : "Kaydet"}</Button>
+            <Button onClick={() => void handleCreateEmployee()} disabled={saving} aria-busy={saving}>{saving ? "Kaydediliyor..." : "Kaydet"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
   );
 }
-
-

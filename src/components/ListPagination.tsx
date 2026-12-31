@@ -22,8 +22,8 @@ export function ListPagination({
   const to = Math.min(totalCount, safePage * pageSize);
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm tabular-nums text-muted-foreground">
         {totalCount === 0 ? "Kayıt yok" : `${from}–${to} / ${totalCount} kayıt`}
       </p>
       <div className="flex flex-wrap items-center gap-2">
@@ -31,18 +31,20 @@ export function ListPagination({
           type="button"
           variant="outline"
           size="sm"
+          className="max-md:min-h-11"
           disabled={disabled || safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
         >
           Önceki
         </Button>
-        <span className="min-w-10 text-center text-sm tabular-nums">
+        <span className="min-w-10 rounded-md bg-surface-subtle px-2 py-1 text-center text-sm font-medium tabular-nums">
           {safePage} / {pages}
         </span>
         <Button
           type="button"
           variant="outline"
           size="sm"
+          className="max-md:min-h-11"
           disabled={disabled || safePage >= pages}
           onClick={() => onPageChange(safePage + 1)}
         >

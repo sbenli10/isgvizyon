@@ -12,7 +12,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     <Tooltip>
       <TooltipTrigger asChild>
         <Button {...props} ref={ref} type={type} variant={variant} size="icon"
-          className={cn("ui-icon-button", className)} aria-label={label} />
+          className={cn("ui-icon-button max-md:size-11", className)} aria-label={label} />
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
@@ -30,7 +30,7 @@ type MetricProps = {
 
 export function KpiCard({ title, value, icon: Icon, subtitle, className }: MetricProps) {
   return (
-    <Card className={cn("ui-metric", className)}>
+    <Card className={cn("ui-metric bg-surface-elevated", className)}>
       <div>
         <p className="ui-label min-w-0">{title}</p>
         <Icon aria-hidden className="size-4 text-muted-foreground" />
@@ -46,12 +46,12 @@ type Tone = keyof typeof icons;
 
 export function StatusIndicator({ tone, children }: { tone: Tone; children: ReactNode }) {
   const Icon = icons[tone];
-  return <span className="ui-status" data-tone={tone}><Icon aria-hidden className="size-4" />{children}</span>;
+  return <span className="ui-status rounded-md px-2 py-1" data-tone={tone}><Icon aria-hidden className="size-4" />{children}</span>;
 }
 
 export function RiskIndicator({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className="ui-status ui-risk" data-tone={tone}>
+    <span className="ui-status ui-risk rounded-md px-2 py-1" data-tone={tone}>
       <ShieldAlert aria-hidden className="size-4" />
       <span>Risk: {children}</span>
     </span>
