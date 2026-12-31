@@ -5008,7 +5008,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
 
 
   return (
-    <div className="min-h-screen bg-[#0f172a] px-4 py-8 text-slate-100 sm:px-6">
+    <div className="ii-module min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
       <div className="mx-auto max-w-[896px] space-y-8">
         <section className="overflow-hidden rounded-[28px] bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-violet-700 p-8 shadow-2xl shadow-violet-950/40">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">

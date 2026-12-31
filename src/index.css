@@ -1,5 +1,6 @@
 @import "./styles/corporate.css";
 @import "./styles/industrial.css";
+@import "./styles/phase2.css";
 
 @tailwind base;
 @tailwind components;

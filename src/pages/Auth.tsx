@@ -753,7 +753,7 @@ export default function Auth() {
     <div
       data-auth-root="true"
       data-theme="light-auth"
-      className="auth-minimal-surface fixed inset-0 isolate h-dvh w-full max-w-full overflow-y-auto bg-[#f7fbff] text-slate-950 lg:overflow-hidden"
+      className="auth-ii auth-minimal-surface fixed inset-0 isolate h-dvh w-full max-w-full overflow-y-auto bg-background text-foreground lg:overflow-hidden"
       style={{ colorScheme: "light" }}
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(124,58,237,0.15),transparent_31%),linear-gradient(180deg,#ffffff_0%,#f7fbff_100%)]" />
@@ -764,7 +764,7 @@ export default function Auth() {
       <div className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(#2563eb_1px,transparent_1px)] [background-size:28px_28px]" />
 
       <div className="relative z-10 mx-auto grid min-h-dvh w-full max-w-[1480px] grid-cols-1 items-center px-5 py-5 sm:py-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:px-12 xl:px-16 2xl:px-20">
-        <section className="isgvizyon-auth-showcase relative hidden min-w-0 overflow-hidden rounded-[34px] border border-slate-700/50 bg-[linear-gradient(135deg,#0b1424_0%,#13233d_52%,#07111f_100%)] p-7 shadow-[0_28px_90px_rgba(2,6,23,0.24)] lg:block lg:p-10">
+        <section className="isgvizyon-auth-showcase relative hidden min-w-0 overflow-hidden rounded-xl border border-transparent bg-[#122c2c] p-7 shadow-[var(--ui-shadow)] lg:block lg:p-10">
           <div aria-hidden="true" className="absolute left-[9%] top-[12%] h-40 w-40 rounded-[3rem] bg-gradient-to-br from-cyan-300/35 to-blue-500/20 blur-2xl" />
           <div aria-hidden="true" className="absolute bottom-[8%] right-[8%] h-56 w-56 rounded-full bg-gradient-to-br from-violet-400/25 to-blue-500/20 blur-3xl" />
           <div aria-hidden="true" className="absolute left-[55%] top-[10%] hidden h-24 w-24 rotate-12 rounded-[2rem] border border-blue-200/70 bg-white/40 shadow-xl shadow-blue-500/10 backdrop-blur-xl lg:block" />
@@ -861,7 +861,7 @@ export default function Auth() {
         <section className="flex min-h-0 w-full justify-center lg:min-h-[620px] lg:items-center">
           <div
             className={cn(
-              "isgvizyon-auth-card mx-auto w-full max-w-[400px] rounded-[32px] border border-slate-200/80 bg-white/95 p-5 shadow-[0_30px_90px_rgba(15,23,42,0.12)] backdrop-blur-xl sm:p-7",
+              "isgvizyon-auth-card mx-auto w-full max-w-[400px] rounded-xl border border-border bg-card p-5 shadow-[var(--ui-shadow)] sm:p-7",
               mode === "register" && "sm:p-6",
             )}
           >

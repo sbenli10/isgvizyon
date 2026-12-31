@@ -131,13 +131,13 @@ export default function NotificationCenter() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="ii-module space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
-            <Bell className="h-8 w-8 text-primary" />
-            Bildirim Merkezi
+          <h1 className="ui-heading flex items-center gap-3 text-foreground">
+            <Bell className="h-5 w-5 text-primary" />
+            Bildirimler
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
             Proaktif İSG uyarıları ve görev takibi

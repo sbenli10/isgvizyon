@@ -1,0 +1,85 @@
+/* Phase 2 visual bridge: keep page logic, restyle surfaces to Industrial Intelligence Pro 2.0. */
+
+.ii-module {
+  color: hsl(var(--foreground));
+  min-width: 0;
+}
+
+.ii-module h1 {
+  font: 600 var(--ui-heading) Inter, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.ii-module :is(.rounded-\[28px\], .rounded-\[32px\], .rounded-\[34px\], .rounded-3xl) {
+  border-radius: 12px;
+}
+
+.ii-module :is([class*="bg-slate-950"], [class*="bg-slate-900"], [class*="bg-[#0f172a]"], [class*="from-slate-950"]) {
+  background: hsl(var(--card)) !important;
+  background-image: none !important;
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+.ii-module :is([class*="text-white"], [class*="text-slate-100"], [class*="text-slate-200"], [class*="text-slate-300"]) {
+  color: hsl(var(--foreground)) !important;
+}
+
+.ii-module :is([class*="text-slate-400"], [class*="text-slate-500"]) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.ii-module :is([class*="border-white"], [class*="border-slate-700"], [class*="border-slate-800"]) {
+  border-color: hsl(var(--border)) !important;
+}
+
+.ii-module :is([class*="bg-white/"], [class*="bg-white\\["]) {
+  background: hsl(var(--secondary)) !important;
+}
+
+.ii-module .bg-gradient-to-br,
+.ii-module .bg-gradient-to-r {
+  background-image: none !important;
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--foreground));
+}
+
+.ii-public {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.ii-public .isgvizyon-hero-sidebar {
+  background: #122c2c !important;
+  color: #e7f2f1 !important;
+}
+
+.ii-public .isgvizyon-marketing-header {
+  background: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  box-shadow: none !important;
+}
+
+.auth-ii.auth-minimal-surface,
+.light .auth-ii.auth-minimal-surface,
+.dark .auth-ii.auth-minimal-surface {
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.auth-ii .isgvizyon-auth-showcase,
+.light .auth-ii .isgvizyon-auth-showcase,
+.dark .auth-ii .isgvizyon-auth-showcase {
+  background: #122c2c !important;
+  border-color: transparent !important;
+  box-shadow: var(--ui-shadow) !important;
+}
+
+.auth-ii .isgvizyon-auth-card,
+.light .auth-ii .isgvizyon-auth-card,
+.dark .auth-ii .isgvizyon-auth-card {
+  background: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--ui-shadow) !important;
+}

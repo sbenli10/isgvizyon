@@ -1554,7 +1554,7 @@ export default function CAPA() {
     }));
 
   return (
-    <div className="theme-page-readable space-y-8">
+    <div className="theme-page-readable ii-module space-y-8">
       {activeCompanyId ? (
         <section className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

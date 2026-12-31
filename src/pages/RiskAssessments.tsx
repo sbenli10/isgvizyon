@@ -13,7 +13,7 @@ export default function RiskAssessments() {
     : "";
 
   return (
-    <div className="space-y-6">
+    <div className="ii-module space-y-6">
       {activeCompanyId ? (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
@@ -51,8 +51,8 @@ export default function RiskAssessments() {
           ) : null}
           <AlertTriangle className="h-8 w-8 text-orange-500" />
           <div>
-            <h1 className="text-3xl font-bold text-foreground">
-              {id ? "Risk Detayi" : "Risk Degerlendirmeleri"}
+            <h1 className="ui-heading text-foreground">
+              {id ? "Risk Detayi" : "Risk değerlendirme"}
             </h1>
             <p className="text-sm text-muted-foreground">
               Risk takip ve yonetim sistemi

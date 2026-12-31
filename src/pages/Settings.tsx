@@ -1436,7 +1436,7 @@ const handleForceReset2FA = async () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.12),_transparent_22%),radial-gradient(circle_at_top_right,_rgba(168,85,247,0.14),_transparent_28%),linear-gradient(180deg,#020617,#0f172a)] p-6 md:p-8 space-y-6">
+      <div className="ii-module min-h-screen bg-background p-6 md:p-8 space-y-6">
         <div className="flex items-center justify-between">
           <div className="space-y-2">
             <div className="h-8 w-40 animate-pulse rounded bg-slate-800" />
@@ -1461,15 +1461,15 @@ const handleForceReset2FA = async () => {
 
   return (
     <>
-      <div className="min-h-screen bg-slate-950 px-3 py-4 sm:px-5 md:px-6">
+      <div className="ii-module min-h-screen bg-background px-3 py-4 sm:px-5 md:px-6">
         <div className="mx-auto max-w-6xl space-y-4">
-          <header className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <header className="flex items-center justify-between gap-3 border-b border-border pb-4">
             <div className="min-w-0">
-              <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-                <SettingsIcon className="h-5 w-5 text-cyan-300" />
+              <h1 className="ui-heading flex items-center gap-2 text-foreground">
+                <SettingsIcon className="h-5 w-5 text-primary" />
                 Ayarlar
               </h1>
-              <p className="mt-1 text-sm text-slate-400">Hesap, güvenlik ve üyelik bilgilerinizi yönetin.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Hesap, güvenlik ve üyelik bilgilerinizi yönetin.</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => navigate("/profile")} className={premiumOutlineButtonClassName}>
               Geri dön

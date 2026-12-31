@@ -761,7 +761,7 @@ export default function Employees() {
   };
 
   return (
-    <div className="theme-page-readable space-y-6">
+    <div className="theme-page-readable ii-module space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {id && (
@@ -769,9 +769,9 @@ export default function Employees() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
-          <Users className="h-8 w-8 text-sky-500" />
+          <Users className="h-5 w-5 text-primary" />
           <div>
-            <h1 className="text-3xl font-bold">{id ? "Çalışan Detayı" : "Çalışanlar"}</h1>
+            <h1 className="ui-heading">{id ? "Çalışan Detayı" : "Çalışan yönetimi"}</h1>
             <p className="text-sm text-muted-foreground">Personel yönetimi, eğitim takibi ve KKD işlemleri.</p>
           </div>
         </div>

@@ -2537,7 +2537,7 @@ export default function CompanyManager() {
   // ============================================
 
   return (
-    <div className="company-pilot min-w-0 space-y-5 pb-8">
+    <div className="company-pilot ii-module min-w-0 space-y-5 pb-8">
       <div ref={overlayContainerRef} data-companies-overlay-root />
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">
