@@ -2,6 +2,8 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, ArrowLeft, Plus } from "lucide-react";
+import { PageHeader } from "@/components/ui/industrial";
+import { EmptyState } from "@/components/ui/state";
 
 export default function RiskAssessments() {
   const { id } = useParams();
@@ -38,42 +40,36 @@ export default function RiskAssessments() {
         </Card>
       ) : null}
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          {id ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate(`/risk-assessments${contextSuffix}`)}
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          ) : null}
-          <AlertTriangle className="h-8 w-8 text-orange-500" />
-          <div>
-            <h1 className="ui-heading text-foreground">
-              {id ? "Risk Detayi" : "Risk değerlendirme"}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Risk takip ve yonetim sistemi
-            </p>
-          </div>
-        </div>
-
-        {!id ? (
-          <Button onClick={() => navigate(`/risk-wizard${contextSuffix}`)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Yeni Risk Degerlendirmesi
+      <div className="flex items-start gap-3">
+        {id ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(`/risk-assessments${contextSuffix}`)}
+          >
+            <ArrowLeft className="h-5 w-5" />
           </Button>
         ) : null}
+        <PageHeader
+          icon={AlertTriangle}
+          eyebrow="Risk ve acil durum"
+          title={id ? "Risk detayı" : "Risk değerlendirme"}
+          description="5×5 matris, Fine-Kinney ve L tipi yöntemlerle firma bazlı değerlendirme."
+          actions={
+            !id ? (
+              <Button onClick={() => navigate(`/risk-wizard${contextSuffix}`)} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Yeni değerlendirme
+              </Button>
+            ) : null
+          }
+        />
       </div>
 
       {id ? (
-        <Card className="border-orange-200 bg-orange-50/50 dark:bg-orange-950/20">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-orange-600 dark:text-orange-400">
-              Risk ID: {id}
-            </CardTitle>
+            <CardTitle>Risk ID: {id}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -103,12 +99,11 @@ export default function RiskAssessments() {
             <CardTitle>Tüm Risk Değerlendirmeleri</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="py-12 text-center text-muted-foreground">
-              <AlertTriangle className="mx-auto mb-4 h-16 w-16 opacity-20" />
-              <p className="mb-2 text-lg">Henüz risk değerlendirmesi yok</p>
-              <p className="mb-6 text-sm">
-                Bildirim sisteminden gelen riskler burada listelenecek
-              </p>
+            <EmptyState
+              title="Henüz risk değerlendirmesi yok"
+              description="Bildirim sisteminden gelen riskler burada listelenecek. Yöntem, kalem sayısı ve durum bu sayfada henüz yüklenmediği için portföy matrisi gösterilmez."
+            />
+            <div className="mt-4 flex justify-center">
               <Button onClick={() => navigate(`/risk-wizard${contextSuffix}`)} className="gap-2">
                 <Plus className="h-4 w-4" />
                 İlk Risk Değerlendirmesini Oluştur

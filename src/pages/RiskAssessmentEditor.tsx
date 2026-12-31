@@ -42,6 +42,8 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/industrial";
+import { FormFooter, Stepper } from "@/components/ui/phase2-layout";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -2882,7 +2884,7 @@ const AIResultsDialog = () => {
     }
 
     return (
-      <div className="w-full overflow-x-auto rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.82),rgba(2,6,23,0.98))] shadow-[0_30px_80px_rgba(15,23,42,0.4)]">
+      <div className="w-full overflow-x-auto rounded-xl border border-border bg-card shadow-[var(--ui-shadow)]">
         <table className="w-full border-collapse text-sm" style={{ minWidth: '2000px' }}>
           {/* TABLE HEADER */}
           <thead className="sticky top-0 z-10">
@@ -4241,33 +4243,23 @@ const exportToPDFAndShare = async () => {
 
   return (
     <div className="theme-page-readable ii-module flex min-h-screen min-w-0 max-w-full flex-col bg-background">
-      <div className="border-b border-white/10 bg-slate-950/80 px-6 py-4 backdrop-blur-xl">
+      <div className="border-b border-border bg-card px-6 py-4">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-indigo-400/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 shadow-[0_18px_45px_rgba(99,102,241,0.35)]">
-              <FileText className="h-7 w-7 text-foreground" />
-            </div>
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="border border-cyan-400/30 bg-cyan-400/10 text-cyan-200">Risk Operasyon Merkezi</Badge>
-                <Badge variant="outline" className="border-white/10 bg-white/5 text-foreground">
-                  2 Aşamalı Fine-Kinney
+          <div className="min-w-0 space-y-3">
+            <PageHeader
+              icon={FileText}
+              eyebrow="Risk ve acil durum"
+              title="Risk analiz editörü"
+              description="İki aşamalı Fine-Kinney ile risk maddelerini yönetin, çıktı alın."
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="info">2 Aşamalı Fine-Kinney</Badge>
+              {saving && (
+                <Badge variant="outline" className="gap-2">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Kaydediliyor
                 </Badge>
-                {saving && (
-                  <Badge variant="outline" className="gap-2 animate-pulse border-indigo-500/40 bg-indigo-500/10 text-indigo-200">
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Kaydediliyor
-                  </Badge>
-                )}
-              </div>
-              <div>
-                <h1 className="text-2xl font-black tracking-tight text-foreground xl:text-3xl">
-                  Risk Analiz Editörü
-                </h1>
-                <p className="mt-1 max-w-3xl text-sm text-foreground xl:text-base">
-                  Risk maddelerini kurumsal bir editör deneyimiyle yönetin, AI desteğiyle yeni riskler üretin ve profesyonel PDF/Excel çıktıları alın.
-                </p>
-              </div>
+              )}
             </div>
           </div>
 
@@ -4521,8 +4513,13 @@ const exportToPDFAndShare = async () => {
           onValueChange={(value) => setWorkspaceTab(value as "overview" | "editor" | "outputs")}
           className="flex flex-1 flex-col"
         >
-          <div className="border-b border-white/10 bg-slate-950/70 px-4 py-3">
-            <TabsList className="grid w-full max-w-xl grid-cols-3 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+          <div className="border-b border-border bg-card px-4 py-3">
+            <Stepper
+              steps={["Özet", "Editör", "Çıktılar"]}
+              current={workspaceTab === "overview" ? 1 : workspaceTab === "editor" ? 2 : 3}
+              onStep={(step) => setWorkspaceTab(step === 1 ? "overview" : step === 2 ? "editor" : "outputs")}
+            />
+            <TabsList className="mt-3 grid w-full max-w-xl grid-cols-3 rounded-lg border border-border bg-secondary p-1">
               <TabsTrigger value="overview" className="rounded-xl data-[state=active]:bg-cyan-500 data-[state=active]:text-slate-950">
                 Özet
               </TabsTrigger>
@@ -5164,6 +5161,21 @@ const exportToPDFAndShare = async () => {
           />
         </Suspense>
          <HelpDialog />
+      {assessment ? (
+        <FormFooter className="px-4">
+          <Button variant="outline" size="sm" onClick={() => setWorkspaceTab("overview")}>Özet</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" className="gap-2" onClick={exportToExcel} disabled={!assessment || riskItems.length === 0}>
+              <Download className="h-4 w-4" />
+              Excel
+            </Button>
+            <Button size="sm" className="gap-2" onClick={exportToPDFAndShare} disabled={!assessment || riskItems.length === 0}>
+              <Share2 className="h-4 w-4" />
+              PDF Oluştur ve Gönder
+            </Button>
+          </div>
+        </FormFooter>
+      ) : null}
     </div>
   );
 }

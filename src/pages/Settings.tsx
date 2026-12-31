@@ -51,6 +51,8 @@ import type { BillingHistory, BillingPeriod, SubscriptionPlan, UserSession } fro
 import { TwoFactorSetupModal } from '@/components/TwoFactorSetupModal';
 import { untrustDevice } from '@/utils/deviceFingerprint';
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
+import { PageHeader } from "@/components/ui/industrial";
+import { FormFooter } from "@/components/ui/phase2-layout";
 
 type TabType = "general" | "security" | "billing";
 
@@ -1463,18 +1465,16 @@ const handleForceReset2FA = async () => {
     <>
       <div className="ii-module min-h-screen bg-background px-3 py-4 sm:px-5 md:px-6">
         <div className="mx-auto max-w-6xl space-y-4">
-          <header className="flex items-center justify-between gap-3 border-b border-border pb-4">
-            <div className="min-w-0">
-              <h1 className="ui-heading flex items-center gap-2 text-foreground">
-                <SettingsIcon className="h-5 w-5 text-primary" />
-                Ayarlar
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">Hesap, güvenlik ve üyelik bilgilerinizi yönetin.</p>
-            </div>
-            <Button variant="outline" size="sm" onClick={() => navigate("/profile")} className={premiumOutlineButtonClassName}>
-              Geri dön
-            </Button>
-          </header>
+          <PageHeader
+            icon={SettingsIcon}
+            title="Ayarlar"
+            description="Hesap, güvenlik ve faturalama."
+            actions={
+              <Button variant="outline" size="sm" onClick={() => navigate("/profile")}>
+                Geri dön
+              </Button>
+            }
+          />
 
         {status === "trial" && !isTrialExpired && (
           <Card className="border border-amber-400/20 bg-amber-400/10 shadow-[0_16px_40px_rgba(245,158,11,0.08)]">
@@ -1551,15 +1551,18 @@ const handleForceReset2FA = async () => {
 
         <Card className="border-white/10 bg-slate-900/45 shadow-none">
           <CardContent className="p-2 sm:p-3">
-            <div className="flex gap-1 overflow-x-auto border-b border-white/10 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex gap-1 overflow-x-auto p-1" role="tablist" aria-label="Ayar bölümleri">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={currentTab === tab.id}
                   onClick={() => setCurrentTab(tab.id)}
-                  className={`flex min-w-fit items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-semibold transition ${
+                  className={`flex min-w-fit items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
                     currentTab === tab.id
-                      ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-50"
-                      : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
                 >
                   <span className="shrink-0">{tab.icon}</span>
@@ -1689,6 +1692,7 @@ const handleForceReset2FA = async () => {
                         </CardContent>
                       </Card>
                     </div>
+                    <FormFooter>
                     <Button
                       onClick={handleSaveProfile}
                       disabled={saving}
@@ -1706,6 +1710,7 @@ const handleForceReset2FA = async () => {
                         </>
                       )}
                     </Button>
+                    </FormFooter>
                   </div>
 
                   {/* Organization Section */}

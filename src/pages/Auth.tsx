@@ -756,106 +756,19 @@ export default function Auth() {
       className="auth-ii auth-minimal-surface fixed inset-0 isolate h-dvh w-full max-w-full overflow-y-auto bg-background text-foreground lg:overflow-hidden"
       style={{ colorScheme: "light" }}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(124,58,237,0.15),transparent_31%),linear-gradient(180deg,#ffffff_0%,#f7fbff_100%)]" />
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-[-8rem] top-[-8rem] h-96 w-96 rounded-full bg-cyan-300/30 blur-3xl" />
-        <div className="absolute bottom-[-9rem] right-[-7rem] h-[30rem] w-[30rem] rounded-full bg-violet-400/20 blur-3xl" />
-      </div>
-      <div className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(#2563eb_1px,transparent_1px)] [background-size:28px_28px]" />
-
-      <div className="relative z-10 mx-auto grid min-h-dvh w-full max-w-[1480px] grid-cols-1 items-center px-5 py-5 sm:py-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 lg:px-12 xl:px-16 2xl:px-20">
-        <section className="isgvizyon-auth-showcase relative hidden min-w-0 overflow-hidden rounded-xl border border-transparent bg-[#122c2c] p-7 shadow-[var(--ui-shadow)] lg:block lg:p-10">
-          <div aria-hidden="true" className="absolute left-[9%] top-[12%] h-40 w-40 rounded-[3rem] bg-gradient-to-br from-cyan-300/35 to-blue-500/20 blur-2xl" />
-          <div aria-hidden="true" className="absolute bottom-[8%] right-[8%] h-56 w-56 rounded-full bg-gradient-to-br from-violet-400/25 to-blue-500/20 blur-3xl" />
-          <div aria-hidden="true" className="absolute left-[55%] top-[10%] hidden h-24 w-24 rotate-12 rounded-[2rem] border border-blue-200/70 bg-white/40 shadow-xl shadow-blue-500/10 backdrop-blur-xl lg:block" />
-
-          <div className="relative flex w-full min-w-0 flex-col gap-10 lg:gap-14">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/45 bg-cyan-400/10 px-4 py-2 text-xs font-black uppercase tracking-[0.22em] !text-cyan-100 shadow-sm backdrop-blur-xl">
-                <Sparkles className="h-4 w-4 text-cyan-500" />
-                AI destekli İSG yönetimi
-              </div>
-              <h2 className="mt-6 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight !text-white sm:text-5xl lg:text-7xl">
-                İSG süreçlerini
-                <span className="block bg-gradient-to-r from-cyan-300 via-blue-300 to-violet-300 bg-clip-text text-transparent">tek ekranda yönetin</span>
-              </h2>
-              <p className="mt-6 max-w-2xl text-base leading-7 !text-slate-200 sm:text-lg">
-                Risk analizi, çalışan yönetimi, eğitim planları, sertifikalar ve doküman süreçlerini tek merkezden yönetin.
-              </p>
-            </div>
-
-            <div className="relative min-h-[330px] lg:min-h-[390px]">
-              <div className="absolute left-0 top-0 w-[min(88vw,520px)] rounded-[2rem] border border-white/80 bg-white/80 p-5 shadow-[0_24px_70px_rgba(37,99,235,0.16)] backdrop-blur-2xl">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <div>
-                    <p className="text-sm font-black text-slate-950">İSGVizyon Operasyon Merkezi</p>
-                    <p className="mt-1 text-xs text-slate-500">Bugünün güvenlik akışı</p>
-                  </div>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">Canlı</span>
-                </div>
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  {[
-                    ["128", "Aktif Firma", "from-blue-500 to-cyan-400"],
-                    ["34", "Açık Risk", "from-violet-500 to-blue-500"],
-                    ["92%", "Eğitim Uyum", "from-emerald-400 to-cyan-400"],
-                  ].map(([value, label, gradient]) => (
-                    <div key={label} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
-                      <div className={cn("mb-3 h-1.5 rounded-full bg-gradient-to-r", gradient)} />
-                      <p className="text-2xl font-black text-slate-950">{value}</p>
-                      <p className="mt-1 text-xs font-medium text-slate-500">{label}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-5 space-y-3">
-                  <div className="h-3 rounded-full bg-slate-100">
-                    <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" />
-                  </div>
-                  <div className="h-3 rounded-full bg-slate-100">
-                    <div className="h-full w-[58%] rounded-full bg-gradient-to-r from-violet-500 to-blue-500" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute right-0 top-8 hidden w-64 rounded-[1.75rem] border border-cyan-100 bg-white/85 p-4 shadow-[0_22px_55px_rgba(6,182,212,0.18)] backdrop-blur-xl md:block">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-600">
-                    <FileCheck2 className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-black text-slate-950">Sertifika Durumu</p>
-                    <p className="text-xs text-slate-500">1.764 belge takipte</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute bottom-6 left-8 hidden w-72 rounded-[1.75rem] border border-violet-100 bg-white/85 p-4 shadow-[0_22px_55px_rgba(124,58,237,0.16)] backdrop-blur-xl sm:block">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-                    <GraduationCap className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-black text-slate-950">Eğitim Planları</p>
-                    <p className="truncate text-xs text-slate-500">7 günlük aksiyon takvimi hazır</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute bottom-0 right-8 w-72 rounded-[1.75rem] border border-blue-100 bg-white/90 p-4 shadow-[0_22px_55px_rgba(37,99,235,0.16)] backdrop-blur-xl">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                    <Shield className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-black text-slate-950">AI Önerisi</p>
-                      <span className="rounded-full bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-cyan-700">Yeni</span>
-                    </div>
-                    <p className="mt-1 text-xs leading-5 text-slate-500">Kritik risk kayıtları için otomatik önceliklendirme hazır.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <div className="relative z-10 mx-auto grid min-h-dvh w-full max-w-6xl grid-cols-1 items-stretch gap-6 px-4 py-8 lg:grid-cols-2">
+        <section className="isgvizyon-auth-showcase relative hidden min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-[#122c2c] p-8 text-white lg:flex">
+          <p className="text-lg font-semibold">İSGVizyon</p>
+          <div>
+            <h2 className="text-[32px] font-semibold leading-tight">Saha, risk ve evrak aynı operasyon dilinde.</h2>
+            <p className="mt-3 text-sm text-white/70">Risk analizi, çalışan yönetimi, eğitim planları, sertifikalar ve doküman süreçlerini tek merkezden yönetin.</p>
+            <ul className="mt-6 space-y-2 text-sm text-white/80">
+              <li>Firma ve çalışan kayıtları</li>
+              <li>Risk değerlendirme ve DÖF takibi</li>
+              <li>Eğitim, sertifika ve doküman süreçleri</li>
+            </ul>
           </div>
+          <p className="text-[12px] text-white/60">İSG yönetim platformu</p>
         </section>
 
         <section className="flex min-h-0 w-full justify-center lg:min-h-[620px] lg:items-center">

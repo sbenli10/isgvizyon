@@ -18,6 +18,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 import { ListPagination } from "@/components/ListPagination";
+import { PageHeader, KpiCard } from "@/components/ui/industrial";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { FilterBar, InitialsAvatar, RowActionMenu } from "@/components/ui/phase2-layout";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import {
   DEFAULT_LIST_PAGE_SIZE,
@@ -762,18 +765,19 @@ export default function Employees() {
 
   return (
     <div className="theme-page-readable ii-module space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
           {id && (
             <Button variant="ghost" size="icon" onClick={() => navigate("/employees")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
-          <Users className="h-5 w-5 text-primary" />
-          <div>
-            <h1 className="ui-heading">{id ? "Çalışan Detayı" : "Çalışan yönetimi"}</h1>
-            <p className="text-sm text-muted-foreground">Personel yönetimi, eğitim takibi ve KKD işlemleri.</p>
-          </div>
+          <PageHeader
+            icon={Users}
+            eyebrow="Firma ve insan"
+            title={id ? "Çalışan detayı" : "Çalışan yönetimi"}
+            description="Görev, departman ve işe giriş bilgisiyle personel listesi."
+          />
         </div>
 
         {!id && (
@@ -836,43 +840,19 @@ export default function Employees() {
       )}
 
       {!id && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <Card className="border-slate-800 bg-slate-950/60">
-            <CardHeader className="pb-2">
-              <CardDescription>Toplam çalışan</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.total}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-slate-800 bg-slate-950/60">
-            <CardHeader className="pb-2">
-              <CardDescription>Aktif çalışan</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.active}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-amber-500/20 bg-amber-500/5">
-            <CardHeader className="pb-2">
-              <CardDescription>Pasif çalışan</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.passive}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-sky-500/20 bg-sky-500/5">
-            <CardHeader className="pb-2">
-              <CardDescription>Görünen firma</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.companies}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-emerald-500/20 bg-emerald-500/5">
-            <CardHeader className="pb-2">
-              <CardDescription>Filtre sonucu</CardDescription>
-              <CardTitle className="text-3xl text-white">{summary.filtered}</CardTitle>
-            </CardHeader>
-          </Card>
+        <div className="ui-metrics">
+          <KpiCard title="Toplam çalışan" value={summary.total} icon={Users} />
+          <KpiCard title="Aktif çalışan" value={summary.active} icon={Users} tone="success" />
+          <KpiCard title="Pasif çalışan" value={summary.passive} icon={Users} tone="warning" />
+          <KpiCard title="Görünen firma" value={summary.companies} icon={Users} />
+          <KpiCard title="Filtre sonucu" value={summary.filtered} icon={Users} />
         </div>
       )}
 
       {!id && (
-        <div className="grid gap-3 lg:grid-cols-[1.2fr_0.6fr_0.8fr]">
+        <FilterBar>
           <Input
+            className="max-w-xs"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Ad, soyad, firma, görev, e-posta, telefon veya TC ile ara"
@@ -900,7 +880,7 @@ export default function Employees() {
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FilterBar>
       )}
 
       <input
@@ -1057,13 +1037,9 @@ export default function Employees() {
           </CardHeader>
           <CardContent className="space-y-6">
             {loading ? (
-              <div className="rounded-2xl border border-slate-800 py-16 text-center text-sm text-muted-foreground">
-                Firma kartları ve çalışanlar yükleniyor...
-              </div>
+              <LoadingState title="Firma kartları ve çalışanlar yükleniyor" />
             ) : companyGroups.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-700 py-16 text-center text-sm text-muted-foreground">
-                Bu filtrelere uygun firma veya çalışan bulunamadı.
-              </div>
+              <EmptyState title="Bu filtrelere uygun firma veya çalışan bulunamadı" description="Arama veya firma filtresini değiştirerek yeniden deneyin." />
             ) : (
               <>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -1125,17 +1101,19 @@ export default function Employees() {
                     </div>
 
                     <Tabs defaultValue="active" className="mt-5 space-y-4">
-                      <TabsList className="h-auto w-full justify-start rounded-xl bg-slate-900/70 p-1">
+                      <TabsList className="h-auto w-full justify-start gap-1 bg-transparent p-0">
                         <TabsTrigger value="active">
-                          Aktif Çalışanlar ({selectedCompanyGroup.activeCount})
+                          Aktif
+                          <span className="ml-1.5 rounded bg-secondary px-1.5 text-[12px] tabular-nums">{selectedCompanyGroup.activeCount}</span>
                         </TabsTrigger>
                         <TabsTrigger value="passive">
-                          Pasif Çalışanlar ({selectedCompanyGroup.passiveCount})
+                          Pasif
+                          <span className="ml-1.5 rounded bg-secondary px-1.5 text-[12px] tabular-nums">{selectedCompanyGroup.passiveCount}</span>
                         </TabsTrigger>
                       </TabsList>
 
                       <TabsContent value="active" className="mt-0">
-                        <div className="rounded-2xl border border-slate-800">
+                        <div className="ii-desktop-table rounded-xl border border-border">
                           <Table>
                             <TableHeader>
                               <TableRow>
@@ -1143,12 +1121,13 @@ export default function Employees() {
                                 <TableHead>Görev</TableHead>
                                 <TableHead>İletişim</TableHead>
                                 <TableHead>Durum</TableHead>
+                                <TableHead className="text-right">İşlemler</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
                               {selectedCompanyGroup.activeCount === 0 ? (
                                 <TableRow>
-                                  <TableCell colSpan={4} className="py-12 text-center text-sm text-muted-foreground">
+                                  <TableCell colSpan={5} className="py-12 text-center text-sm text-muted-foreground">
                                     Bu firmada aktif çalışan bulunmuyor.
                                   </TableCell>
                                 </TableRow>
@@ -1156,21 +1135,49 @@ export default function Employees() {
                                 selectedCompanyGroup.activeEmployees.map((employee) => (
                                   <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate(`/employees/${employee.id}`)}>
                                     <TableCell>
-                                      <div>
-                                        <p className="font-medium text-white">{employee.first_name} {employee.last_name}</p>
-                                        <p className="text-xs text-slate-400">{employee.department || "Departman yok"}</p>
+                                      <div className="flex items-center gap-2">
+                                        <InitialsAvatar name={`${employee.first_name} ${employee.last_name}`} />
+                                        <div>
+                                          <p className="font-medium text-foreground">{employee.first_name} {employee.last_name}</p>
+                                          <p className="text-xs text-muted-foreground">{employee.department || "Departman yok"}</p>
+                                        </div>
                                       </div>
                                     </TableCell>
                                     <TableCell>{employee.job_title}</TableCell>
                                     <TableCell>{employee.phone || employee.email || "-"}</TableCell>
                                     <TableCell>
-                                      <Badge variant="outline">Aktif</Badge>
+                                      <Badge variant="success">Aktif</Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                      <RowActionMenu
+                                        label={`${employee.first_name} ${employee.last_name} satır işlemleri`}
+                                        items={[{ label: "Detay", onClick: () => navigate(`/employees/${employee.id}`) }]}
+                                      />
                                     </TableCell>
                                   </TableRow>
                                 ))
                               )}
                             </TableBody>
                           </Table>
+                        </div>
+                        <div className="ii-mobile-cards">
+                          {selectedCompanyGroup.activeEmployees.map((employee) => (
+                            <button
+                              key={employee.id}
+                              type="button"
+                              className="rounded-xl border border-border bg-card p-3 text-left"
+                              onClick={() => navigate(`/employees/${employee.id}`)}
+                            >
+                              <div className="flex items-center gap-2">
+                                <InitialsAvatar name={`${employee.first_name} ${employee.last_name}`} />
+                                <div className="min-w-0">
+                                  <p className="font-medium">{employee.first_name} {employee.last_name}</p>
+                                  <p className="text-[12px] text-muted-foreground">{employee.job_title} · {employee.department || "Departman yok"}</p>
+                                </div>
+                                <Badge variant="success" className="ml-auto">Aktif</Badge>
+                              </div>
+                            </button>
+                          ))}
                         </div>
                         <ListPagination
                           page={activePage}
@@ -1182,7 +1189,7 @@ export default function Employees() {
                       </TabsContent>
 
                       <TabsContent value="passive" className="mt-0">
-                        <div className="rounded-2xl border border-slate-800">
+                        <div className="ii-desktop-table rounded-xl border border-border">
                           <Table>
                             <TableHeader>
                               <TableRow>
@@ -1190,12 +1197,13 @@ export default function Employees() {
                                 <TableHead>Görev</TableHead>
                                 <TableHead>İletişim</TableHead>
                                 <TableHead>Durum</TableHead>
+                                <TableHead className="text-right">İşlemler</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
                               {selectedCompanyGroup.passiveCount === 0 ? (
                                 <TableRow>
-                                  <TableCell colSpan={4} className="py-12 text-center text-sm text-muted-foreground">
+                                  <TableCell colSpan={5} className="py-12 text-center text-sm text-muted-foreground">
                                     Bu firmada pasif çalışan bulunmuyor.
                                   </TableCell>
                                 </TableRow>
@@ -1203,16 +1211,21 @@ export default function Employees() {
                                 selectedCompanyGroup.passiveEmployees.map((employee) => (
                                   <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate(`/employees/${employee.id}`)}>
                                     <TableCell>
-                                      <div>
-                                        <p className="font-medium text-white">{employee.first_name} {employee.last_name}</p>
-                                        <p className="text-xs text-slate-400">{employee.department || "Departman yok"}</p>
+                                      <div className="flex items-center gap-2">
+                                        <InitialsAvatar name={`${employee.first_name} ${employee.last_name}`} />
+                                        <div>
+                                          <p className="font-medium text-foreground">{employee.first_name} {employee.last_name}</p>
+                                          <p className="text-xs text-muted-foreground">{employee.department || "Departman yok"}</p>
+                                        </div>
                                       </div>
                                     </TableCell>
                                     <TableCell>{employee.job_title}</TableCell>
                                     <TableCell>{employee.phone || employee.email || "-"}</TableCell>
                                     <TableCell>
-                                      <div className="flex items-center justify-between gap-2">
-                                        <Badge variant="secondary">Pasif</Badge>
+                                      <Badge variant="secondary">Pasif</Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                      <div className="flex items-center justify-end gap-2">
                                         <Button
                                           variant="outline"
                                           size="sm"
@@ -1225,6 +1238,13 @@ export default function Employees() {
                                           <RefreshCcw className="h-4 w-4" />
                                           Aktife Al
                                         </Button>
+                                        <RowActionMenu
+                                          label={`${employee.first_name} ${employee.last_name} satır işlemleri`}
+                                          items={[
+                                            { label: "Detay", onClick: () => navigate(`/employees/${employee.id}`) },
+                                            { label: "Aktife al", onClick: () => void handleReactivateEmployee(employee.id) },
+                                          ]}
+                                        />
                                       </div>
                                     </TableCell>
                                   </TableRow>
@@ -1232,6 +1252,29 @@ export default function Employees() {
                               )}
                             </TableBody>
                           </Table>
+                        </div>
+                        <div className="ii-mobile-cards">
+                          {selectedCompanyGroup.passiveEmployees.map((employee) => (
+                            <article key={employee.id} className="rounded-xl border border-border bg-card p-3">
+                              <button type="button" className="flex w-full items-center gap-2 text-left" onClick={() => navigate(`/employees/${employee.id}`)}>
+                                <InitialsAvatar name={`${employee.first_name} ${employee.last_name}`} />
+                                <div className="min-w-0 flex-1">
+                                  <p className="font-medium">{employee.first_name} {employee.last_name}</p>
+                                  <p className="text-[12px] text-muted-foreground">{employee.job_title}</p>
+                                </div>
+                                <Badge variant="secondary">Pasif</Badge>
+                              </button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="mt-2 gap-2"
+                                onClick={() => void handleReactivateEmployee(employee.id)}
+                              >
+                                <RefreshCcw className="h-4 w-4" />
+                                Aktife Al
+                              </Button>
+                            </article>
+                          ))}
                         </div>
                         <ListPagination
                           page={passivePage}

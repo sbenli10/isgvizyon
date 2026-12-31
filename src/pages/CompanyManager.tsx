@@ -27,6 +27,8 @@ import {
   Rows3
 } from "lucide-react";
 import { PageHeader, KpiCard, IconButton, RiskIndicator } from "@/components/ui/industrial";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { FilterBar, FormFooter, InitialsAvatar, RowActionMenu, StatusTabs, Stepper } from "@/components/ui/phase2-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -2541,7 +2543,26 @@ export default function CompanyManager() {
       <div ref={overlayContainerRef} data-companies-overlay-root />
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">
-            <PageHeader icon={Building2} title="Firma Yönetimi" description="Firma bilgileri, tehlike sınıfları ve çalışan sayıları" />
+            <PageHeader
+              icon={Building2}
+              eyebrow="Firma ve insan"
+              title="Firma yönetimi"
+              description="Tehlike sınıfı, çalışan sayısı ve kayıtlı firmalar."
+              actions={
+                <Button
+                  onClick={() => {
+                    if (!editingCompanyId) {
+                      resetWizard();
+                      setRestoredWizardDraftLabel(null);
+                    }
+                    setWorkspaceMode("wizard");
+                  }}
+                >
+                  <Plus className="h-4 w-4" />
+                  Yeni firma
+                </Button>
+              }
+            />
             <div className="ui-metrics">
               <KpiCard title="Aktif firma" value={stats.total} icon={Building2} />
               <KpiCard title="Çok tehlikeli" value={stats.veryHazardous} icon={Factory} className="text-destructive" />
@@ -2644,6 +2665,13 @@ export default function CompanyManager() {
                 </Badge>
               </div>
 
+              <div className="mb-4">
+                <Stepper
+                  steps={["Temel Bilgiler", "Risk Şablonu", "Çalışan Yükleme"]}
+                  current={currentStep}
+                  onStep={(step) => goToStep(step)}
+                />
+              </div>
               <div className="mt-5 grid gap-3 md:grid-cols-3">
                 {[
                   { num: 1, label: "Temel Bilgiler", hint: "Kurumsal kayıt omurgası" },
@@ -2697,7 +2725,7 @@ export default function CompanyManager() {
               {renderWizardStep()}
             </div>
 
-            <div className="flex justify-between pt-6 border-t border-white/10">
+            <FormFooter>
               <Button variant="outline" onClick={() => goToStep(currentStep - 1)} disabled={currentStep === 1} className="gap-2">
                 <ChevronLeft className="h-4 w-4" />
                 Geri
@@ -2727,7 +2755,7 @@ export default function CompanyManager() {
                   </Button>
                 )}
               </div>
-            </div>
+            </FormFooter>
           </CardContent>
         </Card>
         </RouteErrorBoundary>
@@ -2806,25 +2834,23 @@ export default function CompanyManager() {
       {workspaceMode === "list" && (
       <RouteErrorBoundary routeKey="companies:list" componentName="CompanyManagerList">
       <>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Tehlike sınıfı filtresi">
-        {([
-          [null, "Toplam Firma", stats.total],
-          ["Çok Tehlikeli", "Çok Tehlikeli", stats.veryHazardous],
-          ["Tehlikeli", "Tehlikeli", stats.hazardous],
-          ["Az Tehlikeli", "Az Tehlikeli", stats.lessHazardous],
-        ] as const).map(([filter, label, total]) => (
-          <Button key={label} type="button" variant={hazardFilter === filter ? "default" : "outline"}
-            aria-pressed={hazardFilter === filter} onClick={() => setHazardFilter(filter)}
-            className="h-auto min-h-11 whitespace-normal">
-            {label} <span className="tabular-nums whitespace-nowrap">{total}</span>
-          </Button>
-        ))}
+      <div className="mb-3">
+        <StatusTabs
+          label="Tehlike sınıfı filtresi"
+          value={hazardFilter ?? "all"}
+          onChange={(id) => setHazardFilter(id === "all" ? null : id)}
+          tabs={[
+            { id: "all", label: "Tümü", count: stats.total },
+            { id: "Çok Tehlikeli", label: "Çok Tehlikeli", count: stats.veryHazardous },
+            { id: "Tehlikeli", label: "Tehlikeli", count: stats.hazardous },
+            { id: "Az Tehlikeli", label: "Az Tehlikeli", count: stats.lessHazardous },
+          ]}
+        />
       </div>
 
-      {/* Search & Filter */}
-      <div className="flex flex-col gap-4 lg:flex-row">
-        <div className="relative min-w-0 flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+      <FilterBar>
+        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Firma adı, vergi no veya NACE kodu ile ara..."
             value={searchQuery}
@@ -2833,15 +2859,21 @@ export default function CompanyManager() {
           />
         </div>
         {hazardFilter && (
-          <Button 
-            variant="outline" 
-            className="h-12 gap-2 rounded-2xl border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/[0.08]"
-            onClick={() => setHazardFilter(null)}
-          >
+          <Button variant="outline" className="h-10 gap-2" onClick={() => setHazardFilter(null)}>
             <X className="h-4 w-4" />
             Filtreyi Kaldır
           </Button>
         )}
+        <select
+          aria-label="Firmaları sırala"
+          value={companySort}
+          onChange={(event) => setCompanySort(event.target.value as "created_at" | "name" | "employee_count")}
+          className="h-10 max-w-full rounded-lg border border-input bg-card px-3 text-sm"
+        >
+          <option value="created_at">En yeni</option>
+          <option value="name">Ada göre</option>
+          <option value="employee_count">Çalışan sayısına göre</option>
+        </select>
         <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-1">
           {!runtimeMode.safeMode ? (
             <Button
@@ -2870,19 +2902,7 @@ export default function CompanyManager() {
             Kartlar
           </Button>
         </div>
-      </div>
-      <div className="flex justify-end">
-        <select
-          aria-label="Firmaları sırala"
-          value={companySort}
-          onChange={(event) => setCompanySort(event.target.value as "created_at" | "name" | "employee_count")}
-          className="h-11 max-w-full rounded-lg border border-input bg-card px-3 text-sm"
-        >
-          <option value="created_at">En yeni</option>
-          <option value="name">Ada göre</option>
-          <option value="employee_count">Çalışan sayısına göre</option>
-        </select>
-      </div>
+      </FilterBar>
 
       {/* Companies Table */}
       <Card className="bg-card">
@@ -2897,21 +2917,15 @@ export default function CompanyManager() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="text-center py-12" role="status">
-              <div className="mx-auto size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-              <span className="sr-only">Firmalar yükleniyor</span>
-            </div>
+            <LoadingState title="Firmalar yükleniyor" />
           ) : displayedCompanies.length === 0 ? (
-            <div className="text-center py-12">
-              <Building2 className="mx-auto mb-4 h-12 w-12 text-slate-600" />
-              <p className="text-muted-foreground">
-                {hazardFilter 
-                  ? `${hazardFilter} sınıfında firma bulunamadı` 
-                  : "Henüz firma eklenmemiş"
-                }
-              </p>
-            </div>
+            <EmptyState
+              title={hazardFilter ? `${hazardFilter} sınıfında firma bulunamadı` : "Henüz firma eklenmemiş"}
+              description="Kayıtlı firmalar bu listede görünür."
+            />
           ) : companyViewMode === "table" ? (
+            <>
+            <div className="ii-desktop-table">
             <Table>
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
@@ -2933,9 +2947,7 @@ export default function CompanyManager() {
                   >
                     <TableCell className="font-semibold text-foreground">
                       <div className="flex items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                          <Building2 className="h-4 w-4" />
-                        </span>
+                        <InitialsAvatar name={company.company_name} size={36} />
                         <div>
                           <p className="font-semibold text-foreground">{company.company_name}</p>
                           <p className="text-xs text-slate-500">{company.industry_sector || "Sektör bilgisi yok"}</p>
@@ -2961,45 +2973,49 @@ export default function CompanyManager() {
                     </TableCell>
                     <TableCell className="text-muted-foreground">{company.city || "-"}</TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <Button 
-                          size="icon" 
-                          variant="ghost"
-                          onClick={() => handleViewCompany(company.id)}
-                          className="hover:bg-blue-500/10 hover:text-blue-500"
-                          title="Görüntüle"
-                          aria-label={`${company.company_name} firmasını görüntüle`}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-
-                        <Button 
-                          size="icon" 
-                          variant="ghost"
-                          onClick={() => handleEditCompany(company)}
-                          className="hover:bg-yellow-500/10 hover:text-yellow-500"
-                          title="Düzenle"
-                          aria-label={`${company.company_name} firmasını düzenle`}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-
-                        <Button 
-                          size="icon" 
-                          variant="ghost"
-                          onClick={() => handleDeleteCompany(company.id, company.company_name)}
-                          className="text-destructive hover:bg-red-500/10"
-                          title="Sil"
-                          aria-label={`${company.company_name} firmasını sil`}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                      <div className="flex justify-end">
+                        <RowActionMenu
+                          label={`${company.company_name} satır işlemleri`}
+                          items={[
+                            { label: "Görüntüle", onClick: () => handleViewCompany(company.id) },
+                            { label: "Düzenle", onClick: () => handleEditCompany(company) },
+                            { label: "Sil", onClick: () => handleDeleteCompany(company.id, company.company_name), danger: true },
+                          ]}
+                        />
                       </div>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
+            </div>
+            <div className="ii-mobile-cards">
+              {displayedCompanies.map((company) => (
+                <article key={company.id} data-company-row className="rounded-xl border border-border bg-card p-3">
+                  <div className="flex items-start gap-2">
+                    <InitialsAvatar name={company.company_name} size={36} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-foreground">{company.company_name}</p>
+                      <p className="text-[12px] text-muted-foreground">{company.city || "Şehir bilgisi yok"} · {company.employee_count} çalışan</p>
+                      <div className="mt-2">
+                        <RiskIndicator tone={company.hazard_class === "Çok Tehlikeli" ? "danger" : company.hazard_class === "Tehlikeli" ? "warning" : "success"}>
+                          {company.hazard_class}
+                        </RiskIndicator>
+                      </div>
+                    </div>
+                    <RowActionMenu
+                      label={`${company.company_name} satır işlemleri`}
+                      items={[
+                        { label: "Görüntüle", onClick: () => handleViewCompany(company.id) },
+                        { label: "Düzenle", onClick: () => handleEditCompany(company) },
+                        { label: "Sil", onClick: () => handleDeleteCompany(company.id, company.company_name), danger: true },
+                      ]}
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
+            </>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {displayedCompanies.map((company) => {
@@ -3135,7 +3151,7 @@ export default function CompanyManager() {
   <RouteErrorBoundary routeKey="companies:view-modal" componentName="CompanyManagerViewModal">
     <Dialog open={!!viewingCompany} onOpenChange={() => setViewingCompany(null)}>
       <DialogContent
-        className="flex w-[calc(100vw-20px)] max-w-4xl max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.99),rgba(2,6,23,0.97))] p-0 text-slate-100 shadow-[0_28px_90px_rgba(2,6,23,0.55)] sm:w-[min(92vw,960px)] sm:max-h-[88dvh]"
+        className="flex h-[calc(100dvh-24px)] w-[calc(100vw-20px)] max-w-xl flex-col overflow-hidden rounded-xl border border-border bg-card p-0 text-foreground shadow-[var(--ui-shadow-pop)] sm:ml-auto sm:mr-0 sm:h-[100dvh] sm:max-h-[100dvh] sm:w-[min(92vw,560px)] sm:rounded-none sm:rounded-l-xl"
       >
         {(() => {
           const companyRisk = getCompanyRiskSummary(viewingCompany);

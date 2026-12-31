@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { OsgbManagementTab } from "@/components/osgb/OSGBManagementDialog";
+import { PageHeader } from "@/components/ui/industrial";
 
 const OSGBManagementDialog = lazy(() =>
   import("@/components/osgb/OSGBManagementDialog").then((module) => ({ default: module.OSGBManagementDialog })),
@@ -155,31 +156,17 @@ export default function OSGBModule() {
       <section className="overflow-hidden rounded-xl border border-border bg-card p-6 shadow-[var(--ui-shadow)] lg:p-8">
         <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-300/30 bg-cyan-400/15 text-cyan-100 shadow-lg shadow-cyan-950/40">
-                <Briefcase className="h-8 w-8" />
-              </div>
-              <div>
-                <Badge className="border border-emerald-400/25 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/15">
-                  Profesyonel OSGB Yönetim Çözümü
-                </Badge>
-                <h1 className="ui-heading mt-3 text-foreground">
-                  OSGB yönetimi
-                </h1>
-              </div>
-            </div>
-
-            <p className="max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Firma, personel, atama, evrak ve finans yönetimini tek bir yerden yapın. İSG-KATİP entegrasyonu ile operasyonlarınızı kolaylaştırın.
-            </p>
-
+            <PageHeader
+              icon={Briefcase}
+              eyebrow="OSGB ve sistem"
+              title="OSGB yönetimi"
+              description="Personel, görevlendirme, finans, ziyaret ve İSG-KATİP akışı aynı operasyon panelinde."
+            />
             <div className="flex flex-wrap gap-3">
               <Button type="button" variant="outline" onClick={scrollToHowTo}>
                 Nasıl Kullanılır?
               </Button>
-              <Badge variant="outline" className="border-cyan-300/25 bg-slate-950/20 px-3 py-2 text-cyan-100">
-                <Sparkles className="mr-2 h-4 w-4" /> Tek panel · Çoklu operasyon
-              </Badge>
+              <Badge variant="outline">Tek panel · Çoklu operasyon</Badge>
             </div>
           </div>
 
@@ -204,9 +191,34 @@ export default function OSGBModule() {
         </div>
       </section>
 
+      <div className="mb-1 flex flex-wrap gap-1">
+        {[
+          ["dashboard", "Dashboard"],
+          ["personnel", "Personel Havuzu"],
+          ["companies", "OSGB Firmaları"],
+          ["tracking", "Firma Takip"],
+          ["finance", "Finans"],
+          ["assignments", "Personel Görevlendirme"],
+          ["katip", "İSG-KATİP"],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className="h-9 shrink-0 whitespace-nowrap rounded-lg bg-secondary px-3 text-[13px] text-muted-foreground hover:text-foreground"
+            onClick={() => {
+              const params = new URLSearchParams(location.search);
+              params.set("panel", id);
+              navigate({ pathname: location.pathname, search: `?${params.toString()}` });
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       <section className="space-y-4">
         <div>
-          <h2 className="ui-section text-foreground">Özellikler</h2>
+          <h2 className="ui-section text-foreground">Operasyon modülleri</h2>
           <p className="mt-2 text-sm text-muted-foreground">OSGB ekiplerinin günlük operasyonunu hızlandıran ana yetenekler.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

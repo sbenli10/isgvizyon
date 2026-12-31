@@ -83,3 +83,26 @@
   border-radius: 12px !important;
   box-shadow: var(--ui-shadow) !important;
 }
+
+.ii-desktop-table {
+  display: none;
+}
+
+.ii-mobile-cards {
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .ii-desktop-table {
+    display: block;
+  }
+
+  .ii-mobile-cards {
+    display: none;
+  }
+}
+
+.ii-row-overdue {
+  background: hsl(var(--danger-soft));
+}
