@@ -2226,21 +2226,21 @@ useEffect(() => {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+            <div className="rounded-2xl border border-border bg-secondary p-3">
               <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Model</p>
-              <p className="mt-2 text-sm font-semibold text-slate-100">
+              <p className="mt-2 text-sm font-semibold text-foreground">
                 {selectedSectorOption ? `${selectedSectorOption.name} Paketi` : "Gemini 2.5 Flash"}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+            <div className="rounded-2xl border border-border bg-secondary p-3">
               <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Kapsam</p>
-              <p className="mt-2 text-sm font-semibold text-slate-100">
+              <p className="mt-2 text-sm font-semibold text-foreground">
                 {selectedSectorOption ? `${selectedSectorRiskPreview.length} hazır risk + önlem` : "Risk + Önlem + Skor"}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+            <div className="rounded-2xl border border-border bg-secondary p-3">
               <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Durum</p>
-              <p className="mt-2 text-sm font-semibold text-slate-100">
+              <p className="mt-2 text-sm font-semibold text-foreground">
                 {selectedSectorOption
                   ? `${selectedSectorDistribution.critical} kritik · ${selectedSectorDistribution.high} yüksek`
                   : isAssessmentActive
@@ -2253,16 +2253,16 @@ useEffect(() => {
           <div className="space-y-2">
             <Label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Sektör</Label>
             <Select value={aiSector} onValueChange={setAiSector}>
-              <SelectTrigger className="h-12 rounded-2xl border-cyan-400/20 bg-gradient-to-r from-slate-950/90 via-slate-900 to-slate-950/90 text-slate-100 shadow-[0_12px_28px_rgba(15,23,42,0.28)]">
+              <SelectTrigger className="h-12 rounded-2xl border-cyan-400/20 bg-gradient-to-r from-slate-950/90 via-slate-900 to-slate-950/90 text-foreground shadow-[0_12px_28px_rgba(15,23,42,0.28)]">
                 {selectedSectorOption && selectedSectorMeta ? (
                   <div className="flex min-w-0 items-center gap-3 pr-6">
-                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br ${selectedSectorMeta.accent}`}>
+                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-gradient-to-br ${selectedSectorMeta.accent}`}>
                       <span aria-hidden="true">{selectedSectorOption.icon}</span>
                     </div>
                     <div className="min-w-0 text-left">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-semibold text-slate-100">{selectedSectorOption.name}</span>
-                        <Badge variant="outline" className="border-cyan-400/20 bg-cyan-500/10 px-2 py-0 text-[10px] text-cyan-200">
+                        <span className="truncate text-sm font-semibold text-foreground">{selectedSectorOption.name}</span>
+                        <Badge variant="outline" className="border-cyan-400/20 bg-cyan-500/10 px-2 py-0 text-[10px] text-primary">
                           Aktif sektör
                         </Badge>
                       </div>
@@ -2276,7 +2276,7 @@ useEffect(() => {
               <SelectContent
                 position="popper"
                 onCloseAutoFocus={(e) => e.preventDefault()}
-                className="border border-cyan-400/15 bg-slate-950/95 text-slate-100 backdrop-blur-xl"
+                className="border border-cyan-400/15 bg-card/95 text-foreground backdrop-blur-xl"
               >
                 {RISK_SECTORS.map((sector) => {
                   const meta = SECTOR_UI_META[normalizeSectorKey(sector.name)] ?? {
@@ -2288,17 +2288,17 @@ useEffect(() => {
                   <SelectItem
                     key={sector.id}
                     value={sector.id}
-                    className="rounded-xl px-3 py-3 text-slate-100 focus:bg-white/[0.08] focus:text-foreground"
+                    className="rounded-xl px-3 py-3 text-foreground focus:bg-secondary focus:text-foreground"
                   >
                     <div className="flex min-w-[220px] max-w-full items-center gap-3">
-                      <div className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br ${meta.accent} text-base`}>
+                      <div className={`flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-gradient-to-br ${meta.accent} text-base`}>
                         <span aria-hidden="true">{sector.icon}</span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-slate-100">{sector.name}</p>
+                        <p className="text-sm font-semibold text-foreground">{sector.name}</p>
                         <p className="text-xs text-muted-foreground">{sector.group} · {meta.hint}</p>
                       </div>
-                      <Badge variant="outline" className="border-white/10 bg-white/[0.04] text-[10px] text-cyan-200">
+                      <Badge variant="outline" className="border-border bg-secondary text-[10px] text-primary">
                         {sector.itemCount} Madde
                       </Badge>
                     </div>
@@ -2312,7 +2312,7 @@ useEffect(() => {
             <div className="flex items-start gap-2">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-300" />
               <div>
-                <p className="font-semibold text-slate-100">
+                <p className="font-semibold text-foreground">
                   {selectedSectorOption ? `${selectedSectorOption.name} için akıllı üretim notu` : "Akıllı üretim notu"}
                 </p>
                 <p className="mt-1 leading-5">
@@ -2350,7 +2350,7 @@ useEffect(() => {
                   <p className="mt-1 text-[11px] text-muted-foreground">Seçili sektör için hazır öneri havuzu</p>
                 </div>
                 <div className="rounded-2xl border border-cyan-400/15 bg-cyan-500/5 p-3">
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-200/70">Önerilen Minimum</p>
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-primary/70">Önerilen Minimum</p>
                   <p className="mt-2 text-lg font-black text-foreground">{selectedSectorTemplateConfig?.itemCount ?? selectedSectorRiskPreview.length}</p>
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     {selectedSectorTemplateConfig?.detailLevel === "Kapsamlı"
@@ -2360,9 +2360,9 @@ useEffect(() => {
                 </div>
               </div>
               {selectedSectorTemplateConfig ? (
-                <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-3">
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-slate-400">Kapsanacak Ana Risk Alanları</p>
-                  <p className="mt-2 text-sm leading-6 text-slate-200">
+                <div className="rounded-2xl border border-border bg-card/70 p-3">
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Kapsanacak Ana Risk Alanları</p>
+                  <p className="mt-2 text-sm leading-6 text-foreground">
                     {selectedSectorTemplateConfig.riskAreas.join(" • ")}
                   </p>
                 </div>
@@ -2390,9 +2390,9 @@ useEffect(() => {
   const HelpDialog = () => {
     return (
       <Dialog open={showHelp} onOpenChange={setShowHelp}>
-        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto border border-white/10 bg-slate-950/95 shadow-[0_30px_80px_rgba(15,23,42,0.55)] backdrop-blur-xl">
+        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto border border-border bg-card/95 shadow-[0_30px_80px_rgba(15,23,42,0.55)] backdrop-blur-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-3 text-2xl font-black text-slate-100">
+            <DialogTitle className="flex items-center gap-3 text-2xl font-black text-foreground">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 shadow-[0_14px_30px_rgba(99,102,241,0.3)]">
                 <BookOpen className="h-5 w-5 text-foreground" />
               </div>
@@ -2404,7 +2404,7 @@ useEffect(() => {
           </DialogHeader>
 
           <Tabs defaultValue="basics" className="mt-4">
-            <TabsList className="grid w-full grid-cols-4 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+            <TabsList className="grid w-full grid-cols-4 rounded-2xl border border-border bg-secondary p-1">
               <TabsTrigger value="basics" className="rounded-xl data-[state=active]:bg-indigo-500 data-[state=active]:text-foreground">Temel Bilgiler</TabsTrigger>
               <TabsTrigger value="scoring" className="rounded-xl data-[state=active]:bg-indigo-500 data-[state=active]:text-foreground">Skorlama</TabsTrigger>
               <TabsTrigger value="shortcuts" className="rounded-xl data-[state=active]:bg-indigo-500 data-[state=active]:text-foreground">Kısayollar</TabsTrigger>
@@ -2412,8 +2412,8 @@ useEffect(() => {
             </TabsList>
 
             <TabsContent value="basics" className="mt-4 space-y-4">
-              <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="space-y-3 p-4">
-                <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-100"><MousePointer className="h-5 w-5 text-indigo-400" />1. Başlangıç</h3>
+              <Card className="border border-border bg-secondary"><CardContent className="space-y-3 p-4">
+                <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground"><MousePointer className="h-5 w-5 text-indigo-400" />1. Başlangıç</h3>
                 <ul className="space-y-2 text-sm text-foreground">
                   <li className="flex items-start gap-2"><Badge className="shrink-0 bg-indigo-600">1</Badge><span>Üst bölümden <strong>firma seçin</strong> ve <strong>Yeni Değerlendirme Başlat</strong> ile oturumu açın.</span></li>
                   <li className="flex items-start gap-2"><Badge className="shrink-0 bg-indigo-600">2</Badge><span><strong>Sol panelden</strong> sektörünüze uygun risk paketini seçin veya AI ile yeni risk üretin.</span></li>
@@ -2422,8 +2422,8 @@ useEffect(() => {
                 </ul>
               </CardContent></Card>
 
-              <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="space-y-3 p-4">
-                <h3 className="text-lg font-semibold text-slate-100">Tabloda Düzenleme</h3>
+              <Card className="border border-border bg-secondary"><CardContent className="space-y-3 p-4">
+                <h3 className="text-lg font-semibold text-foreground">Tabloda Düzenleme</h3>
                 <ul className="space-y-2 text-sm text-foreground">
                   <li className="flex items-start gap-2"><span className="text-indigo-400">→</span><span><strong>Tehlike, Risk ve Önlemler</strong> alanlarına doğrudan tıklayarak düzenleme yapabilirsiniz.</span></li>
                   <li className="flex items-start gap-2"><span className="text-indigo-400">→</span><span><strong>Enter</strong> ile kaydedin, <strong>ESC</strong> ile düzenlemeyi iptal edin.</span></li>
@@ -2431,8 +2431,8 @@ useEffect(() => {
                 </ul>
               </CardContent></Card>
 
-              <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="space-y-3 p-4">
-                <h3 className="text-lg font-semibold text-slate-100">Dışa Aktarma</h3>
+              <Card className="border border-border bg-secondary"><CardContent className="space-y-3 p-4">
+                <h3 className="text-lg font-semibold text-foreground">Dışa Aktarma</h3>
                 <ul className="space-y-2 text-sm text-foreground">
                   <li className="flex items-start gap-2"><Download className="mt-0.5 h-4 w-4 shrink-0 text-green-400" /><span><strong>PDF İndir:</strong> profesyonel rapor formatında (landscape, A4).</span></li>
                   <li className="flex items-start gap-2"><Download className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" /><span><strong>Excel:</strong> Microsoft Excel üzerinde düzenlenebilir format.</span></li>
@@ -2441,9 +2441,9 @@ useEffect(() => {
             </TabsContent>
 
             <TabsContent value="scoring" className="mt-4 space-y-4">
-              <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="space-y-4 p-4">
-                <h3 className="text-lg font-semibold text-slate-100">Fine-Kinney Formülü</h3>
-                <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
+              <Card className="border border-border bg-secondary"><CardContent className="space-y-4 p-4">
+                <h3 className="text-lg font-semibold text-foreground">Fine-Kinney Formülü</h3>
+                <div className="rounded-2xl border border-border bg-card/70 p-4">
                   <p className="mb-2 text-center font-mono text-xl text-indigo-300">R = O × F × Ş</p>
                   <p className="text-center text-sm text-muted-foreground">Risk skoru = Olasılık × Frekans × Şiddet</p>
                 </div>
@@ -2452,34 +2452,34 @@ useEffect(() => {
                     <h4 className="font-semibold text-red-300">1. Aşama (Mevcut Durum)</h4>
                     <p className="text-xs text-muted-foreground">Hiçbir önlem alınmadan, mevcut durumda riskin büyüklüğü.</p>
                     <div className="space-y-1 text-xs">
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>O (Olasılık)</span><span className="text-foreground">0.2 - 10</span></div>
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>F (Frekans)</span><span className="text-foreground">0.5 - 10</span></div>
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>Ş (Şiddet)</span><span className="text-foreground">1 - 100</span></div>
+                      <div className="flex justify-between rounded-xl bg-card/70 p-2"><span>O (Olasılık)</span><span className="text-foreground">0.2 - 10</span></div>
+                      <div className="flex justify-between rounded-xl bg-card/70 p-2"><span>F (Frekans)</span><span className="text-foreground">0.5 - 10</span></div>
+                      <div className="flex justify-between rounded-xl bg-card/70 p-2"><span>Ş (Şiddet)</span><span className="text-foreground">1 - 100</span></div>
                     </div>
                   </div>
                   <div className="space-y-2">
                     <h4 className="font-semibold text-green-300">2. Aşama (Kalıntı Risk)</h4>
                     <p className="text-xs text-muted-foreground">Önlemler alındıktan sonra kalan risk. Hedef kabul edilebilir seviyedir.</p>
                     <div className="space-y-1 text-xs">
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>Hedef</span><span className="text-green-300">R &lt; 20</span></div>
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>İdeal</span><span className="text-green-300">R &lt; 10</span></div>
+                      <div className="flex justify-between rounded-xl bg-card/70 p-2"><span>Hedef</span><span className="text-green-300">R &lt; 20</span></div>
+                      <div className="flex justify-between rounded-xl bg-card/70 p-2"><span>İdeal</span><span className="text-green-300">R &lt; 10</span></div>
                     </div>
                   </div>
                 </div>
                 <div className="mt-4 space-y-2">
-                  <h4 className="font-semibold text-slate-100">Risk Sınıfları</h4>
+                  <h4 className="font-semibold text-foreground">Risk Sınıfları</h4>
                   <div className="flex items-center justify-between rounded border border-red-600 bg-red-600/20 p-2"><span className="text-sm font-semibold text-red-300">Çok Yüksek (Esaslı)</span><Badge className="bg-red-600 text-foreground">R &gt; 400</Badge></div>
                   <div className="flex items-center justify-between rounded border border-orange-600 bg-orange-600/20 p-2"><span className="text-sm font-semibold text-orange-300">Yüksek (Tolerans)</span><Badge className="bg-orange-600 text-foreground">200 ≤ R ≤ 400</Badge></div>
                   <div className="flex items-center justify-between rounded border border-yellow-600 bg-yellow-600/20 p-2"><span className="text-sm font-semibold text-yellow-300">Önemli (Olası)</span><Badge className="bg-yellow-600 text-foreground">70 ≤ R &lt; 200</Badge></div>
-                  <div className="flex items-center justify-between rounded border border-blue-600 bg-blue-600/20 p-2"><span className="text-sm font-semibold text-blue-300">Olası</span><Badge className="bg-blue-600 text-foreground">20 ≤ R &lt; 70</Badge></div>
+                  <div className="flex items-center justify-between rounded border border-blue-600 bg-primary/20 p-2"><span className="text-sm font-semibold text-blue-300">Olası</span><Badge className="bg-primary text-primary-foreground">20 ≤ R &lt; 70</Badge></div>
                   <div className="flex items-center justify-between rounded border border-green-600 bg-green-600/20 p-2"><span className="text-sm font-semibold text-green-300">Kabul Edilebilir</span><Badge className="bg-green-600 text-foreground">R &lt; 20</Badge></div>
                 </div>
               </CardContent></Card>
             </TabsContent>
 
             <TabsContent value="shortcuts" className="mt-4 space-y-4">
-              <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="p-4">
-                <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-100"><Keyboard className="h-5 w-5 text-indigo-400" />Klavye Kısayolları</h3>
+              <Card className="border border-border bg-secondary"><CardContent className="p-4">
+                <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground"><Keyboard className="h-5 w-5 text-indigo-400" />Klavye Kısayolları</h3>
                 <div className="space-y-2">
                   {[
                     { keys: "Enter", desc: "Düzenlemeyi kaydet" },
@@ -2488,16 +2488,16 @@ useEffect(() => {
                     { keys: "Tab", desc: "Sonraki alana geç" },
                     { keys: "Shift + Tab", desc: "Önceki alana geç" },
                   ].map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between rounded-xl bg-slate-950/70 p-3">
-                      <kbd className="rounded border border-slate-600 bg-slate-800 px-3 py-1 font-mono text-sm">{item.keys}</kbd>
+                    <div key={idx} className="flex items-center justify-between rounded-xl bg-card/70 p-3">
+                      <kbd className="rounded border border-slate-600 bg-secondary px-3 py-1 font-mono text-sm">{item.keys}</kbd>
                       <span className="text-sm text-foreground">{item.desc}</span>
                     </div>
                   ))}
                 </div>
               </CardContent></Card>
 
-              <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="p-4">
-                <h3 className="mb-4 text-lg font-semibold text-slate-100">Fare İşlemleri</h3>
+              <Card className="border border-border bg-secondary"><CardContent className="p-4">
+                <h3 className="mb-4 text-lg font-semibold text-foreground">Fare İşlemleri</h3>
                 <div className="space-y-2 text-sm text-foreground">
                   <p>Hücreye tek tıklama → düzenleme modu</p>
                   <p>Risk paketine tıklama → detayları göster</p>
@@ -2508,9 +2508,9 @@ useEffect(() => {
             </TabsContent>
 
             <TabsContent value="tips" className="mt-4 space-y-4">
-              <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="p-4">
+              <Card className="border border-border bg-secondary"><CardContent className="p-4">
                 <div className="space-y-4">
-                  <div className="mb-4 flex items-center gap-2"><Lightbulb className="h-5 w-5 text-yellow-400" /><h3 className="text-lg font-semibold text-slate-100">Profesyonel İpuçları</h3></div>
+                  <div className="mb-4 flex items-center gap-2"><Lightbulb className="h-5 w-5 text-yellow-400" /><h3 className="text-lg font-semibold text-foreground">Profesyonel İpuçları</h3></div>
                   <div className="rounded-lg border border-green-700 bg-green-900/30 p-3"><p className="mb-1 text-sm font-semibold text-green-300">Etkili Önlemler Yazın</p><p className="text-xs text-muted-foreground">Önlemler spesifik ve uygulanabilir olmalı. Örnek: “KKE kullanılmalı” yerine “Cut Level 5 eldiven ve koruyucu gözlük kullanılmalı”.</p></div>
                   <div className="rounded-lg border border-blue-700 bg-blue-900/30 p-3"><p className="mb-1 text-sm font-semibold text-blue-300">Kalıntı Riski Düşürün</p><p className="text-xs text-muted-foreground">2. aşamada risk skorunu 20'nin altına indirmeyi hedefleyin. Bu kabul edilebilir seviyedir.</p></div>
                   <div className="rounded-lg border border-red-700 bg-red-900/30 p-3"><p className="mb-1 text-sm font-semibold text-red-300">Kritik Riskler Öncelikli</p><p className="text-xs text-muted-foreground">Kırmızı ve turuncu riskler (R &gt; 200) acil eylem gerektirir. Bu kayıtları öncelikli olarak ele alın.</p></div>
@@ -2546,22 +2546,22 @@ const AIResultsDialog = () => {
       <DialogContent
         className={cn(
           "w-full max-w-6xl mx-auto flex flex-col overflow-hidden rounded-2xl",
-          "border border-slate-200 dark:border-slate-800",
-          "bg-white/90 dark:bg-slate-950/95 shadow-xl backdrop-blur-md",
+          "border border-border dark:border-border",
+          "bg-card dark:bg-card/95 shadow-xl backdrop-blur-md",
           "h-full sm:h-[90vh] sm:max-h-[90vh]"
         )}
       >
         {/* HEADER (Sabit) */}
-        <DialogHeader className="shrink-0 border-b border-slate-100 dark:border-slate-800 px-6 sm:px-8 py-5">
+        <DialogHeader className="shrink-0 border-b border-border dark:border-border px-6 sm:px-8 py-5">
           <div className="flex items-center gap-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-cyan-500 shadow-sm">
-              <Sparkles className="h-5 w-5 text-white" />
+              <Sparkles className="h-5 w-5 text-foreground" />
             </div>
             <div className="flex-1">
-              <DialogTitle className="text-lg sm:text-xl font-semibold text-slate-800 dark:text-white tracking-tight">
+              <DialogTitle className="text-lg sm:text-xl font-semibold text-foreground dark:text-foreground tracking-tight">
                 AI Risk Analizi · {aiSector}
               </DialogTitle>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground mt-1">
                 {aiRisks.length} riskten seçim yapıp tabloya ekleyin.
               </p>
             </div>
@@ -2581,20 +2581,20 @@ const AIResultsDialog = () => {
         </DialogHeader>
 
         {/* ÜST KONTROLLER (Sabit) */}
-        <div className="shrink-0 border-b border-slate-100 dark:border-slate-800 px-6 sm:px-8 py-4 space-y-3">
+        <div className="shrink-0 border-b border-border dark:border-border px-6 sm:px-8 py-4 space-y-3">
           {/* Özet Kartları (mobil kompakt) */}
           <div className="grid grid-cols-3 gap-2 text-xs sm:text-sm">
             <div className="rounded-lg border border-red-200/60 dark:border-red-900/30 bg-red-50/70 dark:bg-red-900/20 p-2 sm:p-3">
               <p className="text-[10px] uppercase tracking-wide text-red-600/80">Kritik</p>
-              <p className="mt-1 font-bold text-slate-900 dark:text-white">{aiRiskSummary.critical}</p>
+              <p className="mt-1 font-bold text-foreground dark:text-foreground">{aiRiskSummary.critical}</p>
             </div>
             <div className="rounded-lg border border-orange-200/60 dark:border-orange-900/30 bg-orange-50/70 dark:bg-orange-900/20 p-2 sm:p-3">
               <p className="text-[10px] uppercase tracking-wide text-orange-600/80">Yüksek</p>
-              <p className="mt-1 font-bold text-slate-900 dark:text-white">{aiRiskSummary.high}</p>
+              <p className="mt-1 font-bold text-foreground dark:text-foreground">{aiRiskSummary.high}</p>
             </div>
             <div className="rounded-lg border border-cyan-200/60 dark:border-cyan-900/30 bg-cyan-50/70 dark:bg-cyan-900/20 p-2 sm:p-3">
               <p className="text-[10px] uppercase tracking-wide text-cyan-600/80">İzleme</p>
-              <p className="mt-1 font-bold text-slate-900 dark:text-white">{aiRiskSummary.notable}</p>
+              <p className="mt-1 font-bold text-foreground dark:text-foreground">{aiRiskSummary.notable}</p>
             </div>
           </div>
 
@@ -2605,8 +2605,8 @@ const AIResultsDialog = () => {
               size="sm"
               className={
                 aiCategoryFilter === "all"
-                  ? "bg-slate-900 text-white border-none shadow-sm"
-                  : "border-slate-200 dark:border-slate-700"
+                  ? "bg-card text-foreground border-none shadow-sm"
+                  : "border-border dark:border-border"
               }
               onClick={() => setAiCategoryFilter("all")}
             >
@@ -2619,15 +2619,15 @@ const AIResultsDialog = () => {
                 size="sm"
                 className={
                   aiCategoryFilter === cat
-                    ? "bg-cyan-700 text-white border-none shadow-sm"
-                    : "border-slate-200 dark:border-slate-700"
+                    ? "bg-cyan-700 text-foreground border-none shadow-sm"
+                    : "border-border dark:border-border"
                 }
                 onClick={() => setAiCategoryFilter(cat)}
               >
                 {cat} <span className="ml-2">{aiRisks.filter(r => r.category === cat).length}</span>
               </Button>
             ))}
-            <div className="ml-auto text-xs text-slate-500 dark:text-slate-400">
+            <div className="ml-auto text-xs text-muted-foreground dark:text-muted-foreground">
               {selectedCount} / {aiRisks.length} seçili
             </div>
           </div>
@@ -2653,7 +2653,7 @@ const AIResultsDialog = () => {
                   "rounded-2xl border p-4 sm:p-5 transition shadow-sm cursor-pointer",
                   risk.selected
                     ? "border-fuchsia-500 bg-fuchsia-100/40 dark:bg-fuchsia-950/20 shadow-md"
-                    : "border-slate-200 dark:border-slate-700 hover:shadow-md hover:bg-slate-50 dark:hover:bg-slate-900/30"
+                    : "border-border dark:border-border hover:shadow-md hover:bg-secondary dark:hover:bg-card/30"
                 )}
                 onKeyDown={e => (e.key === "Enter" || e.key === " ") && toggleAIRiskSelection(risk.id)}
               >
@@ -2662,40 +2662,40 @@ const AIResultsDialog = () => {
                     "mt-1 w-5 h-5 rounded border-2 flex items-center justify-center",
                     risk.selected
                       ? "border-fuchsia-600 bg-fuchsia-500"
-                      : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                      : "border-border dark:border-border bg-card dark:bg-secondary"
                   )}>
-                    {risk.selected && <Check className="h-3 w-3 text-white" />}
+                    {risk.selected && <Check className="h-3 w-3 text-foreground" />}
                   </span>
 
                   <div className="flex-1 min-w-0 space-y-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-foreground dark:text-foreground font-semibold">
                           {risk.category}
                         </span>
                         <span className={cn(
-                          "px-2 py-0.5 rounded bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-200 font-bold",
+                          "px-2 py-0.5 rounded bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-primary font-bold",
                           getRiskClassColor(risk.riskClass)
                         )}>
                           {risk.score}
                         </span>
-                        <span className="text-slate-400">O:{risk.probability} F:{risk.frequency} Ş:{risk.severity}</span>
+                        <span className="text-muted-foreground">O:{risk.probability} F:{risk.frequency} Ş:{risk.severity}</span>
                       </div>
 
-                      <h3 className="mt-2 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                      <h3 className="mt-2 text-sm sm:text-base font-bold text-foreground dark:text-foreground">
                         {risk.hazard}
                       </h3>
-                      <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-xs sm:text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">
                         {risk.risk}
                       </p>
                     </div>
 
                     {/* Önlemler */}
-                    <div className="rounded-xl bg-slate-900/5 dark:bg-slate-950/60 p-3 sm:p-4">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                    <div className="rounded-xl bg-card/5 dark:bg-card/60 p-3 sm:p-4">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground dark:text-muted-foreground mb-2">
                         Önerilen Önlemler
                       </p>
-                      <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                      <ul className="space-y-1.5 text-xs sm:text-sm text-foreground dark:text-foreground">
                         {risk.controls.map((c, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="text-fuchsia-500">→</span>
@@ -2712,7 +2712,7 @@ const AIResultsDialog = () => {
         </div>
 
         {/* FOOTER (Sabit) */}
-        <footer className="shrink-0 border-t border-slate-100 dark:border-slate-800 bg-white/90 dark:bg-slate-950/80 px-6 sm:px-8 py-4 flex items-center justify-between gap-3">
+        <footer className="shrink-0 border-t border-border dark:border-border bg-card dark:bg-card/80 px-6 sm:px-8 py-4 flex items-center justify-between gap-3">
           <Button
             onClick={() => setShowAiDialog(false)}
             variant="outline"
@@ -2724,7 +2724,7 @@ const AIResultsDialog = () => {
             onClick={addSelectedAIRisks}
             disabled={selectedCount === 0}
             className={cn(
-              "rounded-lg font-semibold bg-gradient-to-r from-fuchsia-600 to-cyan-600 text-white px-6 py-2 shadow-md",
+              "rounded-lg font-semibold bg-gradient-to-r from-fuchsia-600 to-cyan-600 text-foreground px-6 py-2 shadow-md",
               selectedCount === 0 && "opacity-60 shadow-none"
             )}
           >
@@ -2753,19 +2753,19 @@ const AIResultsDialog = () => {
     });
 
     return (
-      <div className="flex h-auto flex-col border-b border-white/10 bg-slate-950/65 backdrop-blur-xl lg:h-full lg:border-b-0 lg:border-r">
-        <div className="border-b border-white/10 p-4">
+      <div className="flex h-auto flex-col border-b border-border bg-card/65 backdrop-blur-xl lg:h-full lg:border-b-0 lg:border-r">
+        <div className="border-b border-border p-4">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <Library className="h-5 w-5 text-cyan-300" />
-                <h2 className="text-sm font-black uppercase tracking-[0.18em] text-slate-100">Risk Kütüphanesi</h2>
+                <h2 className="text-sm font-black uppercase tracking-[0.18em] text-foreground">Risk Kütüphanesi</h2>
               </div>
               <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 Hazır sektör paketleri ve AI önerileriyle tabloyu hızlıca doldurun.
               </p>
             </div>
-            <Badge className="border border-cyan-400/20 bg-cyan-400/10 text-cyan-100">{filteredPackages.length} paket</Badge>
+            <Badge className="border border-cyan-400/20 bg-cyan-400/10 text-primary">{filteredPackages.length} paket</Badge>
           </div>
 
           <div className="relative">
@@ -2774,12 +2774,12 @@ const AIResultsDialog = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Risk paketi ara..."
-              className="h-10 rounded-xl border-white/10 bg-slate-950/70 pl-9 text-slate-100 placeholder:text-muted-foreground"
+              className="h-10 rounded-xl border-border bg-card/70 pl-9 text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>
 
-        <div className="border-b border-white/10 p-4">
+        <div className="border-b border-border p-4">
           <AIRiskPanel
             isAssessmentActive={!!assessment}
             aiGenerating={aiGenerating}
@@ -2790,8 +2790,8 @@ const AIResultsDialog = () => {
         <ScrollArea className="max-h-[32rem] lg:flex-1 lg:max-h-none">
           <div className="space-y-2 p-3">
             {filteredPackages.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.03] px-5 py-10 text-center">
-                <Library className="mx-auto mb-3 h-12 w-12 text-slate-600" />
+              <div className="rounded-3xl border border-dashed border-border bg-secondary px-5 py-10 text-center">
+                <Library className="mx-auto mb-3 h-12 w-12 text-muted-foreground" />
                 <p className="text-sm font-semibold text-foreground">
                   {searchQuery ? "Sonuç bulunamadı" : "Henüz risk paketi görünmüyor"}
                 </p>
@@ -2804,15 +2804,15 @@ const AIResultsDialog = () => {
                 <Collapsible key={pkg.id}>
                   <CollapsibleTrigger asChild>
                     <div
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-2xl border p-3 transition-all ${selectedPackage === pkg.id ? "border-cyan-400/30 bg-cyan-400/10 shadow-[0_12px_25px_rgba(34,211,238,0.12)]" : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]"}`}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-2xl border p-3 transition-all ${selectedPackage === pkg.id ? "border-cyan-400/30 bg-cyan-400/10 shadow-[0_12px_25px_rgba(34,211,238,0.12)]" : "border-border bg-secondary hover:border-border hover:bg-secondary"}`}
                       onClick={() => setSelectedPackage(pkg.id)}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/80 text-xs font-black text-slate-100">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-card/80 text-xs font-black text-foreground">
                           {String(index + 1).padStart(2, "0")}
                         </div>
                         <div className="text-left">
-                          <p className="text-sm font-semibold text-slate-100">{pkg.id} · {pkg.name}</p>
+                          <p className="text-sm font-semibold text-foreground">{pkg.id} · {pkg.name}</p>
                           <p className="text-xs text-muted-foreground">{pkg.item_count} risk maddesi</p>
                         </div>
                       </div>
@@ -2834,7 +2834,7 @@ const AIResultsDialog = () => {
                   <CollapsibleContent className="mt-2">
                     <div className="space-y-2 pl-12 pr-1">
                       {pkg.items.slice(0, 3).map((item) => (
-                        <div key={item.id} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+                        <div key={item.id} className="rounded-xl border border-border bg-card/60 p-3">
                           <p className="line-clamp-2 text-xs text-foreground">{item.hazard}</p>
                         </div>
                       ))}
@@ -2849,8 +2849,8 @@ const AIResultsDialog = () => {
           </div>
         </ScrollArea>
 
-        <div className="border-t border-white/10 bg-slate-950/85 p-4">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-xs text-foreground">
+        <div className="border-t border-border bg-card/85 p-4">
+          <div className="rounded-2xl border border-border bg-secondary p-3 text-xs text-foreground">
             <p>• Seçilen sektöre uygun riskler listelenir.</p>
             <p className="mt-1">• İSG mevzuatına uyumlu başlangıç kurgusu sunar.</p>
           </div>
@@ -2863,8 +2863,8 @@ const AIResultsDialog = () => {
     if (displayedRiskItems.length === 0) {
       return (
         <div className="flex h-96 items-center justify-center">
-          <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.03] px-8 py-10 text-center shadow-[0_20px_45px_rgba(15,23,42,0.28)]">
-            <FileText className="mx-auto mb-4 h-20 w-20 text-slate-600" />
+          <div className="rounded-3xl border border-dashed border-border bg-secondary px-8 py-10 text-center shadow-[0_20px_45px_rgba(15,23,42,0.28)]">
+            <FileText className="mx-auto mb-4 h-20 w-20 text-muted-foreground" />
             <p className="mb-2 text-lg font-semibold text-foreground">
               Henüz risk eklenmedi
             </p>
@@ -2891,95 +2891,95 @@ const AIResultsDialog = () => {
             {/* Ana Başlık Satırı */}
             <tr className="bg-[linear-gradient(90deg,rgba(2,6,23,0.98),rgba(15,23,42,0.98),rgba(30,41,59,0.96))] shadow-[inset_0_-1px_0_rgba(255,255,255,0.07)]">
               {showOrderColumn ? (
-                <th rowSpan={2} className="sticky left-0 z-20 w-16 border border-slate-700/80 bg-slate-950 px-2 py-3">
+                <th rowSpan={2} className="sticky left-0 z-20 w-16 border border-border/80 bg-card px-2 py-3">
                   <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Risk Sıra No</div>
                 </th>
               ) : null}
-              <th rowSpan={2} className="min-w-[152px] border border-slate-700/80 px-2 py-3">
+              <th rowSpan={2} className="min-w-[152px] border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Faaliyet</div>
               </th>
-              <th rowSpan={2} className="min-w-[112px] border border-slate-700/80 px-2 py-3">
+              <th rowSpan={2} className="min-w-[112px] border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Foto</div>
               </th>
-              <th rowSpan={2} className="min-w-[280px] border border-slate-700/80 px-2 py-3">
+              <th rowSpan={2} className="min-w-[280px] border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Tehlike</div>
               </th>
-              <th rowSpan={2} className="min-w-[300px] border border-slate-700/80 px-2 py-3">
+              <th rowSpan={2} className="min-w-[300px] border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Risk</div>
               </th>
-              <th rowSpan={2} className="min-w-[220px] border border-slate-700/80 px-2 py-3">
+              <th rowSpan={2} className="min-w-[220px] border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Mevcut Durum</div>
               </th>
-              <th rowSpan={2} className="min-w-[152px] border border-slate-700/80 px-2 py-3">
+              <th rowSpan={2} className="min-w-[152px] border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Olası Sonuç</div>
               </th>
                 
-              <th colSpan={5} className="border border-slate-700/80 bg-red-500/10 px-2 py-3">
+              <th colSpan={5} className="border border-border/80 bg-red-500/10 px-2 py-3">
                 <div className="text-sm font-black tracking-[0.16em] text-red-200">RİSKİN DEĞERLENDİRİLMESİ</div>
               </th>
 
               {showProposedControlsColumn ? (
-                <th rowSpan={2} className="min-w-[320px] border border-slate-700/80 bg-cyan-500/10 px-2 py-3">
-                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200">Yapılması Gereken Düzeltici / Önleyici Faaliyet</div>
+                <th rowSpan={2} className="min-w-[320px] border border-border/80 bg-cyan-500/10 px-2 py-3">
+                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">Yapılması Gereken Düzeltici / Önleyici Faaliyet</div>
                 </th>
               ) : null}
 
-              <th colSpan={5} className="border border-slate-700/80 bg-emerald-500/10 px-2 py-3">
+              <th colSpan={5} className="border border-border/80 bg-emerald-500/10 px-2 py-3">
                 <div className="text-sm font-black tracking-[0.16em] text-emerald-200">Düzeltici-Önleyici Faaliyet Gerçekleşmesi Durumunda Riskin Değerlendirilmesi</div>
               </th>
 
-              <th colSpan={showStatusColumns ? 4 : 2} className="border border-slate-700/80 px-2 py-3">
+              <th colSpan={showStatusColumns ? 4 : 2} className="border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">Düzeltici / Önleyici Faaliyet Saha Aksiyon Planı</div>
               </th>
-              <th rowSpan={2} className="w-20 border border-slate-700/80 px-2 py-3">
+              <th rowSpan={2} className="w-20 border border-border/80 px-2 py-3">
                 <div className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground">İşlem</div>
               </th>
             </tr>
 
-            <tr className="bg-slate-900/95">
-              <th className="w-16 border border-slate-700/80 bg-red-500/5 p-2">
+            <tr className="bg-card/95">
+              <th className="w-16 border border-border/80 bg-red-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">O</div>
               </th>
-              <th className="w-16 border border-slate-700/80 bg-red-500/5 p-2">
+              <th className="w-16 border border-border/80 bg-red-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">F</div>
               </th>
-              <th className="w-16 border border-slate-700/80 bg-red-500/5 p-2">
+              <th className="w-16 border border-border/80 bg-red-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">Ş</div>
               </th>
-              <th className="w-20 border border-slate-700/80 bg-red-500/5 p-2">
+              <th className="w-20 border border-border/80 bg-red-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">Skor</div>
               </th>
-              <th className="min-w-[100px] border border-slate-700/80 bg-red-500/5 p-2">
+              <th className="min-w-[100px] border border-border/80 bg-red-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">Sınıf</div>
               </th>
 
-              <th className="w-16 border border-slate-700/80 bg-emerald-500/5 p-2">
+              <th className="w-16 border border-border/80 bg-emerald-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">O</div>
               </th>
-              <th className="w-16 border border-slate-700/80 bg-emerald-500/5 p-2">
+              <th className="w-16 border border-border/80 bg-emerald-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">F</div>
               </th>
-              <th className="w-16 border border-slate-700/80 bg-emerald-500/5 p-2">
+              <th className="w-16 border border-border/80 bg-emerald-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">Ş</div>
               </th>
-              <th className="w-20 border border-slate-700/80 bg-emerald-500/5 p-2">
+              <th className="w-20 border border-border/80 bg-emerald-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">Skor</div>
               </th>
-              <th className="min-w-[100px] border border-slate-700/80 bg-emerald-500/5 p-2">
+              <th className="min-w-[100px] border border-border/80 bg-emerald-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">Sınıf</div>
               </th>
-              <th className="min-w-[132px] border border-slate-700/80 p-2">
+              <th className="min-w-[132px] border border-border/80 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">Termin Süresi</div>
               </th>
-              <th className="min-w-[160px] border border-slate-700/80 p-2">
+              <th className="min-w-[160px] border border-border/80 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">Sorumlu</div>
               </th>
               {showStatusColumns ? (
                 <>
-                  <th className="min-w-[132px] border border-slate-700/80 p-2">
+                  <th className="min-w-[132px] border border-border/80 p-2">
                     <div className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">Gerçekleşme Tarihi</div>
                   </th>
-                  <th className="min-w-[220px] border border-slate-700/80 p-2">
+                  <th className="min-w-[220px] border border-border/80 p-2">
                     <div className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">Gerçekleşen Faaliyetler</div>
                   </th>
                 </>
@@ -2992,25 +2992,25 @@ const AIResultsDialog = () => {
             {displayedRiskItems.map((item, idx) => (
               <tr
                 key={item.id}
-                className="border-b border-slate-800/70 transition-colors odd:bg-white/[0.015] even:bg-slate-950/35 hover:bg-white/[0.06]"
+                className="border-b border-border/70 transition-colors odd:bg-secondary even:bg-card/35 hover:bg-secondary"
               >
                 {/* NO */}
                 {showOrderColumn ? (
-                  <td className="sticky left-0 z-10 border border-slate-800/80 bg-slate-950 px-2 py-3 text-center">
-                    <Badge variant="outline" className="border-slate-600 bg-slate-900/80 font-mono text-foreground">
+                  <td className="sticky left-0 z-10 border border-border/80 bg-card px-2 py-3 text-center">
+                    <Badge variant="outline" className="border-slate-600 bg-card/80 font-mono text-foreground">
                       {String(idx + 1).padStart(2, '0')}
                     </Badge>
                   </td>
                 ) : null}
 
                 {/* BÖLÜM/ORTAM */}
-                <td className="border border-slate-800/80 px-2 py-3">
+                <td className="border border-border/80 px-2 py-3">
                   {editingCell?.itemId === item.id && editingCell.field === 'department' ? (
                     <div className="flex items-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.06] p-2">
                       <Input
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="h-9 rounded-xl border-white/10 bg-slate-950/80 text-xs text-slate-100 placeholder:text-muted-foreground"
+                        className="h-9 rounded-xl border-border bg-card/80 text-xs text-foreground placeholder:text-muted-foreground"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') saveEdit();
@@ -3027,7 +3027,7 @@ const AIResultsDialog = () => {
                   ) : (
                     <div
                       onClick={() => startEdit(item.id, 'department', item.department)}
-                      className="min-h-[40px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-white/10 hover:bg-white/[0.04]"
+                      className="min-h-[40px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-border hover:bg-secondary"
                     >
                       <p className="text-xs text-foreground">
                         {item.department || "—"}
@@ -3037,7 +3037,7 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* FOTO */}
-                <td className="border border-slate-800/80 px-2 py-3">
+                <td className="border border-border/80 px-2 py-3">
                   <div className="flex flex-col items-center gap-2">
                     <input
                       ref={(element) => {
@@ -3058,14 +3058,14 @@ const AIResultsDialog = () => {
                       <button
                         type="button"
                         onClick={() => setPreviewPhotoUrl(resolvedPhotoUrls[item.id] || item.photo_url || null)}
-                        className="group relative h-16 w-16 overflow-hidden rounded-2xl border border-cyan-400/20 bg-slate-950/80 transition hover:border-cyan-300/40"
+                        className="group relative h-16 w-16 overflow-hidden rounded-2xl border border-cyan-400/20 bg-card/80 transition hover:border-cyan-300/40"
                       >
                         <img
                           src={resolvedPhotoUrls[item.id] || item.photo_url}
                           alt={`Risk ${idx + 1} fotoğrafı`}
                           className="h-full w-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-slate-950/0 transition group-hover:bg-slate-950/20" />
+                        <div className="absolute inset-0 bg-card/0 transition group-hover:bg-card/20" />
                       </button>
                     ) : (
                       <Button
@@ -3073,7 +3073,7 @@ const AIResultsDialog = () => {
                         variant="outline"
                         onClick={() => riskPhotoInputRefs.current[item.id]?.click()}
                         disabled={photoUploadingItemId === item.id}
-                        className="h-16 w-16 rounded-2xl border-dashed border-white/10 bg-white/[0.03] hover:border-indigo-400 hover:bg-indigo-500/10"
+                        className="h-16 w-16 rounded-2xl border-dashed border-border bg-secondary hover:border-indigo-400 hover:bg-indigo-500/10"
                       >
                         {photoUploadingItemId === item.id ? (
                           <Loader2 className="h-5 w-5 animate-spin text-cyan-300" />
@@ -3090,7 +3090,7 @@ const AIResultsDialog = () => {
                         variant="ghost"
                         onClick={() => riskPhotoInputRefs.current[item.id]?.click()}
                         disabled={photoUploadingItemId === item.id}
-                        className="h-7 rounded-full px-2 text-[10px] text-foreground hover:bg-white/10"
+                        className="h-7 rounded-full px-2 text-[10px] text-foreground hover:bg-secondary"
                       >
                         {item.photo_url ? "Değiştir" : "Yükle"}
                       </Button>
@@ -3110,13 +3110,13 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* TEHLİKE */}
-                <td className="border border-slate-800/80 px-2 py-3">
+                <td className="border border-border/80 px-2 py-3">
                   {editingCell?.itemId === item.id && editingCell.field === 'hazard' ? (
                     <div className="flex items-start gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.06] p-2">
                       <Textarea
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="min-h-[84px] rounded-2xl border-white/10 bg-slate-950/80 text-xs text-slate-100 placeholder:text-muted-foreground resize-none"
+                        className="min-h-[84px] rounded-2xl border-border bg-card/80 text-xs text-foreground placeholder:text-muted-foreground resize-none"
                         autoFocus
                       />
                       <div className="flex flex-col gap-1">
@@ -3131,7 +3131,7 @@ const AIResultsDialog = () => {
                   ) : (
                     <div
                       onClick={() => startEdit(item.id, 'hazard', item.hazard)}
-                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-white/10 hover:bg-white/[0.04]"
+                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-border hover:bg-secondary"
                     >
                       <p className="text-xs text-foreground whitespace-pre-wrap">
                         {item.hazard}
@@ -3141,13 +3141,13 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* RİSK */}
-                <td className="border border-slate-800/80 px-2 py-3">
+                <td className="border border-border/80 px-2 py-3">
                   {editingCell?.itemId === item.id && editingCell.field === 'risk' ? (
                     <div className="flex items-start gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.06] p-2">
                       <Textarea
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="min-h-[84px] rounded-2xl border-white/10 bg-slate-950/80 text-xs text-slate-100 placeholder:text-muted-foreground resize-none"
+                        className="min-h-[84px] rounded-2xl border-border bg-card/80 text-xs text-foreground placeholder:text-muted-foreground resize-none"
                         autoFocus
                       />
                       <div className="flex flex-col gap-1">
@@ -3162,7 +3162,7 @@ const AIResultsDialog = () => {
                   ) : (
                     <div
                       onClick={() => startEdit(item.id, 'risk', item.risk)}
-                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-white/10 hover:bg-white/[0.04]"
+                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-border hover:bg-secondary"
                     >
                       <p className="text-xs text-foreground whitespace-pre-wrap">
                         {item.risk}
@@ -3172,13 +3172,13 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* MEVCUT DURUM */}
-                <td className="border border-slate-800/80 px-2 py-3">
+                <td className="border border-border/80 px-2 py-3">
                   {editingCell?.itemId === item.id && editingCell.field === 'existing_controls' ? (
                     <div className="flex items-start gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.06] p-2">
                       <Textarea
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="min-h-[84px] rounded-2xl border-white/10 bg-slate-950/80 text-xs text-slate-100 placeholder:text-muted-foreground resize-none"
+                        className="min-h-[84px] rounded-2xl border-border bg-card/80 text-xs text-foreground placeholder:text-muted-foreground resize-none"
                         autoFocus
                       />
                       <div className="flex flex-col gap-1">
@@ -3193,7 +3193,7 @@ const AIResultsDialog = () => {
                   ) : (
                     <div
                       onClick={() => startEdit(item.id, 'existing_controls', item.existing_controls)}
-                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-white/10 hover:bg-white/[0.04]"
+                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-border hover:bg-secondary"
                     >
                       <p className="text-xs text-foreground whitespace-pre-wrap">
                         {item.existing_controls || "—"}
@@ -3203,13 +3203,13 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* ETKİLENEN */}
-                <td className="border border-slate-800/80 px-2 py-3">
+                <td className="border border-border/80 px-2 py-3">
                   {editingCell?.itemId === item.id && editingCell.field === 'affected_people' ? (
                     <div className="flex items-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.06] p-2">
                       <Input
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="h-9 rounded-xl border-white/10 bg-slate-950/80 text-xs text-slate-100 placeholder:text-muted-foreground"
+                        className="h-9 rounded-xl border-border bg-card/80 text-xs text-foreground placeholder:text-muted-foreground"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') saveEdit();
@@ -3226,7 +3226,7 @@ const AIResultsDialog = () => {
                   ) : (
                     <div
                       onClick={() => startEdit(item.id, 'affected_people', item.affected_people)}
-                      className="min-h-[40px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-white/10 hover:bg-white/[0.04]"
+                      className="min-h-[40px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-border hover:bg-secondary"
                     >
                       <p className="text-xs text-foreground">
                         {item.affected_people || "—"}
@@ -3236,12 +3236,12 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* 1. AŞAMA - O */}
-                <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-red-900/10 p-2 text-center">
                   <Select
                     value={item.probability_1.toString()}
                     onValueChange={(value) => updateRiskItem(item.id, 'probability_1', parseFloat(value), 1)}
                   >
-                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
+                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-card/80 text-xs font-semibold text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent 
@@ -3258,12 +3258,12 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* 1. AŞAMA - F */}
-                <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-red-900/10 p-2 text-center">
                   <Select
                     value={item.frequency_1.toString()}
                     onValueChange={(value) => updateRiskItem(item.id, 'frequency_1', parseFloat(value), 1)}
                   >
-                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
+                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-card/80 text-xs font-semibold text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent 
@@ -3280,12 +3280,12 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* 1. AŞAMA - Ş */}
-                <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-red-900/10 p-2 text-center">
                   <Select
                     value={item.severity_1.toString()}
                     onValueChange={(value) => updateRiskItem(item.id, 'severity_1', parseFloat(value), 1)}
                   >
-                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
+                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-card/80 text-xs font-semibold text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent 
@@ -3302,14 +3302,14 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* 1. AŞAMA - Skor */}
-                <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-red-900/10 p-2 text-center">
                   <Badge className="bg-red-600 text-foreground font-mono font-bold text-xs">
                     {item.score_1}
                   </Badge>
                 </td>
 
                 {/* 1. AŞAMA - Sınıf */}
-                <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-red-900/10 p-2 text-center">
                   <Badge className={`${getRiskClassColor(item.risk_class_1)} font-semibold text-xs`}>
                     {getRiskClassLabel(item.risk_class_1)}
                   </Badge>
@@ -3317,13 +3317,13 @@ const AIResultsDialog = () => {
 
                 {/* YAPILMASI GEREKEN DÜZELTİCİ / ÖNLEYİCİ FAALİYET */}
                 {showProposedControlsColumn ? (
-                <td className="border border-slate-800/80 bg-cyan-900/10 px-2 py-3">
+                <td className="border border-border/80 bg-cyan-900/10 px-2 py-3">
                   {editingCell?.itemId === item.id && editingCell.field === 'proposed_controls' ? (
                     <div className="flex items-start gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.06] p-2">
                       <Textarea
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="min-h-[84px] rounded-2xl border-white/10 bg-slate-950/80 text-xs text-slate-100 placeholder:text-muted-foreground resize-none"
+                        className="min-h-[84px] rounded-2xl border-border bg-card/80 text-xs text-foreground placeholder:text-muted-foreground resize-none"
                         autoFocus
                       />
                       <div className="flex flex-col gap-1">
@@ -3338,7 +3338,7 @@ const AIResultsDialog = () => {
                   ) : (
                     <div
                       onClick={() => startEdit(item.id, 'proposed_controls', item.proposed_controls)}
-                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-white/10 hover:bg-white/[0.04]"
+                      className="min-h-[72px] cursor-pointer rounded-xl border border-transparent p-2 transition hover:border-border hover:bg-secondary"
                     >
                       <p className="text-xs text-foreground whitespace-pre-wrap">
                         {item.proposed_controls || "—"}
@@ -3349,12 +3349,12 @@ const AIResultsDialog = () => {
                 ) : null}
 
                 {/* 2. AŞAMA - O */}
-                <td className="border border-slate-800/80 bg-green-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-green-900/10 p-2 text-center">
                   <Select
                     value={(item.probability_2 || 1).toString()}
                     onValueChange={(value) => updateRiskItem(item.id, 'probability_2', parseFloat(value), 2)}
                   >
-                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
+                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-card/80 text-xs font-semibold text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent 
@@ -3371,12 +3371,12 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* 2. AŞAMA - F */}
-                <td className="border border-slate-800/80 bg-green-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-green-900/10 p-2 text-center">
                   <Select
                     value={(item.frequency_2 || 1).toString()}
                     onValueChange={(value) => updateRiskItem(item.id, 'frequency_2', parseFloat(value), 2)}
                   >
-                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
+                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-card/80 text-xs font-semibold text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent 
@@ -3393,12 +3393,12 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* 2. AŞAMA - Ş */}
-                <td className="border border-slate-800/80 bg-green-900/10 p-2 text-center">
+                <td className="border border-border/80 bg-green-900/10 p-2 text-center">
                   <Select
                     value={(item.severity_2 || 1).toString()}
                     onValueChange={(value) => updateRiskItem(item.id, 'severity_2', parseFloat(value), 2)}
                   >
-                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
+                    <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-card/80 text-xs font-semibold text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent 
@@ -3415,37 +3415,37 @@ const AIResultsDialog = () => {
                 </td>
 
                 {/* 2. AŞAMA - Skor */}
-                <td className="border border-slate-700 p-1 bg-green-900/10 text-center">
+                <td className="border border-border p-1 bg-green-900/10 text-center">
                   <Badge className="bg-green-600 text-foreground font-mono font-bold text-xs">
                     {item.score_2 || 0}
                   </Badge>
                 </td>
 
                 {/* 2. AŞAMA - Sınıf */}
-                <td className="border border-slate-700 p-1 bg-green-900/10 text-center">
+                <td className="border border-border p-1 bg-green-900/10 text-center">
                   <Badge className={`${getRiskClassColor(item.risk_class_2 || "Kabul Edilebilir")} font-semibold text-xs`}>
                     {getRiskClassLabel(item.risk_class_2 || "Kabul Edilebilir")}
                   </Badge>
                 </td>
 
                 {/* TERMİN */}
-                <td className="border border-slate-700 p-2">
+                <td className="border border-border p-2">
                   <Input
                     type="date"
                     value={item.deadline || ""}
                     onChange={(e) => updateRiskItem(item.id, 'deadline', e.target.value)}
-                    className="h-8 text-xs bg-slate-800 border-slate-600"
+                    className="h-8 text-xs bg-secondary border-slate-600"
                   />
                 </td>
 
                 {/* SORUMLU */}
-                <td className="border border-slate-700 p-2">
+                <td className="border border-border p-2">
                   {editingCell?.itemId === item.id && editingCell.field === 'responsible_person' ? (
                     <div className="flex items-center gap-1">
                       <Input
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="h-8 text-xs bg-slate-800 border-slate-600"
+                        className="h-8 text-xs bg-secondary border-slate-600"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') saveEdit();
@@ -3462,7 +3462,7 @@ const AIResultsDialog = () => {
                   ) : (
                     <div
                       onClick={() => startEdit(item.id, 'responsible_person', item.responsible_person)}
-                      className="cursor-pointer hover:bg-slate-800 p-2 rounded min-h-[32px]"
+                      className="cursor-pointer hover:bg-secondary p-2 rounded min-h-[32px]"
                     >
                       <p className="text-xs text-foreground">
                         {item.responsible_person || "—"}
@@ -3473,21 +3473,21 @@ const AIResultsDialog = () => {
 
                 {showStatusColumns ? (
                   <>
-                    <td className="border border-slate-700 p-2">
+                    <td className="border border-border p-2">
                       <Input
                         type="date"
                         value={item.completion_date || ""}
                         onChange={(e) => updateRiskItem(item.id, 'completion_date', e.target.value)}
-                        className="h-8 text-xs bg-slate-800 border-slate-600"
+                        className="h-8 text-xs bg-secondary border-slate-600"
                       />
                     </td>
-                    <td className="border border-slate-700 p-2">
+                    <td className="border border-border p-2">
                       {editingCell?.itemId === item.id && editingCell.field === 'completed_activity' ? (
                         <div className="flex items-start gap-1">
                           <Textarea
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
-                            className="min-h-[84px] text-xs bg-slate-800 border-slate-600"
+                            className="min-h-[84px] text-xs bg-secondary border-slate-600"
                             autoFocus
                           />
                           <Button size="icon" variant="ghost" className="h-7 w-7" onClick={saveEdit}>
@@ -3497,7 +3497,7 @@ const AIResultsDialog = () => {
                       ) : (
                         <div
                           onClick={() => startEdit(item.id, 'completed_activity', item.completed_activity)}
-                          className="cursor-pointer hover:bg-slate-800 p-2 rounded min-h-[32px]"
+                          className="cursor-pointer hover:bg-secondary p-2 rounded min-h-[32px]"
                         >
                           <p className="text-xs text-foreground whitespace-pre-wrap">
                             {item.completed_activity || (item.status === "completed" ? "Tamamlandı" : "—")}
@@ -3509,7 +3509,7 @@ const AIResultsDialog = () => {
                 ) : null}
 
                 {/* İŞLEM */}
-                <td className="border border-slate-700 p-1 text-center">
+                <td className="border border-border p-1 text-center">
                   <Button
                     size="icon"
                     variant="ghost"
@@ -3550,12 +3550,12 @@ const AIResultsDialog = () => {
 
         <div className="grid gap-4 xl:grid-cols-2">
           {displayedRiskItems.map((item, idx) => (
-            <Card key={item.id} className="border border-white/10 bg-white/[0.04] shadow-[0_18px_45px_rgba(15,23,42,0.28)]">
+            <Card key={item.id} className="border border-border bg-secondary shadow-[0_18px_45px_rgba(15,23,42,0.28)]">
               <CardContent className="space-y-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="border-white/10 bg-white/[0.04] text-foreground">
+                      <Badge variant="outline" className="border-border bg-secondary text-foreground">
                         {String(idx + 1).padStart(2, "0")}
                       </Badge>
                       <Badge className={`${getRiskClassColor(item.risk_class_1)} text-xs font-semibold`}>
@@ -3576,11 +3576,11 @@ const AIResultsDialog = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
+                  <div className="rounded-2xl border border-border bg-card/50 p-3">
                     <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Tehlike</p>
                     {editingCell?.itemId === item.id && editingCell.field === "hazard" ? (
                       <div className="mt-2 flex items-start gap-2">
-                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-white/10 bg-slate-900/80 text-foreground" />
+                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-border bg-card/80 text-foreground" />
                         <div className="flex flex-col gap-1">
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={saveEdit}><CheckCircle2 className="h-4 w-4 text-green-500" /></Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={cancelEdit}><X className="h-4 w-4 text-red-500" /></Button>
@@ -3593,11 +3593,11 @@ const AIResultsDialog = () => {
                     )}
                   </div>
 
-                  <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
+                  <div className="rounded-2xl border border-border bg-card/50 p-3">
                     <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Risk</p>
                     {editingCell?.itemId === item.id && editingCell.field === "risk" ? (
                       <div className="mt-2 flex items-start gap-2">
-                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-white/10 bg-slate-900/80 text-foreground" />
+                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-border bg-card/80 text-foreground" />
                         <div className="flex flex-col gap-1">
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={saveEdit}><CheckCircle2 className="h-4 w-4 text-green-500" /></Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={cancelEdit}><X className="h-4 w-4 text-red-500" /></Button>
@@ -3612,11 +3612,11 @@ const AIResultsDialog = () => {
                 </div>
 
                 <div className="grid gap-3 md:grid-cols-2">
-                  <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
+                  <div className="rounded-2xl border border-border bg-card/50 p-3">
                     <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Mevcut Durum</p>
                     {editingCell?.itemId === item.id && editingCell.field === "existing_controls" ? (
                       <div className="mt-2 flex items-start gap-2">
-                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-white/10 bg-slate-900/80 text-foreground" />
+                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-border bg-card/80 text-foreground" />
                         <div className="flex flex-col gap-1">
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={saveEdit}><CheckCircle2 className="h-4 w-4 text-green-500" /></Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={cancelEdit}><X className="h-4 w-4 text-red-500" /></Button>
@@ -3632,11 +3632,11 @@ const AIResultsDialog = () => {
                       </button>
                     )}
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
+                  <div className="rounded-2xl border border-border bg-card/50 p-3">
                     <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Önerilen Faaliyet</p>
                     {editingCell?.itemId === item.id && editingCell.field === "proposed_controls" ? (
                       <div className="mt-2 flex items-start gap-2">
-                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-white/10 bg-slate-900/80 text-foreground" />
+                        <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} className="min-h-[88px] border-border bg-card/80 text-foreground" />
                         <div className="flex flex-col gap-1">
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={saveEdit}><CheckCircle2 className="h-4 w-4 text-green-500" /></Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={cancelEdit}><X className="h-4 w-4 text-red-500" /></Button>
@@ -3679,17 +3679,17 @@ const AIResultsDialog = () => {
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                  <div className="rounded-2xl border border-border bg-secondary p-3">
                     <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Skor</p>
                     <p className="mt-2 text-lg font-black text-foreground">{item.score_1}</p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                  <div className="rounded-2xl border border-border bg-secondary p-3">
                     <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Termin</p>
-                    <Input type="date" value={item.deadline || ""} onChange={(e) => updateRiskItem(item.id, "deadline", e.target.value)} className="mt-2 h-10 border-white/10 bg-slate-900/80 text-foreground" />
+                    <Input type="date" value={item.deadline || ""} onChange={(e) => updateRiskItem(item.id, "deadline", e.target.value)} className="mt-2 h-10 border-border bg-card/80 text-foreground" />
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                  <div className="rounded-2xl border border-border bg-secondary p-3">
                     <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Sorumlu</p>
-                    <Input value={item.responsible_person || ""} onChange={(e) => updateRiskItem(item.id, "responsible_person", e.target.value)} className="mt-2 h-10 border-white/10 bg-slate-900/80 text-foreground" />
+                    <Input value={item.responsible_person || ""} onChange={(e) => updateRiskItem(item.id, "responsible_person", e.target.value)} className="mt-2 h-10 border-border bg-card/80 text-foreground" />
                   </div>
                 </div>
               </CardContent>
@@ -4264,7 +4264,7 @@ const exportToPDFAndShare = async () => {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:min-w-[520px] xl:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 shadow-[0_16px_40px_rgba(15,23,42,0.28)]">
+            <div className="rounded-2xl border border-border bg-secondary p-3 shadow-[0_16px_40px_rgba(15,23,42,0.28)]">
               <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Aktif Firma</p>
               <p className="mt-2 line-clamp-1 text-sm font-semibold text-foreground">{activeCompanyName}</p>
             </div>
@@ -4278,7 +4278,7 @@ const exportToPDFAndShare = async () => {
             </div>
             <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3 shadow-[0_16px_40px_rgba(16,185,129,0.12)]">
               <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-200/80">Kalıntı Güvenli</p>
-              <p className="mt-2 text-2xl font-black text-emerald-100">{riskMetrics.acceptable}</p>
+              <p className="mt-2 text-2xl font-black text-[hsl(var(--success))]">{riskMetrics.acceptable}</p>
             </div>
           </div>
         </div>
@@ -4287,19 +4287,19 @@ const exportToPDFAndShare = async () => {
           <div className="mt-4 rounded-2xl border border-cyan-400/20 bg-cyan-500/10 px-4 py-3 shadow-[0_12px_32px_rgba(34,211,238,0.12)]">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200/80">Sihirbazdan Taşındı</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary/80">Sihirbazdan Taşındı</p>
                 <p className="mt-1 text-sm text-cyan-50">Risk değerlendirme sihirbazında oluşturulan kayıt detaylı madde yönetimi için editöre aktarıldı.</p>
-                <p className="mt-2 text-xs text-cyan-100/80">
+                <p className="mt-2 text-xs text-primary/80">
                   Açan kullanıcı: {user?.email || "Bilinmiyor"} · Oluşturulma: {assessment?.created_at ? format(new Date(assessment.created_at), "dd.MM.yyyy HH:mm", { locale: tr }) : "-"}
                 </p>
-                <p className="mt-1 text-xs text-cyan-100/70">
+                <p className="mt-1 text-xs text-primary/70">
                   Wizard ID / Kayıt No: {bridgedAssessmentId !== "-" ? bridgedAssessmentId.toString().substring(0, 8).toUpperCase() : "-"}
                 </p>
-                <p className="mt-1 text-xs text-cyan-100/70">
+                <p className="mt-1 text-xs text-primary/70">
                   Firmaya bağlı kayıt: {activeCompanyName || "Firma eşleşmedi"} · İşyeri: {assessment?.workplace_title || "-"} · Tehlike sınıfı: {assessment?.sector || "-"}
                 </p>
               </div>
-              <Badge className="w-fit border-cyan-400/20 bg-cyan-500/15 text-cyan-100">Köprü Akışı Aktif</Badge>
+              <Badge className="w-fit border-cyan-400/20 bg-cyan-500/15 text-primary">Köprü Akışı Aktif</Badge>
             </div>
           </div>
         )}
@@ -4309,7 +4309,7 @@ const exportToPDFAndShare = async () => {
             <Button
               variant="outline"
               size="sm"
-              className="gap-2 border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+              className="gap-2 border-border bg-secondary text-foreground hover:bg-secondary"
               onClick={() => setShowHelp(true)}
             >
               <HelpCircle className="h-4 w-4" />
@@ -4319,7 +4319,7 @@ const exportToPDFAndShare = async () => {
             <Button
               variant="outline"
               size="sm"
-              className="gap-2 border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+              className="gap-2 border-border bg-secondary text-foreground hover:bg-secondary"
               onClick={toggleFullScreen}
             >
               {isFullScreen ? (
@@ -4337,11 +4337,11 @@ const exportToPDFAndShare = async () => {
 
             {assessment && (
               <>
-                <Badge variant="outline" className="gap-2 border-white/10 bg-white/[0.04] text-foreground">
+                <Badge variant="outline" className="gap-2 border-border bg-secondary text-foreground">
                   <Building2 className="h-3 w-3" />
                   {activeCompanyName}
                 </Badge>
-                <Badge variant="outline" className="gap-2 border-white/10 bg-white/[0.04] font-mono text-foreground">
+                <Badge variant="outline" className="gap-2 border-border bg-secondary font-mono text-foreground">
                   <FileText className="h-3 w-3" />
                   {assessment.id.substring(0, 8).toUpperCase()}
                 </Badge>
@@ -4353,7 +4353,7 @@ const exportToPDFAndShare = async () => {
             <Button
               variant="outline"
               size="sm"
-              className="gap-2 border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+              className="gap-2 border-border bg-secondary text-foreground hover:bg-secondary"
               onClick={exportToExcel}
               disabled={!assessment || riskItems.length === 0}
             >
@@ -4377,7 +4377,7 @@ const exportToPDFAndShare = async () => {
       {!assessment ? (
         <div className="flex-1 overflow-auto p-6">
           <div className="grid w-full min-w-0 gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-            <Card className="border border-white/10 bg-white/[0.04] shadow-[0_30px_80px_rgba(15,23,42,0.35)] backdrop-blur-xl">
+            <Card className="border border-border bg-secondary shadow-[0_30px_80px_rgba(15,23,42,0.35)] backdrop-blur-xl">
               <CardContent className="p-8">
                 <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
                   <div className="max-w-xl">
@@ -4391,7 +4391,7 @@ const exportToPDFAndShare = async () => {
                   </div>
                   <div className="grid w-full gap-3 sm:grid-cols-3 lg:max-w-sm lg:grid-cols-1">
                     <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-4">
-                      <p className="text-[11px] uppercase tracking-[0.24em] text-cyan-200/80">Firma</p>
+                      <p className="text-[11px] uppercase tracking-[0.24em] text-primary/80">Firma</p>
                       <p className="mt-2 text-sm font-semibold text-foreground">{companies.length} kayıtlı şirket</p>
                     </div>
                     <div className="rounded-2xl border border-violet-400/20 bg-violet-500/10 p-4">
@@ -4432,7 +4432,7 @@ const exportToPDFAndShare = async () => {
                   <div>
                     <Label className="mb-2 block text-foreground">Firma Seçin</Label>
                     <Select value={selectedCompany} onValueChange={setSelectedCompany}>
-                      <SelectTrigger className="h-12 rounded-2xl border-white/10 bg-slate-950/60 text-slate-100">
+                      <SelectTrigger className="h-12 rounded-2xl border-border bg-card/60 text-foreground">
                         <SelectValue placeholder="Firma seçiniz..." />
                       </SelectTrigger>
                       <SelectContent position="popper" onCloseAutoFocus={(e) => e.preventDefault()}>
@@ -4474,7 +4474,7 @@ const exportToPDFAndShare = async () => {
             </Card>
 
             <div className="space-y-6">
-              <Card className="border border-white/10 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 shadow-[0_30px_80px_rgba(15,23,42,0.35)]">
+              <Card className="border border-border bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 shadow-[0_30px_80px_rgba(15,23,42,0.35)]">
                 <CardContent className="p-6">
                   <p className="text-[11px] uppercase tracking-[0.24em] text-cyan-300/80">Operasyon Özeti</p>
                   <h3 className="mt-3 text-xl font-bold text-foreground">Kullanıcıyı zorlamayan başlangıç akışı</h3>
@@ -4482,19 +4482,19 @@ const exportToPDFAndShare = async () => {
                     Firma seçimi sonrası risk kütüphanesi, AI üretim paneli ve iki aşamalı skor tablosu tek bir merkezde aktif olur.
                   </p>
                   <div className="mt-5 space-y-3">
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                    <div className="rounded-2xl border border-border bg-secondary p-4">
                       <p className="text-xs text-muted-foreground">Hazırlık durumu</p>
                       <div className="mt-2 flex items-center justify-between">
                         <span className="text-sm font-semibold text-foreground">Analiz motoru hazır</span>
                         <Badge className="bg-emerald-500/15 text-emerald-200">Canlı</Badge>
                       </div>
                     </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                    <div className="rounded-2xl border border-border bg-secondary p-4">
                       <p className="text-xs text-muted-foreground">Masaüstü deneyimi</p>
                       <p className="mt-2 text-sm font-semibold text-foreground">Geniş tablo, sol kütüphane ve yardım akışı optimize</p>
                     </div>
                     <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-4">
-                      <p className="text-xs text-cyan-100/80">Bu modül neden güçlü?</p>
+                      <p className="text-xs text-primary/80">Bu modül neden güçlü?</p>
                       <ul className="mt-2 space-y-2 text-sm text-cyan-50">
                         <li>• Aynı ekranda kütüphane ve manuel giriş birlikte çalışır.</li>
                         <li>• AI sektöre göre başlangıç risk seti önerir.</li>
@@ -4520,13 +4520,13 @@ const exportToPDFAndShare = async () => {
               onStep={(step) => setWorkspaceTab(step === 1 ? "overview" : step === 2 ? "editor" : "outputs")}
             />
             <TabsList className="mt-3 grid w-full max-w-xl grid-cols-3 rounded-lg border border-border bg-secondary p-1">
-              <TabsTrigger value="overview" className="rounded-xl data-[state=active]:bg-cyan-500 data-[state=active]:text-slate-950">
+              <TabsTrigger value="overview" className="rounded-xl data-[state=active]:bg-cyan-500 data-[state=active]:text-foreground">
                 Özet
               </TabsTrigger>
-              <TabsTrigger value="editor" className="rounded-xl data-[state=active]:bg-indigo-500 data-[state=active]:text-white">
+              <TabsTrigger value="editor" className="rounded-xl data-[state=active]:bg-indigo-500 data-[state=active]:text-foreground">
                 Editör
               </TabsTrigger>
-              <TabsTrigger value="outputs" className="rounded-xl data-[state=active]:bg-emerald-500 data-[state=active]:text-slate-950">
+              <TabsTrigger value="outputs" className="rounded-xl data-[state=active]:bg-emerald-500 data-[state=active]:text-foreground">
                 Çıktılar
               </TabsTrigger>
             </TabsList>
@@ -4534,7 +4534,7 @@ const exportToPDFAndShare = async () => {
 
           <TabsContent value="overview" className="mt-0 flex-1 overflow-auto p-5">
             <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-              <Card className="border border-white/10 bg-white/[0.04] shadow-[0_30px_80px_rgba(15,23,42,0.35)]">
+              <Card className="border border-border bg-secondary shadow-[0_30px_80px_rgba(15,23,42,0.35)]">
                 <CardContent className="p-6">
                   <p className="text-[11px] uppercase tracking-[0.24em] text-cyan-300/80">Çalışma Özeti</p>
                   <h3 className="mt-3 text-2xl font-black text-foreground">Risk değerlendirme oturumu hazır</h3>
@@ -4542,11 +4542,11 @@ const exportToPDFAndShare = async () => {
                     Ağır tablo artık ayrı sekmede açılıyor. Bu özet ekranı ilk girişte daha hafif çalışır ve kullanıcıya mevcut risk baskısını hızlıca gösterir.
                   </p>
                   <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                    <div className="rounded-2xl border border-border bg-secondary p-4">
                       <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Firma</p>
                       <p className="mt-2 text-sm font-semibold text-foreground">{activeCompanyName}</p>
                     </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                    <div className="rounded-2xl border border-border bg-secondary p-4">
                       <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Toplam Madde</p>
                       <p className="mt-2 text-3xl font-black text-foreground">{riskMetrics.total}</p>
                     </div>
@@ -4556,7 +4556,7 @@ const exportToPDFAndShare = async () => {
                     </div>
                     <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-4">
                       <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-200/80">Güvenli</p>
-                      <p className="mt-2 text-3xl font-black text-emerald-100">{riskMetrics.acceptable}</p>
+                      <p className="mt-2 text-3xl font-black text-[hsl(var(--success))]">{riskMetrics.acceptable}</p>
                     </div>
                   </div>
                   <div className="mt-6 flex flex-wrap gap-3">
@@ -4573,70 +4573,70 @@ const exportToPDFAndShare = async () => {
               </Card>
 
               <div className="space-y-6">
-                <Card className="border border-white/10 bg-white/[0.04] shadow-[0_24px_60px_rgba(15,23,42,0.28)]">
+                <Card className="border border-border bg-secondary shadow-[0_24px_60px_rgba(15,23,42,0.28)]">
                   <CardContent className="p-6">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-violet-300/80">Risk Değerlendirme Ekibi</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                       PDF çıktısındaki mevcut <strong>RİSK DEĞERLENDİRME EKİBİ</strong> tablosunda bu alanlardaki ad soyad bilgileri kullanılır.
                     </p>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <Label className="text-xs text-slate-300">İşveren / İşveren Vekili</Label>
+                        <Label className="text-xs text-muted-foreground">İşveren / İşveren Vekili</Label>
                         <Input
                           value={assessment?.employer_representative_name || ""}
                           placeholder="İşveren / işveren vekili ad soyad"
                           onChange={(event) => setAssessment((prev) => (prev ? { ...prev, employer_representative_name: event.target.value } : prev))}
                           onBlur={(event) => void updateAssessmentField("employer_representative_name", event.target.value.trim() || null)}
-                          className="border-white/10 bg-slate-950/70 text-slate-100"
+                          className="border-border bg-card/70 text-foreground"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs text-slate-300">İş Güvenliği Uzmanı</Label>
+                        <Label className="text-xs text-muted-foreground">İş Güvenliği Uzmanı</Label>
                         <Input
                           value={assessment?.occupational_safety_specialist_name || ""}
                           placeholder="İş güvenliği uzmanı ad soyad"
                           onChange={(event) => setAssessment((prev) => (prev ? { ...prev, occupational_safety_specialist_name: event.target.value } : prev))}
                           onBlur={(event) => void updateAssessmentField("occupational_safety_specialist_name", event.target.value.trim() || null)}
-                          className="border-white/10 bg-slate-950/70 text-slate-100"
+                          className="border-border bg-card/70 text-foreground"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs text-slate-300">İş Yeri Hekimi</Label>
+                        <Label className="text-xs text-muted-foreground">İş Yeri Hekimi</Label>
                         <Input
                           value={assessment?.workplace_doctor_name || ""}
                           placeholder="İş yeri hekimi ad soyad"
                           onChange={(event) => setAssessment((prev) => (prev ? { ...prev, workplace_doctor_name: event.target.value } : prev))}
                           onBlur={(event) => void updateAssessmentField("workplace_doctor_name", event.target.value.trim() || null)}
-                          className="border-white/10 bg-slate-950/70 text-slate-100"
+                          className="border-border bg-card/70 text-foreground"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs text-slate-300">Çalışan Temsilcisi</Label>
+                        <Label className="text-xs text-muted-foreground">Çalışan Temsilcisi</Label>
                         <Input
                           value={assessment?.employee_representative_name || ""}
                           placeholder="Çalışan temsilcisi ad soyad"
                           onChange={(event) => setAssessment((prev) => (prev ? { ...prev, employee_representative_name: event.target.value } : prev))}
                           onBlur={(event) => void updateAssessmentField("employee_representative_name", event.target.value.trim() || null)}
-                          className="border-white/10 bg-slate-950/70 text-slate-100"
+                          className="border-border bg-card/70 text-foreground"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs text-slate-300">Destek Elemanı</Label>
+                        <Label className="text-xs text-muted-foreground">Destek Elemanı</Label>
                         <Input
                           value={assessment?.support_personnel_name || ""}
                           placeholder="Destek elemanı ad soyad"
                           onChange={(event) => setAssessment((prev) => (prev ? { ...prev, support_personnel_name: event.target.value } : prev))}
                           onBlur={(event) => void updateAssessmentField("support_personnel_name", event.target.value.trim() || null)}
-                          className="border-white/10 bg-slate-950/70 text-slate-100"
+                          className="border-border bg-card/70 text-foreground"
                         />
                       </div>                      
                     </div>
 
-                    <div className="mt-6 rounded-2xl border border-white/10 bg-slate-950/60 p-4">
+                    <div className="mt-6 rounded-2xl border border-border bg-card/60 p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="text-sm font-semibold text-slate-100">Risk Analizi Logosu</p>
-                          <p className="mt-1 text-xs leading-5 text-slate-400">
+                          <p className="text-sm font-semibold text-foreground">Risk Analizi Logosu</p>
+                          <p className="mt-1 text-xs leading-5 text-muted-foreground">
                             Logo eklerseniz PDF çıktısının üst bölümünde gösterilir.
                           </p>
                         </div>
@@ -4662,8 +4662,8 @@ const exportToPDFAndShare = async () => {
                       </div>
 
                       {assessment?.risk_assessment_logo_data_url ? (
-                        <div className="mt-4 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                          <div className="flex h-20 w-28 items-center justify-center overflow-hidden rounded-xl bg-white p-2">
+                        <div className="mt-4 flex items-center gap-4 rounded-2xl border border-border bg-secondary p-3">
+                          <div className="flex h-20 w-28 items-center justify-center overflow-hidden rounded-xl bg-card p-2">
                             <img
                               src={assessment.risk_assessment_logo_data_url}
                               alt={assessment.risk_assessment_logo_name || "Risk analizi logosu"}
@@ -4671,8 +4671,8 @@ const exportToPDFAndShare = async () => {
                             />
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-100">{assessment.risk_assessment_logo_name || "Logo"}</p>
-                            <p className="mt-1 text-xs text-slate-400">{assessment.risk_assessment_logo_type || "Görsel dosyası"}</p>
+                            <p className="truncate text-sm font-semibold text-foreground">{assessment.risk_assessment_logo_name || "Logo"}</p>
+                            <p className="mt-1 text-xs text-muted-foreground">{assessment.risk_assessment_logo_type || "Görsel dosyası"}</p>
                           </div>
                         </div>
                       ) : null}
@@ -4690,12 +4690,12 @@ const exportToPDFAndShare = async () => {
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col overflow-visible lg:overflow-hidden">
-            <div className="border-b border-white/10 bg-slate-950/50 px-5 py-4">
+            <div className="border-b border-border bg-card/50 px-5 py-4">
               <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_20px_50px_rgba(15,23,42,0.35)]">
+                <div className="rounded-3xl border border-border bg-secondary p-5 shadow-[0_20px_50px_rgba(15,23,42,0.35)]">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge className="border border-indigo-400/30 bg-indigo-500/10 text-indigo-200">Aktif Değerlendirme</Badge>
-                    <Badge variant="outline" className="border-white/10 bg-white/[0.04] text-foreground">{activeCompanyName}</Badge>
+                    <Badge variant="outline" className="border-border bg-secondary text-foreground">{activeCompanyName}</Badge>
                   </div>
                   <h2 className="mt-3 text-2xl font-black tracking-tight text-foreground">Risk tablosunu kurum standardında yönetin</h2>
                   <p className="mt-2 text-sm leading-6 text-foreground">
@@ -4703,7 +4703,7 @@ const exportToPDFAndShare = async () => {
                   </p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+                  <div className="rounded-3xl border border-border bg-secondary p-4">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Toplam Madde</p>
                     <p className="mt-3 text-3xl font-black text-foreground">{riskMetrics.total}</p>
                   </div>
@@ -4713,12 +4713,12 @@ const exportToPDFAndShare = async () => {
                   </div>
                   <div className="rounded-3xl border border-emerald-400/20 bg-emerald-500/10 p-4">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-emerald-200/80">Güvenli Hedef</p>
-                    <p className="mt-3 text-3xl font-black text-emerald-100">{riskMetrics.acceptable}</p>
+                    <p className="mt-3 text-3xl font-black text-[hsl(var(--success))]">{riskMetrics.acceptable}</p>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="border-b border-white/10 bg-slate-950/80 px-4 py-3">
+            <div className="border-b border-border bg-card/80 px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Select
                   value={currentAssessmentMethod}
@@ -4776,7 +4776,7 @@ const exportToPDFAndShare = async () => {
                   <Columns3 className="h-4 w-4" />
                   Pros
                 </Button>
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-1">
+                <div className="flex items-center gap-2 rounded-xl border border-border bg-secondary p-1">
                   <Button
                     type="button"
                     size="sm"
@@ -4817,7 +4817,7 @@ const exportToPDFAndShare = async () => {
                   size="sm"
                   variant="outline"
                   onClick={() => setShowTemplateDialog(true)}
-                  className="gap-2 rounded-xl border-cyan-400/25 bg-cyan-500/10 text-cyan-100"
+                  className="gap-2 rounded-xl border-cyan-400/25 bg-cyan-500/10 text-primary"
                 >
                   <Upload className="h-4 w-4" />
                   Şablon
@@ -4851,9 +4851,9 @@ const exportToPDFAndShare = async () => {
                 </div>
               ) : null}
             </div>
-            <div className="border-b border-white/10 bg-slate-950/60 px-4 py-3 flex items-center justify-between gap-3 flex-shrink-0">
+            <div className="border-b border-border bg-card/60 px-4 py-3 flex items-center justify-between gap-3 flex-shrink-0">
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="gap-2 border-white/10 bg-white/[0.04] text-foreground">
+                <Badge variant="outline" className="gap-2 border-border bg-secondary text-foreground">
                   <FileText className="h-3 w-3" />
                   {riskItems.length} Risk Maddesi
                 </Badge>
@@ -4878,7 +4878,7 @@ const exportToPDFAndShare = async () => {
                 onClick={addEmptyRisk}
                 size="sm"
                 variant="outline"
-                className="gap-2 border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                className="gap-2 border-border bg-secondary text-foreground hover:bg-secondary"
                 disabled={!assessment}
               >
                 <Plus className="h-4 w-4" />
@@ -4906,7 +4906,7 @@ const exportToPDFAndShare = async () => {
 
           <TabsContent value="outputs" className="mt-0 flex-1 overflow-auto p-5">
             <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-              <Card className="border border-white/10 bg-white/[0.04] shadow-[0_24px_60px_rgba(15,23,42,0.28)]">
+              <Card className="border border-border bg-secondary shadow-[0_24px_60px_rgba(15,23,42,0.28)]">
                 <CardContent className="p-6">
                   <p className="text-[11px] uppercase tracking-[0.24em] text-emerald-300/80">Rapor Merkezi</p>
                   <h3 className="mt-3 text-2xl font-black text-foreground">PDF, Excel ve şablon akışı</h3>
@@ -4916,7 +4916,7 @@ const exportToPDFAndShare = async () => {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Button
                       variant="outline"
-                      className="gap-2 border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                      className="gap-2 border-border bg-secondary text-foreground hover:bg-secondary"
                       onClick={exportToExcel}
                       disabled={!assessment || riskItems.length === 0}
                     >
@@ -4933,7 +4933,7 @@ const exportToPDFAndShare = async () => {
                     </Button>
                     <Button
                       variant="outline"
-                      className="gap-2 border-cyan-400/25 bg-cyan-500/10 text-cyan-100"
+                      className="gap-2 border-cyan-400/25 bg-cyan-500/10 text-primary"
                       onClick={() => setShowTemplateDialog(true)}
                     >
                       <Upload className="h-4 w-4" />
@@ -4943,13 +4943,13 @@ const exportToPDFAndShare = async () => {
                 </CardContent>
               </Card>
 
-              <Card className="border border-white/10 bg-white/[0.04] shadow-[0_24px_60px_rgba(15,23,42,0.28)]">
+              <Card className="border border-border bg-secondary shadow-[0_24px_60px_rgba(15,23,42,0.28)]">
                 <CardContent className="p-6">
                   <p className="text-[11px] uppercase tracking-[0.24em] text-cyan-300/80">Yardım ve bakım</p>
                   <div className="mt-4 space-y-3">
                     <Button
                       variant="outline"
-                      className="w-full justify-start gap-2 border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                      className="w-full justify-start gap-2 border-border bg-secondary text-foreground hover:bg-secondary"
                       onClick={() => setShowHelp(true)}
                     >
                       <HelpCircle className="h-4 w-4" />
@@ -4982,7 +4982,7 @@ const exportToPDFAndShare = async () => {
         </Tabs>
       )}
         <Dialog open={showTemplateDialog} onOpenChange={setShowTemplateDialog}>
-          <DialogContent className="max-w-3xl border border-white/10 bg-slate-950/95 text-foreground">
+          <DialogContent className="max-w-3xl border border-border bg-card/95 text-foreground">
             <DialogHeader>
               <DialogTitle>Risk Şablonları</DialogTitle>
               <DialogDescription>
@@ -4990,7 +4990,7 @@ const exportToPDFAndShare = async () => {
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-              <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <div className="space-y-4 rounded-2xl border border-border bg-secondary p-4">
                 <div className="space-y-2">
                   <Label htmlFor="risk-template-name">Şablon Adı</Label>
                   <Input
@@ -4998,7 +4998,7 @@ const exportToPDFAndShare = async () => {
                     value={templateName}
                     onChange={(event) => setTemplateName(event.target.value)}
                     placeholder="Örn: Metal üretim temel şablonu"
-                    className="border-white/10 bg-slate-900/80"
+                    className="border-border bg-card/80"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -5015,7 +5015,7 @@ const exportToPDFAndShare = async () => {
                     type="button"
                     variant="outline"
                     onClick={() => templateFileInputRef.current?.click()}
-                    className="gap-2 border-white/10 bg-white/[0.03]"
+                    className="gap-2 border-border bg-secondary"
                   >
                     <Upload className="h-4 w-4" />
                     Şablon İçe Aktar
@@ -5040,12 +5040,12 @@ const exportToPDFAndShare = async () => {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <div className="space-y-3 rounded-2xl border border-border bg-secondary p-4">
                 <p className="text-sm font-semibold">Kayıtlı Şablonlar</p>
                 <ScrollArea className="h-72 pr-3">
                   <div className="space-y-3">
                     {riskTemplates.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-white/10 p-4 text-sm text-muted-foreground">
+                      <div className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
                         Henüz kayıtlı risk şablonu yok.
                       </div>
                     ) : (
@@ -5064,7 +5064,7 @@ const exportToPDFAndShare = async () => {
                           className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition ${
                             selectedTemplateId === template.id
                               ? "border-cyan-400/40 bg-cyan-500/10"
-                              : "border-white/10 bg-white/[0.03] hover:bg-white/[0.05]"
+                              : "border-border bg-secondary hover:bg-secondary"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -5075,7 +5075,7 @@ const exportToPDFAndShare = async () => {
                               </p>
                             </div>
                             <div className="flex shrink-0 items-center gap-2">
-                              <Badge variant="outline" className="border-white/10 bg-white/[0.04] text-foreground">
+                              <Badge variant="outline" className="border-border bg-secondary text-foreground">
                                 {(template.payload?.items || []).length} madde
                               </Badge>
                               <Button
@@ -5118,8 +5118,8 @@ const exportToPDFAndShare = async () => {
           </DialogContent>
         </Dialog>
         <Dialog open={!!previewPhotoUrl} onOpenChange={(open) => !open && setPreviewPhotoUrl(null)}>
-          <DialogContent className="max-w-4xl border border-cyan-400/20 bg-slate-950/95 p-0 shadow-[0_30px_80px_rgba(15,23,42,0.55)] backdrop-blur-xl">
-            <div className="border-b border-white/10 bg-[linear-gradient(90deg,rgba(8,47,73,0.95),rgba(15,23,42,0.98),rgba(17,24,39,0.95))] px-6 py-4">
+          <DialogContent className="max-w-4xl border border-cyan-400/20 bg-card/95 p-0 shadow-[0_30px_80px_rgba(15,23,42,0.55)] backdrop-blur-xl">
+            <div className="border-b border-border bg-[linear-gradient(90deg,rgba(8,47,73,0.95),rgba(15,23,42,0.98),rgba(17,24,39,0.95))] px-6 py-4">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-foreground">
                   <Camera className="h-4 w-4 text-cyan-300" />
@@ -5131,7 +5131,7 @@ const exportToPDFAndShare = async () => {
               </DialogHeader>
             </div>
             <div className="p-6">
-              <div className="overflow-hidden rounded-3xl border border-white/10 bg-slate-900/80 shadow-[0_20px_50px_rgba(15,23,42,0.35)]">
+              <div className="overflow-hidden rounded-3xl border border-border bg-card/80 shadow-[0_20px_50px_rgba(15,23,42,0.35)]">
                 {previewPhotoUrl ? (
                   <img
                     src={previewPhotoUrl}

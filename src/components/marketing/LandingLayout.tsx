@@ -40,16 +40,16 @@ export function LandingLayout({
 
   return (
     <div className="ii-public isgvizyon-landing-dark min-h-screen max-w-full bg-background font-['Inter',sans-serif] text-foreground">
-      <div className="relative overflow-hidden bg-sidebar text-white">
+      <div className="relative overflow-hidden bg-sidebar text-[hsl(var(--sidebar-foreground))]">
         <div className="relative mx-auto flex h-auto min-h-11 max-w-[1440px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2 text-xs font-medium sm:justify-between lg:px-10">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[11px] font-semibold text-primary-foreground">
               <Rocket className="h-3 w-3" />
               İSGVizyon ile tanış
             </span>
-            <span className="hidden font-medium text-white md:inline">İSG süreçlerini tek panelden yönetin</span>
+            <span className="hidden font-medium text-[hsl(var(--sidebar-foreground))] md:inline">İSG süreçlerini tek panelden yönetin</span>
           </div>
-          <p className="hidden max-w-xl text-center font-medium text-white/80 lg:block">
+          <p className="hidden max-w-xl text-center font-medium text-[hsl(var(--sidebar-muted))] lg:block">
             İSG firmaları, OSGB'ler ve iş güvenliği uzmanları için dijital yönetim platformu
           </p>
           <button
@@ -101,7 +101,7 @@ export function LandingLayout({
             <Button
               variant="ghost"
               size="icon"
-              className="!text-blue-700 hover:bg-blue-50 hover:!text-blue-800 lg:hidden"
+              className="text-foreground hover:bg-secondary lg:hidden"
               onClick={() => setMobileMenuOpen((current) => !current)}
               aria-label={mobileMenuOpen ? "Mobil menüyü kapat" : "Mobil menüyü aç"}
             >
@@ -126,7 +126,7 @@ export function LandingLayout({
         </div>
 
         {mobileMenuOpen ? (
-          <div className="border-t border-slate-200 bg-white p-4 shadow-xl lg:hidden">
+          <div className="border-t border-border bg-card p-4 shadow-[var(--ui-shadow)] lg:hidden">
             <div className="grid gap-2">
               {navLinks.map((link) => {
                 const isActive = activePath === link.path;
@@ -138,8 +138,8 @@ export function LandingLayout({
                     className={[
                       "rounded-2xl border px-4 py-3 text-left text-sm font-bold transition-all",
                       isActive
-                        ? "border-sky-200 bg-sky-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+                        ? "border-primary bg-secondary text-foreground"
+                        : "border-border bg-card text-foreground hover:bg-secondary",
                     ].join(" ")}
                   >
                     {link.label}
@@ -154,37 +154,35 @@ export function LandingLayout({
       <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col bg-background px-5 py-10 sm:px-8 lg:px-10">
         <main className="flex flex-1 flex-col gap-10">
           {showHero && (eyebrow || title || description) ? (
-            <section className="isgvizyon-marketing-hero relative overflow-hidden rounded-xl border border-slate-800 bg-[#122c2c] p-7 shadow-[var(--ui-shadow)] md:p-10">
-              <div className="pointer-events-none absolute inset-0 opacity-70 [background:radial-gradient(circle_at_18%_18%,rgba(14,165,233,0.12),transparent_40%),radial-gradient(circle_at_80%_22%,rgba(37,99,235,0.10),transparent_42%)]" />
-
+            <section className="isgvizyon-marketing-hero relative overflow-hidden rounded-xl border border-border bg-sidebar p-7 shadow-[var(--ui-shadow)] md:p-10">
               {eyebrow ? (
-                <Badge className="relative z-10 rounded-full border border-sky-200 bg-sky-50 px-4 py-2 !text-sky-700">
+                <Badge className="relative z-10 rounded-full border border-[hsl(var(--sidebar-border))] bg-[hsl(var(--sidebar-hover))] px-4 py-2 text-[hsl(var(--sidebar-foreground))]">
                   {eyebrow}
                 </Badge>
               ) : null}
 
               {title ? (
-                <h1 className="isgvizyon-marketing-hero-title relative z-10 mt-6 max-w-4xl text-[2.4rem] font-semibold leading-[1.1] tracking-[-0.03em] !text-white sm:text-[3.4rem]">
+                <h1 className="isgvizyon-marketing-hero-title relative z-10 mt-6 max-w-4xl text-[2.4rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[hsl(var(--sidebar-foreground))] sm:text-[3.4rem]">
                   {title}
                 </h1>
               ) : null}
 
               {description ? (
-                <p className="isgvizyon-marketing-hero-description relative z-10 mt-4 max-w-3xl text-sm leading-8 !text-slate-200 sm:text-base">
+                <p className="isgvizyon-marketing-hero-description relative z-10 mt-4 max-w-3xl text-sm leading-8 text-[hsl(var(--sidebar-muted))] sm:text-base">
                   {description}
                 </p>
               ) : null}
 
               <div className="relative z-10 mt-6 flex flex-wrap gap-3">
                 <Button
-                  className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-[0_14px_40px_rgba(37,99,235,0.22)] hover:from-blue-500 hover:to-cyan-400"
+                  className="bg-primary text-primary-foreground hover:brightness-110"
                   onClick={() => navigate("/auth")}
                 >
                   Panele Git
                 </Button>
                 <Button
                   variant="outline"
-                  className="border-sky-200 bg-white !text-blue-700 hover:bg-sky-50"
+                  className="border-[hsl(var(--sidebar-border))] bg-transparent text-[hsl(var(--sidebar-foreground))] hover:bg-[hsl(var(--sidebar-hover))]"
                   onClick={() => navigate("/landing/pricing")}
                 >
                   Fiyatları İncele
@@ -201,17 +199,17 @@ export function LandingLayout({
 
               <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <p className="text-sm font-semibold !text-slate-950">
+                  <p className="text-sm font-semibold text-foreground">
                     İSG süreçlerini daha görünür, daha ölçülebilir ve daha yönetilebilir hale getirin.
                   </p>
-                  <p className="mt-2 text-sm font-medium leading-7 !text-slate-700">
+                  <p className="mt-2 text-sm font-medium leading-7 text-muted-foreground">
                     Mevcut panel ve giriş akışınızı bozmadan, yapay zeka destekli operasyon yaklaşımını doğrudan ürün üzerinden deneyimleyin.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Button
-                    className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-[0_14px_40px_rgba(37,99,235,0.22)] hover:from-blue-500 hover:to-cyan-400"
+                    className="bg-primary text-primary-foreground hover:brightness-110"
                     onClick={() => navigate("/auth")}
                   >
                     Panele Git
@@ -219,7 +217,7 @@ export function LandingLayout({
 
                   <Button
                     variant="outline"
-                    className="border-sky-200 bg-white !text-blue-700 hover:bg-sky-50"
+                    className="border-border bg-card text-foreground hover:bg-secondary"
                     onClick={() => navigate("/landing/product")}
                   >
                     Ürünü İncele

@@ -1254,12 +1254,12 @@ const handleForceReset2FA = async () => {
       case "linux":
         return <Monitor className="h-5 w-5 text-blue-400" />;
       case "macos":
-        return <Laptop className="h-5 w-5 text-gray-400" />;
+        return <Laptop className="h-5 w-5 text-muted-foreground" />;
       case "android":
       case "ios":
         return <Smartphone className="h-5 w-5 text-green-400" />;
       default:
-        return <Monitor className="h-5 w-5 text-slate-400" />;
+        return <Monitor className="h-5 w-5 text-muted-foreground" />;
     }
   };
 
@@ -1272,23 +1272,23 @@ const handleForceReset2FA = async () => {
 
   const subscriptionTone =
     status === "premium"
-      ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-100"
+      ? "border-emerald-400/20 bg-emerald-400/10 text-[hsl(var(--success))]"
       : status === "trial" && !isTrialExpired
         ? "border-amber-400/20 bg-amber-400/10 text-amber-100"
         : "border-rose-400/20 bg-rose-400/10 text-rose-100";
 
   const premiumInputClassName =
-    "h-11 rounded-2xl border-white/10 bg-slate-950/60 text-slate-100 placeholder:text-slate-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] focus-visible:border-cyan-400/40 focus-visible:ring-2 focus-visible:ring-cyan-400/20";
+    "h-11 rounded-2xl border-border bg-card/60 text-foreground placeholder:text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] focus-visible:border-cyan-400/40 focus-visible:ring-2 focus-visible:ring-cyan-400/20";
   const premiumOutlineButtonClassName =
-    "border-white/10 bg-white/5 text-slate-100 hover:bg-white/10 hover:text-white";
+    "border-border bg-secondary text-foreground hover:bg-secondary hover:text-foreground";
   const premiumPrimaryButtonClassName =
-    "bg-gradient-to-r from-fuchsia-600 to-cyan-500 text-white shadow-[0_14px_30px_rgba(34,211,238,0.18)] hover:from-fuchsia-500 hover:to-cyan-400";
+    "bg-gradient-to-r from-fuchsia-600 to-cyan-500 text-foreground shadow-[0_14px_30px_rgba(34,211,238,0.18)] hover:from-fuchsia-500 hover:to-cyan-400";
   const premiumGhostButtonClassName =
-    "text-slate-200 hover:bg-white/10 hover:text-white";
+    "text-foreground hover:bg-secondary hover:text-foreground";
   const microCardEyebrowClassName =
-    "text-[11px] font-medium uppercase tracking-[0.24em] text-slate-400";
-  const microCardTitleClassName = "mt-2 text-xl font-semibold text-white";
-  const microCardBodyClassName = "mt-2 text-sm text-slate-300";
+    "text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground";
+  const microCardTitleClassName = "mt-2 text-xl font-semibold text-foreground";
+  const microCardBodyClassName = "mt-2 text-sm text-muted-foreground";
 
   const securityRiskLevel = !twoFactorEnabled
     ? "Yüksek"
@@ -1301,7 +1301,7 @@ const handleForceReset2FA = async () => {
       ? "border-rose-400/25 bg-rose-400/10 text-rose-100"
       : securityRiskLevel === "Orta"
         ? "border-amber-400/25 bg-amber-400/10 text-amber-100"
-        : "border-emerald-400/25 bg-emerald-400/10 text-emerald-100";
+        : "border-emerald-400/25 bg-emerald-400/10 text-[hsl(var(--success))]";
 
   const securityRecommendedAction = !twoFactorEnabled
     ? "Google Authenticator kurulumu tamamlanmalı ve en az bir güvenilir cihaz doğrulanmalı."
@@ -1330,8 +1330,8 @@ const handleForceReset2FA = async () => {
       badge: "Başlangıç",
       description: "Temel İSG araçları ve kontrollü kullanım limitleri.",
       price: 0,
-      tone: "border-slate-700/80 bg-slate-950/70",
-      icon: <CreditCard className="h-5 w-5 text-slate-300" />,
+      tone: "border-border/80 bg-card/70",
+      icon: <CreditCard className="h-5 w-5 text-muted-foreground" />,
       features: ["1 firma limiti", "Temel formlar", "Sınırlı rapor çıktısı"],
     },
     {
@@ -1351,7 +1351,7 @@ const handleForceReset2FA = async () => {
       description: "Çoklu firma, personel, finans ve müşteri portalı yönetimi.",
       price: getDisplayPrice(osgbMonthlyPrice),
       tone: "border-cyan-400/30 bg-cyan-500/10 shadow-[0_20px_60px_rgba(6,182,212,0.1)]",
-      icon: <Building2 className="h-5 w-5 text-cyan-200" />,
+      icon: <Building2 className="h-5 w-5 text-primary" />,
       features: ["OSGB yönetim paneli", "Sınırsız firma operasyonu", "Müşteri portalı ve finans"],
     },
   ];
@@ -1396,7 +1396,7 @@ const handleForceReset2FA = async () => {
       value: formData.fullName || "Tamamlanmalı",
       detail: formData.position || "Görev bilgisi ekleyin",
       icon: <SettingsIcon className="h-4 w-4" />,
-      tone: "border-cyan-400/20 bg-cyan-500/10 text-cyan-100",
+      tone: "border-cyan-400/20 bg-cyan-500/10 text-primary",
     },
     {
       label: "Güvenlik",
@@ -1441,20 +1441,20 @@ const handleForceReset2FA = async () => {
       <div className="ii-module min-h-screen bg-background p-6 md:p-8 space-y-6">
         <div className="flex items-center justify-between">
           <div className="space-y-2">
-            <div className="h-8 w-40 animate-pulse rounded bg-slate-800" />
-            <div className="h-4 w-80 animate-pulse rounded bg-slate-900" />
+            <div className="h-8 w-40 animate-pulse rounded bg-secondary" />
+            <div className="h-4 w-80 animate-pulse rounded bg-card" />
           </div>
-          <div className="h-10 w-28 animate-pulse rounded-lg bg-slate-900" />
+          <div className="h-10 w-28 animate-pulse rounded-lg bg-card" />
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
           <div className="space-y-6">
-            <div className="h-64 animate-pulse rounded-xl border border-slate-800 bg-slate-900/70" />
-            <div className="h-48 animate-pulse rounded-xl border border-slate-800 bg-slate-900/70" />
+            <div className="h-64 animate-pulse rounded-xl border border-border bg-card/70" />
+            <div className="h-48 animate-pulse rounded-xl border border-border bg-card/70" />
           </div>
           <div className="space-y-6">
-            <div className="h-72 animate-pulse rounded-xl border border-slate-800 bg-slate-900/70" />
-            <div className="h-72 animate-pulse rounded-xl border border-slate-800 bg-slate-900/70" />
+            <div className="h-72 animate-pulse rounded-xl border border-border bg-card/70" />
+            <div className="h-72 animate-pulse rounded-xl border border-border bg-card/70" />
           </div>
         </div>
       </div>
@@ -1486,7 +1486,7 @@ const handleForceReset2FA = async () => {
                   <p className="text-sm text-amber-100/80">{daysLeftInTrial} gün kaldı. Tüm premium özellikler şu anda kullanılabilir.</p>
                 </div>
               </div>
-              <Button onClick={() => setShowUpgradeModal(true)} className="bg-gradient-to-r from-fuchsia-600 to-cyan-500 text-white hover:from-fuchsia-500 hover:to-cyan-400">
+              <Button onClick={() => setShowUpgradeModal(true)} className="bg-gradient-to-r from-fuchsia-600 to-cyan-500 text-foreground hover:from-fuchsia-500 hover:to-cyan-400">
                 <Crown className="mr-2 h-4 w-4" />
                 Paketi Yükselt
               </Button>
@@ -1504,7 +1504,7 @@ const handleForceReset2FA = async () => {
                   <p className="text-sm text-rose-100/80">Premium modülleri kullanmaya devam etmek için uygun planı seçin.</p>
                 </div>
               </div>
-              <Button onClick={() => setShowUpgradeModal(true)} className="bg-gradient-to-r from-rose-600 to-orange-500 text-white hover:from-rose-500 hover:to-orange-400">
+              <Button onClick={() => setShowUpgradeModal(true)} className="bg-gradient-to-r from-rose-600 to-orange-500 text-foreground hover:from-rose-500 hover:to-orange-400">
                 Planı Gör
               </Button>
             </CardContent>
@@ -1518,10 +1518,10 @@ const handleForceReset2FA = async () => {
                 <CheckCircle className="mt-0.5 h-5 w-5 text-emerald-300" />
                 <div>
                   <p className="font-semibold text-emerald-50">Premium üyelik aktif</p>
-                  <p className="text-sm text-emerald-100/80">Tüm gelişmiş özellikler, güvenlik ayarları ve çıktı araçları kullanımda.</p>
+                  <p className="text-sm text-[hsl(var(--success))]/80">Tüm gelişmiş özellikler, güvenlik ayarları ve çıktı araçları kullanımda.</p>
                 </div>
               </div>
-              <Badge className="rounded-full bg-gradient-to-r from-fuchsia-600 to-cyan-500 px-3 py-1 text-white">
+              <Badge className="rounded-full bg-gradient-to-r from-fuchsia-600 to-cyan-500 px-3 py-1 text-foreground">
                 <Crown className="mr-1 h-3 w-3" />
                 Premium plan
               </Badge>
@@ -1538,10 +1538,10 @@ const handleForceReset2FA = async () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.22em] opacity-75">{item.label}</p>
-                  <p className="mt-2 text-lg font-semibold text-white">{item.value}</p>
+                  <p className="mt-2 text-lg font-semibold text-foreground">{item.value}</p>
                   <p className="mt-1 text-xs leading-5 opacity-80">{item.detail}</p>
                 </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-slate-950/35">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-card/35">
                   {item.icon}
                 </div>
               </div>
@@ -1549,7 +1549,7 @@ const handleForceReset2FA = async () => {
           ))}
         </section>
 
-        <Card className="border-white/10 bg-slate-900/45 shadow-none">
+        <Card className="border-border bg-card/45 shadow-none">
           <CardContent className="p-2 sm:p-3">
             <div className="flex gap-1 overflow-x-auto p-1" role="tablist" aria-label="Ayar bölümleri">
               {tabs.map((tab) => (
@@ -1580,16 +1580,16 @@ const handleForceReset2FA = async () => {
               <div className={`pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-br ${activeTab.tone}`} />
               <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-slate-950/40">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card/40">
                     {activeTab.icon}
                   </div>
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.24em] opacity-70">Aktif ayar alanı</p>
-                    <h2 className="mt-1 text-xl font-semibold text-white">{activeTab.label}</h2>
+                    <h2 className="mt-1 text-xl font-semibold text-foreground">{activeTab.label}</h2>
                     <p className="mt-1 text-sm leading-6 opacity-80">{activeTab.description}</p>
                   </div>
                 </div>
-                <Badge className="w-fit rounded-full border border-white/10 bg-slate-950/35 px-3 py-1 text-white">
+                <Badge className="w-fit rounded-full border border-border bg-card/35 px-3 py-1 text-foreground">
                   {activeTab.metric}
                 </Badge>
               </div>
@@ -1601,11 +1601,11 @@ const handleForceReset2FA = async () => {
               {currentTab === "general" && (
                 <div className="space-y-6">
                   {/* Profile Section */}
-                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
+                  <div className="rounded-[24px] border border-border bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
                     <div className="mb-5">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-cyan-300/80">Profil merkezi</p>
-                      <h2 className="mt-2 text-lg font-semibold text-white">Profil Bilgileri</h2>
-                      <p className="mt-1 text-sm text-slate-400">Kişisel iletişim ve görev bilgilerinizi ekip görünürlüğü için güncel tutun.</p>
+                      <h2 className="mt-2 text-lg font-semibold text-foreground">Profil Bilgileri</h2>
+                      <p className="mt-1 text-sm text-muted-foreground">Kişisel iletişim ve görev bilgilerinizi ekip görünürlüğü için güncel tutun.</p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
@@ -1663,7 +1663,7 @@ const handleForceReset2FA = async () => {
                         <CardContent className="p-4">
                           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                             <div className="flex items-center gap-4">
-                              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-indigo-400/30 bg-slate-950/40">
+                              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-indigo-400/30 bg-card/40">
                                 {profileData?.stamp_url ? (
                                   <img src={profileData.stamp_url} alt="Kaşe önizleme" className="h-full w-full object-contain p-2" />
                                 ) : (
@@ -1717,11 +1717,11 @@ const handleForceReset2FA = async () => {
                   {organizationData && (
                     <>
                       <div className="h-px bg-border" />
-                      <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
+                      <div className="rounded-[24px] border border-border bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
                         <div className="mb-5">
                           <p className="text-xs font-medium uppercase tracking-[0.22em] text-fuchsia-300/80">Kurumsal kimlik</p>
-                          <h2 className="mt-2 text-lg font-semibold text-white">Şirket Bilgileri</h2>
-                          <p className="mt-1 text-sm text-slate-400">Fatura, çıktı ve rapor üst bilgileri için kullanılan kurumsal verileri yönetin.</p>
+                          <h2 className="mt-2 text-lg font-semibold text-foreground">Şirket Bilgileri</h2>
+                          <p className="mt-1 text-sm text-muted-foreground">Fatura, çıktı ve rapor üst bilgileri için kullanılan kurumsal verileri yönetin.</p>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2">
@@ -1800,8 +1800,8 @@ const handleForceReset2FA = async () => {
                           <div className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
                             <div className="rounded-[24px] border border-cyan-400/15 bg-cyan-400/10 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                               <p className="text-xs font-medium uppercase tracking-[0.22em] text-cyan-300/80">Ekip daveti</p>
-                              <h3 className="mt-2 text-lg font-semibold text-white">Davet kodu ile hızlı katılım</h3>
-                              <p className="mt-2 text-sm leading-6 text-slate-300">
+                              <h3 className="mt-2 text-lg font-semibold text-foreground">Davet kodu ile hızlı katılım</h3>
+                              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                                 Google ile giriş yapan uzmanlar bu kodu profile ekranına girerek doğrudan organizasyonunuza bağlanabilir.
                               </p>
                               <Button
@@ -1824,11 +1824,11 @@ const handleForceReset2FA = async () => {
                               <div className="mt-4 space-y-3">
                                 {organizationInvites.length > 0 ? (
                                   organizationInvites.map((invite) => (
-                                    <div key={invite.invite_id} className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                                    <div key={invite.invite_id} className="rounded-2xl border border-border bg-card/40 p-4">
                                       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                                         <div>
-                                          <p className="text-base font-semibold text-white">{invite.code}</p>
-                                          <p className="mt-1 text-xs text-slate-400">
+                                          <p className="text-base font-semibold text-foreground">{invite.code}</p>
+                                          <p className="mt-1 text-xs text-muted-foreground">
                                             {invite.expires_at
                                               ? `Bitiş: ${new Date(invite.expires_at).toLocaleString("tr-TR")}`
                                               : "Süresiz davet"}{" "}
@@ -1836,7 +1836,7 @@ const handleForceReset2FA = async () => {
                                           </p>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                          <Badge className={invite.is_active ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-100" : "border-white/10 bg-white/5 text-slate-300"}>
+                                          <Badge className={invite.is_active ? "border-emerald-400/20 bg-emerald-400/10 text-[hsl(var(--success))]" : "border-border bg-secondary text-muted-foreground"}>
                                             {invite.is_active ? "Aktif" : "Pasif"}
                                           </Badge>
                                           <Button type="button" variant="outline" className={premiumOutlineButtonClassName} onClick={() => void handleCopyInviteCode(invite.code)}>
@@ -1850,7 +1850,7 @@ const handleForceReset2FA = async () => {
                                           <Button
                                             type="button"
                                             variant="outline"
-                                            className="border-emerald-400/20 bg-emerald-500/10 text-emerald-100 hover:bg-emerald-500/15"
+                                            className="border-emerald-400/20 bg-emerald-500/10 text-[hsl(var(--success))] hover:bg-emerald-500/15"
                                             onClick={() => handleShareInviteOnWhatsApp(invite.code)}
                                           >
                                             <MessageCircle className="mr-2 h-4 w-4" />
@@ -1871,7 +1871,7 @@ const handleForceReset2FA = async () => {
                                           <Button
                                             type="button"
                                             variant="outline"
-                                            className="border-cyan-400/20 bg-cyan-500/10 text-cyan-100 hover:bg-cyan-500/15"
+                                            className="border-cyan-400/20 bg-cyan-500/10 text-primary hover:bg-cyan-500/15"
                                             onClick={() => handleRegenerateInvite(invite.invite_id)}
                                             disabled={regeneratingInviteId === invite.invite_id || deactivatingInviteId === invite.invite_id}
                                           >
@@ -1883,38 +1883,38 @@ const handleForceReset2FA = async () => {
                                     </div>
                                   ))
                                 ) : (
-                                  <div className="rounded-2xl border border-dashed border-white/10 bg-slate-950/20 p-4 text-sm text-slate-400">
+                                  <div className="rounded-2xl border border-dashed border-border bg-card/20 p-4 text-sm text-muted-foreground">
                                     Henüz oluşturulmuş davet kodu yok. İlk kodu üretip ekibinizle paylaşabilirsiniz.
                                   </div>
                                 )}
                               </div>
                             </div>
 
-                            <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                            <div className="rounded-[24px] border border-border bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                               <p className="text-xs font-medium uppercase tracking-[0.22em] text-emerald-300/80">Ekip üyeleri</p>
                               <div className="mt-2 flex items-center gap-3">
-                                <h3 className="text-lg font-semibold text-white">Aktif çalışma alanı üyeleri</h3>
-                                <Badge className="border-emerald-400/20 bg-emerald-500/15 text-emerald-100">
+                                <h3 className="text-lg font-semibold text-foreground">Aktif çalışma alanı üyeleri</h3>
+                                <Badge className="border-emerald-400/20 bg-emerald-500/15 text-[hsl(var(--success))]">
                                   {organizationMembers.length} kişi
                                 </Badge>
                               </div>
-                              <p className="mt-2 text-sm leading-6 text-slate-400">
+                              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                                 OSGB planında sahip hariç en fazla 3 dış üye bulunabilir. Üye çıkarıldığında kurumsal verilere erişimi anında kapanır.
                               </p>
                               <div className="mt-4 space-y-3">
                                 {organizationMembers.length > 0 ? (
                                   organizationMembers.map((member) => (
-                                    <div key={member.member_id} className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                                    <div key={member.member_id} className="rounded-2xl border border-border bg-card/40 p-4">
                                       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                                         <div>
                                           <div className="flex flex-wrap items-center gap-2">
-                                            <p className="text-base font-semibold text-white">{member.full_name || member.email || "İsimsiz kullanıcı"}</p>
-                                            <Badge className={member.is_owner ? "border-cyan-400/20 bg-cyan-500/15 text-cyan-100" : "border-white/10 bg-white/5 text-slate-300"}>
+                                            <p className="text-base font-semibold text-foreground">{member.full_name || member.email || "İsimsiz kullanıcı"}</p>
+                                            <Badge className={member.is_owner ? "border-cyan-400/20 bg-cyan-500/15 text-primary" : "border-border bg-secondary text-muted-foreground"}>
                                               {member.is_owner ? "Sahip" : member.role}
                                             </Badge>
                                           </div>
-                                          <p className="mt-1 text-sm text-slate-300">{member.email || "E-posta yok"}</p>
-                                          <p className="text-xs text-slate-500">{new Date(member.created_at).toLocaleString("tr-TR")}</p>
+                                          <p className="mt-1 text-sm text-muted-foreground">{member.email || "E-posta yok"}</p>
+                                          <p className="text-xs text-muted-foreground">{new Date(member.created_at).toLocaleString("tr-TR")}</p>
                                         </div>
                                         {!member.is_owner ? (
                                           <Button
@@ -1932,36 +1932,36 @@ const handleForceReset2FA = async () => {
                                     </div>
                                   ))
                                 ) : (
-                                  <div className="rounded-2xl border border-dashed border-white/10 bg-slate-950/20 p-4 text-sm text-slate-400">
+                                  <div className="rounded-2xl border border-dashed border-border bg-card/20 p-4 text-sm text-muted-foreground">
                                     Henüz ekip üyesi görünmüyor.
                                   </div>
                                 )}
                               </div>
                             </div>
 
-                            <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                            <div className="rounded-[24px] border border-border bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                               <p className="text-xs font-medium uppercase tracking-[0.22em] text-fuchsia-300/80">Katılım istekleri</p>
                               <div className="mt-2 flex items-center gap-3">
-                                <h3 className="text-lg font-semibold text-white">Yönetici onayı bekleyen kullanıcılar</h3>
+                                <h3 className="text-lg font-semibold text-foreground">Yönetici onayı bekleyen kullanıcılar</h3>
                                 <Badge className="border-rose-400/20 bg-rose-500/15 text-rose-100">
                                   {pendingJoinRequests.length} bekleyen
                                 </Badge>
                               </div>
-                              <p className="mt-2 text-sm leading-6 text-slate-400">
+                              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                                 Davet kodu kullanmayan uzmanlar liste seçerek size katılım isteği gönderir. Buradan onaylayabilir veya reddedebilirsiniz.
                               </p>
                               <div className="mt-4 space-y-3">
                                 {pendingJoinRequests.length > 0 ? (
                                   pendingJoinRequests.map((request) => (
-                                    <div key={request.request_id} className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                                    <div key={request.request_id} className="rounded-2xl border border-border bg-card/40 p-4">
                                       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                                         <div className="space-y-1">
-                                          <p className="text-base font-semibold text-white">{request.requester_name || "İsimsiz kullanıcı"}</p>
-                                          <p className="text-sm text-slate-300">{request.requester_email || "E-posta yok"}</p>
-                                          <p className="text-xs text-slate-400">
+                                          <p className="text-base font-semibold text-foreground">{request.requester_name || "İsimsiz kullanıcı"}</p>
+                                          <p className="text-sm text-muted-foreground">{request.requester_email || "E-posta yok"}</p>
+                                          <p className="text-xs text-muted-foreground">
                                             {[request.requester_position, new Date(request.created_at).toLocaleString("tr-TR")].filter(Boolean).join(" · ")}
                                           </p>
-                                          {request.message ? <p className="pt-2 text-sm leading-6 text-slate-300">{request.message}</p> : null}
+                                          {request.message ? <p className="pt-2 text-sm leading-6 text-muted-foreground">{request.message}</p> : null}
                                         </div>
                                         <div className="flex flex-wrap gap-2">
                                           <Button
@@ -1987,7 +1987,7 @@ const handleForceReset2FA = async () => {
                                     </div>
                                   ))
                                 ) : (
-                                  <div className="rounded-2xl border border-dashed border-white/10 bg-slate-950/20 p-4 text-sm text-slate-400">
+                                  <div className="rounded-2xl border border-dashed border-border bg-card/20 p-4 text-sm text-muted-foreground">
                                     Şu an bekleyen katılım isteği yok.
                                   </div>
                                 )}
@@ -2010,7 +2010,7 @@ const handleForceReset2FA = async () => {
                       <p className={microCardTitleClassName}>{twoFactorEnabled ? "Çok katmanlı koruma açık" : "Ek koruma öneriliyor"}</p>
                       <p className={microCardBodyClassName}>{twoFactorEnabled ? "2FA, güvenilir cihazlar ve oturum yönetimi aktif durumda." : "Google Authenticator kurulumu ile hesabınızı daha güçlü koruyabilirsiniz."}</p>
                     </div>
-                    <div className="rounded-[24px] border border-white/10 bg-white/5 p-5">
+                    <div className="rounded-[24px] border border-border bg-secondary p-5">
                       <p className={microCardEyebrowClassName}>Aktif görünüm</p>
                       <p className={microCardTitleClassName}>{sessions.length} oturum · {trustedDevices.length} güvenilir cihaz</p>
                       <p className={microCardBodyClassName}>Oturumlarınızı kapatın, güvenilir cihaz listesini güncelleyin ve 2FA akışını tek panelden yönetin.</p>
@@ -2033,25 +2033,25 @@ const handleForceReset2FA = async () => {
                         <Shield className="h-8 w-8 opacity-80" />
                       </div>
                     </div>
-                    <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                    <div className="rounded-[24px] border border-border bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                       <p className={microCardEyebrowClassName}>Önerilen aksiyon</p>
-                      <p className="mt-3 text-lg font-semibold text-white">Güvenlik akışını bir sonraki seviyeye taşıyın</p>
-                      <p className="mt-2 text-sm leading-6 text-slate-300">{securityRecommendedAction}</p>
+                      <p className="mt-3 text-lg font-semibold text-foreground">Güvenlik akışını bir sonraki seviyeye taşıyın</p>
+                      <p className="mt-2 text-sm leading-6 text-muted-foreground">{securityRecommendedAction}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <Badge className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1 text-slate-200">
+                        <Badge className="rounded-full border border-border bg-card/50 px-3 py-1 text-foreground">
                           {twoFactorEnabled ? "2FA aktif" : "2FA kurulmalı"}
                         </Badge>
-                        <Badge className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1 text-slate-200">
+                        <Badge className="rounded-full border border-border bg-card/50 px-3 py-1 text-foreground">
                           {trustedDevices.length} güvenilir cihaz
                         </Badge>
-                        <Badge className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1 text-slate-200">
+                        <Badge className="rounded-full border border-border bg-card/50 px-3 py-1 text-foreground">
                           {sessions.length} aktif oturum
                         </Badge>
                       </div>
                     </div>
                   </div>
                   <div className="hidden grid gap-4 xl:grid-cols-[0.78fr_1.22fr]">
-                    <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
+                    <div className="rounded-[24px] border border-border bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
                       <p className={microCardEyebrowClassName}>Güven puanı</p>
                       <div className="mt-4 flex items-center gap-5">
                         <div
@@ -2061,47 +2061,47 @@ const handleForceReset2FA = async () => {
                           }}
                         >
                           <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.12),transparent_62%)] animate-pulse" />
-                          <div className="flex h-[78px] w-[78px] items-center justify-center rounded-full bg-slate-950 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                          <div className="flex h-[78px] w-[78px] items-center justify-center rounded-full bg-card text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                             <div>
-                              <p className="text-xl font-semibold text-white">{animatedSecurityScore}</p>
-                              <p className="text-[10px] uppercase tracking-[0.22em] text-slate-400">/100</p>
+                              <p className="text-xl font-semibold text-foreground">{animatedSecurityScore}</p>
+                              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">/100</p>
                             </div>
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <p className="text-sm font-semibold text-white">Güvenlik görünümü dengesi</p>
-                          <p className="text-sm leading-6 text-slate-300">
+                          <p className="text-sm font-semibold text-foreground">Güvenlik görünümü dengesi</p>
+                          <p className="text-sm leading-6 text-muted-foreground">
                             Güven puanı; 2FA kullanımı, güvenilir cihaz sayısı ve aktif oturum yoğunluğuna göre hesaplanır.
                           </p>
                           <div className="flex flex-wrap gap-2">
-                            <Badge className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1 text-slate-200">
+                            <Badge className="rounded-full border border-border bg-card/50 px-3 py-1 text-foreground">
                               {twoFactorEnabled ? "2FA katkısı yüksek" : "2FA katkısı yok"}
                             </Badge>
-                            <Badge className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1 text-slate-200">
+                            <Badge className="rounded-full border border-border bg-card/50 px-3 py-1 text-foreground">
                               {trustedDevices.length} cihaz etkisi
                             </Badge>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
+                    <div className="rounded-[24px] border border-border bg-secondary p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:p-6">
                       <p className={microCardEyebrowClassName}>Önerilen güvenlik adımları</p>
                       <div className="mt-4 grid gap-3 md:grid-cols-3">
-                        <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
-                          <p className="text-sm font-semibold text-white">2FA</p>
-                          <p className="mt-2 text-xs leading-5 text-slate-400">
+                        <div className="rounded-2xl border border-border bg-card/50 p-4">
+                          <p className="text-sm font-semibold text-foreground">2FA</p>
+                          <p className="mt-2 text-xs leading-5 text-muted-foreground">
                             {twoFactorEnabled ? "Etkin, yeniden kurulum yedeği hazır tutulmalı." : "Öncelikli olarak kurulmalı."}
                           </p>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
-                          <p className="text-sm font-semibold text-white">Cihazlar</p>
-                          <p className="mt-2 text-xs leading-5 text-slate-400">
+                        <div className="rounded-2xl border border-border bg-card/50 p-4">
+                          <p className="text-sm font-semibold text-foreground">Cihazlar</p>
+                          <p className="mt-2 text-xs leading-5 text-muted-foreground">
                             {trustedDevices.length > 3 ? "Eski cihazları temizleyin." : "Cihaz listesi kontrollü görünüyor."}
                           </p>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
-                          <p className="text-sm font-semibold text-white">Oturumlar</p>
-                          <p className="mt-2 text-xs leading-5 text-slate-400">
+                        <div className="rounded-2xl border border-border bg-card/50 p-4">
+                          <p className="text-sm font-semibold text-foreground">Oturumlar</p>
+                          <p className="mt-2 text-xs leading-5 text-muted-foreground">
                             {sessions.length > 3 ? "Açık oturumları gözden geçirin." : "Oturum yoğunluğu dengeli."}
                           </p>
                         </div>
@@ -2109,10 +2109,10 @@ const handleForceReset2FA = async () => {
                     </div>
                   </div>
                   {/* Change Password */}
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                  <div className="rounded-xl border border-border bg-secondary p-4">
                     <div className="mb-5">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-cyan-300/80">Kimlik doğrulama</p>
-                      <h2 className="mt-2 text-lg font-semibold text-white">Parola Değiştir</h2>
+                      <h2 className="mt-2 text-lg font-semibold text-foreground">Parola Değiştir</h2>
                     </div>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div className="space-y-2">
@@ -2167,10 +2167,10 @@ const handleForceReset2FA = async () => {
                       )}
                     </Button>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                  <div className="rounded-xl border border-border bg-secondary p-4">
                     <div className="mb-5">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-emerald-300/80">Oturum güvenliği</p>
-                      <h2 className="mt-2 text-lg font-semibold text-white">Güvenilir Cihazlar</h2>
+                      <h2 className="mt-2 text-lg font-semibold text-foreground">Güvenilir Cihazlar</h2>
                     </div>
                     <p className="text-sm text-muted-foreground mb-4">
                       Bu cihazlardan giriş yaparken 2FA kodu sorulmaz
@@ -2183,7 +2183,7 @@ const handleForceReset2FA = async () => {
                         </p>
                       ) : (
                         trustedDevices.map((device) => (
-                          <Card key={device.id} className="border-white/10 bg-slate-950/50">
+                          <Card key={device.id} className="border-border bg-card/50">
                             <CardContent className="p-4 flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                 {getDeviceIcon(device.device_type)}
@@ -2228,10 +2228,10 @@ const handleForceReset2FA = async () => {
                   <div className="rounded-xl border border-purple-400/15 bg-purple-500/5 p-4">
                     <div className="mb-5">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-fuchsia-200/80">İleri koruma</p>
-                      <h2 className="mt-2 text-lg font-semibold text-white">İki Faktörlü Doğrulama</h2>
+                      <h2 className="mt-2 text-lg font-semibold text-foreground">İki Faktörlü Doğrulama</h2>
                     </div>
                     
-                    <Card className="border-white/10 bg-slate-950/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                    <Card className="border-border bg-card/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                       <CardContent className="p-6">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
@@ -2254,7 +2254,7 @@ const handleForceReset2FA = async () => {
                                 size="sm"
                                 disabled
                                 title="Yedek kodlar bu sürümde kullanılamıyor"
-                                className="border-blue-500/30 bg-blue-500/10 text-blue-100 hover:bg-blue-500/20 hover:text-white"
+                                className="border-blue-500/30 bg-blue-500/10 text-blue-100 hover:brightness-110/20 hover:text-foreground"
                               >
                                 <Download className="h-4 w-4 mr-2" />
                                 Yedek Kodları İndir
@@ -2264,7 +2264,7 @@ const handleForceReset2FA = async () => {
                                 size="sm"
                                 onClick={handleForceReset2FA}
                                 disabled={saving}
-                                className="border-red-500/30 bg-red-500/10 text-red-100 hover:bg-red-500/20 hover:text-white"
+                                className="border-red-500/30 bg-red-500/10 text-red-100 hover:bg-red-500/20 hover:text-foreground"
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
                                 2FA'yı Sıfırla
@@ -2330,7 +2330,7 @@ const handleForceReset2FA = async () => {
                               size="sm"
                               disabled
                               title="Yedek kodlar bu sürümde kullanılamıyor"
-                              className="border-blue-500/30 bg-blue-500/10 text-blue-100 hover:bg-blue-500/20 hover:text-white"
+                              className="border-blue-500/30 bg-blue-500/10 text-blue-100 hover:brightness-110/20 hover:text-foreground"
                             >
                               <Download className="h-4 w-4 mr-2" />
                                Yedek Kodları İndir
@@ -2344,7 +2344,7 @@ const handleForceReset2FA = async () => {
                                 setTimeout(() => handleToggle2FA(true), 500);
                               }}
                               disabled={saving}
-                              className="border-purple-500/30 bg-purple-500/10 text-purple-100 hover:bg-purple-500/20 hover:text-white"
+                              className="border-purple-500/30 bg-purple-500/10 text-purple-100 hover:bg-purple-500/20 hover:text-foreground"
                             >
                               <RefreshCw className="h-4 w-4 mr-2" />
                               Yeniden Kurulum
@@ -2405,7 +2405,7 @@ const handleForceReset2FA = async () => {
 
                   <div className="h-px bg-border" />
                   {/* Active Sessions */}
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                  <div className="rounded-xl border border-border bg-secondary p-4">
                     <div className="flex items-center justify-between mb-4">
                       <h2 className="text-lg font-bold">Aktif Oturumlar</h2>
                       <Button
@@ -2460,7 +2460,7 @@ const handleForceReset2FA = async () => {
                         </p>
                       ) : (
                         sessions.map((session) => (
-                          <Card key={session.id} className="border-white/10 bg-slate-950/50">
+                          <Card key={session.id} className="border-border bg-card/50">
                             <CardContent className="p-4 flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                 {getDeviceIcon(session.device_type)}
@@ -2470,7 +2470,7 @@ const handleForceReset2FA = async () => {
                                       {session.device_name}
                                     </p>
                                     {session.is_current && (
-                                      <Badge variant="secondary" className="rounded-full bg-cyan-400/15 text-cyan-100">Bu cihaz</Badge>
+                                      <Badge variant="secondary" className="rounded-full bg-cyan-400/15 text-primary">Bu cihaz</Badge>
                                     )}
                                   </div>
                                   <p className="text-xs text-muted-foreground">
@@ -2501,18 +2501,18 @@ const handleForceReset2FA = async () => {
               {/* BILLING TAB */}
               {currentTab === "billing" && (
                 <div className="space-y-4">
-                  <div className="overflow-hidden rounded-xl border border-cyan-400/20 bg-slate-950/70 shadow-[0_14px_40px_rgba(8,47,73,0.18)]">
-                    <div className="flex flex-col gap-4 border-b border-white/10 p-5 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="overflow-hidden rounded-xl border border-cyan-400/20 bg-card/70 shadow-[0_14px_40px_rgba(8,47,73,0.18)]">
+                    <div className="flex flex-col gap-4 border-b border-border p-5 lg:flex-row lg:items-center lg:justify-between">
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-200/80">Ödeme ve üyelik</p>
-                        <h2 className="mt-1 text-xl font-bold text-white">Paketinizi yönetin</h2>
-                        <p className="mt-1 max-w-2xl text-sm text-slate-400">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-primary/80">Ödeme ve üyelik</p>
+                        <h2 className="mt-1 text-xl font-bold text-foreground">Paketinizi yönetin</h2>
+                        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
                           Dönemi seçin ve Havale/EFT ödeme talebinizi oluşturun.
                         </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex rounded-lg border border-white/10 bg-slate-950/70 p-1">
+                        <div className="flex rounded-lg border border-border bg-card/70 p-1">
                           {(["monthly", "yearly"] as BillingPeriod[]).map((period) => (
                             <button
                               key={period}
@@ -2520,8 +2520,8 @@ const handleForceReset2FA = async () => {
                               onClick={() => setBillingPeriod(period)}
                               className={`rounded-md border px-3 py-1.5 text-sm font-bold transition ${
                                 billingPeriod === period
-                                  ? "!border-cyan-300 !bg-cyan-500 !text-white shadow-[0_8px_20px_rgba(6,182,212,0.28)]"
-                                  : "!border-transparent !bg-transparent !text-slate-200 hover:!bg-white/10 hover:!text-white"
+                                  ? "!border-cyan-300 !bg-cyan-500 text-foreground shadow-[0_8px_20px_rgba(6,182,212,0.28)]"
+                                  : "!border-transparent !bg-transparent text-foreground hover:!bg-secondary hover:text-foreground"
                               }`}
                             >
                               {period === "monthly" ? "Aylık" : `Yıllık · %${yearlySavingsPercent}`}
@@ -2560,30 +2560,30 @@ const handleForceReset2FA = async () => {
                           <div key={item.code} className={`flex min-h-[290px] flex-col rounded-xl border p-4 ${item.tone}`}>
                             <div className="flex items-start justify-between gap-4">
                               <div className="flex items-center gap-3">
-                                <div className="rounded-lg border border-white/10 bg-white/10 p-2.5">{item.icon}</div>
+                                <div className="rounded-lg border border-border bg-secondary p-2.5">{item.icon}</div>
                                 <div>
-                                  <p className="text-lg font-bold text-white">{item.name}</p>
-                                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{item.badge}</p>
+                                  <p className="text-lg font-bold text-foreground">{item.name}</p>
+                                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{item.badge}</p>
                                 </div>
                               </div>
-                              {isCurrent && <Badge className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-100">Aktif</Badge>}
+                              {isCurrent && <Badge className="rounded-full bg-emerald-500/15 px-3 py-1 text-[hsl(var(--success))]">Aktif</Badge>}
                             </div>
 
-                            <p className="mt-3 min-h-[40px] text-sm leading-5 text-slate-300">{item.description}</p>
+                            <p className="mt-3 min-h-[40px] text-sm leading-5 text-muted-foreground">{item.description}</p>
                             <div className="mt-3">
                               {item.price === 0 ? (
-                                <p className="text-2xl font-bold text-white">Ücretsiz</p>
+                                <p className="text-2xl font-bold text-foreground">Ücretsiz</p>
                               ) : (
                                 <div className="flex items-end gap-1">
-                                  <span className="text-3xl font-bold text-white">₺{item.price.toLocaleString("tr-TR")}</span>
-                                  <span className="pb-1 text-sm font-semibold text-slate-400">/{billingPeriod === "monthly" ? "ay" : "yıl"}</span>
+                                  <span className="text-3xl font-bold text-foreground">₺{item.price.toLocaleString("tr-TR")}</span>
+                                  <span className="pb-1 text-sm font-semibold text-muted-foreground">/{billingPeriod === "monthly" ? "ay" : "yıl"}</span>
                                 </div>
                               )}
                             </div>
 
                             <ul className="mt-4 flex-1 space-y-2">
                               {item.features.map((feature) => (
-                                <li key={feature} className="flex items-start gap-2 text-sm text-slate-200">
+                                <li key={feature} className="flex items-start gap-2 text-sm text-foreground">
                                   <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                                   <span>{feature}</span>
                                 </li>
@@ -2601,9 +2601,9 @@ const handleForceReset2FA = async () => {
                               }
                               className={
                                 item.code === "premium"
-                                  ? "mt-4 h-10 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-500 font-bold text-white hover:from-violet-500 hover:to-fuchsia-400"
+                                  ? "mt-4 h-10 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-500 font-bold text-foreground hover:from-violet-500 hover:to-fuchsia-400"
                                   : item.code === "osgb"
-                                    ? "mt-4 h-10 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 font-bold text-white hover:from-cyan-400 hover:to-blue-500"
+                                    ? "mt-4 h-10 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 font-bold text-foreground hover:from-cyan-400 hover:to-blue-500"
                                     : `mt-4 h-10 rounded-lg ${premiumOutlineButtonClassName}`
                               }
                             >
@@ -2616,14 +2616,14 @@ const handleForceReset2FA = async () => {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <div className="rounded-xl border border-border bg-secondary p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                     <div className="mb-3">
                       <p className="text-xs font-medium uppercase tracking-[0.22em] text-cyan-300/80">Finans geçmişi</p>
-                      <h2 className="mt-2 text-lg font-semibold text-white">Fatura Geçmişi</h2>
+                      <h2 className="mt-2 text-lg font-semibold text-foreground">Fatura Geçmişi</h2>
                     </div>
                     <div className="space-y-3">
                       {billingHistory.length === 0 ? (
-                        <Card className="border-white/10 bg-slate-950/50">
+                        <Card className="border-border bg-card/50">
                           <CardContent className="p-4 text-center">
                             <CreditCard className="mb-2 h-7 w-7 mx-auto text-muted-foreground" />
                             <p className="text-sm text-muted-foreground">
@@ -2633,7 +2633,7 @@ const handleForceReset2FA = async () => {
                         </Card>
                       ) : (
                         billingHistory.map((bill) => (
-                          <Card key={bill.id} className="border-white/10 bg-slate-950/50">
+                          <Card key={bill.id} className="border-border bg-card/50">
                             <CardContent className="p-4 flex items-center justify-between">
                               <div>
                                 <p className="font-semibold">{bill.plan_name}</p>
@@ -2654,7 +2654,7 @@ const handleForceReset2FA = async () => {
                                   <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="text-slate-200 hover:bg-white/10 hover:text-white"
+                                    className="text-foreground hover:bg-secondary hover:text-foreground"
                                     onClick={() => window.open(bill.invoice_url!, "_blank", "noopener,noreferrer")}
                                   >
                                     <Download className="h-4 w-4" />

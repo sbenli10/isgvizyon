@@ -36,9 +36,9 @@ type PlanComparisonRowRecord = {
 const planAccent = {
   Ücretsiz: {
     icon: ShieldCheck,
-    labelClass: "bg-slate-100 text-slate-700",
-    dotClass: "bg-slate-500",
-    buttonClass: "bg-slate-950 text-white hover:bg-slate-800",
+    labelClass: "bg-secondary text-foreground",
+    dotClass: "bg-secondary0",
+    buttonClass: "bg-card text-white hover:bg-secondary",
   },
   Premium: {
     icon: Sparkles,
@@ -48,9 +48,9 @@ const planAccent = {
   },
   OSGB: {
     icon: Users,
-    labelClass: "bg-white/20 !text-white",
-    dotClass: "bg-white",
-    buttonClass: "border border-white/30 bg-white/20 !text-white hover:bg-white/30",
+    labelClass: "bg-white/20 text-foreground",
+    dotClass: "bg-card",
+    buttonClass: "border border-white/30 bg-white/20 text-foreground hover:bg-white/30",
   },
 } satisfies Record<PricingPlan["title"], { icon: typeof ShieldCheck; labelClass: string; dotClass: string; buttonClass: string }>;
 
@@ -89,14 +89,14 @@ function PlanFeatureItem({
   featured: boolean;
 }) {
   const status = getFeatureStatus(value);
-  const textClass = featured ? "!text-white" : "text-slate-950";
-  const mutedClass = featured ? "!text-slate-200" : "text-slate-600";
+  const textClass = featured ? "text-foreground" : "text-foreground";
+  const mutedClass = featured ? "text-foreground" : "text-muted-foreground";
 
   if (status === "included") {
     return (
       <li className={`flex items-start gap-3 text-sm ${textClass}`}>
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-        <span className={featured ? "font-semibold !text-white" : "font-semibold"}>{label}</span>
+        <span className={featured ? "font-semibold text-foreground" : "font-semibold"}>{label}</span>
       </li>
     );
   }
@@ -105,7 +105,7 @@ function PlanFeatureItem({
     return (
       <li className={`flex items-start gap-3 text-sm ${textClass}`}>
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-        <span className={featured ? "font-semibold !text-white" : "font-semibold"}>{label} ({value})</span>
+        <span className={featured ? "font-semibold text-foreground" : "font-semibold"}>{label} ({value})</span>
       </li>
     );
   }
@@ -114,7 +114,7 @@ function PlanFeatureItem({
     return (
       <li className={`flex items-start gap-3 text-sm ${mutedClass}`}>
         <Minus className="mt-0.5 h-4 w-4 shrink-0" />
-        <span className={featured ? "line-through !text-slate-300 decoration-slate-300" : "line-through decoration-slate-300"}>{label}</span>
+        <span className={featured ? "line-through text-muted-foreground decoration-slate-300" : "line-through decoration-slate-300"}>{label}</span>
       </li>
     );
   }
@@ -123,7 +123,7 @@ function PlanFeatureItem({
     <li className={`flex items-start gap-3 text-sm ${textClass}`}>
       <Zap className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
       <span>
-        <span className={featured ? "font-semibold !text-white" : "font-semibold"}>{label}</span>
+        <span className={featured ? "font-semibold text-foreground" : "font-semibold"}>{label}</span>
         <span className={`ml-2 ${mutedClass}`}>({value})</span>
       </span>
     </li>
@@ -135,7 +135,7 @@ function ComparisonPill({ value }: { value: PricingComparisonValue }) {
 
   if (status === "included") {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-slate-950">
+      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-foreground">
         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
         {value}
       </span>
@@ -144,7 +144,7 @@ function ComparisonPill({ value }: { value: PricingComparisonValue }) {
 
   if (status === "limited") {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-slate-950">
+      <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-foreground">
         <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
         {value}
       </span>
@@ -153,15 +153,15 @@ function ComparisonPill({ value }: { value: PricingComparisonValue }) {
 
   if (status === "excluded") {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-950">
-        <Minus className="h-3.5 w-3.5 text-slate-500" />
+      <span className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-bold text-foreground">
+        <Minus className="h-3.5 w-3.5 text-muted-foreground" />
         Yok
       </span>
     );
   }
 
   return (
-    <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-slate-950">
+    <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-foreground">
       {value}
     </span>
   );
@@ -267,11 +267,11 @@ export default function LandingPricing() {
       title="İhtiyacınıza uygun akıllı fiyatlandırma"
       description="İSGVizyon'u ekip büyüklüğünüze, saha operasyonlarınıza ve OSGB süreçlerinize göre seçin. OSGB paketi çoklu firma yönetimi için öne çıkarıldı."
     >
-      <section className="text-center text-slate-950">
-        <h2 className="text-3xl font-black tracking-[-0.05em] text-slate-950 md:text-5xl">
+      <section className="text-center text-foreground">
+        <h2 className="text-3xl font-black tracking-[-0.05em] text-foreground md:text-5xl">
           Paketler ve Özellikler
         </h2>
-        <p className="mx-auto mt-4 max-w-3xl text-sm font-medium leading-8 text-slate-950 md:text-base">
+        <p className="mx-auto mt-4 max-w-3xl text-sm font-medium leading-8 text-foreground md:text-base">
           Risk analizi, eğitim, sertifika, doküman, AI ve OSGB operasyonlarını tek panelde yönetmek için size uygun paketi seçin.
         </p>
       </section>
@@ -290,18 +290,18 @@ export default function LandingPricing() {
                 "relative flex min-h-[620px] flex-col overflow-hidden rounded-[30px] border p-6 transition-all duration-300 hover:-translate-y-1",
                 featured
                   ? "border-orange-300 bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 text-white shadow-[0_28px_90px_rgba(234,88,12,0.28)]"
-                  : "border-slate-200 bg-white text-slate-950 shadow-[0_18px_55px_rgba(15,23,42,0.08)]",
+                  : "border-border bg-card text-foreground shadow-[0_18px_55px_rgba(15,23,42,0.08)]",
               ].join(" ")}
             >
               {featured ? (
                 <div className="absolute inset-x-0 top-0 flex justify-center">
-                  <Badge className="mt-[-1px] rounded-b-2xl rounded-t-none border-0 bg-white px-6 py-2 text-xs font-black !text-orange-700 shadow-lg">
+                  <Badge className="mt-[-1px] rounded-b-2xl rounded-t-none border-0 bg-card px-6 py-2 text-xs font-black !text-orange-700 shadow-lg">
                     Öne Çıkan OSGB Paketi
                   </Badge>
                 </div>
               ) : plan.badge ? (
                 <div className="absolute inset-x-0 top-0 flex justify-center">
-                  <Badge className="mt-[-1px] rounded-b-2xl rounded-t-none border-0 bg-blue-600 px-5 py-2 text-xs font-black text-white shadow-lg">
+                  <Badge className="mt-[-1px] rounded-b-2xl rounded-t-none border-0 bg-primary px-5 py-2 text-xs font-black text-white shadow-lg">
                     {plan.badge}
                   </Badge>
                 </div>
@@ -316,46 +316,46 @@ export default function LandingPricing() {
                   <div
                     className={[
                       "flex h-11 w-11 items-center justify-center rounded-2xl border",
-                      featured ? "border-white/30 bg-white/15 text-white" : "border-slate-200 bg-white text-slate-950",
+                      featured ? "border-white/30 bg-white/15 text-white" : "border-border bg-card text-foreground",
                     ].join(" ")}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className={`text-sm font-bold ${featured ? "!text-white" : "text-slate-950"}`}>{plan.audience}</p>
-                    <p className={`mt-1 text-xs font-semibold ${featured ? "!text-cyan-100" : "text-slate-700"}`}>{plan.badge}</p>
+                    <p className={`text-sm font-bold ${featured ? "text-foreground" : "text-foreground"}`}>{plan.audience}</p>
+                    <p className={`mt-1 text-xs font-semibold ${featured ? "!text-cyan-100" : "text-foreground"}`}>{plan.badge}</p>
                   </div>
                 </div>
 
                 <div className="mt-6">
                   <div className="flex items-end gap-2">
-                    <p className={`text-5xl font-black tracking-[-0.07em] ${featured ? "!text-white" : "text-slate-950"}`}>
+                    <p className={`text-5xl font-black tracking-[-0.07em] ${featured ? "text-foreground" : "text-foreground"}`}>
                       {plan.price}
                     </p>
-                    <span className={`pb-2 text-sm font-semibold ${featured ? "!text-slate-200" : "text-slate-700"}`}>
+                    <span className={`pb-2 text-sm font-semibold ${featured ? "text-foreground" : "text-foreground"}`}>
                       {plan.period}
                     </span>
                   </div>
-                  <p className={`mt-3 min-h-[92px] text-sm font-medium leading-7 ${featured ? "!text-slate-100" : "text-slate-950"}`}>
+                  <p className={`mt-3 min-h-[92px] text-sm font-medium leading-7 ${featured ? "!text-foreground" : "text-foreground"}`}>
                     {plan.description}
                   </p>
                 </div>               
               </div>
 
               <div className="mt-7 flex-1">
-                <p className={`text-sm font-black underline underline-offset-4 ${featured ? "!text-white" : "text-slate-950"}`}>
+                <p className={`text-sm font-black underline underline-offset-4 ${featured ? "text-foreground" : "text-foreground"}`}>
                   Paket özellikleri:
                 </p>
                 <ul className="mt-5 space-y-4">
                   {plan.bullets.map((bullet) => (
-                    <li key={bullet} className={`flex items-start gap-3 text-sm font-semibold ${featured ? "!text-white" : "text-slate-950"}`}>
+                    <li key={bullet} className={`flex items-start gap-3 text-sm font-semibold ${featured ? "text-foreground" : "text-foreground"}`}>
                       <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${accent.dotClass}`} />
                       {bullet}
                     </li>
                   ))}
                 </ul>
 
-                <div className={`mt-6 rounded-[22px] border p-4 ${featured ? "border-white/25 bg-white/15 text-white" : "border-slate-200 bg-white"}`}>
+                <div className={`mt-6 rounded-[22px] border p-4 ${featured ? "border-white/25 bg-white/15 text-white" : "border-border bg-card"}`}>
                   <ul className="space-y-3">
                     {featureValues.map((feature) => (
                       <PlanFeatureItem
@@ -381,41 +381,41 @@ export default function LandingPricing() {
         })}
       </section>
 
-      <section className="rounded-[32px] border border-slate-200 bg-white p-6 text-slate-950 shadow-sm md:p-8">
+      <section className="rounded-[32px] border border-border bg-card p-6 text-foreground shadow-sm md:p-8">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-950">Plan Karşılaştırması</p>
-            <h2 className="mt-3 text-2xl font-black tracking-[-0.04em] text-slate-950 md:text-3xl">
+            <p className="text-xs font-black uppercase tracking-[0.24em] text-foreground">Plan Karşılaştırması</p>
+            <h2 className="mt-3 text-2xl font-black tracking-[-0.04em] text-foreground md:text-3xl">
               Tüm özellikleri plan bazında net görün
             </h2>
           </div>
-          <p className="max-w-2xl text-sm font-medium leading-7 text-slate-950">
+          <p className="max-w-2xl text-sm font-medium leading-7 text-foreground">
             Premium gelişmiş bireysel kullanım, OSGB ise Premium + çoklu firma operasyon katmanıdır.
           </p>
         </div>
 
-        <div className="mt-8 overflow-hidden rounded-[28px] border border-slate-200">
-          <div className="hidden grid-cols-[1.5fr_1fr_1fr_1fr] border-b border-slate-200 bg-slate-50 md:grid">
-            <div className="px-5 py-4 text-sm font-black text-slate-950">Özellik</div>
-            <div className="px-5 py-4 text-sm font-black text-slate-950">Ücretsiz</div>
-            <div className="px-5 py-4 text-sm font-black text-slate-950">Premium</div>
-            <div className="px-5 py-4 text-sm font-black text-slate-950">OSGB</div>
+        <div className="mt-8 overflow-hidden rounded-[28px] border border-border">
+          <div className="hidden grid-cols-[1.5fr_1fr_1fr_1fr] border-b border-border bg-secondary md:grid">
+            <div className="px-5 py-4 text-sm font-black text-foreground">Özellik</div>
+            <div className="px-5 py-4 text-sm font-black text-foreground">Ücretsiz</div>
+            <div className="px-5 py-4 text-sm font-black text-foreground">Premium</div>
+            <div className="px-5 py-4 text-sm font-black text-foreground">OSGB</div>
           </div>
 
           <div className="divide-y divide-slate-200">
             {comparisonRows.map((row) => (
-              <div key={row.feature} className="grid gap-4 bg-white px-5 py-5 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:items-center">
-                <div className="text-sm font-bold text-slate-950">{row.feature}</div>
+              <div key={row.feature} className="grid gap-4 bg-card px-5 py-5 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:items-center">
+                <div className="text-sm font-bold text-foreground">{row.feature}</div>
                 <div className="flex items-center justify-between gap-3 md:block">
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-950 md:hidden">Ücretsiz</span>
+                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-foreground md:hidden">Ücretsiz</span>
                   <ComparisonPill value={row.free} />
                 </div>
                 <div className="flex items-center justify-between gap-3 md:block">
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-950 md:hidden">Premium</span>
+                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-foreground md:hidden">Premium</span>
                   <ComparisonPill value={row.premium} />
                 </div>
                 <div className="flex items-center justify-between gap-3 md:block">
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-950 md:hidden">OSGB</span>
+                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-foreground md:hidden">OSGB</span>
                   <ComparisonPill value={row.osgb} />
                 </div>
               </div>

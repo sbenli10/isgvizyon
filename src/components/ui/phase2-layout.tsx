@@ -57,7 +57,7 @@ export function StatusTabs({
           >
             {tab.label}
             {typeof tab.count === "number" ? (
-              <span className={cn("rounded px-1.5 text-[12px] tabular-nums", active ? "bg-white/15" : "bg-secondary")}>
+              <span className={cn("rounded px-1.5 text-[12px] tabular-nums", active ? "bg-primary-foreground/15" : "bg-secondary")}>
                 {tab.count}
               </span>
             ) : null}

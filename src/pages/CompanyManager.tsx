@@ -1839,7 +1839,7 @@ export default function CompanyManager() {
       employee: hasEmployees
         ? {
             label: "Çalışanlar yüklü",
-            className: "border-emerald-400/20 bg-emerald-500/10 text-emerald-100",
+            className: "border-emerald-400/20 bg-emerald-500/10 text-[hsl(var(--success))]",
           }
         : {
             label: "Yükleme bekliyor",
@@ -1868,21 +1868,21 @@ export default function CompanyManager() {
     switch (currentStep) {
       case 1:
         return (
-          <div className="space-y-6 rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-[0_18px_45px_rgba(2,6,23,0.25)]">
+          <div className="space-y-6 rounded-[28px] border border-border bg-secondary p-5 shadow-[0_18px_45px_rgba(2,6,23,0.25)]">
             <div className="rounded-2xl border border-cyan-400/15 bg-cyan-500/5 p-4">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-cyan-200/80">1. Adım · Temel Bilgiler</p>
-              <p className="mt-2 text-sm leading-6 text-slate-300">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-primary/80">1. Adım · Temel Bilgiler</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Firma ünvanı, NACE, tehlike sınıfı ve iletişim kanallarını girerek kurumsal kaydın temel omurgasını oluşturun.
               </p>
             </div>
             <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-4">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-100/80">Otomatik Firma Arşivi</p>
-              <p className="mt-2 text-sm leading-6 text-slate-200">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--success))]/80">Otomatik Firma Arşivi</p>
+              <p className="mt-2 text-sm leading-6 text-foreground">
                 Yeni firma kaydedildiğinde sistem bu firmaya özel bir arşiv klasörü oluşturur. Varsayılan olarak
-                <span className="font-medium text-emerald-100"> Analizler</span>,
-                <span className="font-medium text-emerald-100"> Belgeler</span>,
-                <span className="font-medium text-emerald-100"> Fotoğraflar</span> ve
-                <span className="font-medium text-emerald-100"> Bilgiler</span> klasörleri hazır gelir.
+                <span className="font-medium text-[hsl(var(--success))]"> Analizler</span>,
+                <span className="font-medium text-[hsl(var(--success))]"> Belgeler</span>,
+                <span className="font-medium text-[hsl(var(--success))]"> Fotoğraflar</span> ve
+                <span className="font-medium text-[hsl(var(--success))]"> Bilgiler</span> klasörleri hazır gelir.
               </p>
             </div>
             <div className="grid md:grid-cols-2 gap-4">
@@ -2053,7 +2053,7 @@ export default function CompanyManager() {
                     ? "bg-orange-50 border-orange-300 text-orange-700"
                     : formData.hazard_class === "Az Tehlikeli"
                     ? "bg-green-50 border-green-300 text-green-700"
-                    : "bg-slate-50 border-slate-300 text-slate-500"
+                    : "bg-secondary border-border text-muted-foreground"
                 }`}>
                   {formData.hazard_class || "NACE kodu seçiniz"}
                 </div>
@@ -2161,9 +2161,9 @@ export default function CompanyManager() {
 
       case 2:
         return (
-          <div className="space-y-6 rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-[0_18px_45px_rgba(2,6,23,0.25)]">
+          <div className="space-y-6 rounded-[28px] border border-border bg-secondary p-5 shadow-[0_18px_45px_rgba(2,6,23,0.25)]">
             <div className="rounded-2xl border border-indigo-400/15 bg-indigo-500/5 p-4">
-              <p className="text-sm text-slate-200">
+              <p className="text-sm text-foreground">
                 <strong className="text-indigo-200">Zeki Özellik:</strong> Sektörünüze uygun risk şablonunu seçin.
                 Sektöre göre önerilen minimum risk maddesi otomatik olarak firmaya atanacaktır.
               </p>
@@ -2225,10 +2225,10 @@ export default function CompanyManager() {
 
       case 3:
         return (
-          <div className="space-y-6 rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-[0_18px_45px_rgba(2,6,23,0.25)]">
+          <div className="space-y-6 rounded-[28px] border border-border bg-secondary p-5 shadow-[0_18px_45px_rgba(2,6,23,0.25)]">
             <div className="rounded-2xl border border-emerald-400/15 bg-emerald-500/5 p-4">
               <p className="text-[11px] uppercase tracking-[0.22em] text-emerald-200/80">3. Adım · Çalışan Akışı</p>
-              <p className="mt-2 text-sm leading-6 text-slate-300">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Mevcut çalışanları gözden geçirin, yeni toplu yüklemeleri hazırlayın ve firmanın operasyon yapısını personel bazında tamamlayın.
               </p>
             </div>
@@ -2236,7 +2236,7 @@ export default function CompanyManager() {
               <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">
+                    <p className="text-sm font-semibold text-emerald-900 dark:text-[hsl(var(--success))]">
                       Mevcut Firma Çalışanları
                     </p>
                     <p className="mt-1 text-xs text-emerald-800/80 dark:text-emerald-200/80">
@@ -2629,7 +2629,7 @@ export default function CompanyManager() {
           <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-4 text-cyan-50 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">{restoredWizardDraftLabel} geri yüklendi</p>
-              <p className="mt-1 text-sm text-cyan-100/80">Firma sihirbazındaki kaydedilmemiş alanlar otomatik olarak geri taşındı.</p>
+              <p className="mt-1 text-sm text-primary/80">Firma sihirbazındaki kaydedilmemiş alanlar otomatik olarak geri taşındı.</p>
             </div>
             <Button
               type="button"
@@ -2644,21 +2644,21 @@ export default function CompanyManager() {
             </Button>
           </div>
         ) : null}
-        <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] shadow-[0_28px_90px_rgba(2,6,23,0.55)]">
+        <Card className="border-border bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] shadow-[0_28px_90px_rgba(2,6,23,0.55)]">
           <CardHeader>
-            <CardTitle className="text-xl font-black text-white">
+            <CardTitle className="text-xl font-black text-foreground">
               {editingCompanyId ? "Firma Düzenle" : "Yeni Firma Ekle"}
             </CardTitle>
-            <CardDescription className="text-slate-400">
+            <CardDescription className="text-muted-foreground">
               Firma kartını, ekip bilgisini ve operasyon ritmini tek ekranda tanımlayın.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="mb-6 rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.88),rgba(15,23,42,0.62))] p-4 shadow-[0_18px_45px_rgba(2,6,23,0.24)]">
+            <div className="mb-6 rounded-[24px] border border-border bg-[linear-gradient(180deg,rgba(15,23,42,0.88),rgba(15,23,42,0.62))] p-4 shadow-[0_18px_45px_rgba(2,6,23,0.24)]">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.24em] text-cyan-200/75">Kurulum Akışı</p>
-                  <p className="mt-2 text-sm text-slate-300">Firma kaydını temel bilgi, risk şablonu ve çalışan akışıyla birlikte yönetin.</p>
+                  <p className="text-[11px] uppercase tracking-[0.24em] text-primary/75">Kurulum Akışı</p>
+                  <p className="mt-2 text-sm text-muted-foreground">Firma kaydını temel bilgi, risk şablonu ve çalışan akışıyla birlikte yönetin.</p>
                 </div>
                 <Badge className="rounded-full border border-cyan-400/20 bg-secondary text-primary">
                   Adım {currentStep}/3
@@ -2690,7 +2690,7 @@ export default function CompanyManager() {
                         "group rounded-2xl border p-4 text-left transition-all",
                         isActive && "border-cyan-400/25 bg-cyan-500/10 shadow-[0_18px_35px_rgba(34,211,238,0.12)]",
                         isCompleted && "border-emerald-400/20 bg-emerald-500/10",
-                        !isActive && !isCompleted && "border-white/10 bg-white/[0.03] hover:bg-white/[0.05]"
+                        !isActive && !isCompleted && "border-border bg-secondary hover:bg-secondary"
                       )}
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -2698,7 +2698,7 @@ export default function CompanyManager() {
                           "flex h-10 w-10 items-center justify-center rounded-2xl border text-sm font-black",
                           isActive && "border-cyan-400/30 bg-cyan-500/15 text-cyan-50",
                           isCompleted && "border-emerald-400/30 bg-emerald-500/15 text-emerald-50",
-                          !isActive && !isCompleted && "border-white/10 bg-white/[0.04] text-slate-300"
+                          !isActive && !isCompleted && "border-border bg-secondary text-muted-foreground"
                         )}>
                           {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : step.num}
                         </div>
@@ -2706,15 +2706,15 @@ export default function CompanyManager() {
                           className={cn(
                             "rounded-full border text-[10px] uppercase tracking-[0.18em]",
                             isActive && "border-cyan-400/20 bg-secondary text-primary",
-                            isCompleted && "border-emerald-400/20 bg-emerald-500/10 text-emerald-100",
-                            !isActive && !isCompleted && "border-white/10 bg-white/[0.04] text-slate-400"
+                            isCompleted && "border-emerald-400/20 bg-emerald-500/10 text-[hsl(var(--success))]",
+                            !isActive && !isCompleted && "border-border bg-secondary text-muted-foreground"
                           )}
                         >
                           {isCompleted ? "Hazır" : isActive ? "Aktif" : "Sıradaki"}
                         </Badge>
                       </div>
-                      <p className="mt-4 text-sm font-semibold text-white">{step.label}</p>
-                      <p className="mt-1 text-xs leading-5 text-slate-400">{step.hint}</p>
+                      <p className="mt-4 text-sm font-semibold text-foreground">{step.label}</p>
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{step.hint}</p>
                     </button>
                   );
                 })}
@@ -2763,32 +2763,32 @@ export default function CompanyManager() {
 
       {workspaceMode === "import" && (
         <RouteErrorBoundary routeKey="companies:import" componentName="CompanyManagerImport">
-        <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] shadow-[0_28px_90px_rgba(2,6,23,0.55)]">
+        <Card className="border-border bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] shadow-[0_28px_90px_rgba(2,6,23,0.55)]">
           <CardHeader>
-            <CardTitle className="text-xl font-black text-white">Toplu Firma Ekle</CardTitle>
-            <CardDescription className="text-slate-400">
+            <CardTitle className="text-xl font-black text-foreground">Toplu Firma Ekle</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Excel veya CSV dosyasından firmaları tek seferde sisteme ekleyin. Çalışan aktarımı bu akışta yapılmaz.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/10 bg-white/[0.03] p-8 transition-colors hover:bg-white/[0.05]">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-secondary p-8 transition-colors hover:bg-secondary">
               <Upload className="mb-3 h-10 w-10 text-cyan-300" />
-              <span className="text-sm font-semibold text-white">{bulkImportFileName || "Firma dosyası seçin"}</span>
-              <span className="mt-1 text-xs text-slate-400">Excel (.xlsx, .xls) veya CSV</span>
+              <span className="text-sm font-semibold text-foreground">{bulkImportFileName || "Firma dosyası seçin"}</span>
+              <span className="mt-1 text-xs text-muted-foreground">Excel (.xlsx, .xls) veya CSV</span>
               <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => void handleBulkCompanyFileUpload(e.target.files?.[0] || null)} />
             </label>
 
             {bulkCompanyRows.length > 0 ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold text-white">Önizleme ({bulkCompanyRows.length} firma)</p>
+                  <p className="text-sm font-semibold text-foreground">Önizleme ({bulkCompanyRows.length} firma)</p>
                   <Button variant="ghost" size="sm" className="text-red-300 hover:text-red-200" onClick={() => { setBulkCompanyRows([]); setBulkImportFileName(""); }}>
                     <Trash2 className="mr-2 h-4 w-4" />
                     Temizle
                   </Button>
                 </div>
 
-                <div className="max-h-80 overflow-auto rounded-2xl border border-white/10">
+                <div className="max-h-80 overflow-auto rounded-2xl border border-border">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -2814,14 +2814,14 @@ export default function CompanyManager() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-cyan-400/15 bg-cyan-500/5 p-4 text-sm text-slate-300">
+              <div className="rounded-2xl border border-cyan-400/15 bg-cyan-500/5 p-4 text-sm text-muted-foreground">
                 Beklenen alanlar: Firma unvanı, vergi no, NACE kodu, tehlike sınıfı, sektör, adres, şehir, telefon, e-posta, çalışan sayısı.
               </div>
             )}
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setWorkspaceMode("list")}>Listeye Dön</Button>
-              <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => void handleBulkCompanyImport()} disabled={bulkImporting || bulkCompanyRows.length === 0}>
+              <Button className="bg-primary text-primary-foreground hover:brightness-110" onClick={() => void handleBulkCompanyImport()} disabled={bulkImporting || bulkCompanyRows.length === 0}>
                 {bulkImporting ? "Ekleniyor..." : "Firmaları Ekle"}
               </Button>
             </div>
@@ -2950,7 +2950,7 @@ export default function CompanyManager() {
                         <InitialsAvatar name={company.company_name} size={36} />
                         <div>
                           <p className="font-semibold text-foreground">{company.company_name}</p>
-                          <p className="text-xs text-slate-500">{company.industry_sector || "Sektör bilgisi yok"}</p>
+                          <p className="text-xs text-muted-foreground">{company.industry_sector || "Sektör bilgisi yok"}</p>
                         </div>
                       </div>
                     </TableCell>
@@ -3088,7 +3088,7 @@ export default function CompanyManager() {
                               {companyWorkflow.template.label}
                             </Badge>
                           </TooltipTrigger>
-                          <TooltipContent className="border-white/10 bg-slate-950 text-foreground">
+                          <TooltipContent className="border-border bg-card text-foreground">
                             Sektör ve NACE bilgisine göre risk şablonu eşleşme durumunu gösterir.
                           </TooltipContent>
                         </Tooltip>
@@ -3099,7 +3099,7 @@ export default function CompanyManager() {
                               {companyWorkflow.employee.label}
                             </Badge>
                           </TooltipTrigger>
-                          <TooltipContent className="border-white/10 bg-slate-950 text-foreground">
+                          <TooltipContent className="border-border bg-card text-foreground">
                             Firma için çalışan yükleme akışının tamamlanma seviyesini gösterir.
                           </TooltipContent>
                         </Tooltip>
@@ -3161,14 +3161,14 @@ export default function CompanyManager() {
 
           return (
             <>
-              <DialogHeader className="shrink-0 border-b border-white/10 bg-slate-950/95 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6">
+              <DialogHeader className="shrink-0 border-b border-border bg-card/95 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6">
                 <div className="flex items-start justify-between gap-3 pr-8">
                   <div className="min-w-0">
-                    <DialogTitle className="flex items-center gap-2 text-white">
+                    <DialogTitle className="flex items-center gap-2 text-foreground">
                       <Building2 className="h-5 w-5 shrink-0 text-cyan-300" />
                       <span className="truncate">{viewingCompany.company_name}</span>
                     </DialogTitle>
-                    <DialogDescription className="mt-2 break-words text-slate-300">
+                    <DialogDescription className="mt-2 break-words text-muted-foreground">
                       Firma bilgileri, iletişim detayları, risk görünümü ve çalışan akışı tek ekranda sunulur.
                     </DialogDescription>
                   </div>
@@ -3179,19 +3179,19 @@ export default function CompanyManager() {
                 <div className="space-y-4">
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div className="rounded-2xl border border-cyan-400/15 bg-cyan-500/10 p-4">
-                      <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-200/80">Firma</p>
-                      <p className="mt-2 break-words text-sm font-semibold text-white">{viewingCompany.company_name}</p>
-                      <p className="mt-1 text-xs text-slate-300">Vergi / Sicil No: {viewingCompany.tax_number || "Belirtilmedi"}</p>
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-primary/80">Firma</p>
+                      <p className="mt-2 break-words text-sm font-semibold text-foreground">{viewingCompany.company_name}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Vergi / Sicil No: {viewingCompany.tax_number || "Belirtilmedi"}</p>
                     </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                      <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Tehlike Sınıfı</p>
-                      <p className="mt-2 text-sm font-semibold text-white">{viewingCompany.hazard_class || "Belirtilmedi"}</p>
-                      <p className="mt-1 text-xs text-slate-300">Çalışan sayısı: {existingEmployees.length || Number(viewingCompany.employee_count || 0)}</p>
+                    <div className="rounded-2xl border border-border bg-secondary p-4">
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Tehlike Sınıfı</p>
+                      <p className="mt-2 text-sm font-semibold text-foreground">{viewingCompany.hazard_class || "Belirtilmedi"}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Çalışan sayısı: {existingEmployees.length || Number(viewingCompany.employee_count || 0)}</p>
                     </div>
                     <div className={cn("rounded-2xl border p-4", companyRisk.tone)}>
                       <p className="text-[11px] uppercase tracking-[0.2em] opacity-80">Risk Özeti</p>
                       <p className="mt-2 text-sm font-semibold">{companyRisk.summary}</p>
-                      <p className="mt-1 text-xs leading-5 text-slate-200/90">{companyRisk.action}</p>
+                      <p className="mt-1 text-xs leading-5 text-foreground/90">{companyRisk.action}</p>
                     </div>
                   </div>
 
@@ -3204,16 +3204,16 @@ export default function CompanyManager() {
                       <Users className="mr-1.5 h-3.5 w-3.5" />
                       {workflowBadges.employee.label}
                     </Badge>
-                    <Badge variant="outline" className="rounded-full border-white/10 bg-white/[0.04] text-slate-200">
+                    <Badge variant="outline" className="rounded-full border-border bg-secondary text-foreground">
                       {tabCounts.contact} iletişim alanı dolu
                     </Badge>
-                    <Badge variant="outline" className="rounded-full border-white/10 bg-white/[0.04] text-slate-200">
+                    <Badge variant="outline" className="rounded-full border-border bg-secondary text-foreground">
                       {tabCounts.risk} risk verisi hazır
                     </Badge>
                   </div>
 
                   <Tabs defaultValue="genel" className="space-y-4">
-                    <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/[0.04] p-1 sm:grid-cols-4">
+                    <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-border bg-secondary p-1 sm:grid-cols-4">
                       <TabsTrigger value="genel" className="rounded-xl text-xs data-[state=active]:bg-cyan-500/12 data-[state=active]:text-cyan-50 sm:text-sm">
                         Genel
                       </TabsTrigger>
@@ -3229,13 +3229,13 @@ export default function CompanyManager() {
                     </TabsList>
 
                     <TabsContent value="genel" className="mt-0 space-y-4">
-                      <div className="grid gap-4 rounded-[26px] border border-white/10 bg-white/[0.04] p-4 lg:grid-cols-[220px_minmax(0,1fr)]">
-                        <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-slate-950/55 p-4">
-                          <div className="flex h-36 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+                      <div className="grid gap-4 rounded-[26px] border border-border bg-secondary p-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+                        <div className="flex items-center justify-center rounded-2xl border border-border bg-card/55 p-4">
+                          <div className="flex h-36 w-full items-center justify-center overflow-hidden rounded-2xl border border-border bg-secondary">
                             {viewingCompany.logo_url ? (
                               <img src={viewingCompany.logo_url} alt="Firma logosu" loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
                             ) : (
-                              <div className="flex flex-col items-center gap-2 text-slate-500">
+                              <div className="flex flex-col items-center gap-2 text-muted-foreground">
                                 <Building2 className="h-10 w-10" />
                                 <span className="text-xs">Logo bulunmuyor</span>
                               </div>
@@ -3244,57 +3244,57 @@ export default function CompanyManager() {
                         </div>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          <div className="min-w-0 rounded-xl border border-white/10 bg-slate-950/35 p-3">
-                            <Label className="text-slate-400">Vergi / Sicil No</Label>
-                            <p className="mt-1 break-words font-mono text-sm font-semibold text-white">{viewingCompany.tax_number || "Belirtilmedi"}</p>
+                          <div className="min-w-0 rounded-xl border border-border bg-card/35 p-3">
+                            <Label className="text-muted-foreground">Vergi / Sicil No</Label>
+                            <p className="mt-1 break-words font-mono text-sm font-semibold text-foreground">{viewingCompany.tax_number || "Belirtilmedi"}</p>
                           </div>
-                          <div className="min-w-0 rounded-xl border border-white/10 bg-slate-950/35 p-3">
-                            <Label className="text-slate-400">NACE Kodu</Label>
-                            <p className="mt-1 break-words text-sm font-semibold text-white">{viewingCompany.nace_code || "Belirtilmedi"}</p>
+                          <div className="min-w-0 rounded-xl border border-border bg-card/35 p-3">
+                            <Label className="text-muted-foreground">NACE Kodu</Label>
+                            <p className="mt-1 break-words text-sm font-semibold text-foreground">{viewingCompany.nace_code || "Belirtilmedi"}</p>
                           </div>
-                          <div className="min-w-0 rounded-xl border border-white/10 bg-slate-950/35 p-3">
-                            <Label className="text-slate-400">Sektör</Label>
-                            <p className="mt-1 break-words text-sm font-semibold text-white">{viewingCompany.industry_sector || "Belirtilmedi"}</p>
+                          <div className="min-w-0 rounded-xl border border-border bg-card/35 p-3">
+                            <Label className="text-muted-foreground">Sektör</Label>
+                            <p className="mt-1 break-words text-sm font-semibold text-foreground">{viewingCompany.industry_sector || "Belirtilmedi"}</p>
                           </div>
-                          <div className="min-w-0 rounded-xl border border-white/10 bg-slate-950/35 p-3">
-                            <Label className="text-slate-400">Ziyaret Sıklığı</Label>
-                            <p className="mt-1 break-words text-sm font-semibold text-white">{viewingCompany.visit_frequency || "Belirtilmedi"}</p>
+                          <div className="min-w-0 rounded-xl border border-border bg-card/35 p-3">
+                            <Label className="text-muted-foreground">Ziyaret Sıklığı</Label>
+                            <p className="mt-1 break-words text-sm font-semibold text-foreground">{viewingCompany.visit_frequency || "Belirtilmedi"}</p>
                           </div>
-                          <div className="min-w-0 rounded-xl border border-white/10 bg-slate-950/35 p-3">
-                            <Label className="text-slate-400">İşyeri Sicil No</Label>
-                            <p className="mt-1 break-words text-sm font-semibold text-white">{viewingCompany.workplace_registration_number || viewingCompany.sgk_workplace_number || "Belirtilmedi"}</p>
+                          <div className="min-w-0 rounded-xl border border-border bg-card/35 p-3">
+                            <Label className="text-muted-foreground">İşyeri Sicil No</Label>
+                            <p className="mt-1 break-words text-sm font-semibold text-foreground">{viewingCompany.workplace_registration_number || viewingCompany.sgk_workplace_number || "Belirtilmedi"}</p>
                           </div>
-                          <div className="min-w-0 rounded-xl border border-white/10 bg-slate-950/35 p-3">
-                            <Label className="text-slate-400">Toplam Çalışan</Label>
-                            <p className="mt-1 break-words text-sm font-semibold text-white">{existingEmployees.length || Number(viewingCompany.employee_count || 0)}</p>
+                          <div className="min-w-0 rounded-xl border border-border bg-card/35 p-3">
+                            <Label className="text-muted-foreground">Toplam Çalışan</Label>
+                            <p className="mt-1 break-words text-sm font-semibold text-foreground">{existingEmployees.length || Number(viewingCompany.employee_count || 0)}</p>
                           </div>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">İşveren Temsilcisi</p>
-                          <p className="mt-2 break-words text-sm font-semibold text-white">{viewingCompany.employer_representative_name || "Belirtilmedi"}</p>
+                        <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">İşveren Temsilcisi</p>
+                          <p className="mt-2 break-words text-sm font-semibold text-foreground">{viewingCompany.employer_representative_name || "Belirtilmedi"}</p>
                         </div>
-                        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">İSG Uzmanı</p>
-                          <p className="mt-2 break-words text-sm font-semibold text-white">{viewingCompany.occupational_safety_specialist_name || "Belirtilmedi"}</p>
+                        <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">İSG Uzmanı</p>
+                          <p className="mt-2 break-words text-sm font-semibold text-foreground">{viewingCompany.occupational_safety_specialist_name || "Belirtilmedi"}</p>
                         </div>
-                        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">İşyeri Hekimi</p>
-                          <p className="mt-2 break-words text-sm font-semibold text-white">{viewingCompany.workplace_doctor_name || "Belirtilmedi"}</p>
+                        <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">İşyeri Hekimi</p>
+                          <p className="mt-2 break-words text-sm font-semibold text-foreground">{viewingCompany.workplace_doctor_name || "Belirtilmedi"}</p>
                         </div>
-                        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Çalışan Temsilcisi</p>
-                          <p className="mt-2 break-words text-sm font-semibold text-white">{viewingCompany.employee_representative_name || "Belirtilmedi"}</p>
+                        <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Çalışan Temsilcisi</p>
+                          <p className="mt-2 break-words text-sm font-semibold text-foreground">{viewingCompany.employee_representative_name || "Belirtilmedi"}</p>
                         </div>
-                        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Bilgi Sahibi Çalışan</p>
-                          <p className="mt-2 break-words text-sm font-semibold text-white">{viewingCompany.knowledgeable_employee_name || "Belirtilmedi"}</p>
+                        <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Bilgi Sahibi Çalışan</p>
+                          <p className="mt-2 break-words text-sm font-semibold text-foreground">{viewingCompany.knowledgeable_employee_name || "Belirtilmedi"}</p>
                         </div>
-                        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Destek Personeli</p>
-                          <p className="mt-2 break-words text-sm font-semibold text-white">
+                        <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Destek Personeli</p>
+                          <p className="mt-2 break-words text-sm font-semibold text-foreground">
                             {[viewingCompany.fire_support_person_name, viewingCompany.first_aid_support_person_name, viewingCompany.evacuation_support_person_name]
                               .filter(Boolean)
                               .join(" · ") || "Belirtilmedi"}
@@ -3305,28 +3305,28 @@ export default function CompanyManager() {
 
                     <TabsContent value="iletisim" className="mt-0 space-y-4">
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Adres</p>
+                        <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Adres</p>
                           <div className="mt-3 flex items-start gap-3">
                             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                            <span className="min-w-0 break-words text-sm text-slate-200">{viewingCompany.address || "Adres bilgisi bulunmuyor."}</span>
+                            <span className="min-w-0 break-words text-sm text-foreground">{viewingCompany.address || "Adres bilgisi bulunmuyor."}</span>
                           </div>
                         </div>
                         <div className="grid gap-3">
-                          <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Şehir</p>
-                            <p className="mt-2 break-words text-sm font-semibold text-white">{viewingCompany.city || "Belirtilmedi"}</p>
+                          <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Şehir</p>
+                            <p className="mt-2 break-words text-sm font-semibold text-foreground">{viewingCompany.city || "Belirtilmedi"}</p>
                           </div>
-                          <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Telefon</p>
-                            <div className="mt-3 flex items-center gap-3 text-sm text-slate-200">
+                          <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Telefon</p>
+                            <div className="mt-3 flex items-center gap-3 text-sm text-foreground">
                               <Phone className="h-4 w-4 shrink-0 text-cyan-300" />
                               <span className="min-w-0 break-words">{viewingCompany.phone || "Telefon bilgisi bulunmuyor."}</span>
                             </div>
                           </div>
-                          <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">E-posta</p>
-                            <div className="mt-3 flex items-center gap-3 text-sm text-slate-200">
+                          <div className="min-w-0 rounded-2xl border border-border bg-secondary p-4">
+                            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">E-posta</p>
+                            <div className="mt-3 flex items-center gap-3 text-sm text-foreground">
                               <Mail className="h-4 w-4 shrink-0 text-cyan-300" />
                               <span className="min-w-0 break-words">{viewingCompany.email || "E-posta bilgisi bulunmuyor."}</span>
                             </div>
@@ -3337,62 +3337,62 @@ export default function CompanyManager() {
 
                     <TabsContent value="risk" className="mt-0 space-y-4">
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Tehlike Sınıfı</p>
-                          <p className="mt-2 text-sm font-semibold text-white">{viewingCompany.hazard_class || "Belirtilmedi"}</p>
+                        <div className="rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Tehlike Sınıfı</p>
+                          <p className="mt-2 text-sm font-semibold text-foreground">{viewingCompany.hazard_class || "Belirtilmedi"}</p>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Risk Şablonu</p>
-                          <p className="mt-2 text-sm font-semibold text-white">{resolveSectorTemplateValue(viewingCompany.industry_sector || "") || "Henüz eşleşmedi"}</p>
+                        <div className="rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Risk Şablonu</p>
+                          <p className="mt-2 text-sm font-semibold text-foreground">{resolveSectorTemplateValue(viewingCompany.industry_sector || "") || "Henüz eşleşmedi"}</p>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">NACE Eşleşmesi</p>
-                          <p className="mt-2 text-sm font-semibold text-white">{viewingCompany.nace_code || "Belirtilmedi"}</p>
+                        <div className="rounded-2xl border border-border bg-secondary p-4">
+                          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">NACE Eşleşmesi</p>
+                          <p className="mt-2 text-sm font-semibold text-foreground">{viewingCompany.nace_code || "Belirtilmedi"}</p>
                         </div>
                       </div>
                       <div className={cn("rounded-2xl border p-4", companyRisk.tone)}>
                         <p className="text-[11px] uppercase tracking-[0.22em] opacity-80">Operasyon Yorumu</p>
                         <p className="mt-2 text-sm font-semibold">{companyRisk.summary}</p>
-                        <p className="mt-2 text-sm leading-6 text-slate-200/90">{companyRisk.action}</p>
+                        <p className="mt-2 text-sm leading-6 text-foreground/90">{companyRisk.action}</p>
                       </div>
                     </TabsContent>
 
                     <TabsContent value="calisan" className="mt-0 space-y-4">
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                      <div className="rounded-2xl border border-border bg-secondary p-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div>
-                            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Çalışan Akışı</p>
-                            <p className="mt-2 text-sm text-slate-300">Bu firmaya bağlı aktif çalışanlar aşağıda listelenir.</p>
+                            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Çalışan Akışı</p>
+                            <p className="mt-2 text-sm text-muted-foreground">Bu firmaya bağlı aktif çalışanlar aşağıda listelenir.</p>
                           </div>
-                          <Badge variant="outline" className="w-fit rounded-full border-white/10 bg-white/[0.04] text-slate-100">
+                          <Badge variant="outline" className="w-fit rounded-full border-border bg-secondary text-foreground">
                             {existingEmployees.length} aktif çalışan
                           </Badge>
                         </div>
                       </div>
 
                       {existingEmployees.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.03] px-4 py-8 text-center text-sm text-slate-400">
+                        <div className="rounded-2xl border border-dashed border-border bg-secondary px-4 py-8 text-center text-sm text-muted-foreground">
                           Bu firmaya ait kayıtlı çalışan bulunamadı.
                         </div>
                       ) : (
                         <div className="space-y-3">
                           {existingEmployees.map((employee) => (
-                            <div key={employee.id} className="grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div key={employee.id} className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-secondary p-4 sm:grid-cols-2 lg:grid-cols-4">
                               <div className="min-w-0">
-                                <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Ad Soyad</p>
-                                <p className="mt-2 break-words text-sm font-semibold text-white">{employee.full_name || `${employee.first_name || ""} ${employee.last_name || ""}`.trim() || "Belirtilmedi"}</p>
+                                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Ad Soyad</p>
+                                <p className="mt-2 break-words text-sm font-semibold text-foreground">{employee.full_name || `${employee.first_name || ""} ${employee.last_name || ""}`.trim() || "Belirtilmedi"}</p>
                               </div>
                               <div className="min-w-0">
-                                <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Görev</p>
-                                <p className="mt-2 break-words text-sm font-semibold text-white">{employee.insured_job_name || employee.job_title || "Belirtilmedi"}</p>
+                                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Görev</p>
+                                <p className="mt-2 break-words text-sm font-semibold text-foreground">{employee.insured_job_name || employee.job_title || "Belirtilmedi"}</p>
                               </div>
                               <div className="min-w-0">
-                                <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Bölüm</p>
-                                <p className="mt-2 break-words text-sm font-semibold text-white">{employee.department || "Belirtilmedi"}</p>
+                                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Bölüm</p>
+                                <p className="mt-2 break-words text-sm font-semibold text-foreground">{employee.department || "Belirtilmedi"}</p>
                               </div>
                               <div className="min-w-0">
-                                <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Başlangıç</p>
-                                <p className="mt-2 break-words text-sm font-semibold text-white">{employee.start_date || "Belirtilmedi"}</p>
+                                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Başlangıç</p>
+                                <p className="mt-2 break-words text-sm font-semibold text-foreground">{employee.start_date || "Belirtilmedi"}</p>
                               </div>
                             </div>
                           ))}
@@ -3403,17 +3403,17 @@ export default function CompanyManager() {
                 </div>
               </div>
 
-              <DialogFooter className="shrink-0 border-t border-white/10 bg-slate-950/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-6">
+              <DialogFooter className="shrink-0 border-t border-border bg-card/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-6">
                 <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
                   <Button
                     variant="outline"
-                    className="w-full rounded-2xl border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/[0.08] sm:w-auto"
+                    className="w-full rounded-2xl border-border bg-secondary text-foreground hover:bg-secondary sm:w-auto"
                     onClick={() => setViewingCompany(null)}
                   >
                     Kapat
                   </Button>
                   <Button
-                    className="w-full rounded-2xl bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-500 text-white hover:from-cyan-400 hover:via-sky-400 hover:to-indigo-400 sm:w-auto"
+                    className="w-full rounded-2xl bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-500 text-foreground hover:from-cyan-400 hover:via-sky-400 hover:to-indigo-400 sm:w-auto"
                     onClick={() => {
                       setViewingCompany(null);
                       handleEditCompany(rawCompany);

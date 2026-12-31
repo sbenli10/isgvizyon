@@ -3,10 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowRight,
+  Building2,
   CheckCircle,
+  ClipboardCheck,
   CheckCircle2,
   Clock,
   FileCheck2,
+  FileText,
   Eye,
   EyeOff,
   GraduationCap,
@@ -20,6 +23,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
+import { Wordmark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -88,24 +92,24 @@ function Notice({ type, title, description }: { type: NoticeType; title: string;
     switch (type) {
       case "success":
         return {
-          wrap: "border-emerald-200 bg-emerald-50",
-          icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />,
+          wrap: "border-border bg-[hsl(var(--success-soft))]",
+          icon: <CheckCircle2 className="h-4 w-4 text-[hsl(var(--success))]" />,
         };
       case "warning":
         return {
-          wrap: "border-amber-200 bg-amber-50",
-          icon: <AlertTriangle className="h-4 w-4 text-amber-600" />,
+          wrap: "border-border bg-[hsl(var(--warning-soft))]",
+          icon: <AlertTriangle className="h-4 w-4 text-[hsl(var(--warning))]" />,
         };
       case "error":
         return {
-          wrap: "border-rose-200 bg-rose-50",
-          icon: <AlertTriangle className="h-4 w-4 text-rose-600" />,
+          wrap: "border-border bg-[hsl(var(--danger-soft))]",
+          icon: <AlertTriangle className="h-4 w-4 text-destructive" />,
         };
       case "info":
       default:
         return {
-          wrap: "border-slate-200 bg-slate-50",
-          icon: <Info className="h-4 w-4 text-slate-700" />,
+          wrap: "border-border bg-secondary",
+          icon: <Info className="h-4 w-4 text-primary" />,
         };
     }
   }, [type]);
@@ -115,8 +119,8 @@ function Notice({ type, title, description }: { type: NoticeType; title: string;
       <div className="flex items-start gap-3">
         <div className="mt-0.5 shrink-0">{styles.icon}</div>
         <div className="min-w-0">
-          <div className="text-sm font-bold !text-slate-950">{title}</div>
-          {description ? <div className="mt-1 text-xs leading-5 !text-slate-600">{description}</div> : null}
+          <div className="text-sm font-semibold text-foreground">{title}</div>
+          {description ? <div className="mt-1 text-xs leading-5 text-muted-foreground">{description}</div> : null}
         </div>
       </div>
     </div>
@@ -157,23 +161,23 @@ function StrengthBar({ password }: { password: string }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] !text-slate-500">Şifre Gücü</span>
+        <span className="text-[11px] text-muted-foreground">Şifre Gücü</span>
         <span
           className={cn(
             "text-[11px] font-bold tracking-wide",
             level === "zayıf"
-              ? "text-rose-300"
+              ? "text-destructive"
               : level === "orta"
-                ? "text-amber-300"
+                ? "text-[hsl(var(--warning))]"
                 : level === "iyi"
-                  ? "text-emerald-300"
-                  : "text-cyan-300",
+                  ? "text-[hsl(var(--success))]"
+                  : "text-primary",
           )}
         >
           {level.toUpperCase()}
         </span>
       </div>
-      <div className="h-2.5 w-full overflow-hidden rounded-full border border-slate-200 bg-slate-100">
+      <div className="h-2.5 w-full overflow-hidden rounded-full border border-border bg-secondary">
         <div className={cn("h-full rounded-full bg-gradient-to-r transition-[width] duration-300", color)} style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -200,16 +204,16 @@ function FancyInput({ icon, error, children }: { icon: React.ReactNode; error?: 
       <div
         data-auth-input-shell="true"
         className={cn(
-          "relative rounded-2xl border bg-white transition",
-          error ? "border-rose-400 shadow-[0_0_0_4px_rgba(244,63,94,0.10)]" : "border-slate-200 shadow-sm focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(37,99,235,0.12)]",
+          "relative rounded-lg border bg-card transition",
+          error ? "border-destructive" : "border-border focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/30",
         )}
       >
-        <div className="relative rounded-2xl bg-white" data-auth-input-inner="true">
-          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-600">{icon}</div>
+        <div className="relative rounded-lg bg-card" data-auth-input-inner="true">
+          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground transition group-focus-within:text-primary">{icon}</div>
           <div className="pl-10">{children}</div>
         </div>
       </div>
-      {error ? <p className="mt-2 text-xs font-medium text-rose-600">{error}</p> : null}
+      {error ? <p className="mt-2 text-xs font-medium text-destructive">{error}</p> : null}
     </div>
   );
 }
@@ -752,47 +756,49 @@ export default function Auth() {
   return (
     <div
       data-auth-root="true"
-      data-theme="light-auth"
-      className="auth-ii auth-minimal-surface fixed inset-0 isolate h-dvh w-full max-w-full overflow-y-auto bg-background text-foreground lg:overflow-hidden"
-      style={{ colorScheme: "light" }}
+      className="auth-ii auth-minimal-surface fixed inset-0 isolate h-dvh w-full max-w-full overflow-y-auto bg-background text-foreground"
     >
-      <div className="relative z-10 mx-auto grid min-h-dvh w-full max-w-6xl grid-cols-1 items-stretch gap-6 px-4 py-8 lg:grid-cols-2">
-        <section className="isgvizyon-auth-showcase relative hidden min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-[#122c2c] p-8 text-white lg:flex">
-          <p className="text-lg font-semibold">İSGVizyon</p>
-          <div>
-            <h2 className="text-[32px] font-semibold leading-tight">Saha, risk ve evrak aynı operasyon dilinde.</h2>
-            <p className="mt-3 text-sm text-white/70">Risk analizi, çalışan yönetimi, eğitim planları, sertifikalar ve doküman süreçlerini tek merkezden yönetin.</p>
-            <ul className="mt-6 space-y-2 text-sm text-white/80">
-              <li>Firma ve çalışan kayıtları</li>
-              <li>Risk değerlendirme ve DÖF takibi</li>
-              <li>Eğitim, sertifika ve doküman süreçleri</li>
+      <div className="grid min-h-dvh w-full lg:grid-cols-2">
+        <section className="isgvizyon-auth-showcase relative hidden min-h-dvh flex-col justify-center bg-sidebar px-10 py-12 lg:flex xl:px-16">
+          <div className="mx-auto w-full max-w-md">
+            <Wordmark light />
+            <h2 className="mt-10 text-[32px] font-semibold leading-tight text-[hsl(var(--sidebar-foreground))]">Saha, risk ve evrak aynı operasyon dilinde.</h2>
+            <p className="mt-3 text-sm leading-6 text-[hsl(var(--sidebar-muted))]">Risk analizi, çalışan yönetimi, eğitim planları, sertifikalar ve doküman süreçlerini tek merkezden yönetin.</p>
+            <ul className="mt-8 space-y-4">
+              <li className="flex items-start gap-3 text-sm text-[hsl(var(--sidebar-foreground))]">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--sidebar-hover))] text-[hsl(var(--sidebar-primary))]">
+                  <Building2 className="h-4 w-4" />
+                </span>
+                Firma ve çalışan kayıtları
+              </li>
+              <li className="flex items-start gap-3 text-sm text-[hsl(var(--sidebar-foreground))]">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--sidebar-hover))] text-[hsl(var(--sidebar-primary))]">
+                  <ClipboardCheck className="h-4 w-4" />
+                </span>
+                Risk değerlendirme ve DÖF takibi
+              </li>
+              <li className="flex items-start gap-3 text-sm text-[hsl(var(--sidebar-foreground))]">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--sidebar-hover))] text-[hsl(var(--sidebar-primary))]">
+                  <FileText className="h-4 w-4" />
+                </span>
+                Eğitim, sertifika ve doküman süreçleri
+              </li>
             </ul>
           </div>
-          <p className="text-[12px] text-white/60">İSG yönetim platformu</p>
         </section>
 
-        <section className="flex min-h-0 w-full justify-center lg:min-h-[620px] lg:items-center">
-          <div
-            className={cn(
-              "isgvizyon-auth-card mx-auto w-full max-w-[400px] rounded-xl border border-border bg-card p-5 shadow-[var(--ui-shadow)] sm:p-7",
-              mode === "register" && "sm:p-6",
-            )}
-          >
+        <section className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8 sm:px-8">
+          <div className="isgvizyon-auth-card mx-auto w-full max-w-[420px]">
                 <div className={cn("space-y-5", mode === "register" && "space-y-3")}>
-                  <div className="flex items-center gap-3">
-                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 shadow-lg shadow-blue-500/20">
-                      <Shield className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                    <p className="text-2xl font-black leading-none !text-slate-950">İSGVizyon</p>
-                      <p className="mt-1 text-xs font-medium !text-slate-500">{isAdminEntry ? "Platform yönetimi" : "İSG yönetim platformu"}</p>
-                    </div>
+                  <div className="lg:hidden">
+                    <Wordmark />
+                    <p className="mt-2 text-sm text-muted-foreground">{isAdminEntry ? "Platform yönetimi" : "İSG yönetim platformu"}</p>
                   </div>
 
                   <div>
-                    <p className="text-sm font-bold uppercase tracking-[0.18em] !text-blue-600">{activeEyebrow}</p>
-                    <h1 className={cn("mt-2 text-3xl font-black tracking-tight !text-slate-950", mode === "register" && "text-2xl sm:text-[1.65rem]")}>{activeHeading}</h1>
-                    <p className={cn("mt-2 text-sm leading-6 !text-slate-500", mode === "register" && "leading-5")}>
+                    <p className="text-sm font-medium text-primary">{activeEyebrow}</p>
+                    <h1 className={cn("mt-2 text-[22px] font-semibold tracking-tight text-foreground", mode === "register" && "text-xl")}>{activeHeading}</h1>
+                    <p className={cn("mt-2 text-sm leading-6 text-muted-foreground", mode === "register" && "leading-5")}>
                       {isAdminEntry
                         ? "Platform sahibi hesabınızla giriş yaparak ilan, yorum ve yayın yönetimi paneline devam edin."
                         : "Hesabınıza giriş yaparak İSGVizyon panelinize devam edin."}
@@ -811,8 +817,8 @@ export default function Auth() {
                     <AnimatedPanel activeKey="login">
                       <form onSubmit={handleLogin} className="space-y-4">
                         <div className="space-y-2">
-                          <Label htmlFor="login-email" className="flex items-center gap-2 text-sm font-medium !text-slate-700">
-                            <Mail className="h-4 w-4 text-slate-400" />
+                          <Label htmlFor="login-email" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <Mail className="h-4 w-4 text-muted-foreground" />
                             E-posta adresi
                           </Label>
                           <FancyInput icon={<Mail className="h-4 w-4" />} error={fieldErrors.email}>
@@ -823,7 +829,7 @@ export default function Auth() {
                               value={formData.email}
                               onChange={handleInputChange}
                               placeholder="ornek@firma.com"
-                              className="h-12 border-0 bg-transparent !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                              className="h-12 border-0 bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                               disabled={isBusy}
                               required
                               autoComplete="email"
@@ -832,8 +838,8 @@ export default function Auth() {
                         </div>
 
                         <div className="space-y-2">
-                          <Label htmlFor="login-password" className="flex items-center gap-2 text-sm font-medium !text-slate-700">
-                            <Lock className="h-4 w-4 text-slate-400" />
+                          <Label htmlFor="login-password" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <Lock className="h-4 w-4 text-muted-foreground" />
                             Şifre
                           </Label>
                           <div className="relative">
@@ -845,7 +851,7 @@ export default function Auth() {
                                 value={formData.password}
                                 onChange={handleInputChange}
                                 placeholder="Şifrenizi girin"
-                                className="h-12 border-0 bg-transparent pr-10 !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                className="h-12 border-0 bg-transparent pr-10 text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                                 disabled={isBusy}
                                 required
                                 autoComplete="current-password"
@@ -854,7 +860,7 @@ export default function Auth() {
                             <button
                               type="button"
                               onClick={() => setShowPassword((value) => !value)}
-                              className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:text-slate-950"
+                              className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition hover:text-foreground"
                               aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
                               disabled={isBusy}
                             >
@@ -863,8 +869,8 @@ export default function Auth() {
                           </div>
 
                           <div className="flex items-center justify-between">
-                            <label className="flex min-h-11 items-center gap-2 text-xs text-slate-600">
-                              <input type="checkbox" className="h-3.5 w-3.5 rounded border-slate-300 accent-[#2b2b2b]" />
+                            <label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
+                              <input type="checkbox" className="h-3.5 w-3.5 rounded border-border accent-primary" />
                               Beni hatırla
                             </label>
                             <button
@@ -874,7 +880,7 @@ export default function Auth() {
                                 setForgotEmail(formData.email.trim());
                                 setFieldError("forgotEmail", undefined);
                               }}
-                              className="min-h-11 text-xs font-medium text-slate-800 transition hover:text-slate-500"
+                              className="min-h-11 text-xs font-medium text-foreground transition hover:text-muted-foreground"
                               disabled={isBusy}
                             >
                               Şifremi sıfırla
@@ -883,12 +889,12 @@ export default function Auth() {
                         </div>
 
                         {forgotOpen ? (
-                          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                          <div className="space-y-3 rounded-xl border border-border bg-secondary p-4">
                             <div className="flex items-start gap-3">
-                              <KeyRound className="mt-0.5 h-4 w-4 text-slate-700" />
+                              <KeyRound className="mt-0.5 h-4 w-4 text-foreground" />
                               <div className="min-w-0">
-                                <div className="text-sm font-bold text-slate-950">Şifre sıfırlama</div>
-                                <div className="mt-1 text-xs leading-5 text-slate-600">
+                                <div className="text-sm font-bold text-foreground">Şifre sıfırlama</div>
+                                <div className="mt-1 text-xs leading-5 text-muted-foreground">
                                   E-posta adresinizi girin. Eğer hesap varsa, sıfırlama bağlantısı gönderilecektir.
                                 </div>
                               </div>
@@ -904,7 +910,7 @@ export default function Auth() {
                                   setFieldError("forgotEmail", undefined);
                                 }}
                                 placeholder="ornek@firma.com"
-                                className="h-10 border-0 bg-transparent !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                className="h-10 border-0 bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                                 disabled={isBusy}
                                 autoComplete="email"
                               />
@@ -914,7 +920,7 @@ export default function Auth() {
                                 type="button"
                                 onClick={() => void handleForgotPassword()}
                                 disabled={isBusy}
-                                className="h-10 flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-sm hover:from-blue-700 hover:to-cyan-600"
+                                className="h-10 flex-1 rounded-xl bg-primary text-primary-foreground hover:brightness-110"
                               >
                                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ArrowRight className="mr-2 h-4 w-4" />}
                                 Gönder
@@ -924,7 +930,7 @@ export default function Auth() {
                                 variant="outline"
                                 disabled={isBusy}
                                 onClick={() => setForgotOpen(false)}
-                                className="h-10 rounded-lg border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+                                className="h-10 rounded-lg border-border bg-card text-foreground hover:bg-secondary"
                               >
                                 İptal
                               </Button>
@@ -936,10 +942,8 @@ export default function Auth() {
                           type="submit"
                           disabled={isBusy}
                           className={cn(
-                            "auth-minimal-primary h-12 w-full rounded-2xl font-black text-white shadow-[0_20px_45px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 disabled:opacity-60",
-                            isAdminEntry
-                              ? "bg-gradient-to-r from-slate-950 via-violet-700 to-blue-700 hover:from-slate-900 hover:via-violet-800 hover:to-blue-800"
-                              : "bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600",
+                            "auth-minimal-primary h-12 w-full rounded-lg bg-primary font-semibold text-primary-foreground hover:brightness-110 disabled:opacity-60",
+                            "bg-primary text-primary-foreground hover:brightness-110",
                           )}
                         >
                           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
@@ -947,17 +951,17 @@ export default function Auth() {
                         </Button>
 
                         {isAdminEntry ? (
-                          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4 text-xs leading-5 text-violet-900">
+                          <div className="rounded-2xl border border-border bg-secondary p-4 text-xs leading-5 text-foreground">
                             Bu alan yalnızca platform sahibine açıktır. Yetkisi olmayan hesaplar giriş yaptıktan sonra otomatik olarak reddedilir.
                           </div>
                         ) : (
                           <>
                             <div className="relative py-1">
                               <div className="absolute inset-0 flex items-center">
-                                <span className="w-full border-t border-slate-200" />
+                                <span className="w-full border-t border-border" />
                               </div>
-                              <div className="relative flex justify-center text-xs text-slate-500">
-                                <span className="bg-white px-3">veya</span>
+                              <div className="relative flex justify-center text-xs text-muted-foreground">
+                                <span className="bg-background px-3">veya</span>
                               </div>
                             </div>
 
@@ -966,15 +970,15 @@ export default function Auth() {
                               variant="outline"
                               disabled={isBusy}
                               onClick={() => void handleGoogleLogin()}
-                              className="h-12 w-full rounded-lg border border-slate-200 bg-white text-slate-800 shadow-sm hover:bg-slate-50"
+                              className="h-12 w-full rounded-lg border border-border bg-card text-foreground shadow-sm hover:bg-secondary"
                             >
                               {googleLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <GoogleIcon />}
                               {googleLoading ? "Yönlendiriliyor..." : "Google ile giriş yap"}
                             </Button>
 
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                               Hesabınız yok mu?{" "}
-                              <button type="button" onClick={() => switchMode("register")} disabled={isBusy} className="min-h-11 font-bold text-slate-950 hover:text-slate-600">
+                              <button type="button" onClick={() => switchMode("register")} disabled={isBusy} className="min-h-11 font-bold text-foreground hover:text-muted-foreground">
                                 Kayıt Ol
                               </button>
                             </p>
@@ -988,7 +992,7 @@ export default function Auth() {
                             variant="ghost"
                             disabled={isBusy}
                             onClick={() => navigate("/auth")}
-                            className="h-11 w-full rounded-xl text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                            className="h-11 w-full rounded-xl text-foreground hover:bg-secondary hover:text-foreground"
                           >
                             Normal kullanıcı girişine dön
                           </Button>
@@ -1001,8 +1005,8 @@ export default function Auth() {
                     <AnimatedPanel activeKey="register">
                       <form onSubmit={handleRegister} className="space-y-3 pb-1">
                         <div className="space-y-1.5">
-                          <Label htmlFor="register-name" className="flex items-center gap-2 text-sm font-medium !text-slate-700">
-                            <User className="h-4 w-4 text-slate-400" />
+                          <Label htmlFor="register-name" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <User className="h-4 w-4 text-muted-foreground" />
                             Ad Soyad
                           </Label>
                           <FancyInput icon={<User className="h-4 w-4" />} error={fieldErrors.fullName}>
@@ -1013,7 +1017,7 @@ export default function Auth() {
                               value={formData.fullName}
                               onChange={handleInputChange}
                               placeholder="Örn: Ahmet Yılmaz"
-                              className="h-11 border-0 bg-transparent !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                              className="h-11 border-0 bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                               disabled={isBusy}
                               required
                               autoComplete="name"
@@ -1022,8 +1026,8 @@ export default function Auth() {
                         </div>
 
                         <div className="space-y-1.5">
-                          <Label htmlFor="register-email" className="flex items-center gap-2 text-sm font-medium !text-slate-700">
-                            <Mail className="h-4 w-4 text-slate-400" />
+                          <Label htmlFor="register-email" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <Mail className="h-4 w-4 text-muted-foreground" />
                             E-posta
                           </Label>
                           <FancyInput icon={<Mail className="h-4 w-4" />} error={fieldErrors.email}>
@@ -1034,7 +1038,7 @@ export default function Auth() {
                               value={formData.email}
                               onChange={handleInputChange}
                               placeholder="ornek@firma.com"
-                              className="h-11 border-0 bg-transparent !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                              className="h-11 border-0 bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                               disabled={isBusy}
                               required
                               autoComplete="email"
@@ -1044,8 +1048,8 @@ export default function Auth() {
 
                         <div className="grid gap-3 md:grid-cols-2">
                           <div className="space-y-1.5">
-                            <Label htmlFor="register-password" className="flex items-center gap-2 text-sm font-medium !text-slate-700">
-                              <Lock className="h-4 w-4 text-slate-400" />
+                            <Label htmlFor="register-password" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <Lock className="h-4 w-4 text-muted-foreground" />
                               Şifre
                             </Label>
                             <FancyInput icon={<Lock className="h-4 w-4" />} error={fieldErrors.password}>
@@ -1056,7 +1060,7 @@ export default function Auth() {
                                 value={formData.password}
                                 onChange={handleInputChange}
                                 placeholder="••••••••"
-                                className="h-11 border-0 bg-transparent !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                className="h-11 border-0 bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                                 disabled={isBusy}
                                 required
                                 autoComplete="new-password"
@@ -1066,8 +1070,8 @@ export default function Auth() {
                           </div>
 
                           <div className="space-y-1.5">
-                            <Label htmlFor="register-password-confirm" className="flex items-center gap-2 text-sm font-medium !text-slate-700">
-                              <Lock className="h-4 w-4 text-slate-400" />
+                            <Label htmlFor="register-password-confirm" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <Lock className="h-4 w-4 text-muted-foreground" />
                               Şifre Tekrar
                             </Label>
                             <FancyInput icon={<Lock className="h-4 w-4" />} error={fieldErrors.passwordConfirm}>
@@ -1078,7 +1082,7 @@ export default function Auth() {
                                 value={formData.passwordConfirm}
                                 onChange={handleInputChange}
                                 placeholder="••••••••"
-                                className="h-11 border-0 bg-transparent !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                className="h-11 border-0 bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                                 disabled={isBusy}
                                 required
                                 autoComplete="new-password"
@@ -1087,20 +1091,20 @@ export default function Auth() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                        <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2.5">
                           <Checkbox
                             id="show-register-password"
                             checked={showRegisterPassword}
                             onCheckedChange={(checked) => setShowRegisterPassword(Boolean(checked))}
                             disabled={isBusy}
                           />
-                          <Label htmlFor="show-register-password" className="cursor-pointer text-sm !text-slate-700">
+                          <Label htmlFor="show-register-password" className="cursor-pointer text-sm text-foreground">
                             Şifreyi göster
                           </Label>
                         </div>
 
                         <div className="space-y-2">
-                          <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                          <div className="flex items-start gap-3 rounded-lg border border-border bg-secondary px-3 py-2.5">
                             <Checkbox
                               id="consentDataProcessing"
                               checked={formData.consentDataProcessing}
@@ -1112,14 +1116,14 @@ export default function Auth() {
                               className="mt-1"
                             />
                             <div className="flex-1">
-                              <Label htmlFor="consentDataProcessing" className="cursor-pointer text-xs leading-5 !text-slate-700">
+                              <Label htmlFor="consentDataProcessing" className="cursor-pointer text-xs leading-5 text-foreground">
                                 <button
                                   type="button"
                                   onClick={(event) => {
                                     event.preventDefault();
                                     setShowKvkkModal(true);
                                   }}
-                                  className="font-semibold text-slate-950 underline decoration-slate-300 hover:text-slate-600"
+                                  className="font-semibold text-foreground underline decoration-border hover:text-muted-foreground"
                                 >
                                   KVKK Aydınlatma Metni
                                 </button>{" "}
@@ -1130,7 +1134,7 @@ export default function Auth() {
                                     event.preventDefault();
                                     setShowTermsModal(true);
                                   }}
-                                  className="font-semibold text-slate-950 underline decoration-slate-300 hover:text-slate-600"
+                                  className="font-semibold text-foreground underline decoration-border hover:text-muted-foreground"
                                 >
                                   Kullanıcı Sözleşmesi
                                 </button>{" "}
@@ -1140,7 +1144,7 @@ export default function Auth() {
                             </div>
                           </div>
 
-                          <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                          <div className="flex items-start gap-3 rounded-lg border border-border bg-secondary px-3 py-2.5">
                             <Checkbox
                               id="consentMarketing"
                               checked={formData.consentMarketing}
@@ -1148,7 +1152,7 @@ export default function Auth() {
                               disabled={isBusy}
                               className="mt-1"
                             />
-                            <Label htmlFor="consentMarketing" className="flex-1 cursor-pointer text-xs leading-5 !text-slate-700">
+                            <Label htmlFor="consentMarketing" className="flex-1 cursor-pointer text-xs leading-5 text-foreground">
                               İndirimler, yeni özellikler ve İSG sektörel güncellemeleri hakkında e-posta almayı kabul ediyorum. (Opsiyonel)
                             </Label>
                           </div>
@@ -1157,15 +1161,15 @@ export default function Auth() {
                         <Button
                           type="submit"
                           disabled={isBusy}
-                          className="auth-minimal-primary h-11 w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 font-black text-white shadow-[0_14px_30px_rgba(37,99,235,0.22)] transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-600 disabled:opacity-60"
+                          className="auth-minimal-primary h-11 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:brightness-110 disabled:opacity-60"
                         >
                           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                           {loading ? "Kayıt ediliyor..." : "Hesabı Oluştur"}
                         </Button>
 
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-muted-foreground">
                           Zaten hesabınız var mı?{" "}
-                          <button type="button" onClick={() => switchMode("login")} disabled={isBusy} className="font-bold text-slate-950 hover:text-slate-600">
+                          <button type="button" onClick={() => switchMode("login")} disabled={isBusy} className="font-bold text-foreground hover:text-muted-foreground">
                             Giriş Yap
                           </button>
                         </p>
@@ -1177,15 +1181,15 @@ export default function Auth() {
                     <AnimatedPanel activeKey="mfa">
                       <form onSubmit={(event) => void handleVerify2FA(event)} className="space-y-6">
                         <div className="text-center">
-                          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#2b2b2b] shadow-sm">
-                            <Shield className="h-8 w-8 text-white" />
+                          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary shadow-sm">
+                            <Shield className="h-8 w-8 text-primary-foreground" />
                           </div>
-                          <h2 className="text-xl font-bold text-slate-950">2FA Doğrulama</h2>
-                          <p className="mt-1 text-sm text-slate-600">Authenticator uygulamanızdan 6 haneli kodu girin.</p>
+                          <h2 className="text-xl font-bold text-foreground">2FA Doğrulama</h2>
+                          <p className="mt-1 text-sm text-muted-foreground">Authenticator uygulamanızdan 6 haneli kodu girin.</p>
                         </div>
 
                         <div className="space-y-2">
-                          <Label htmlFor="mfa-code" className="text-sm font-medium !text-slate-700">
+                          <Label htmlFor="mfa-code" className="text-sm font-medium text-foreground">
                             Doğrulama Kodu
                           </Label>
                           <FancyInput icon={<Shield className="h-4 w-4" />} error={fieldErrors.mfaCode}>
@@ -1199,7 +1203,7 @@ export default function Auth() {
                                 setFieldError("mfaCode", undefined);
                               }}
                               placeholder="123456"
-                              className="h-12 border-0 bg-transparent text-center font-mono text-2xl tracking-widest !text-slate-950 placeholder:!text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+                              className="h-12 border-0 bg-transparent text-center font-mono text-2xl tracking-widest text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                               maxLength={6}
                               autoFocus
                               disabled={isBusy}
@@ -1208,21 +1212,21 @@ export default function Auth() {
                           </FancyInput>
                         </div>
 
-                        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary p-3">
                           <Checkbox id="trust" checked={trustDevice} onCheckedChange={(checked) => setTrustDevice(Boolean(checked))} disabled={isBusy} />
-                          <Label htmlFor="trust" className="flex-1 cursor-pointer text-sm !text-slate-800">
+                          <Label htmlFor="trust" className="flex-1 cursor-pointer text-sm text-foreground">
                             <div className="flex items-center gap-2">
-                              <CheckCircle className="h-4 w-4 text-emerald-600" />
+                              <CheckCircle className="h-4 w-4 text-[hsl(var(--success))]" />
                               Bu cihazı 30 gün güvenilir olarak işaretle
                             </div>
-                            <div className="mt-1 text-xs text-slate-500">Ortak cihazlarda işaretlemeyin.</div>
+                            <div className="mt-1 text-xs text-muted-foreground">Ortak cihazlarda işaretlemeyin.</div>
                           </Label>
                         </div>
 
                         <Button
                           type="submit"
                           disabled={loading || mfaCode.length !== 6}
-                          className="auth-minimal-primary h-12 w-full rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-[0_20px_45px_rgba(37,99,235,0.25)] hover:from-blue-700 hover:to-cyan-600"
+                          className="auth-minimal-primary h-12 w-full rounded-2xl bg-primary text-primary-foreground hover:brightness-110"
                         >
                           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                           {loading ? "Doğrulanıyor..." : "Doğrula ve Giriş Yap"}
@@ -1239,7 +1243,7 @@ export default function Auth() {
                             setChallengeId(null);
                             setPendingUserId(null);
                           }}
-                          className="w-full text-slate-700 hover:text-slate-950"
+                          className="w-full text-foreground hover:text-foreground"
                           disabled={isBusy}
                         >
                           Geri Dön
@@ -1252,27 +1256,27 @@ export default function Auth() {
                     <AnimatedPanel activeKey="wait">
                       <div className="space-y-6">
                         <div className="text-center">
-                          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-emerald-600" />
-                          <h2 className="text-xl font-bold text-slate-950">E-postanızı Kontrol Edin</h2>
-                          <p className="mt-2 break-all text-sm text-slate-600">{verifyEmail}</p>
+                          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-[hsl(var(--success))]" />
+                          <h2 className="text-xl font-bold text-foreground">E-postanızı Kontrol Edin</h2>
+                          <p className="mt-2 break-all text-sm text-muted-foreground">{verifyEmail}</p>
                         </div>
 
-                        <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
-                          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                          <p className="text-xs text-amber-800">E-posta birkaç dakika içinde ulaşmalı. Spam/Junk klasörünü de kontrol edin.</p>
+                        <div className="flex gap-2 rounded-lg border border-border bg-[hsl(var(--warning-soft))] p-3">
+                          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--warning))]" />
+                          <p className="text-xs text-foreground">E-posta birkaç dakika içinde ulaşmalı. Spam/Junk klasörünü de kontrol edin.</p>
                         </div>
 
                         <Button
                           onClick={handleResendEmail}
                           disabled={resendCountdown > 0 || isBusy}
                           variant="outline"
-                          className="w-full rounded-lg border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+                          className="w-full rounded-lg border-border bg-card text-foreground hover:bg-secondary"
                         >
                           {resendCountdown > 0 ? <Clock className="mr-2 h-4 w-4" /> : <RefreshCw className="mr-2 h-4 w-4" />}
                           {resendCountdown > 0 ? `E-postayı yeniden gönder (${resendCountdown}s)` : "E-postayı Yeniden Gönder"}
                         </Button>
 
-                        <Button onClick={() => switchMode("login")} variant="ghost" className="w-full text-slate-700 hover:text-slate-950" disabled={isBusy}>
+                        <Button onClick={() => switchMode("login")} variant="ghost" className="w-full text-foreground hover:text-foreground" disabled={isBusy}>
                           ← Giriş Sayfasına Dön
                         </Button>
                       </div>
@@ -1280,29 +1284,29 @@ export default function Auth() {
                   )}
                 </div>
 
-                <p className="text-center text-xs text-slate-400">© 2026 İSGVizyon. Tüm hakları saklıdır.</p>
+                <p className="text-center text-xs text-muted-foreground">© 2026 İSGVizyon. Tüm hakları saklıdır.</p>
               </div>
             </section>
       </div>
 
       <Dialog open={showKvkkModal} onOpenChange={setShowKvkkModal}>
-        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto border-slate-700 bg-slate-950 text-slate-200">
+        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto border-border bg-card text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-xl text-white">KVKK Aydınlatma Metni</DialogTitle>
-            <DialogDescription className="text-slate-400">Kişisel verilerinizin işlenmesi hakkında bilgilendirme.</DialogDescription>
+            <DialogTitle className="text-xl text-foreground">KVKK Aydınlatma Metni</DialogTitle>
+            <DialogDescription className="text-muted-foreground">Kişisel verilerinizin işlenmesi hakkında bilgilendirme.</DialogDescription>
           </DialogHeader>
           <div className="mt-4 space-y-4 text-sm leading-relaxed">
-            <h4 className="font-semibold text-white">1. Veri Sorumlusu</h4>
+            <h4 className="font-semibold text-foreground">1. Veri Sorumlusu</h4>
             <p>İSGVizyon İSG Platformu veri sorumlusu olarak, 6698 sayılı KVKK kapsamında kişisel verilerinizi işlemektedir.</p>
-            <h4 className="mt-4 font-semibold text-white">2. İşlenen Kişisel Veriler ve Amaçları</h4>
+            <h4 className="mt-4 font-semibold text-foreground">2. İşlenen Kişisel Veriler ve Amaçları</h4>
             <p>Ad, soyad, e-posta ve çalıştığınız kurum bilgileri; platform hizmetlerinin sunulması, risk değerlendirmelerinin yapılması ve yasal yükümlülüklerin yerine getirilmesi amacıyla işlenir.</p>
-            <h4 className="mt-4 font-semibold text-white">3. Veri Güvenliği</h4>
+            <h4 className="mt-4 font-semibold text-foreground">3. Veri Güvenliği</h4>
             <p>Verileriniz, rol tabanlı erişim kontrolü ve şifreleme yöntemleriyle yüksek güvenlik standartlarında korunmaktadır.</p>
-            <h4 className="mt-4 font-semibold text-white">4. Haklarınız</h4>
+            <h4 className="mt-4 font-semibold text-foreground">4. Haklarınız</h4>
             <p>KVKK Madde 11 kapsamında verilerinizin silinmesini, güncellenmesini veya dışa aktarılmasını talep etme hakkına sahipsiniz.</p>
           </div>
           <div className="mt-6 flex justify-end">
-            <Button onClick={() => setShowKvkkModal(false)} className="bg-cyan-500 text-slate-950 hover:bg-cyan-400">
+            <Button onClick={() => setShowKvkkModal(false)} className="bg-primary text-primary-foreground hover:brightness-110">
               Okudum, Anladım
             </Button>
           </div>
@@ -1310,23 +1314,23 @@ export default function Auth() {
       </Dialog>
 
       <Dialog open={showTermsModal} onOpenChange={setShowTermsModal}>
-        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto border-slate-700 bg-slate-950 text-slate-200">
+        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto border-border bg-card text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-xl text-white">Kullanıcı Sözleşmesi</DialogTitle>
-            <DialogDescription className="text-slate-400">Platformun kullanım koşulları ve hizmet şartları.</DialogDescription>
+            <DialogTitle className="text-xl text-foreground">Kullanıcı Sözleşmesi</DialogTitle>
+            <DialogDescription className="text-muted-foreground">Platformun kullanım koşulları ve hizmet şartları.</DialogDescription>
           </DialogHeader>
           <div className="mt-4 space-y-4 text-sm leading-relaxed">
-            <h4 className="font-semibold text-white">1. Taraflar ve Kapsam</h4>
+            <h4 className="font-semibold text-foreground">1. Taraflar ve Kapsam</h4>
             <p>Bu sözleşme, İSGVizyon platformunu kullanan bireysel uzmanlar ve kurumsal OSGB'ler ile platform yönetimi arasındaki kullanım şartlarını belirler.</p>
-            <h4 className="mt-4 font-semibold text-white">2. Hizmet Kullanımı</h4>
+            <h4 className="mt-4 font-semibold text-foreground">2. Hizmet Kullanımı</h4>
             <p>Kullanıcı, platforma girdiği verilerin doğruluğundan bizzat sorumludur. Platformdaki mevzuat içerikleri bilgilendirme amaçlıdır.</p>
-            <h4 className="mt-4 font-semibold text-white">3. Fikri Mülkiyet</h4>
+            <h4 className="mt-4 font-semibold text-foreground">3. Fikri Mülkiyet</h4>
             <p>Uygulama içindeki AI analiz algoritmaları, risk matrisi tasarımları ve arayüz öğeleri İSGVizyon'a aittir.</p>
-            <h4 className="mt-4 font-semibold text-white">4. Sözleşme Feshi</h4>
+            <h4 className="mt-4 font-semibold text-foreground">4. Sözleşme Feshi</h4>
             <p>Kullanıcı dilediği zaman aboneliğini iptal edebilir ve verilerinin dışa aktarımını talep edebilir.</p>
           </div>
           <div className="mt-6 flex justify-end">
-            <Button onClick={() => setShowTermsModal(false)} className="bg-cyan-500 text-slate-950 hover:bg-cyan-400">
+            <Button onClick={() => setShowTermsModal(false)} className="bg-primary text-primary-foreground hover:brightness-110">
               Okudum, Anladım
             </Button>
           </div>

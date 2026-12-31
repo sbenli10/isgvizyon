@@ -27,7 +27,7 @@ const CATEGORY_CONFIG: Record<NotificationCategory, { label: string; icon: strin
   employee: { label: "Personel İşlemleri", icon: "👤", color: "text-purple-600" },
   training: { label: "Eğitim & Sertifika", icon: "🎓", color: "text-green-600" },
   legal: { label: "Yasal Terminler", icon: "⚖️", color: "text-indigo-600" },
-  general: { label: "Genel", icon: "ℹ️", color: "text-slate-600" },
+  general: { label: "Genel", icon: "ℹ️", color: "text-muted-foreground" },
 };
 
 const NotificationIcon = ({ type }: { type: string }) => {
@@ -237,7 +237,7 @@ export default function NotificationCenter() {
                     "p-4 rounded-lg border-2 transition-all cursor-pointer hover:shadow-md relative",
                     !notification.is_read
                       ? "bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900"
-                      : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      : "bg-secondary dark:bg-card border-border dark:border-border"
                   )}
                   onClick={() => handleNotificationClick(notification)}
                 >
@@ -265,10 +265,10 @@ export default function NotificationCenter() {
 
                         {/* Priority badge */}
                         {notification.priority === "critical" && (
-                          <Badge className="bg-red-600 text-white">Acil</Badge>
+                          <Badge className="bg-red-600 text-foreground">Acil</Badge>
                         )}
                         {notification.priority === "high" && (
-                          <Badge className="bg-orange-600 text-white">Önemli</Badge>
+                          <Badge className="bg-orange-600 text-foreground">Önemli</Badge>
                         )}
                       </div>
 

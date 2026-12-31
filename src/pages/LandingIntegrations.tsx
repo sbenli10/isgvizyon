@@ -31,16 +31,16 @@ export default function LandingIntegrations() {
       title="İSG operasyonunu mevcut sistemlerinizle birlikte yürütün"
       description="İSGVizyon; İSG-KATİP, firma portalı, tarayıcı eklentisi ve belge çıktılarıyla saha ile ofis arasındaki veri kopukluğunu azaltır."
     >
-      <section className="grid gap-4 text-slate-950 md:grid-cols-2">
+      <section className="grid gap-4 text-foreground md:grid-cols-2">
         {integrationCards.map((card) => {
           const Icon = card.icon;
           return (
-            <article key={card.title} className="rounded-[28px] border border-slate-200 bg-white p-6 text-slate-950 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-950">
+            <article key={card.title} className="rounded-[28px] border border-border bg-card p-6 text-foreground shadow-sm">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
                 <Icon className="h-5 w-5" />
               </div>
-              <h2 className="mt-5 text-xl font-black text-slate-950">{card.title}</h2>
-              <p className="mt-3 text-sm font-medium leading-7 text-slate-950">{card.description}</p>
+              <h2 className="mt-5 text-xl font-black text-foreground">{card.title}</h2>
+              <p className="mt-3 text-sm font-medium leading-7 text-foreground">{card.description}</p>
             </article>
           );
         })}
