@@ -16,9 +16,6 @@ import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import type { NotificationCategory } from "@/types/notification";
-import { PageHeader, KpiCard } from "@/components/ui/industrial";
-import { EmptyState, LoadingState } from "@/components/ui/state";
-import { StatusTabs } from "@/components/ui/phase2-layout";
 
 const CATEGORY_CONFIG: Record<NotificationCategory, { label: string; icon: string; color: string }> = {
   risk: { label: "Risk Takibi", icon: "🎯", color: "text-red-600" },
@@ -134,38 +131,63 @@ export default function NotificationCenter() {
   };
 
   return (
-    <div className="ii-module space-y-6">
-      <PageHeader
-        icon={Bell}
-        title="Bildirimler"
-        description="Risk, bulgu, plan, çalışan, eğitim ve mevzuat uyarıları."
-        actions={
-          unreadCount > 0 ? (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
+            <Bell className="h-8 w-8 text-primary" />
+            Bildirim Merkezi
+          </h1>
+          <p className="text-sm text-muted-foreground mt-2">
+            Proaktif İSG uyarıları ve görev takibi
+          </p>
+        </div>
+
+        <div className="flex gap-2">
+          {unreadCount > 0 && (
             <Button onClick={markAllAsRead} variant="outline" className="gap-2">
               <CheckCheck className="h-4 w-4" />
               Tümünü Okundu İşaretle
             </Button>
-          ) : null
-        }
-      />
-
-      <div className="ui-metrics">
-        <KpiCard title="Toplam bildirim" value={totalCount} icon={Bell} />
-        <KpiCard title="Okunmamış" value={unreadCount} icon={Bell} tone="warning" />
-        <KpiCard title="Acil" value={criticalCount} icon={AlertCircle} tone="danger" />
-        <KpiCard title="Önemli" value={highCount} icon={AlertCircle} tone="warning" />
+          )}
+        </div>
       </div>
 
-      <StatusTabs
-        label="Bildirim durumu"
-        value={filter}
-        onChange={(id) => setFilter(id as "all" | "unread" | "important")}
-        tabs={[
-          { id: "all", label: "Tümü", count: totalCount },
-          { id: "unread", label: "Okunmamış", count: unreadCount },
-          { id: "important", label: "Önemli" },
-        ]}
-      />
+      {/* Stats */}
+      <div className="grid grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-2xl font-bold text-foreground">{totalCount}</div>
+            <p className="text-xs text-muted-foreground">Toplam Bildirim</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-900">
+          <CardContent className="pt-6">
+            <div className="text-2xl font-bold text-blue-600">{unreadCount}</div>
+            <p className="text-xs text-muted-foreground">Okunmamış</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-900">
+          <CardContent className="pt-6">
+            <div className="text-2xl font-bold text-red-600">
+              {criticalCount}
+            </div>
+            <p className="text-xs text-muted-foreground">Acil</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-orange-50 dark:bg-orange-950 border-orange-200 dark:border-orange-900">
+          <CardContent className="pt-6">
+            <div className="text-2xl font-bold text-orange-600">
+              {highCount}
+            </div>
+            <p className="text-xs text-muted-foreground">Önemli</p>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Filters */}
       <Card>
@@ -176,7 +198,18 @@ export default function NotificationCenter() {
               <CardDescription>Bildirimleri kategoriye göre görüntüle</CardDescription>
             </div>
 
-            <p className="text-sm text-muted-foreground">Kategoriye göre süzün</p>
+            <Tabs value={filter} onValueChange={(v) => setFilter(v as any)}>
+              <TabsList>
+                <TabsTrigger value="all">Tümü</TabsTrigger>
+                <TabsTrigger value="unread">
+                  Okunmamış
+                  {unreadCount > 0 && (
+                    <Badge className="ml-2 bg-blue-600 text-white">{unreadCount}</Badge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="important">Önemli</TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
         </CardHeader>
         <CardContent>
@@ -219,18 +252,19 @@ export default function NotificationCenter() {
         </CardHeader>
         <CardContent>
           {loading && notifications.length === 0 ? (
-            <LoadingState title="Bildirimler yükleniyor" />
+            <div className="space-y-3">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="h-24 animate-pulse rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900" />
+              ))}
+            </div>
           ) : filteredNotifications.length === 0 ? (
-            <EmptyState title="Bu filtrede bildirim bulunamadı" description="Kategori veya okunma durumunu değiştirerek yeniden bakın." />
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <AlertCircle className="h-12 w-12 text-muted-foreground opacity-50 mb-3" />
+              <p className="text-sm text-muted-foreground">Bu filtrede bildirim bulunamadı</p>
+            </div>
           ) : (
-            <div className="space-y-4">
-              {(["unread", "read"] as const).map((group) => {
-                const rows = filteredNotifications.filter((notification) => group === "unread" ? !notification.is_read : notification.is_read);
-                if (!rows.length) return null;
-                return (
-                  <section key={group} className="space-y-2">
-                    <h2 className="text-sm font-semibold text-foreground">{group === "unread" ? "Okunmamış" : "Okunmuş"}</h2>
-                    {rows.map((notification) => (
+            <div className="space-y-3">
+              {filteredNotifications.map((notification) => (
                 <div
                   key={notification.id}
                   className={cn(
@@ -331,10 +365,7 @@ export default function NotificationCenter() {
                     </div>
                   </div>
                 </div>
-                    ))}
-                  </section>
-                );
-              })}
+              ))}
             </div>
           )}
           <ListPagination page={page} pageSize={DEFAULT_LIST_PAGE_SIZE} totalCount={totalCount} onPageChange={setPage} disabled={loading} />

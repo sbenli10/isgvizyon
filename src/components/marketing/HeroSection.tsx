@@ -321,21 +321,40 @@ function DashboardMockup() {
 
 export function HeroSection({ onRequestDemo, onInspectFeatures }: HeroSectionProps) {
   return (
-    <section className="relative -mt-10 w-full max-w-full overflow-hidden bg-background px-5 pb-14 pt-12 text-foreground sm:px-8 lg:px-10">
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2">
-        <div>
-        <Badge variant="info">İSG yönetim platformu</Badge>
+    <section className="relative -mt-10 min-h-[calc(100vh-120px)] w-full max-w-full overflow-hidden bg-white px-5 pb-14 pt-16 text-slate-950 sm:px-8 lg:px-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(14,165,233,0.14),transparent_30%),linear-gradient(180deg,#ffffff_0%,#f8fbff_58%,#eef7ff_100%)]" />
+        <div className="absolute -left-40 top-24 h-[32rem] w-[32rem] rounded-full bg-sky-100 opacity-90 blur-2xl" />
+        <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-[45%] bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-400 opacity-95 blur-[1px]" />
+        <div className="absolute -right-24 top-16 h-[42rem] w-[42rem] rounded-[35%] bg-blue-100 opacity-80" />
+        <div className="absolute bottom-8 right-[-6rem] h-[28rem] w-[18rem] rotate-[-18deg] rounded-[8rem] bg-gradient-to-b from-blue-700 via-sky-500 to-cyan-400 opacity-95" />
+        <div className="absolute bottom-36 right-20 h-72 w-72 rounded-full bg-cyan-300/40 blur-3xl" />
+        <div className="absolute right-16 top-[45%] hidden select-none text-[10rem] font-black leading-none tracking-[-0.08em] text-white/80 md:block lg:text-[14rem]">
+          İSGVİZYON
+        </div>
+        <div className="absolute left-[12%] top-16 h-[30rem] w-[30rem] rounded-full border border-sky-100/80" />
+        <div className="absolute left-[14%] top-12 h-[34rem] w-[34rem] rounded-full border border-sky-50" />
+      </div>
 
-        <h1 className="mt-4 max-w-xl text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground lg:text-[36px]">
-          İSG süreçlerinizi tek panelden yönetin
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center text-center">
+        <Badge className="rounded-full border border-sky-200 bg-white/80 px-4 py-2 text-xs font-black tracking-[0.22em] text-sky-600 shadow-sm backdrop-blur hover:bg-white">
+          <Zap className="mr-2 h-3.5 w-3.5 fill-sky-500 text-sky-500" />
+          İSGVizyon İSG Yönetim Platformu
+        </Badge>
+
+        <h1 className="mt-7 max-w-5xl text-4xl font-black leading-[1.04] tracking-[-0.045em] text-slate-950 sm:text-5xl lg:text-6xl">
+          İSG Süreçlerinizi
+          <span className="block bg-gradient-to-r from-sky-400 via-cyan-500 to-blue-700 bg-clip-text text-transparent">
+            Tek Panelden Yönetin
+          </span>
         </h1>
 
-        <p className="mt-4 max-w-xl text-base text-muted-foreground">
+        <p className="mt-5 max-w-3xl text-base leading-8 text-slate-600 sm:text-lg">
           Firmalar, çalışanlar, risk analizleri, eğitimler, sertifikalar, yıllık planlar ve İSG dokümanlarını tek
           merkezden yönetin.
         </p>
 
-        <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
           <Button
             onClick={onRequestDemo}
             className="h-14 rounded-full bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 px-7 text-base font-black text-white shadow-[0_18px_45px_rgba(37,99,235,0.30)] transition hover:-translate-y-0.5 hover:from-blue-500 hover:via-sky-400 hover:to-cyan-300"
@@ -362,7 +381,7 @@ export function HeroSection({ onRequestDemo, onInspectFeatures }: HeroSectionPro
           </Button>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-sm font-medium text-muted-foreground">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm font-bold text-slate-600">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-emerald-700">
             <CheckCircle2 className="h-4 w-4" />
             Kurulum gerektirmez
@@ -377,7 +396,6 @@ export function HeroSection({ onRequestDemo, onInspectFeatures }: HeroSectionPro
             <CheckCircle2 className="h-4 w-4" />
             AI destekli takip
           </span>
-        </div>
         </div>
 
         <DashboardMockup />

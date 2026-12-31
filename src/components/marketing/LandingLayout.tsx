@@ -39,23 +39,24 @@ export function LandingLayout({
   );
 
   return (
-    <div className="ii-public isgvizyon-landing-dark min-h-screen max-w-full bg-background font-['Inter',sans-serif] text-foreground">
-      <div className="relative overflow-hidden bg-sidebar text-white">
-        <div className="relative mx-auto flex h-auto min-h-11 max-w-[1440px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2 text-xs font-medium sm:justify-between lg:px-10">
+    <div className="isgvizyon-landing-dark min-h-screen max-w-full bg-[#08111f] font-['Inter',sans-serif] text-slate-100">
+      <div className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_24%_50%,rgba(34,211,238,0.22),transparent_30%),radial-gradient(circle_at_78%_50%,rgba(59,130,246,0.22),transparent_34%)]" />
+        <div className="relative mx-auto flex h-auto min-h-11 max-w-[1440px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2 text-xs font-semibold sm:justify-between lg:px-10">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[11px] font-semibold text-primary-foreground">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-3.5 text-[11px] font-black text-white shadow-lg shadow-cyan-950/30">
               <Rocket className="h-3 w-3" />
               İSGVizyon ile tanış
             </span>
-            <span className="hidden font-medium text-white md:inline">İSG süreçlerini tek panelden yönetin</span>
+            <span className="hidden font-bold text-white md:inline">İSG süreçlerini tek panelden yönetin</span>
           </div>
-          <p className="hidden max-w-xl text-center font-medium text-white/80 lg:block">
+          <p className="hidden max-w-xl text-center font-semibold text-cyan-50 lg:block">
             İSG firmaları, OSGB'ler ve iş güvenliği uzmanları için dijital yönetim platformu
           </p>
           <button
             type="button"
             onClick={() => navigate("/auth")}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 py-1.5 text-xs font-black text-slate-950 shadow-lg shadow-emerald-950/20 transition hover:from-emerald-300 hover:to-cyan-300"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             Demo Talep Et
@@ -63,7 +64,7 @@ export function LandingLayout({
         </div>
       </div>
 
-      <header className="isgvizyon-marketing-header sticky top-0 z-50 border-b border-border bg-card">
+      <header className="isgvizyon-marketing-header sticky top-0 z-50 border-b border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.06)]">
         <div className="mx-auto grid min-h-[72px] max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-8 lg:grid-cols-[210px_minmax(0,1fr)_auto] lg:px-10">
           <button
             type="button"
@@ -87,8 +88,8 @@ export function LandingLayout({
                     "isgvizyon-marketing-nav-item group relative inline-flex h-[72px] items-center gap-1.5 px-0 text-sm font-semibold transition-all",
                     "outline-none focus-visible:ring-2 focus-visible:ring-blue-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
                     isActive
-                      ? "!text-foreground after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-primary"
-                      : "!text-muted-foreground hover:!text-foreground",
+                      ? "!text-slate-950 after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-cyan-500"
+                      : "!text-slate-900 hover:!text-blue-700",
                   ].join(" ")}
                 >
                   {link.label}
@@ -110,14 +111,14 @@ export function LandingLayout({
 
             <Button
               variant="outline"
-              className="isgvizyon-login-button hidden h-9 min-w-[122px] rounded-lg border border-border px-4 text-sm font-medium sm:inline-flex"
+              className="isgvizyon-login-button hidden h-11 min-w-[122px] rounded-full border border-blue-500 px-6 text-sm font-black shadow-[0_12px_26px_rgba(37,99,235,0.18)] ring-1 ring-blue-100 transition hover:-translate-y-0.5 hover:border-blue-600 hover:shadow-[0_18px_34px_rgba(37,99,235,0.24)] sm:inline-flex"
               onClick={() => navigate("/auth")}
             >
               Giriş Yap
             </Button>
 
             <Button
-              className="h-9 min-w-0 rounded-lg px-4 text-sm font-medium sm:min-w-[132px] sm:px-5"
+              className="h-11 min-w-0 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 px-4 text-sm font-bold !text-white shadow-[0_14px_28px_rgba(37,99,235,0.32)] hover:from-blue-500 hover:to-blue-700 sm:min-w-[132px] sm:px-7"
               onClick={() => navigate("/auth")}
             >
               Ücretsiz Dene
@@ -151,10 +152,10 @@ export function LandingLayout({
         ) : null}
       </header>
 
-      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col bg-background px-5 py-10 sm:px-8 lg:px-10">
+      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col bg-white px-5 py-10 sm:px-8 lg:px-10">
         <main className="flex flex-1 flex-col gap-10">
           {showHero && (eyebrow || title || description) ? (
-            <section className="isgvizyon-marketing-hero relative overflow-hidden rounded-xl border border-slate-800 bg-[#122c2c] p-7 shadow-[var(--ui-shadow)] md:p-10">
+            <section className="isgvizyon-marketing-hero relative overflow-hidden rounded-[36px] border border-slate-800 bg-[linear-gradient(135deg,#0b1424_0%,#13233d_52%,#07111f_100%)] p-7 shadow-[0_24px_80px_rgba(15,23,42,0.16)] md:p-10">
               <div className="pointer-events-none absolute inset-0 opacity-70 [background:radial-gradient(circle_at_18%_18%,rgba(14,165,233,0.12),transparent_40%),radial-gradient(circle_at_80%_22%,rgba(37,99,235,0.10),transparent_42%)]" />
 
               {eyebrow ? (
@@ -164,7 +165,7 @@ export function LandingLayout({
               ) : null}
 
               {title ? (
-                <h1 className="isgvizyon-marketing-hero-title relative z-10 mt-6 max-w-4xl text-[2.4rem] font-semibold leading-[1.1] tracking-[-0.03em] !text-white sm:text-[3.4rem]">
+                <h1 className="isgvizyon-marketing-hero-title relative z-10 mt-6 max-w-4xl text-[2.4rem] font-semibold leading-[0.98] tracking-[-0.055em] !text-white sm:text-[3.4rem]">
                   {title}
                 </h1>
               ) : null}
@@ -196,7 +197,7 @@ export function LandingLayout({
           {children}
 
           {showClosingCta ? (
-            <section className="relative overflow-hidden rounded-xl border border-border bg-card p-6 text-foreground shadow-[var(--ui-shadow)] md:p-8">
+            <section className="relative overflow-hidden rounded-[30px] border border-slate-200 bg-white p-6 text-slate-950 shadow-[0_20px_60px_rgba(15,23,42,0.08)] md:p-8">
               <div className="pointer-events-none absolute inset-0 opacity-45 [background:radial-gradient(circle_at_20%_20%,rgba(14,165,233,0.08),transparent_45%),radial-gradient(circle_at_85%_50%,rgba(37,99,235,0.08),transparent_45%)]" />
 
               <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
