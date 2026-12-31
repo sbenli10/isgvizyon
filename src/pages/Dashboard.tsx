@@ -3,11 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Archive,
   Bell,
-  BookOpen,
   Bot,
   Building2,
-  CalendarDays,
-  CheckCircle2,
   ChevronDown,
   ClipboardList,
   ExternalLink,
@@ -21,7 +18,6 @@ import {
   Search,
   Send,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   TrendingUp,
   UserPlus,
@@ -46,7 +42,6 @@ import { toast } from "sonner";
 import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
 import { fetchAllRows } from "@/lib/serverPagination";
 import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
-import { Skeleton } from "@/components/ui/state";
 
 type DashboardCompany = {
   id: string;
@@ -282,11 +277,15 @@ function FeatureCard({
 function EmptyVisitState() {
   return (
     <div className="flex min-h-[160px] flex-col items-center justify-center text-center">
-      <MapPin className="h-9 w-9 text-cyan-300" />
-      <p className="mt-3 text-sm font-black text-white">Ziyaret beklemiyor</p>
+      <MapPin className="h-9 w-9 text-primary" />
+      <p className="mt-3 text-sm font-semibold">Ziyaret beklemiyor</p>
       <p className="mt-1 text-xs text-muted-foreground">Bugün için planlanmış firma ziyareti görünmüyor.</p>
     </div>
   );
+}
+
+function formatDashboardDate(date = new Date()) {
+  return new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
 }
 
 export default function Dashboard() {
@@ -507,22 +506,36 @@ export default function Dashboard() {
 
   const latestCompanies = companies.slice(0, 3);
 
+  const trainingCoverage = Math.min(100, stats.trainings * 10);
+  const complianceTone = complianceScore >= 70 ? "success" : complianceScore >= 40 ? "warning" : "danger";
+  const complianceLabel = complianceScore >= 70 ? "İyi" : complianceScore >= 40 ? "Orta" : "Düşük";
+
   return (
-    <div className="dashboard-pilot w-full min-w-0 space-y-5 px-1 pb-8 sm:px-4">
-      <section className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <PageHeader title={displayName} description={getGreeting()} />
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              size="sm"
-              ref={visitTriggerRef}
-              onClick={handleOpenVisitDialog}
-              className="min-w-0 gap-1 px-3 text-sm font-semibold"
-            >
-              <MapPin className="mr-1.5 h-3.5 w-3.5" />
-              Firma Ziyareti Bildir
-            </Button>
-            {hasUnlimitedPaidPlan ? null : (
+    <div className="dashboard-pilot flex w-full min-w-0 flex-col gap-4 px-1 pb-8 sm:px-4">
+      <section className="flex flex-wrap items-end justify-between gap-3">
+        <PageHeader
+          eyebrow={`${formatDashboardDate()} · ${getGreeting()}, ${displayName}`}
+          title="Kontrol merkezi"
+          description="Bugünün saha işi, açık riskler ve yaklaşan yükümlülükler."
+        />
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" onClick={() => navigate("/risk-wizard")}>
+            Yeni risk değerlendirmesi
+          </Button>
+          <Button type="button" onClick={() => navigate("/capa")}>
+            Yeni DÖF
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            ref={visitTriggerRef}
+            onClick={handleOpenVisitDialog}
+          >
+            <MapPin className="mr-1.5 h-3.5 w-3.5" />
+            Firma Ziyareti Bildir
+          </Button>
+          {hasUnlimitedPaidPlan ? null : (
             <Button
               type="button"
               size="sm"
@@ -533,229 +546,232 @@ export default function Dashboard() {
               <Rocket className="mr-1.5 h-3.5 w-3.5" />
               Şimdi Satın Al
             </Button>
-            )}
-            <div className="min-w-0 text-sm">
-              <p className="font-semibold">Mevcut Abonelik · {getSubscriptionLabel(plan, isPaidPlan)}</p>
-              <p className="ui-caption text-muted-foreground">
-                {subscriptionStart ? `Başlangıç: ${formatDate(subscriptionStart)}` : "Başlangıç tarihi yok"}
-                {" · "}
-                {subscriptionEnd ? `Bitiş: ${formatDate(subscriptionEnd.toISOString())}` : "Bitiş: Süresiz"}
-              </p>
-            </div>
+          )}
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-4">
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => navigate("/profile?tab=companies")}
-              className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-4 text-left hover:border-primary"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="shrink-0 rounded-md bg-secondary p-2 text-primary">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-semibold">Yeni Firma Ekle</p>
-                  <p className="text-xs text-muted-foreground">Firma bilgilerini kaydet</p>
-                </div>
-              </div>
-              <Badge variant="secondary">Toplu Yükle</Badge>
-            </button>
+      <p className="text-sm text-muted-foreground">
+        Mevcut Abonelik · {getSubscriptionLabel(plan, isPaidPlan)}
+        {" · "}
+        {subscriptionStart ? `Başlangıç: ${formatDate(subscriptionStart)}` : "Başlangıç tarihi yok"}
+        {" · "}
+        {subscriptionEnd ? `Bitiş: ${formatDate(subscriptionEnd.toISOString())}` : "Bitiş: Süresiz"}
+      </p>
 
-            <button
-              type="button"
-              onClick={() => navigate("/docs/isg-bot-setup")}
-              className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-4 text-left hover:border-primary"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="shrink-0 rounded-md bg-secondary p-2 text-primary">
-                  <HelpCircle className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-semibold">Yardım Merkezi</p>
-                  <p className="text-xs text-muted-foreground">Platform rehberleri, adım adım videolar ve pratik çözümler.</p>
-                </div>
-              </div>
-              <ChevronDown className="-rotate-90 h-4 w-4" />
-            </button>
+      <WidgetErrorBoundary name="dashboard-stats">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+          <KpiCard title="Aktif firmalar" value={loading ? "..." : stats.companies} icon={Building2} subtitle="Portföy" onClick={() => navigate("/companies")} />
+          <KpiCard title="Toplam çalışan" value={loading ? "..." : stats.employees} icon={Users} onClick={() => navigate("/employees")} />
+          <KpiCard title="Önemli Risk" value={loading ? "..." : stats.risks} icon={ShieldAlert} subtitle="Risk skoru > 140" tone="danger" onClick={() => navigate("/risk-wizard")} />
+          <KpiCard title="Açık görev" value={loading ? "..." : stats.visits} icon={ClipboardList} subtitle="Bugünkü ziyaret" tone="warning" />
+          <KpiCard title="Evrak" value={loading ? "..." : stats.documents} icon={FileText} onClick={() => navigate("/profile?tab=documents")} />
+          <KpiCard title="Eğitim kapsamı" value={loading ? "..." : `${trainingCoverage}%`} icon={GraduationCap} subtitle={`Eğitime düşen: ${stats.trainings}`} />
+        </div>
+      </WidgetErrorBoundary>
+
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+        <Card className="p-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold">Aksiyon kuyruğu</h2>
+            <span className="text-[12px] text-muted-foreground">{visits.length} kayıt</span>
           </div>
+          {visits.length === 0 ? (
+            <EmptyVisitState />
+          ) : (
+            <ul className="divide-y divide-border">
+              {visits.slice(0, 6).map((visit) => (
+                <li key={visit.id}>
+                  <button
+                    type="button"
+                    className="flex w-full min-w-0 items-center gap-3 py-2.5 text-left hover:bg-secondary/60"
+                    onClick={handleOpenVisitDialog}
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold">
+                      {(visit.company_name || "FZ").slice(0, 2).toLocaleUpperCase("tr-TR")}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{visit.company_name || "Firma ziyareti"}</span>
+                      <span className="block truncate text-[12px] text-muted-foreground">
+                        {visit.visit_type || "Planlı ziyaret"} · {formatDate(visit.visit_date || visit.next_visit_date)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-[12px] text-muted-foreground">{visit.visit_time || "Saat yok"}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
 
-          <WidgetErrorBoundary name="dashboard-stats">
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
-            <Card className="bg-card">
-              <CardContent className="p-4">
-                <p className="text-center text-sm font-semibold">İSG Uyum Skoru</p>
-                <div className="mx-auto mt-4 flex aspect-square w-28 max-w-full items-center justify-center rounded-full border-8 border-secondary border-t-primary">
-                  <div className="text-center">
-                    <p className="ui-number">{loading ? <Skeleton className="mx-auto h-8 w-12" /> : complianceScore}</p>
-                    <p className="text-xs text-muted-foreground">/100</p>
-                  </div>
-                </div>
-                <div className="mt-5 flex items-center justify-center gap-2">
-                  <StatusIndicator tone={complianceScore >= 70 ? "success" : complianceScore >= 40 ? "warning" : "danger"}>
-                    {complianceScore >= 70 ? "İyi" : complianceScore >= 40 ? "Orta" : "Düşük"}
-                  </StatusIndicator>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="ui-metrics">
-              <KpiCard title="Firma" value={loading ? "..." : stats.companies} icon={Building2} />
-              <KpiCard title="Çalışanlar" value={loading ? "..." : stats.employees} icon={Users} />
-              <KpiCard title="Önemli Risk" value={loading ? "..." : stats.risks} icon={ShieldAlert} subtitle="Risk skoru > 140" />
-              <KpiCard title="70 Biten Evrak" value={loading ? "..." : stats.documents} icon={FileText} />
-              <KpiCard title="Açık Görev" value={loading ? "..." : stats.visits} icon={ClipboardList} />
-              <KpiCard title="Eğitim Kapsamı" value={loading ? "..." : `${Math.min(100, stats.trainings * 10)}%`} icon={GraduationCap} subtitle={`Eğitime düşen: ${stats.trainings}`} />
+        <Card className="self-start p-4">
+          <p className="text-sm font-semibold">İSG Uyum Skoru</p>
+          <div className="mt-3 flex items-start gap-4">
+            <svg viewBox="0 0 72 72" className="h-24 w-24 shrink-0" aria-hidden>
+              <circle cx="36" cy="36" r="28" fill="none" stroke="hsl(var(--secondary))" strokeWidth="8" />
+              <circle
+                cx="36"
+                cy="36"
+                r="28"
+                fill="none"
+                stroke="hsl(var(--primary))"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={`${(complianceScore / 100) * 176} 176`}
+                transform="rotate(-90 36 36)"
+              />
+              <text x="36" y="40" textAnchor="middle" fill="hsl(var(--foreground))" fontSize="16" fontWeight="700">
+                {loading ? "…" : complianceScore}
+              </text>
+            </svg>
+            <div className="min-w-0">
+              <p className="text-[26px] font-bold tabular-nums">{loading ? "..." : `${complianceScore}/100`}</p>
+              <StatusIndicator tone={complianceTone}>{complianceLabel}</StatusIndicator>
+              <p className="mt-2 text-[12px] text-muted-foreground">
+                {stats.documents} evrak · {stats.employees} çalışan · {stats.trainings} eğitim · {stats.risks} risk kalemi
+              </p>
             </div>
           </div>
-          </WidgetErrorBoundary>
+        </Card>
+      </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            <FeatureCard title="Firma Arşivi" description="OSGB yönetim PDF belgelerini yükleyin, indeksleyin ve güvenle saklayın." icon={Archive} badge="Yeni" onClick={() => navigate("/profile?tab=archive")} />
-            <FeatureCard title="Firma Yetki" description="OSGB yönetim firmalarınızla portal bağlantısı açın, kendileri yönetsin." icon={Zap} badge="Yeni" onClick={() => navigate("/profile?tab=settings")} />
-            <FeatureCard title="Chrome Store" description="İSGBot eklentisini yükleyin, otomatik güncelleme alın." icon={Bot} badge="Google" onClick={() => navigate("/docs/isg-bot-setup")} />
-            <FeatureCard title="Risk Sihirbazı" description="Akıllı değerlendirme adımlarıyla risk raporu üretin." icon={ShieldAlert} badge="Yeni" onClick={() => navigate("/risk-wizard")} />
-            <FeatureCard title="İSG Robot AI" description="Sektörel İSG sorularınız için akıllı danışmanlık alın." icon={Sparkles} badge="AI" onClick={() => navigate("/isg-bot")} />
-            <FeatureCard title="Davet Et Kazan" description="Arkadaş davet et, üyelik sürenize avantaj kazandırın." icon={UserPlus} badge="Hediye" onClick={() => navigate("/settings?tab=organization")} />
+      <div className="grid gap-3 md:grid-cols-3">
+        <Card className="p-4">
+          <p className="text-sm font-semibold">Eğitim kapsamı</p>
+          <p className="mt-1 text-[26px] font-bold tabular-nums">{loading ? "..." : `${trainingCoverage}%`}</p>
+          <p className="text-[12px] text-muted-foreground">Eğitime düşen kayıt: {stats.trainings}</p>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
+            <div className="h-full bg-primary" style={{ width: `${trainingCoverage}%` }} />
           </div>
-
-          <Card className="bg-card">
-            <CardHeader className="flex-row flex-wrap items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                  <TrendingUp className="h-5 w-5 text-primary" />
-                  Aktivite Trendi
-                </CardTitle>
-                <p className="mt-1 text-xs text-muted-foreground">Toplam: {stats.companies + stats.employees + stats.documents + stats.trainings + stats.risks}</p>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {["7G", "30G", "12A"].map((item, index) => (
-                  <span key={item} className={cn("rounded-md px-2 py-1 text-xs", index === 1 ? "font-semibold text-primary" : "text-muted-foreground")}>
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="mb-4 flex flex-wrap gap-2 text-[10px]">
-                {["Raporlar", "Riskler", "Eğitimler", "Evraklar"].map((item) => (
-                  <Badge key={item} variant="secondary">{item}</Badge>
-                ))}
-              </div>
-              {hasTrendData ? (
-              <svg viewBox="0 0 300 110" className="h-36 w-full overflow-visible" role="img" aria-label="Aktivite trendi">
-                {[20, 40, 60, 80, 100].map((y) => (
-                  <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgba(148,163,184,0.16)" strokeDasharray="3 4" />
-                ))}
-                <polygon points={trendArea} fill="hsl(var(--primary) / 0.12)" />
-                <polyline points={trendPoints} fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                {trendSeries.map((point) => (
-                  <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="3.5" fill="hsl(var(--primary))" />
-                ))}
-              </svg>
-              ) : (
-                <div className="grid h-36 place-items-center rounded-lg border border-dashed bg-secondary text-center text-xs text-muted-foreground">
-                  Henüz trend oluşturacak firma, çalışan veya operasyon kaydı yok.
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        <aside className="min-w-0 space-y-4">
-          <Card className="bg-card">
-            <CardHeader className="border-b border-border pb-3">
-              <CardTitle className="flex flex-wrap items-center justify-between text-base font-semibold">
-                <span className="flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4 text-primary" />
-                  Ziyaret Programım
-                </span>
-                <Badge variant="outline" className="text-muted-foreground">Bugün</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              {visits.length === 0 ? (
-                <EmptyVisitState />
-              ) : (
-                <div className="divide-y divide-slate-800">
-                  {visits.slice(0, 5).map((visit) => (
-                    <div key={visit.id} className="p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold">{visit.company_name || "Firma ziyareti"}</p>
-                          <p className="mt-1 text-xs text-muted-foreground">{visit.visit_type || "Planlı ziyaret"} · {formatDate(visit.visit_date || visit.next_visit_date)}</p>
-                        </div>
-                        <Badge variant="secondary">{visit.visit_time || "Saat yok"}</Badge>
-                      </div>
-                      {visit.notes ? <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{visit.notes}</p> : null}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card">
-            <CardHeader className="flex-row flex-wrap items-center justify-between border-b border-slate-800 pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Bell className="h-4 w-4 text-primary" />
-                Duyurular & Yenilikler
-              </CardTitle>
-              <Badge variant="secondary">Güncel</Badge>
-            </CardHeader>
-            <CardContent className="max-h-[430px] space-y-2 overflow-y-auto p-3">
-              {announcements.map((item) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  className="flex w-full flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-left"
-                >
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-2">
-                      <Megaphone className="h-3.5 w-3.5 shrink-0" />
-                      <span className="text-xs font-semibold">{item.title}</span>
-                      {item.badge ? <Badge variant="secondary">{item.badge}</Badge> : null}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{item.date}</span>
-                </button>
+        </Card>
+        <Card className="p-4 md:col-span-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              Aktivite Trendi
+            </h2>
+            <p className="text-xs text-muted-foreground">Toplam: {stats.companies + stats.employees + stats.documents + stats.trainings + stats.risks}</p>
+          </div>
+          {hasTrendData ? (
+            <svg viewBox="0 0 300 110" className="h-36 w-full overflow-visible" role="img" aria-label="Aktivite trendi">
+              {[20, 40, 60, 80, 100].map((y) => (
+                <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="hsl(var(--border))" strokeDasharray="3 4" />
               ))}
-            </CardContent>
-          </Card>
+              <polygon points={trendArea} fill="hsl(var(--primary) / 0.12)" />
+              <polyline points={trendPoints} fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              {trendSeries.map((point) => (
+                <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="3.5" fill="hsl(var(--primary))" />
+              ))}
+            </svg>
+          ) : (
+            <div className="grid h-36 place-items-center rounded-lg border border-dashed bg-secondary text-center text-xs text-muted-foreground">
+              Henüz trend oluşturacak firma, çalışan veya operasyon kaydı yok.
+            </div>
+          )}
+        </Card>
+      </div>
 
-          <Card className="bg-card">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Building2 className="h-4 w-4 text-primary" />
-                Son Firmalar
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {latestCompanies.length === 0 ? (
-                <p className="rounded-lg border bg-secondary p-4 text-center text-xs text-muted-foreground">Henüz firma eklenmemiş.</p>
-              ) : (
-                latestCompanies.map((company) => (
-                  <div key={company.id} className="rounded-lg border bg-secondary p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="min-w-0 text-sm font-semibold">{company.name || "İsimsiz firma"}</p>
-                      <Badge variant="secondary">{company.hazard_class || "Sınıf yok"}</Badge>
-                    </div>
-                    <div className="mt-3">
-                      <div className="mb-1 flex flex-wrap justify-between text-xs text-muted-foreground">
-                        <span>Takip doluluğu</span>
-                        <span>{Math.min(100, Number(company.employee_count || 0) * 10)}%</span>
-                      </div>
-                      <Progress value={Math.min(100, Number(company.employee_count || 0) * 10)} className="h-1.5" />
-                    </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => navigate("/profile?tab=companies")}
+          className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4 text-left hover:border-primary"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="shrink-0 rounded-md bg-secondary p-2 text-primary">
+              <Plus className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="font-semibold">Yeni Firma Ekle</p>
+              <p className="text-xs text-muted-foreground">Firma bilgilerini kaydet</p>
+            </div>
+          </div>
+          <Badge variant="secondary">Toplu Yükle</Badge>
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate("/docs/isg-bot-setup")}
+          className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4 text-left hover:border-primary"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="shrink-0 rounded-md bg-secondary p-2 text-primary">
+              <HelpCircle className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="font-semibold">Yardım Merkezi</p>
+              <p className="text-xs text-muted-foreground">Platform rehberleri, adım adım videolar ve pratik çözümler.</p>
+            </div>
+          </div>
+          <ChevronDown className="-rotate-90 h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <FeatureCard title="Firma Arşivi" description="OSGB yönetim PDF belgelerini yükleyin, indeksleyin ve güvenle saklayın." icon={Archive} badge="Yeni" onClick={() => navigate("/profile?tab=archive")} />
+        <FeatureCard title="Firma Yetki" description="OSGB yönetim firmalarınızla portal bağlantısı açın, kendileri yönetsin." icon={Zap} badge="Yeni" onClick={() => navigate("/profile?tab=settings")} />
+        <FeatureCard title="Chrome Store" description="İSGBot eklentisini yükleyin, otomatik güncelleme alın." icon={Bot} badge="Google" onClick={() => navigate("/docs/isg-bot-setup")} />
+        <FeatureCard title="Risk Sihirbazı" description="Akıllı değerlendirme adımlarıyla risk raporu üretin." icon={ShieldAlert} badge="Yeni" onClick={() => navigate("/risk-wizard")} />
+        <FeatureCard title="İSG Robot AI" description="Sektörel İSG sorularınız için akıllı danışmanlık alın." icon={Sparkles} badge="AI" onClick={() => navigate("/isg-bot")} />
+        <FeatureCard title="Davet Et Kazan" description="Arkadaş davet et, üyelik sürenize avantaj kazandırın." icon={UserPlus} badge="Hediye" onClick={() => navigate("/settings?tab=organization")} />
+      </div>
+
+      <div className="grid gap-3 xl:grid-cols-2">
+        <Card>
+          <CardHeader className="flex-row flex-wrap items-center justify-between border-b border-border pb-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <Bell className="h-4 w-4 text-primary" />
+              Duyurular & Yenilikler
+            </CardTitle>
+            <Badge variant="secondary">Güncel</Badge>
+          </CardHeader>
+          <CardContent className="max-h-[430px] space-y-2 overflow-y-auto p-3">
+            {announcements.map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                className="flex w-full flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-left"
+              >
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2">
+                    <Megaphone className="h-3.5 w-3.5 shrink-0" />
+                    <span className="text-xs font-semibold">{item.title}</span>
+                    {item.badge ? <Badge variant="secondary">{item.badge}</Badge> : null}
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{item.date}</span>
+              </button>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <Building2 className="h-4 w-4 text-primary" />
+              Son Firmalar
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {latestCompanies.length === 0 ? (
+              <p className="rounded-lg border bg-secondary p-4 text-center text-xs text-muted-foreground">Henüz firma eklenmemiş.</p>
+            ) : (
+              latestCompanies.map((company) => (
+                <div key={company.id} className="rounded-lg border bg-secondary p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="min-w-0 text-sm font-semibold">{company.name || "İsimsiz firma"}</p>
+                    <Badge variant="secondary">{company.hazard_class || "Sınıf yok"}</Badge>
                   </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-        </aside>
+                  <div className="mt-3">
+                    <div className="mb-1 flex flex-wrap justify-between text-xs text-muted-foreground">
+                      <span>Takip doluluğu</span>
+                      <span>{Math.min(100, Number(company.employee_count || 0) * 10)}%</span>
+                    </div>
+                    <Progress value={Math.min(100, Number(company.employee_count || 0) * 10)} className="h-1.5" />
+                  </div>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <Dialog open={visitDialogOpen} onOpenChange={(open) => {

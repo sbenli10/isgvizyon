@@ -24,7 +24,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function EmptyState({ title, description, className }: StateProps) {
   return (
-    <div className={cn("rounded-lg border border-dashed border-border bg-muted/30 p-8 text-center", className)}>
+    <div className={cn("rounded-xl border border-dashed border-border bg-muted/30 px-4 py-10 text-center", className)}>
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
         <Inbox className="h-6 w-6" />
       </div>
@@ -41,7 +41,7 @@ export function ErrorState({
   onRetry,
 }: StateProps & { onRetry?: () => void }) {
   return (
-    <div className={cn("rounded-lg border border-destructive/30 bg-card p-6 text-center", className)} role="alert">
+    <div className={cn("rounded-xl border border-destructive/30 bg-[hsl(var(--danger-soft))] p-6 text-center", className)} role="alert">
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-destructive/10 text-destructive">
         <AlertTriangle className="h-6 w-6" />
       </div>

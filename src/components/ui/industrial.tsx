@@ -26,17 +26,33 @@ type MetricProps = {
   icon: LucideIcon;
   subtitle?: string;
   className?: string;
+  tone?: "danger" | "warning" | "success";
+  onClick?: () => void;
 };
 
-export function KpiCard({ title, value, icon: Icon, subtitle, className }: MetricProps) {
-  return (
-    <Card className={cn("ui-metric", className)}>
+export function KpiCard({ title, value, icon: Icon, subtitle, className, tone, onClick }: MetricProps) {
+  const body = (
+    <>
       <div>
         <p className="ui-label min-w-0">{title}</p>
         <Icon aria-hidden className="size-4 text-muted-foreground" />
       </div>
       <p className="ui-number">{value}</p>
       {subtitle && <p className="ui-caption">{subtitle}</p>}
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={cn("ui-metric w-full rounded-xl border border-border bg-card text-left transition hover:border-primary/40", className)} data-tone={tone}>
+        {body}
+      </button>
+    );
+  }
+
+  return (
+    <Card className={cn("ui-metric", className)} data-tone={tone}>
+      {body}
     </Card>
   );
 }
@@ -58,17 +74,18 @@ export function RiskIndicator({ tone, children }: { tone: Tone; children: ReactN
   );
 }
 
-type HeaderProps = { title: ReactNode; description?: ReactNode; actions?: ReactNode; icon?: LucideIcon };
+type HeaderProps = { title: ReactNode; description?: ReactNode; actions?: ReactNode; icon?: LucideIcon; eyebrow?: ReactNode };
 
-function Header({ title, icon: Icon, description, actions, level: Heading }: HeaderProps & { level: "h1" | "h2" }) {
+function Header({ title, icon: Icon, description, actions, eyebrow, level: Heading }: HeaderProps & { level: "h1" | "h2" }) {
   return (
-    <div className="ui-header flex min-w-0 flex-wrap items-center justify-between gap-4">
+    <div className="ui-header flex min-w-0 flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
+        {eyebrow ? <p className="mb-1 text-[12px] font-medium uppercase tracking-[0.06em] text-muted-foreground">{eyebrow}</p> : null}
         <Heading className={cn("flex flex-wrap items-center gap-2", Heading === "h1" ? "ui-heading" : "ui-section")}>
           {Icon && <Icon aria-hidden className="size-5 shrink-0 text-primary" />}
           {title}
         </Heading>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        {description && <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>

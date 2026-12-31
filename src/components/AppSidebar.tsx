@@ -36,10 +36,13 @@ import {
   Sparkles,
   Headphones,
   Inbox,
+  Bell,
+  Building2,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { NavLink } from "@/components/NavLink";
+import { Wordmark } from "@/components/BrandMark";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -78,24 +81,23 @@ const SIDEBAR_SECTIONS_STORAGE_KEY = "isgvizyon-sidebar-sections";
 const SIDEBAR_FAVORITES_STORAGE_KEY = "isgvizyon-sidebar-favorites";
 
 const sidebarShell = cn(
-  "border-r border-[rgba(148,163,184,0.12)] bg-sidebar text-sidebar-foreground",
+  "border-r border-white/10 bg-sidebar text-sidebar-foreground",
   "shadow-none",
 );
 
 const sidebarGlow = "bg-sidebar";
 
 const sectionLabel =
-  "mb-1 mt-2 flex h-6 w-full items-center justify-between rounded-md px-2 text-xs font-semibold uppercase tracking-normal text-[#B4C2C6] transition-colors hover:bg-white/[0.03] hover:text-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring";
+  "mb-1 mt-2 flex h-6 w-full items-center justify-between rounded-md px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[hsl(var(--sidebar-muted))] transition-colors hover:bg-[hsl(var(--sidebar-hover))] hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring";
 
 const menuItemBase =
-  "group relative flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium leading-tight outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-sidebar-ring";
+  "group relative flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium leading-tight outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-sidebar-ring";
 
 const menuItemIdle =
-  "text-sidebar-foreground hover:bg-white/[0.04] hover:text-white active:bg-white/[0.06]";
+  "text-sidebar-foreground hover:bg-[hsl(var(--sidebar-hover))] hover:text-white";
 
 const menuItemActive = cn(
-  "bg-sidebar-accent text-sidebar-primary font-semibold",
-  "shadow-[inset_2px_0_0_#6BE0CB]",
+  "bg-[rgba(107,224,203,0.16)] text-white font-semibold",
 );
 
 const submenuItemBase =
@@ -206,7 +208,7 @@ function MenuIcon({ item, active }: { item: MenuItem; active: boolean }) {
     <Icon
       className={cn(
         "h-[18px] w-[18px] shrink-0 stroke-[1.9] transition-colors duration-150",
-        active ? "text-violet-200" : getItemAccent(item),
+        active ? "text-sidebar-primary" : "text-[hsl(var(--sidebar-muted))] group-hover:text-sidebar-foreground",
       )}
     />
   );
@@ -219,7 +221,7 @@ function SubMenuIcon({ item, active }: { item: MenuItem; active: boolean }) {
     <Icon
       className={cn(
         "h-4 w-4 shrink-0 stroke-[1.85] transition-colors duration-150",
-        active ? "text-violet-200" : getItemAccent(item),
+        active ? "text-sidebar-primary" : "text-[hsl(var(--sidebar-muted))] group-hover:text-sidebar-foreground",
       )}
     />
   );
@@ -301,7 +303,10 @@ export function AppSidebar() {
           label: "Yönetim",
           icon: LayoutDashboard,
           items: [
-            { title: "Komuta Merkezi", url: "/dashboard", icon: LayoutDashboard, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
+            { title: "Kontrol Merkezi", url: "/dashboard", icon: LayoutDashboard, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
+            { title: "Bildirimler", url: "/notifications", icon: Bell, iconClassName: "text-blue-400 group-hover:text-blue-300", badge: null },
+            { title: "Firma Yönetimi", url: "/companies", icon: Building2, iconClassName: "text-teal-400 group-hover:text-teal-300", badge: null },
+            { title: "Çalışan Yönetimi", url: "/employees", icon: Users, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: null },
             { title: "Profilim", url: "/profile", icon: User, iconClassName: "text-blue-400 group-hover:text-blue-300", badge: null },
             {
               title: "İSGPratik Bot",
@@ -709,7 +714,7 @@ export function AppSidebar() {
       desktopSpacer={false}
       style={
         {
-          "--sidebar-width": "17rem",
+          "--sidebar-width": "15.5rem",
           "--sidebar-width-icon": "4.25rem",
         } as React.CSSProperties
       }
@@ -725,7 +730,8 @@ export function AppSidebar() {
       >
         {collapsed && (
           <div className="border-b border-white/[0.08] px-2 py-2">
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex flex-col items-center justify-center gap-2">
+              <Wordmark compact light />
               <button
                 onClick={toggleSidebar}
                 className={collapsedUtilityButton}
@@ -745,6 +751,9 @@ export function AppSidebar() {
             collapsed && "hidden",
           )}
         >
+          <div className="mb-2 flex h-10 items-center px-1">
+            <Wordmark light />
+          </div>
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 stroke-[1.9] text-[#B4C2C6]" />
@@ -1018,7 +1027,7 @@ export function AppSidebar() {
             onKeyDown={(event) => {
               if (event.key === "Escape") closeFlyout();
             }}
-            className="fixed z-[90] w-[17rem] overflow-hidden rounded-2xl border border-slate-700/70 bg-[#101A2E] py-3 shadow-2xl shadow-black/45 ring-1 ring-white/[0.04]"
+            className="fixed z-[90] w-[17rem] overflow-hidden rounded-xl border border-white/10 bg-sidebar py-3 shadow-[var(--ui-shadow-pop)]"
             style={{ top: flyoutMenu.top, left: flyoutMenu.left }}
           >
             <div className="border-b border-white/[0.06] px-4 pb-2">
@@ -1045,7 +1054,7 @@ export function AppSidebar() {
                     className={cn(
                       "group relative flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-200 transition",
                       "hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
-                      childActive && "bg-indigo-500/[0.16] text-white shadow-[inset_2px_0_0_#6BE0CB]",
+                      childActive && "bg-[rgba(107,224,203,0.16)] text-white",
                     )}
                     activeClassName=""
                   >
