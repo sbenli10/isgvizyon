@@ -109,7 +109,9 @@ export default function NotificationBell() {
 
   const [open, setOpen] = useState(false);
 
-  const recentNotifications = useMemo(() => notifications.slice(0, 5), [notifications]);
+  const recentNotifications = useMemo(() => notifications.slice(0, 8), [notifications]);
+  const unreadRecent = recentNotifications.filter((notification) => !notification.is_read);
+  const readRecent = recentNotifications.filter((notification) => notification.is_read);
 
   const handleNotificationClick = (notification: any) => {
     markAsRead(notification.id);
@@ -146,11 +148,13 @@ export default function NotificationBell() {
 
       <DropdownMenuContent
         align="end"
+        aria-label="Bildirimler"
+        onEscapeKeyDown={() => setOpen(false)}
         className={cn(
-          "w-[min(26.25rem,calc(100vw-1.5rem))] rounded-2xl border border-border/70 bg-background/96 p-0 text-popover-foreground shadow-[0_28px_80px_-34px_rgba(15,23,42,0.45)] backdrop-blur-2xl",
+          "w-[min(26.25rem,calc(100vw-1.5rem))] rounded-xl border border-border bg-card p-0 text-popover-foreground shadow-[var(--ui-shadow-pop)]",
         )}
       >
-        <div className="border-b border-border/60 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.10),transparent_32%),linear-gradient(180deg,rgba(255,255,255,0.58),rgba(255,255,255,0.20))] p-4 dark:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),linear-gradient(180deg,rgba(15,23,42,0.78),rgba(15,23,42,0.46))]">
+        <div className="border-b border-border bg-card p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <DropdownMenuLabel className="p-0 text-base font-semibold text-foreground">
@@ -195,7 +199,13 @@ export default function NotificationBell() {
             </div>
           ) : (
             <div className="space-y-3 p-3">
-              {recentNotifications.map((notification) => {
+              {[
+                { key: "unread", label: "Okunmamış", rows: unreadRecent },
+                { key: "read", label: "Okunmuş", rows: readRecent },
+              ].map((group) => group.rows.length ? (
+                <div key={group.key} className="space-y-2">
+                  <p className="px-1 text-[12px] font-semibold text-muted-foreground">{group.label}</p>
+                  {group.rows.map((notification) => {
                 const unread = !notification.is_read;
 
                 return (
@@ -296,7 +306,9 @@ export default function NotificationBell() {
                     </div>
                   </DropdownMenuItem>
                 );
-              })}
+                  })}
+                </div>
+              ) : null)}
             </div>
           )}
         </ScrollArea>

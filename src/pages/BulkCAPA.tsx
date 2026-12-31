@@ -28,6 +28,8 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader, KpiCard } from "@/components/ui/industrial";
+import { Stepper } from "@/components/ui/phase2-layout";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -5008,41 +5010,29 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
 
 
   return (
-    <div className="min-h-screen bg-[#0f172a] px-4 py-8 text-slate-100 sm:px-6">
+    <div className="ii-module min-h-screen bg-background px-4 py-8 text-foreground sm:px-6">
       <div className="mx-auto max-w-[896px] space-y-8">
-        <section className="overflow-hidden rounded-[28px] bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-violet-700 p-8 shadow-2xl shadow-violet-950/40">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-5">
-              <div className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[18px] bg-white/18 text-white shadow-inner shadow-white/10">
-                <CheckCircle2 className="h-10 w-10" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-black tracking-tight text-white md:text-[32px]">Düzeltici Önleyici Faaliyet</h1>
-                <p className="mt-2 text-base text-violet-100">Yapay Zeka Destekli DÖF Formu</p>
-              </div>
-            </div>
-            <div className="flex w-full flex-col gap-3 md:w-[156px]">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate("/bulk-capa/how-to")}
-                className="h-10 justify-center rounded-xl border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-              >
+        <PageHeader
+          eyebrow="Saha ve DÖF"
+          title="Toplu DÖF"
+          description="Yapay zeka destekli düzeltici önleyici faaliyet formu."
+          actions={
+            <>
+              <Button type="button" variant="outline" onClick={() => navigate("/bulk-capa/how-to")}>
                 <AlertCircle className="mr-2 h-4 w-4" />
                 Nasıl Kullanılır?
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => toast.info("Mesajlarınız için Denetimler sayfasındaki ilgili kayıt detayını kullanabilirsiniz.")}
-                className="h-10 justify-center rounded-xl border-cyan-200/20 bg-blue-500/20 text-white hover:bg-blue-500/30 hover:text-white"
-              >
+              <Button type="button" variant="outline" onClick={() => toast.info("Mesajlarınız için Denetimler sayfasındaki ilgili kayıt detayını kullanabilirsiniz.")}>
                 <Cloud className="mr-2 h-4 w-4" />
                 Mesajlarım
               </Button>
-            </div>
-          </div>
-        </section>
+            </>
+          }
+        />
+        <div className="ui-metrics">
+          <KpiCard title="Taslak madde" value={entries.length} icon={CheckCircle2} subtitle="Bu oturumdaki bulgular" />
+          <KpiCard title="Aktif firma" value={reportCompanyName || "Seçilmedi"} icon={Building2} />
+        </div>
 
         <section className="grid gap-4 md:grid-cols-2">
           {[
@@ -5176,8 +5166,12 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
             </DialogHeader>
 
             {createMode === "bulk" ? (
-              <div className="border-b border-white/10 bg-slate-950/70 px-4 py-3 sm:px-6">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:gap-2.5">
+              <div className="border-b border-border bg-card px-4 py-3 sm:px-6">
+                <Stepper
+                  steps={["Genel bilgiler", "Maddeler", "Önizleme"]}
+                  current={previewOpen ? 3 : createStep === "items" ? 2 : 1}
+                />
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold sm:gap-2.5">
                   {[
                     { key: "general", label: "Genel Bilgiler" },
                     { key: "items", label: `Maddeler (${entries.length})` },

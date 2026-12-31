@@ -92,6 +92,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/industrial";
+import { FormFooter, Stepper } from "@/components/ui/phase2-layout";
 import {
   NACE_RISK_WIZARD_TRANSFER_KEY,
   type NaceRiskWizardTransferPayload,
@@ -4170,9 +4172,9 @@ export default function RiskAssessmentWizard() {
                         />
                       </div>
                     </div>
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
+                    <div className="rounded-xl border border-border bg-secondary p-4">
                       <div className="mb-3 flex items-center justify-between gap-3">
-                        <p className="text-xs font-black uppercase tracking-[0.14em] text-amber-800 dark:text-amber-300">
+                        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                           Mevcut Risk Puani
                         </p>
                         <Badge className="rounded-full border border-amber-200 bg-white text-amber-700 dark:border-amber-900 dark:bg-slate-900 dark:text-amber-300">
@@ -4234,9 +4236,9 @@ export default function RiskAssessmentWizard() {
                       )}
                     </div>
 
-                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20">
+                    <div className="rounded-xl border border-border bg-card p-4">
                       <div className="mb-3 flex items-center justify-between gap-3">
-                        <p className="text-xs font-black uppercase tracking-[0.14em] text-emerald-800 dark:text-emerald-300">
+                        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                           Tedbir Sonrasi Risk
                         </p>
                         <Badge className="rounded-full border border-emerald-200 bg-white text-emerald-700 dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300">
@@ -4658,59 +4660,24 @@ export default function RiskAssessmentWizard() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.10),_transparent_32%),radial-gradient(circle_at_top_right,_rgba(139,92,246,0.08),_transparent_28%)] bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-slate-100">
+    <div className="ii-module min-h-screen bg-background text-foreground">
       <div className="w-full min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-        <section className="relative overflow-hidden rounded-[28px] border border-slate-200/80 bg-slate-950 px-5 py-6 text-white shadow-xl shadow-slate-950/10 sm:px-7 lg:px-9 lg:py-8 dark:border-slate-800">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl" />
-
-          <div className="relative grid gap-7 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-end">
-            <div>
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                <Badge className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold tracking-wide text-cyan-100">
-                  İSGVizyon Risk Yönetimi
-                </Badge>
-                <Badge className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">
-                  {WIZARD_STEPS.length} adımlı profesyonel oluşturucu
-                </Badge>
-              </div>
-              <h1 className="max-w-4xl text-2xl font-black tracking-tight sm:text-3xl lg:text-4xl">
-                Risk Değerlendirmesini düzenli, kontrollü ve eksiksiz hazırlayın
-              </h1>
-              <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
-                Firma ve ekip bilgilerini aktarın, kapsamı belirleyin, risk
-                maddelerini yönetin ve resmi rapor çıktısını tek ekrandan
-                oluşturun.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm sm:p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                    Genel ilerleme
-                  </p>
-                  <p className="mt-1 text-lg font-black text-white">
-                    Adım {currentStep + 1} / {WIZARD_STEPS.length}
-                  </p>
-                </div>
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-400/10 text-lg font-black text-cyan-100">
-                  %{Math.round(progressRatio)}
-                </div>
-              </div>
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 transition-all duration-500"
-                  style={{ width: `${progressRatio}%` }}
-                />
-              </div>
-              <p className="mt-3 text-xs leading-5 text-slate-400">
-                Taslak otomatik korunur. Zorunlu alan bulunmadığından bilgileri
-                daha sonra tamamlayabilirsiniz.
-              </p>
-            </div>
+        <PageHeader
+          eyebrow="Risk ve acil durum"
+          title="Risk değerlendirme sihirbazı"
+          description="Firma, kaynak, tablo ve rapor adımları. Taslak otomatik korunur."
+        />
+        <Card className="mb-3 p-3">
+          <Stepper
+            steps={WIZARD_STEPS.map((step) => step.label)}
+            current={currentStep + 1}
+            onStep={(step) => setCurrentStep(step - 1)}
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            <span>Adım {currentStep + 1} / {WIZARD_STEPS.length}</span>
+            <span>%{Math.round(progressRatio)}</span>
           </div>
-        </section>
+        </Card>
 
         <section className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
@@ -4956,8 +4923,8 @@ export default function RiskAssessmentWizard() {
                 {renderStepContent()}
               </CardContent>
 
-              <div className="border-t border-slate-200/80 bg-slate-50/80 px-4 py-4 sm:px-6 lg:px-7 dark:border-slate-800 dark:bg-slate-950/30">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <FormFooter className="px-4 sm:px-6 lg:px-7">
+                <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                   <Button
                     type="button"
                     variant="outline"
@@ -5019,7 +4986,7 @@ export default function RiskAssessmentWizard() {
                     )}
                   </div>
                 </div>
-              </div>
+              </FormFooter>
             </Card>
           </main>
         </div>
