@@ -25,6 +25,11 @@
   color: hsl(var(--foreground)) !important;
 }
 
+.ii-module :is(button, a)[class*="bg-primary"],
+.ii-module :is(button, a)[class*="bg-primary"] :is(span, svg) {
+  color: hsl(var(--primary-foreground)) !important;
+}
+
 .ii-module :is([class*="text-slate-400"], [class*="text-slate-500"]) {
   color: hsl(var(--muted-foreground)) !important;
 }

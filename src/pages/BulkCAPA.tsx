@@ -4998,11 +4998,11 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
     return (
       <div className="space-y-8">
         <div className="space-y-2">
-          <div className="h-8 w-56 animate-pulse rounded bg-slate-800" />
-          <div className="h-4 w-96 animate-pulse rounded bg-slate-900" />
+          <div className="h-8 w-56 animate-pulse rounded bg-secondary" />
+          <div className="h-4 w-96 animate-pulse rounded bg-card" />
         </div>
 
-        <div className="h-[720px] animate-pulse rounded-xl border border-primary/20 bg-slate-900/60" />
+        <div className="h-[720px] animate-pulse rounded-xl border border-primary/20 bg-card/60" />
       </div>
     );
   }
@@ -5081,14 +5081,14 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
           ].map((card) => {
             const Icon = card.icon;
             return (
-              <article key={card.title} className="rounded-2xl border border-slate-700/70 bg-slate-800/70 p-6 shadow-lg shadow-black/10 transition hover:border-slate-500/80 hover:bg-slate-800">
+              <article key={card.title} className="rounded-2xl border border-border/70 bg-secondary/70 p-6 shadow-lg shadow-black/10 transition hover:border-slate-500/80 hover:bg-secondary">
                 <div className="flex gap-4">
                   <div className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", card.bg, card.color)}>
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-black text-white">{card.title}</h2>
-                    <p className="mt-2 text-[15px] leading-6 text-slate-300">{card.body}</p>
+                    <h2 className="text-lg font-black text-foreground">{card.title}</h2>
+                    <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{card.body}</p>
                   </div>
                 </div>
               </article>
@@ -5103,7 +5103,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
               createTriggerRef.current = event.currentTarget;
               handleStartCreateFlow("single");
             }}
-            className="h-[68px] rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-lg font-black text-white shadow-xl shadow-violet-950/30 hover:from-indigo-500 hover:to-fuchsia-500"
+            className="h-[68px] rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-lg font-black text-foreground shadow-xl shadow-violet-950/30 hover:from-indigo-500 hover:to-fuchsia-500"
           >
             <CheckCircle2 className="mr-3 h-5 w-5" />
             DÖF Oluştur
@@ -5114,7 +5114,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
               createTriggerRef.current = event.currentTarget;
               handleStartCreateFlow("bulk");
             }}
-            className="h-[68px] rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-lg font-black text-white shadow-xl shadow-emerald-950/25 hover:from-emerald-500 hover:to-teal-500"
+            className="h-[68px] rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-lg font-black text-foreground shadow-xl shadow-emerald-950/25 hover:from-emerald-500 hover:to-teal-500"
           >
             <Users className="mr-3 h-5 w-5" />
             Çoklu DÖF Oluştur
@@ -5130,8 +5130,8 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
             if (!open) setCreateStep(createMode === "bulk" ? "general" : "items");
           }}
         >
-          <DialogContent returnFocusRef={createTriggerRef} className={cn("flex max-h-[90dvh] w-[calc(100vw-0.75rem)] max-w-[calc(100vw-0.75rem)] flex-col overflow-hidden border-primary/20 bg-slate-950/95 p-0 text-slate-100 sm:w-full", createMode === "single" ? "sm:max-w-xl lg:max-w-[860px]" : "sm:max-w-2xl lg:max-w-3xl")}>
-            <DialogHeader className={cn("border-b border-white/10 text-left", createMode === "single" ? "bg-[linear-gradient(135deg,rgba(8,145,178,0.92),rgba(16,185,129,0.86))] px-4 py-3 sm:px-5 sm:py-3.5" : "bg-[linear-gradient(135deg,rgba(124,58,237,0.92),rgba(168,85,247,0.86))] px-4 py-3 sm:px-6 sm:py-4")}>
+          <DialogContent returnFocusRef={createTriggerRef} className={cn("flex max-h-[90dvh] w-[calc(100vw-0.75rem)] max-w-[calc(100vw-0.75rem)] flex-col overflow-hidden border-primary/20 bg-card/95 p-0 text-foreground sm:w-full", createMode === "single" ? "sm:max-w-xl lg:max-w-[860px]" : "sm:max-w-2xl lg:max-w-3xl")}>
+            <DialogHeader className={cn("border-b border-border text-left", createMode === "single" ? "bg-[linear-gradient(135deg,rgba(8,145,178,0.92),rgba(16,185,129,0.86))] px-4 py-3 sm:px-5 sm:py-3.5" : "bg-[linear-gradient(135deg,rgba(124,58,237,0.92),rgba(168,85,247,0.86))] px-4 py-3 sm:px-6 sm:py-4")}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div>
                   <div className={cn("flex flex-wrap items-center gap-2", createMode === "single" ? "mb-2" : "mb-3")}>
@@ -5139,27 +5139,27 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                       {createMode === "single" ? "Tekli DÖF" : "Çoklu DÖF"}
                     </span>
                     {createMode === "bulk" ? (
-                      <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-emerald-100">
+                      <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-[hsl(var(--success))]">
                         1. Genel bilgiler → 2. Maddeler → 3. Önizleme
                       </span>
                     ) : (
-                      <span className="rounded-full bg-cyan-400/15 px-3 py-1 text-[11px] font-semibold text-cyan-100">
+                      <span className="rounded-full bg-cyan-400/15 px-3 py-1 text-[11px] font-semibold text-primary">
                         Tek bulgu → Tek kayıt
                       </span>
                     )}
                   </div>
-                  <DialogTitle className={cn("flex items-center gap-2 font-bold text-white", createMode === "single" ? "text-lg" : "text-xl")}>
+                  <DialogTitle className={cn("flex items-center gap-2 font-bold text-foreground", createMode === "single" ? "text-lg" : "text-xl")}>
                     {createMode === "single" ? <CheckCircle2 className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
                     {createMode === "single" ? "Tek bir bulgu için DÖF oluşturun" : "Birden fazla bulgu için çoklu DÖF oluşturun"}
                   </DialogTitle>
-                  <DialogDescription className={cn("text-white/80", createMode === "single" ? "mt-1 text-[13px] leading-5" : "mt-2 text-sm")}>
+                  <DialogDescription className={cn("text-muted-foreground", createMode === "single" ? "mt-1 text-[13px] leading-5" : "mt-2 text-sm")}>
                     {createMode === "single"
                       ? "Tek bir uygunsuzluğu hızlıca hazırlayın ve tek kayıt olarak ekleyin."
                       : "Önce rapor bilgilerini girin, sonra birden fazla bulguyu sırayla ekleyin."}
                   </DialogDescription>
                 </div>
-                <div className={cn("rounded-2xl border border-white/15 bg-white/10 text-left text-xs text-white/80 sm:text-right", createMode === "single" ? "px-3 py-2.5" : "px-4 py-3")}>
-                  <p className="font-semibold text-white">Aktif firma</p>
+                <div className={cn("rounded-2xl border border-white/15 bg-secondary text-left text-xs text-muted-foreground sm:text-right", createMode === "single" ? "px-3 py-2.5" : "px-4 py-3")}>
+                  <p className="font-semibold text-foreground">Aktif firma</p>
                   <p className="mt-1">{reportCompanyName || "Henüz seçilmedi"}</p>
                 </div>
               </div>
@@ -5210,12 +5210,12 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                           "rounded-full px-3 py-1.5 transition-colors",
                           (createStep === step.key || (step.key === "preview" && previewOpen))
                             ? "bg-emerald-500/15 text-emerald-300"
-                            : "bg-white/5 text-slate-400 hover:bg-white/10"
+                            : "bg-secondary text-muted-foreground hover:bg-secondary"
                         )}
                       >
                         {step.label}
                       </button>
-                      {index < 2 ? <ChevronRight className="h-3.5 w-3.5 text-slate-600" /> : null}
+                      {index < 2 ? <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" /> : null}
                     </div>
                   ))}
                 </div>
@@ -5225,7 +5225,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
             <div className={cn("min-h-0 flex-1 overflow-y-auto px-3 sm:px-6", createMode === "single" ? "py-3 sm:py-4" : "py-3.5 sm:py-5")}>
               {createMode === "bulk" && createStep === "general" ? (
                 <div className="space-y-5">
-                  <div className="rounded-[24px] border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm leading-6 text-emerald-100">
+                  <div className="rounded-[24px] border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm leading-6 text-[hsl(var(--success))]">
                     📋 Önce genel bilgileri doldurun. Bu bilgiler PDF raporunun üst sabit kısmında yer alacaktır.
                   </div>
 
@@ -5233,12 +5233,12 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                     <div className="grid gap-3 lg:grid-cols-2">
                       {suggestedGeneralTemplate ? (
                         <div className="rounded-[24px] border border-cyan-400/20 bg-cyan-400/10 p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">Önerilen şablon</p>
-                          <p className="mt-2 text-base font-semibold text-white">{suggestedGeneralTemplate.name}</p>
-                          <p className="mt-2 text-sm leading-6 text-slate-200">
+                          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">Önerilen şablon</p>
+                          <p className="mt-2 text-base font-semibold text-foreground">{suggestedGeneralTemplate.name}</p>
+                          <p className="mt-2 text-sm leading-6 text-foreground">
                             {suggestedTemplateReason || "Bu firmaya benzer kayıtlar için daha önce kaydedilmiş genel bilgi şablonu bulundu."}
                           </p>
-                          <Button type="button" variant="outline" onClick={() => applySavedTemplate(suggestedGeneralTemplate)} className="mt-4 border-cyan-300/30 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/15">
+                          <Button type="button" variant="outline" onClick={() => applySavedTemplate(suggestedGeneralTemplate)} className="mt-4 border-cyan-300/30 bg-cyan-400/10 text-primary hover:bg-cyan-400/15">
                             Şablonu Uygula
                           </Button>
                         </div>
@@ -5247,8 +5247,8 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                       {recentHeaderSuggestion ? (
                         <div className="rounded-[24px] border border-amber-400/20 bg-amber-400/10 p-4">
                           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-200">Son kullanılan üst bilgi</p>
-                          <p className="mt-2 text-base font-semibold text-white">{recentHeaderSuggestion.area_region || "Alan belirtilmemiş"}</p>
-                          <p className="mt-2 text-sm leading-6 text-slate-200">
+                          <p className="mt-2 text-base font-semibold text-foreground">{recentHeaderSuggestion.area_region || "Alan belirtilmemiş"}</p>
+                          <p className="mt-2 text-sm leading-6 text-foreground">
                             {recentHeaderSuggestionReason || "Bu firmada en son kullanılan rapor üst bilgisi bulundu. Tek tıkla yeniden uygulayabilirsiniz."}
                           </p>
                           <Button type="button" variant="outline" onClick={applyRecentHeaderSuggestion} className="mt-4 border-amber-300/30 bg-amber-400/10 text-amber-100 hover:bg-amber-400/15">
@@ -5260,7 +5260,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   )}
 
                   <div className="space-y-2">
-                    <Label className="text-sm font-semibold text-white">Firma *</Label>
+                    <Label className="text-sm font-semibold text-foreground">Firma *</Label>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" onClick={() => handleCompanyModeChange("existing")} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${companyInputMode === "existing" ? "bg-primary/15 text-primary" : "bg-secondary/40 text-muted-foreground hover:bg-secondary"}`}>Firma seç</button>
                       <button type="button" onClick={() => handleCompanyModeChange("manual")} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${companyInputMode === "manual" ? "bg-primary/15 text-primary" : "bg-secondary/40 text-muted-foreground hover:bg-secondary"}`}>Manuel yaz</button>
@@ -5268,7 +5268,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                     {companyInputMode === "existing" ? (
                       <Popover open={companyComboboxOpen} onOpenChange={setCompanyComboboxOpen}>
                         <PopoverTrigger asChild>
-                          <Button type="button" variant="outline" role="combobox" aria-expanded={companyComboboxOpen} className="h-12 w-full justify-between rounded-2xl border-white/15 bg-white/5 text-left font-normal text-white">
+                          <Button type="button" variant="outline" role="combobox" aria-expanded={companyComboboxOpen} className="h-12 w-full justify-between rounded-2xl border-white/15 bg-secondary text-left font-normal text-foreground">
                             <span className="truncate">{selectedCompany ? selectedCompany.name : "Firma seçin veya arayın..."}</span>
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
@@ -5289,9 +5289,9 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                         </PopoverContent>
                       </Popover>
                     ) : (
-                      <Input placeholder="Firma adını manuel yazın..." value={manualCompanyName} onChange={(e) => setManualCompanyName(e.target.value)} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Input placeholder="Firma adını manuel yazın..." value={manualCompanyName} onChange={(e) => setManualCompanyName(e.target.value)} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     )}
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-muted-foreground">
                       {companyInputMode === "existing"
                         ? companies.length > 0
                           ? "Sisteme eklediğiniz firmalar arasından seçim yapabilirsiniz."
@@ -5303,7 +5303,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   <div className="grid gap-4 lg:grid-cols-2">
                     {/* Hizmet Alan Firma Logosu */}
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">Hizmet Alan Firma Logosu</Label>
+                      <Label className="text-sm font-semibold text-foreground">Hizmet Alan Firma Logosu</Label>
 
                       {(() => {
                         const src = generalInfo.company_logo_url ?? selectedCompany?.logo_url ?? "";
@@ -5314,7 +5314,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                             <button
                               type="button"
                               onClick={() => clientLogoInputRef.current?.click()}
-                              className="relative flex h-[84px] w-full items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-white/15 bg-white/5 text-sm text-slate-300 transition hover:border-primary/40 hover:bg-primary/10"
+                              className="relative flex h-[84px] w-full items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-white/15 bg-secondary text-sm text-muted-foreground transition hover:border-primary/40 hover:bg-primary/10"
                             >
                               {hasLogo ? (
                                 <>
@@ -5324,7 +5324,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                                     className="absolute inset-0 h-full w-full object-contain p-3"
                                   />
                                   <div className="absolute inset-0 bg-black/30" />
-                                  <span className="relative z-10 text-sm font-semibold text-white">
+                                  <span className="relative z-10 text-sm font-semibold text-foreground">
                                     Logo Güncelle
                                   </span>
                                 </>
@@ -5336,7 +5336,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                             {hasLogo && (
                               <button
                                 type="button"
-                                className="shrink-0 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-red-500/40 hover:bg-red-500/15"
+                                className="shrink-0 rounded-xl border border-border bg-secondary px-3 py-2 text-xs font-semibold text-foreground transition hover:border-red-500/40 hover:bg-red-500/15"
                                 onClick={() => {
                                   setGeneralInfo((prev) => ({ ...prev, company_logo_url: "" }));
                                   if (clientLogoInputRef.current) clientLogoInputRef.current.value = "";
@@ -5360,7 +5360,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
 
                     {/* Hizmet Veren Firma Logosu */}
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">Hizmet Veren Firma Logosu</Label>
+                      <Label className="text-sm font-semibold text-foreground">Hizmet Veren Firma Logosu</Label>
 
                       {(() => {
                         const src = generalInfo.provider_logo_url ?? "";
@@ -5371,7 +5371,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                             <button
                               type="button"
                               onClick={() => providerLogoInputRef.current?.click()}
-                              className="relative flex h-[84px] w-full items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-white/15 bg-white/5 text-sm text-slate-300 transition hover:border-primary/40 hover:bg-primary/10"
+                              className="relative flex h-[84px] w-full items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-white/15 bg-secondary text-sm text-muted-foreground transition hover:border-primary/40 hover:bg-primary/10"
                             >
                               {hasLogo ? (
                                 <>
@@ -5381,7 +5381,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                                     className="absolute inset-0 h-full w-full object-contain p-3"
                                   />
                                   <div className="absolute inset-0 bg-black/30" />
-                                  <span className="relative z-10 text-sm font-semibold text-white">
+                                  <span className="relative z-10 text-sm font-semibold text-foreground">
                                     Logo Güncelle
                                   </span>
                                 </>
@@ -5393,7 +5393,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                             {hasLogo && (
                               <button
                                 type="button"
-                                className="shrink-0 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-red-500/40 hover:bg-red-500/15"
+                                className="shrink-0 rounded-xl border border-border bg-secondary px-3 py-2 text-xs font-semibold text-foreground transition hover:border-red-500/40 hover:bg-red-500/15"
                                 onClick={() => {
                                   setGeneralInfo((prev) => ({ ...prev, provider_logo_url: "" }));
                                   if (providerLogoInputRef.current) providerLogoInputRef.current.value = "";
@@ -5414,60 +5414,60 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                         onChange={(e) => void handleLogoUpload(e, "provider_logo_url")}
                       />
 
-                      <p className="text-xs text-slate-400">Sadece PDF çıktısında gösterilir, kaydedilmez.</p>
+                      <p className="text-xs text-muted-foreground">Sadece PDF çıktısında gösterilir, kaydedilmez.</p>
                     </div>
                   </div>
 
                   <div className="grid gap-4 lg:grid-cols-2">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">Alan / Bölge</Label>
-                      <Input value={generalInfo.area_region} onChange={(e) => handleGeneralInfoChange("area_region", e.target.value)} placeholder="Örn: Üretim Sahası, Depo Alanı" className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Label className="text-sm font-semibold text-foreground">Alan / Bölge</Label>
+                      <Input value={generalInfo.area_region} onChange={(e) => handleGeneralInfoChange("area_region", e.target.value)} placeholder="Örn: Üretim Sahası, Depo Alanı" className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">Gözetim Yapılan Tarih Aralığı</Label>
-                      <Input value={generalInfo.observation_range} onChange={(e) => handleGeneralInfoChange("observation_range", e.target.value)} placeholder="Örn: Ocak - Aralık" className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Label className="text-sm font-semibold text-foreground">Gözetim Yapılan Tarih Aralığı</Label>
+                      <Input value={generalInfo.observation_range} onChange={(e) => handleGeneralInfoChange("observation_range", e.target.value)} placeholder="Örn: Ocak - Aralık" className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     </div>
                   </div>
 
                   <div className="grid gap-4 lg:grid-cols-2">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">Rapor Tarihi</Label>
-                      <Input type="date" value={generalInfo.report_date} onChange={(e) => handleGeneralInfoChange("report_date", e.target.value)} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white" />
+                      <Label className="text-sm font-semibold text-foreground">Rapor Tarihi</Label>
+                      <Input type="date" value={generalInfo.report_date} onChange={(e) => handleGeneralInfoChange("report_date", e.target.value)} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">Rapor No</Label>
-                      <Input value={generalInfo.report_no} onChange={(e) => handleGeneralInfoChange("report_no", e.target.value)} placeholder="Rapor numarası giriniz" className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Label className="text-sm font-semibold text-foreground">Rapor No</Label>
+                      <Input value={generalInfo.report_no} onChange={(e) => handleGeneralInfoChange("report_no", e.target.value)} placeholder="Rapor numarası giriniz" className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     </div>
                   </div>
 
                   <div className="rounded-[24px] border border-indigo-400/20 bg-indigo-400/5 p-5">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <h4 className="text-lg font-semibold text-white">Gözetim Yapan (İSG Uzmanı)</h4>
-                        <p className="mt-1 text-sm text-slate-300">Kaşe seçimi ve uzman bilgileri rapor üst bilgisinde kullanılır.</p>
+                        <h4 className="text-lg font-semibold text-foreground">Gözetim Yapan (İSG Uzmanı)</h4>
+                        <p className="mt-1 text-sm text-muted-foreground">Kaşe seçimi ve uzman bilgileri rapor üst bilgisinde kullanılır.</p>
                       </div>
-                      <button type="button" onClick={() => setNewEntry((prev) => ({ ...prev, include_stamp: !prev.include_stamp }))} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white">Kaşe Ekle</button>
+                      <button type="button" onClick={() => setNewEntry((prev) => ({ ...prev, include_stamp: !prev.include_stamp }))} className="rounded-full border border-border bg-secondary px-4 py-2 text-sm font-semibold text-foreground">Kaşe Ekle</button>
                     </div>
                     <div className="mt-4 grid gap-4 lg:grid-cols-2">
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-slate-200">Ad Soyad</Label>
-                        <Input value={generalInfo.observer_name} onChange={(e) => { handleGeneralInfoChange("observer_name", e.target.value); setNewEntry((prev) => ({ ...prev, approver_name: e.target.value })); }} placeholder="Ad Soyad" className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                        <Label className="text-sm font-medium text-foreground">Ad Soyad</Label>
+                        <Input value={generalInfo.observer_name} onChange={(e) => { handleGeneralInfoChange("observer_name", e.target.value); setNewEntry((prev) => ({ ...prev, approver_name: e.target.value })); }} placeholder="Ad Soyad" className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-slate-200">Sertifika No</Label>
-                        <Input value={generalInfo.observer_certificate_no} onChange={(e) => handleGeneralInfoChange("observer_certificate_no", e.target.value)} placeholder="İSG Uzmanı Sertifika No" className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                        <Label className="text-sm font-medium text-foreground">Sertifika No</Label>
+                        <Input value={generalInfo.observer_certificate_no} onChange={(e) => handleGeneralInfoChange("observer_certificate_no", e.target.value)} placeholder="İSG Uzmanı Sertifika No" className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                       </div>
                     </div>
                   </div>
 
                   <div className="grid gap-4 lg:grid-cols-2">
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">Sorumlu Kişi</Label>
-                      <Input value={generalInfo.responsible_person} onChange={(e) => handleGeneralInfoChange("responsible_person", e.target.value)} placeholder="İŞVEREN/İŞVEREN VEKİLİ" className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Label className="text-sm font-semibold text-foreground">Sorumlu Kişi</Label>
+                      <Input value={generalInfo.responsible_person} onChange={(e) => handleGeneralInfoChange("responsible_person", e.target.value)} placeholder="İŞVEREN/İŞVEREN VEKİLİ" className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-semibold text-white">İşveren/İşveren Vekili</Label>
-                      <Input value={generalInfo.employer_representative_name} onChange={(e) => handleGeneralInfoChange("employer_representative_name", e.target.value)} placeholder="Ad Soyad" className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Label className="text-sm font-semibold text-foreground">İşveren/İşveren Vekili</Label>
+                      <Input value={generalInfo.employer_representative_name} onChange={(e) => handleGeneralInfoChange("employer_representative_name", e.target.value)} placeholder="Ad Soyad" className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     </div>
                   </div>
 
@@ -5487,17 +5487,17 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                         setTemplateName(`${reportCompanyName || "Yeni"} şablonu`);
                         setTemplateDialogOpen(true);
                       }}
-                      className="h-12 rounded-2xl border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
+                      className="h-12 rounded-2xl border-border bg-secondary text-foreground hover:bg-secondary"
                     >
                       Şablon Olarak Kaydet
                     </Button>
                   </div>
 
-                  <div className="flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${generalInfoStepReady ? "bg-emerald-500/10 text-emerald-300" : "bg-amber-500/10 text-amber-300"}`}>
                       {generalInfoStepReady ? "Madde girişine hazır" : "Zorunlu başlangıç alanları eksik"}
                     </span>
-                    <Button type="button" disabled={!generalInfoStepReady} onClick={() => setCreateStep("items")} className="h-12 w-full rounded-2xl bg-emerald-500 px-6 font-semibold text-white hover:bg-emerald-400 sm:w-auto">
+                    <Button type="button" disabled={!generalInfoStepReady} onClick={() => setCreateStep("items")} className="h-12 w-full rounded-2xl bg-emerald-500 px-6 font-semibold text-foreground hover:bg-emerald-400 sm:w-auto">
                       Madde Eklemeye Geç
                     </Button>
                   </div>
@@ -5509,7 +5509,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary/80">
                       {createMode === "single" ? "Tekli DÖF formu" : "Madde akışı"}
                     </p>
-                    <p className={cn("text-slate-300", createMode === "single" ? "mt-1 text-[13px] leading-5" : "mt-2 text-sm leading-6")}>
+                    <p className={cn("text-muted-foreground", createMode === "single" ? "mt-1 text-[13px] leading-5" : "mt-2 text-sm leading-6")}>
                       {createMode === "single"
                         ? "Tek bir uygunsuzluğu hızlıca oluşturun. Yapay zekâ taslağı destekler, siz son kontrolü yapıp kaydı tamamlayın."
                         : "Tek bir maddeyi hazırlayıp listeye ekleyin veya kayıtlı madde şablonlarından hızlı başlangıç yapın."}
@@ -5535,7 +5535,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                         setTemplateName(`${newEntry.related_department || "Yeni"} madde şablonu`);
                         setTemplateDialogOpen(true);
                       }}
-                      className="border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
+                      className="border-border bg-secondary text-foreground hover:bg-secondary"
                     >
                       Maddeyi Şablon Kaydet
                     </Button>
@@ -5547,18 +5547,18 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">Yeni toplu DÖF akışı</p>
-                        <h4 className="mt-2 text-lg font-bold text-white">Fotoğraf yükle, sistem analiz etsin, resmi DÖF dosyan hazır olsun</h4>
-                        <p className="mt-2 text-sm leading-6 text-slate-300">
+                        <h4 className="mt-2 text-lg font-bold text-foreground">Fotoğraf yükle, sistem analiz etsin, resmi DÖF dosyan hazır olsun</h4>
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
                           Toplu modda artık maddeleri tek tek yazmanız gerekmiyor. Fotoğrafları yükleyin; isterseniz her görseli ayrı bulguya, isterseniz aynı ekipman/alan için tek DÖF maddesine dönüştürün.
                         </p>
                       </div>
-                      <span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-100">
+                      <span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-[hsl(var(--success))]">
                         {bulkSourceImages.length}/{BULK_SOURCE_IMAGE_LIMIT} fotoğraf
                       </span>
                     </div>
 
-                    <div className="rounded-[22px] border border-white/10 bg-slate-950/35 p-3">
-                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-300">Analiz yöntemi</p>
+                    <div className="rounded-[22px] border border-border bg-card/35 p-3">
+                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">Analiz yöntemi</p>
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         {[
                           {
@@ -5583,17 +5583,17 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                               className={cn(
                                 "rounded-2xl border p-4 text-left transition",
                                 active
-                                  ? "border-emerald-300/60 bg-emerald-500/15 text-white shadow-[0_16px_36px_rgba(16,185,129,0.16)]"
-                                  : "border-white/10 bg-white/5 text-slate-300 hover:border-white/20 hover:bg-white/10",
+                                  ? "border-emerald-300/60 bg-emerald-500/15 text-foreground shadow-[0_16px_36px_rgba(16,185,129,0.16)]"
+                                  : "border-border bg-secondary text-muted-foreground hover:border-border hover:bg-secondary",
                               )}
                             >
                               <div className="flex items-center justify-between gap-3">
                                 <span className="text-sm font-bold">{option.title}</span>
-                                <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", active ? "bg-emerald-400/20 text-emerald-100" : "bg-white/10 text-slate-300")}>
+                                <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", active ? "bg-emerald-400/20 text-[hsl(var(--success))]" : "bg-secondary text-muted-foreground")}>
                                   {option.count} madde
                                 </span>
                               </div>
-                              <p className="mt-2 text-xs leading-5 text-slate-300">{option.description}</p>
+                              <p className="mt-2 text-xs leading-5 text-muted-foreground">{option.description}</p>
                             </button>
                           );
                         })}
@@ -5608,18 +5608,18 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                       onDrop={handleDrop}
                       className={cn(
                         "rounded-[24px] border border-dashed px-5 py-8 text-center transition-all",
-                        dragActive ? "border-emerald-300 bg-emerald-400/10" : "border-white/15 bg-white/5",
+                        dragActive ? "border-emerald-300 bg-emerald-400/10" : "border-white/15 bg-secondary",
                       )}
                     >
-                      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-emerald-200">
+                      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-emerald-200">
                         <Upload className="h-7 w-7" />
                       </div>
-                      <p className="mt-4 text-base font-semibold text-white">Toplu DÖF için fotoğraf yükle</p>
-                      <p className="mt-2 text-sm text-slate-300">
+                      <p className="mt-4 text-base font-semibold text-foreground">Toplu DÖF için fotoğraf yükle</p>
+                      <p className="mt-2 text-sm text-muted-foreground">
                         Aynı saha turuna ait görselleri bırakın veya seçin. Analiz yöntemi seçiminize göre fotoğraflar ayrı ya da gruplu değerlendirilecektir.
                       </p>
                       <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-                        <Button type="button" variant="outline" onClick={() => bulkFileInputRef.current?.click()} className="border-white/15 bg-white/5 text-slate-100 hover:bg-white/10">
+                        <Button type="button" variant="outline" onClick={() => bulkFileInputRef.current?.click()} className="border-white/15 bg-secondary text-foreground hover:bg-secondary">
                           <ImageIcon className="mr-2 h-4 w-4" />
                           Fotoğraf Seç
                         </Button>
@@ -5627,7 +5627,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                           type="button"
                           onClick={() => void handleGenerateBulkDraftFromPhotos()}
                           disabled={bulkGenerating || bulkSourceImages.length === 0 || !generalInfoStepReady}
-                          className="border-0 bg-emerald-500 font-semibold text-white hover:bg-emerald-400"
+                          className="border-0 bg-emerald-500 font-semibold text-foreground hover:bg-emerald-400"
                         >
                           {bulkGenerating ? (
                             <>
@@ -5647,10 +5647,10 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                     {bulkSourceImages.length > 0 ? (
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                         {bulkSourceImages.map((imageUrl, imageIndex) => (
-                          <div key={buildMediaKey(imageUrl, imageIndex)} className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/40">
+                          <div key={buildMediaKey(imageUrl, imageIndex)} className="overflow-hidden rounded-2xl border border-border bg-card/40">
                             <img src={imageUrl} alt={`Toplu DÖF fotoğraf ${imageIndex + 1}`} loading="lazy" decoding="async" className="h-32 w-full object-cover" />
                             <div className="flex items-center justify-between px-3 py-2">
-                              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                                 Fotoğraf {imageIndex + 1}
                               </span>
                               <Button
@@ -5667,7 +5667,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-2xl border border-dashed border-white/10 bg-slate-950/30 p-4 text-sm text-slate-400">
+                      <div className="rounded-2xl border border-dashed border-border bg-card/30 p-4 text-sm text-muted-foreground">
                         Henüz toplu analiz için yüklenmiş fotoğraf yok.
                       </div>
                     )}
@@ -5683,17 +5683,17 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                 ) : null}
 
                 {createMode === "bulk" && editingEntryId ? (
-                <div className="rounded-[24px] border border-white/10 bg-white/5 p-4">
+                <div className="rounded-[24px] border border-border bg-secondary p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Madde etiketleri</p>
-                      <p className="mt-1 text-sm text-slate-300">Şablonları daha sonra daha hızlı bulmak için konu etiketleri seçin.</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">Madde etiketleri</p>
+                      <p className="mt-1 text-sm text-muted-foreground">Şablonları daha sonra daha hızlı bulmak için konu etiketleri seçin.</p>
                     </div>
                     {itemTemplateTags.length > 0 ? (
                       <button
                         type="button"
                         onClick={() => setItemTemplateTags([])}
-                        className="text-xs font-semibold text-slate-400 transition hover:text-white"
+                        className="text-xs font-semibold text-muted-foreground transition hover:text-foreground"
                       >
                         Temizle
                       </button>
@@ -5714,8 +5714,8 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                           className={cn(
                             "rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
                             active
-                              ? "border-cyan-400/40 bg-cyan-400/15 text-cyan-100"
-                              : "border-white/10 bg-white/5 text-slate-300 hover:border-white/20 hover:bg-white/10"
+                              ? "border-cyan-400/40 bg-cyan-400/15 text-primary"
+                              : "border-border bg-secondary text-muted-foreground hover:border-border hover:bg-secondary"
                           )}
                         >
                           {tag}
@@ -5730,13 +5730,13 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   <div className="rounded-[24px] border border-cyan-400/20 bg-cyan-400/10 p-5">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">Fotoğraf odaklı toplu akış</p>
-                        <h4 className="mt-2 text-lg font-bold text-white">Maddeler tabloya otomatik düşer, gerekirse satır bazında düzenlenir</h4>
-                        <p className="mt-2 text-sm leading-6 text-slate-200">
-                           Fotoğrafları analiz ettikten sonra aşağıdaki resmi tablo oluşur. Herhangi bir satırı değiştirmek isterseniz listeden <span className="font-semibold text-white">Düzenle</span> butonunu kullanın.
+                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">Fotoğraf odaklı toplu akış</p>
+                        <h4 className="mt-2 text-lg font-bold text-foreground">Maddeler tabloya otomatik düşer, gerekirse satır bazında düzenlenir</h4>
+                        <p className="mt-2 text-sm leading-6 text-foreground">
+                           Fotoğrafları analiz ettikten sonra aşağıdaki resmi tablo oluşur. Herhangi bir satırı değiştirmek isterseniz listeden <span className="font-semibold text-foreground">Düzenle</span> butonunu kullanın.
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-cyan-300/20 bg-slate-950/30 px-4 py-3 text-sm text-cyan-100">
+                      <div className="rounded-2xl border border-cyan-300/20 bg-card/30 px-4 py-3 text-sm text-primary">
                         {entries.length > 0
                           ? `${entries.length} satır hazırlandı`
                           : "Henüz analiz edilmiş satır yok"}
@@ -5748,28 +5748,28 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                 {createMode === "single" || editingEntryId ? (
                 <>
                 <div className="grid gap-3 md:grid-cols-[110px_minmax(0,1fr)_152px]">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">DÖF No</p>
-                    <p className="mt-3 text-lg font-bold text-white">{nextDofNumber}</p>
+                  <div className="rounded-2xl border border-border bg-secondary p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">DÖF No</p>
+                    <p className="mt-3 text-lg font-bold text-foreground">{nextDofNumber}</p>
                   </div>
                   <div className="rounded-2xl border border-primary/20 bg-primary/10 p-4">
                     <div className="flex gap-3">
                       <span className="text-lg">💡</span>
-                      <p className="text-xs leading-6 text-slate-200">
+                      <p className="text-xs leading-6 text-foreground">
                         Hazırladığınız DÖF raporunu bir sonraki adımda firmaya kolayca e-posta ile gönderebilirsiniz.
                       </p>
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-dashed border-white/15 bg-white/5 p-4">
+                  <div className="rounded-2xl border border-dashed border-white/15 bg-secondary p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-300">Fotoğraf (Opsiyonel)</p>
-                        <p className="mt-2 text-[11px] leading-5 text-slate-400">Max 2 foto • 5MB • Önerilen: 800x600px</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Fotoğraf (Opsiyonel)</p>
+                        <p className="mt-2 text-[11px] leading-5 text-muted-foreground">Max 2 foto • 5MB • Önerilen: 800x600px</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex h-16 w-16 items-center justify-center rounded-2xl border border-dashed border-primary/35 bg-slate-900/80 text-primary transition-colors hover:border-primary hover:bg-primary/10"
+                        className="flex h-16 w-16 items-center justify-center rounded-2xl border border-dashed border-primary/35 bg-card/80 text-primary transition-colors hover:border-primary hover:bg-primary/10"
                       >
                         <Upload className="h-5 w-5" />
                       </button>
@@ -5782,11 +5782,11 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {newEntry.media_urls.map((url, idx) => (
                       <div key={buildMediaKey(url, idx)} className="group relative">
-                        <img src={url} alt={`Upload ${idx}`} loading="lazy" decoding="async" className="h-24 w-full rounded-2xl border border-white/10 object-cover" />
+                        <img src={url} alt={`Upload ${idx}`} loading="lazy" decoding="async" className="h-24 w-full rounded-2xl border border-border object-cover" />
                         <button
                           type="button"
                           onClick={() => handleRemoveImage(idx)}
-                          className="absolute right-2 top-2 rounded-full bg-slate-950/80 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                          className="absolute right-2 top-2 rounded-full bg-card/80 p-1.5 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -5799,14 +5799,14 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                 <div className="rounded-[24px] border border-cyan-400/20 bg-cyan-400/5 p-4">
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">
+                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                           Düzenleme Özeti
                         </p>
-                        <p className="mt-2 text-sm leading-6 text-slate-300">
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
                           Aşağıda, önizlemeden geri döndüğünüz kayıtta değiştirdiğiniz alanları canlı olarak görebilirsiniz.
                         </p>
                       </div>
-                      <span className="rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-100">
+                      <span className="rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-primary">
                         {singleEditDiffs.length} alan değişti
                       </span>
                     </div>
@@ -5814,21 +5814,21 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                       {singleEditDiffs.length > 0 ? (
                         singleEditDiffs.map((diff) => (
-                          <div key={String(diff.key)} className="rounded-2xl border border-cyan-300/15 bg-slate-950/30 p-3">
+                          <div key={String(diff.key)} className="rounded-2xl border border-cyan-300/15 bg-card/30 p-3">
                             <div className="flex items-center justify-between gap-3">
-                              <p className="text-sm font-semibold text-white">{diff.label}</p>
-                              <span className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-100">
+                              <p className="text-sm font-semibold text-foreground">{diff.label}</p>
+                              <span className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
                                 Güncellendi
                               </span>
                             </div>
-                            <p className="mt-2 text-xs text-slate-400">
-                              <span className="mr-2 inline-flex rounded-full border border-slate-700 bg-slate-900/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                            <p className="mt-2 text-xs text-muted-foreground">
+                              <span className="mr-2 inline-flex rounded-full border border-border bg-card/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                                 Önce
                               </span>
                               {diff.before}
                             </p>
-                            <p className="mt-2 text-xs text-cyan-200">
-                              <span className="mr-2 inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-100">
+                            <p className="mt-2 text-xs text-primary">
+                              <span className="mr-2 inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
                                 Şimdi
                               </span>
                               {diff.after}
@@ -5845,7 +5845,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                 ) : null}
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-semibold text-white">Firma *</Label>
+                  <Label className="text-sm font-semibold text-foreground">Firma *</Label>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => handleCompanyModeChange("existing")} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${companyInputMode === "existing" ? "bg-primary/15 text-primary" : "bg-secondary/40 text-muted-foreground hover:bg-secondary"}`}>Kayıtlı firmadan seç</button>
                     <button type="button" onClick={() => handleCompanyModeChange("manual")} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${companyInputMode === "manual" ? "bg-primary/15 text-primary" : "bg-secondary/40 text-muted-foreground hover:bg-secondary"}`}>Manuel firma gir</button>
@@ -5853,7 +5853,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   {companyInputMode === "existing" ? (
                     <Popover open={companyComboboxOpen} onOpenChange={setCompanyComboboxOpen}>
                       <PopoverTrigger asChild>
-                        <Button type="button" variant="outline" role="combobox" aria-expanded={companyComboboxOpen} className="h-12 w-full justify-between rounded-2xl border-white/15 bg-white/5 text-left font-normal text-white">
+                        <Button type="button" variant="outline" role="combobox" aria-expanded={companyComboboxOpen} className="h-12 w-full justify-between rounded-2xl border-white/15 bg-secondary text-left font-normal text-foreground">
                           <span className="truncate">{selectedCompany ? selectedCompany.name : "Firma seçin veya arayın..."}</span>
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
@@ -5874,9 +5874,9 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                       </PopoverContent>
                     </Popover>
                   ) : (
-                    <Input placeholder="Firma adını manuel yazın..." value={manualCompanyName} onChange={(e) => setManualCompanyName(e.target.value)} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                    <Input placeholder="Firma adını manuel yazın..." value={manualCompanyName} onChange={(e) => setManualCompanyName(e.target.value)} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                   )}
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-muted-foreground">
                     {companyInputMode === "existing"
                       ? companies.length > 0
                         ? "Sisteme eklediğiniz firmalardan seçim yapabilirsiniz."
@@ -5886,79 +5886,79 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-semibold text-white">Bölüm</Label>
-                  <Input placeholder="Örn: Üretim Sahası, Depo Alanı" value={newEntry.related_department} onChange={(e) => setNewEntry((prev) => ({ ...prev, related_department: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                  <Label className="text-sm font-semibold text-foreground">Bölüm</Label>
+                  <Input placeholder="Örn: Üretim Sahası, Depo Alanı" value={newEntry.related_department} onChange={(e) => setNewEntry((prev) => ({ ...prev, related_department: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                 </div>
 
-                <div className="rounded-[24px] border border-white/10 bg-white/[0.04] p-5">
+                <div className="rounded-[24px] border border-border bg-secondary p-5">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4 text-amber-400" />
-                      <h4 className="text-lg font-semibold text-white">Bulgular</h4>
+                      <h4 className="text-lg font-semibold text-foreground">Bulgular</h4>
                     </div>
                     <span className="text-xs font-medium text-fuchsia-300">AI ile analiz edilir</span>
                   </div>
                   <div className="mt-4 space-y-2">
                     <div className="flex items-center justify-between gap-3">
-                      <Label className="text-sm font-medium text-slate-200">Açıklama (Sadece Burayı Doldur)* <span className="text-slate-400">(20-300 karakter)</span></Label>
-                      <span className="text-xs text-slate-500">{newEntry.description.length}/300 karakter</span>
+                      <Label className="text-sm font-medium text-foreground">Açıklama (Sadece Burayı Doldur)* <span className="text-muted-foreground">(20-300 karakter)</span></Label>
+                      <span className="text-xs text-muted-foreground">{newEntry.description.length}/300 karakter</span>
                     </div>
-                    <Textarea placeholder="örn: Korkuluklar standartlara uygun değil, Uygun olmayan istifleme, Yetersiz aydınlatma v.b." value={newEntry.description} maxLength={300} onChange={(e) => setNewEntry((prev) => ({ ...prev, description: e.target.value }))} className="min-h-28 rounded-2xl border-white/10 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                    <Textarea placeholder="örn: Korkuluklar standartlara uygun değil, Uygun olmayan istifleme, Yetersiz aydınlatma v.b." value={newEntry.description} maxLength={300} onChange={(e) => setNewEntry((prev) => ({ ...prev, description: e.target.value }))} className="min-h-28 rounded-2xl border-border bg-card/60 text-foreground placeholder:text-muted-foreground" />
                   </div>
                   <div className="mt-4 space-y-2">
-                    <Label className="text-sm font-medium text-slate-200">Uygunsuzluk Tanımı <span className="text-slate-400">(AI ile oluşturulur)</span></Label>
-                    <Textarea placeholder="Yapay zeka bu alanı otomatik dolduracak..." value={newEntry.riskDefinition} onChange={(e) => setNewEntry((prev) => ({ ...prev, riskDefinition: e.target.value }))} className="min-h-24 rounded-2xl border-white/10 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                    <Label className="text-sm font-medium text-foreground">Uygunsuzluk Tanımı <span className="text-muted-foreground">(AI ile oluşturulur)</span></Label>
+                    <Textarea placeholder="Yapay zeka bu alanı otomatik dolduracak..." value={newEntry.riskDefinition} onChange={(e) => setNewEntry((prev) => ({ ...prev, riskDefinition: e.target.value }))} className="min-h-24 rounded-2xl border-border bg-card/60 text-foreground placeholder:text-muted-foreground" />
                   </div>
-                  <Button type="button" onClick={handleAIAnalysis} disabled={analyzing || newEntry.media_urls.length === 0} className="mt-4 h-12 w-full rounded-2xl border-0 bg-[linear-gradient(90deg,rgba(216,180,254,0.95),rgba(192,132,252,0.95),rgba(168,85,247,0.95))] font-semibold text-white shadow-[0_18px_40px_rgba(147,51,234,0.25)]">
+                  <Button type="button" onClick={handleAIAnalysis} disabled={analyzing || newEntry.media_urls.length === 0} className="mt-4 h-12 w-full rounded-2xl border-0 bg-[linear-gradient(90deg,rgba(216,180,254,0.95),rgba(192,132,252,0.95),rgba(168,85,247,0.95))] font-semibold text-foreground shadow-[0_18px_40px_rgba(147,51,234,0.25)]">
                     {analyzing ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Yapay zeka hazırlıyor...</>) : (<><Sparkles className="mr-2 h-4 w-4" />Yapay Zeka ile Hazırla</>)}
                   </Button>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-semibold text-white">Düzeltici Faaliyet</Label>
-                  <Textarea placeholder="Yapay zeka bu alanı otomatik dolduracak veya manuel yazabilirsiniz..." value={newEntry.correctiveAction} onChange={(e) => setNewEntry((prev) => ({ ...prev, correctiveAction: e.target.value }))} className="min-h-28 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                  <Label className="text-sm font-semibold text-foreground">Düzeltici Faaliyet</Label>
+                  <Textarea placeholder="Yapay zeka bu alanı otomatik dolduracak veya manuel yazabilirsiniz..." value={newEntry.correctiveAction} onChange={(e) => setNewEntry((prev) => ({ ...prev, correctiveAction: e.target.value }))} className="min-h-28 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                 </div>
 
                 <div className="grid gap-5 lg:grid-cols-2">
                   <div className="space-y-3">
-                    <Label className="text-sm font-semibold text-white">Öncelik</Label>
+                    <Label className="text-sm font-semibold text-foreground">Öncelik</Label>
                     <div className="grid grid-cols-2 gap-3">
                       {IMPORTANCE_LEVELS.map((level) => (
-                        <button key={level.value} type="button" onClick={() => setNewEntry((prev) => ({ ...prev, importance_level: level.value as HazardEntry["importance_level"] }))} className={cn("rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition-all", newEntry.importance_level === level.value ? level.color : "border-white/10 bg-white/5 text-slate-200 hover:border-white/20 hover:bg-white/10")}>{level.label}</button>
+                        <button key={level.value} type="button" onClick={() => setNewEntry((prev) => ({ ...prev, importance_level: level.value as HazardEntry["importance_level"] }))} className={cn("rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition-all", newEntry.importance_level === level.value ? level.color : "border-border bg-secondary text-foreground hover:border-border hover:bg-secondary")}>{level.label}</button>
                       ))}
                     </div>
                   </div>
                   <div className="space-y-3">
-                    <Label className="text-sm font-semibold text-white">Termin Tarihi</Label>
-                    <Input type="date" value={newEntry.termin_date} onChange={(e) => setNewEntry((prev) => ({ ...prev, termin_date: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white" />
+                    <Label className="text-sm font-semibold text-foreground">Termin Tarihi</Label>
+                    <Input type="date" value={newEntry.termin_date} onChange={(e) => setNewEntry((prev) => ({ ...prev, termin_date: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground" />
                     <button type="button" onClick={() => setQuickDueDate(suggestedDueDays)} className="text-xs font-medium text-primary hover:text-primary/80">➥ Önerilen termini uygula</button>
                   </div>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div className="space-y-2">
-                    <Label className="text-sm font-semibold text-white">Sorumlu Kişi(ler)</Label>
-                    <Input placeholder="Ad Soyad" value={newEntry.responsible_name} onChange={(e) => setNewEntry((prev) => ({ ...prev, responsible_name: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                    <Label className="text-sm font-semibold text-foreground">Sorumlu Kişi(ler)</Label>
+                    <Input placeholder="Ad Soyad" value={newEntry.responsible_name} onChange={(e) => setNewEntry((prev) => ({ ...prev, responsible_name: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-semibold text-white">Sorumlu Görev</Label>
-                    <Input placeholder="Örn: Üretim Müdürü, Bakım Teknisyeni" value={newEntry.responsible_role} onChange={(e) => setNewEntry((prev) => ({ ...prev, responsible_role: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                    <Label className="text-sm font-semibold text-foreground">Sorumlu Görev</Label>
+                    <Input placeholder="Örn: Üretim Müdürü, Bakım Teknisyeni" value={newEntry.responsible_role} onChange={(e) => setNewEntry((prev) => ({ ...prev, responsible_role: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                   </div>
                 </div>
 
                 <div className="rounded-[24px] border border-indigo-400/20 bg-indigo-400/5 p-5">
                   <div className="flex items-center gap-2">
                     <Shield className="h-4 w-4 text-indigo-300" />
-                    <h4 className="text-lg font-semibold text-white">Onaylayan (İş Güvenliği Uzmanı)</h4>
+                    <h4 className="text-lg font-semibold text-foreground">Onaylayan (İş Güvenliği Uzmanı)</h4>
                   </div>
                   <div className="mt-4 grid gap-4 lg:grid-cols-2">
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-200">Ad Soyad</Label>
-                      <Input placeholder="İSG Uzmanı Ad Soyad" value={newEntry.approver_name} onChange={(e) => setNewEntry((prev) => ({ ...prev, approver_name: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Label className="text-sm font-medium text-foreground">Ad Soyad</Label>
+                      <Input placeholder="İSG Uzmanı Ad Soyad" value={newEntry.approver_name} onChange={(e) => setNewEntry((prev) => ({ ...prev, approver_name: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-medium text-slate-200">Ünvan</Label>
-                      <Input placeholder="İş Güvenliği Uzmanı" value={newEntry.approver_title} onChange={(e) => setNewEntry((prev) => ({ ...prev, approver_title: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-white/5 text-white placeholder:text-slate-500" />
+                      <Label className="text-sm font-medium text-foreground">Ünvan</Label>
+                      <Input placeholder="İş Güvenliği Uzmanı" value={newEntry.approver_title} onChange={(e) => setNewEntry((prev) => ({ ...prev, approver_title: e.target.value }))} className="h-12 rounded-2xl border-white/15 bg-secondary text-foreground placeholder:text-muted-foreground" />
                     </div>
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-indigo-300/20 bg-indigo-300/5 px-4 py-3">
@@ -5976,7 +5976,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
               )}
             </div>
             {(createMode === "single" || createStep === "items") ? (
-              <div className="border-t border-white/10 bg-slate-950/95 px-4 py-3 backdrop-blur sm:px-6">
+              <div className="border-t border-border bg-card/95 px-4 py-3 backdrop-blur sm:px-6">
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                     <div className="space-y-2">
@@ -5989,7 +5989,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                           </span>
                         ) : null}
                       </div>
-                      <p className="text-xs leading-6 text-slate-300">
+                      <p className="text-xs leading-6 text-muted-foreground">
                         {itemStepGuidance}
                       </p>
                       {!formReady ? (
@@ -6002,7 +6002,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                         </div>
                       ) : null}
                       {createMode === "bulk" && activePreparedBulkReport ? (
-                        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100">
+                        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-[hsl(var(--success))]">
                           <CheckCircle2 className="h-4 w-4 text-emerald-300" />
                           <span>
                             Hazır DÖF raporu: {activePreparedBulkReport.entriesCount} madde,
@@ -6018,7 +6018,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   </div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     {createMode === "bulk" ? (
-                      <Button type="button" variant="outline" onClick={goToBulkGeneralStep} className="h-12 rounded-2xl border-white/10 bg-white/5 text-slate-200 hover:bg-white/10">
+                      <Button type="button" variant="outline" onClick={goToBulkGeneralStep} className="h-12 rounded-2xl border-border bg-secondary text-foreground hover:bg-secondary">
                         Genel Bilgilere Dön
                       </Button>
                     ) : null}
@@ -6034,7 +6034,7 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                         onClick={() => void handleDownloadPreparedBulkReport()}
                         disabled={saving || !generalInfoStepReady}
                         className={cn(
-                          "h-12 rounded-2xl border-0 font-semibold text-white shadow-[0_18px_40px_rgba(16,185,129,0.22)]",
+                          "h-12 rounded-2xl border-0 font-semibold text-foreground shadow-[0_18px_40px_rgba(16,185,129,0.22)]",
                           activePreparedBulkReport
                             ? "bg-emerald-500 hover:bg-emerald-400"
                             : "bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400",
@@ -6057,14 +6057,14 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                       <Button
                         type="button"
                         onClick={handleSharePreparedBulkReportOnWhatsApp}
-                        className="h-12 rounded-2xl border-0 bg-[#25D366] font-semibold text-slate-950 shadow-[0_18px_40px_rgba(37,211,102,0.22)] hover:bg-[#39e27a]"
+                        className="h-12 rounded-2xl border-0 bg-[#25D366] font-semibold text-foreground shadow-[0_18px_40px_rgba(37,211,102,0.22)] hover:bg-[#39e27a]"
                       >
                         <MessageCircle className="mr-2 h-5 w-5" />
                         WhatsApp ile Paylaş
                       </Button>
                     ) : null}
                     {createMode === "single" || editingEntryId ? (
-                      <Button onClick={createMode === "single" ? handleCreateSingleDOF : handleAddEntry} className="h-12 min-w-[220px] rounded-2xl border-0 bg-emerald-500 font-semibold text-white shadow-[0_18px_40px_rgba(16,185,129,0.25)] hover:bg-emerald-400">
+                      <Button onClick={createMode === "single" ? handleCreateSingleDOF : handleAddEntry} className="h-12 min-w-[220px] rounded-2xl border-0 bg-emerald-500 font-semibold text-foreground shadow-[0_18px_40px_rgba(16,185,129,0.25)] hover:bg-emerald-400">
                         <CheckCircle2 className="mr-2 h-5 w-5" />
                         {createMode === "single"
                           ? (editingEntryId ? "Değişiklikleri Kaydet" : "Tekli DÖF Oluştur")
@@ -6079,12 +6079,12 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
         </Dialog>
 
         <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
-          <DialogContent className="border-primary/20 bg-slate-950/95 text-slate-100 sm:max-w-xl">
-            <DialogHeader className="border-b border-white/10 pb-4">
-              <DialogTitle className="text-xl font-bold text-white">
+          <DialogContent className="border-primary/20 bg-card/95 text-foreground sm:max-w-xl">
+            <DialogHeader className="border-b border-border pb-4">
+              <DialogTitle className="text-xl font-bold text-foreground">
                 {templateDialogMode === "general" ? "DÖF Genel Bilgi Şablonları" : "DÖF Madde Şablonları"}
               </DialogTitle>
-              <DialogDescription className="text-sm text-slate-300">
+              <DialogDescription className="text-sm text-muted-foreground">
                 {templateDialogMode === "general"
                   ? "Genel bilgiler adımını tekrar tekrar doldurmamak için şablon seçebilir veya mevcut alanları şablon olarak kaydedebilirsiniz."
                   : "Sık kullandığınız bulgu ve faaliyet yapısını şablon olarak kaydedip tek tıkla yeni maddeye uygulayabilirsiniz."}
@@ -6097,12 +6097,12 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                   value={templateName}
                   onChange={(e) => setTemplateName(e.target.value)}
                   placeholder={templateDialogMode === "general" ? "Örn: Yıllık saha gözetim raporu" : "Örn: KKD uygunsuzluğu standart maddesi"}
-                  className="h-11 rounded-2xl border-white/10 bg-white/5 text-white placeholder:text-slate-500"
+                  className="h-11 rounded-2xl border-border bg-secondary text-foreground placeholder:text-muted-foreground"
                 />
                 <Button
                   type="button"
                   onClick={() => void (templateDialogMode === "general" ? saveCurrentTemplate() : saveCurrentItemTemplate())}
-                  className="h-11 rounded-2xl bg-emerald-500 text-white hover:bg-emerald-400"
+                  className="h-11 rounded-2xl bg-emerald-500 text-foreground hover:bg-emerald-400"
                 >
                   Kaydet
                 </Button>
@@ -6110,19 +6110,19 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
 
               <div className="space-y-3">
                 {templatesLoading ? (
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">Şablonlar yükleniyor...</div>
+                  <div className="rounded-2xl border border-border bg-secondary p-4 text-sm text-muted-foreground">Şablonlar yükleniyor...</div>
                 ) : (templateDialogMode === "general" ? savedTemplates : savedItemTemplates).length > 0 ? (
                   (templateDialogMode === "general" ? savedTemplates : savedItemTemplates).map((template) => (
                     <button
                       key={template.id}
                       type="button"
                       onClick={() => (templateDialogMode === "general" ? applySavedTemplate(template) : applySavedItemTemplate(template))}
-                      className="w-full rounded-[20px] border border-white/10 bg-white/5 p-4 text-left transition hover:border-primary/35 hover:bg-primary/10"
+                      className="w-full rounded-[20px] border border-border bg-secondary p-4 text-left transition hover:border-primary/35 hover:bg-primary/10"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <p className="text-sm font-semibold text-white">{template.name}</p>
-                          <p className="mt-2 text-xs leading-6 text-slate-400">
+                          <p className="text-sm font-semibold text-foreground">{template.name}</p>
+                          <p className="mt-2 text-xs leading-6 text-muted-foreground">
                             {templateDialogMode === "general"
                               ? `${template.payload.company_name || "Firma belirtilmedi"} • ${template.payload.area_region || "Alan belirtilmedi"} • ${template.payload.observation_range || "Tarih aralığı belirtilmedi"}`
                               : `${template.payload.related_department || "Bölüm belirtilmedi"} • ${template.payload.importance_level || "Öncelik yok"} • ${template.payload.notification_method || "Bildirim yok"}`}
@@ -6130,26 +6130,26 @@ const handleSharePreparedBulkReportOnWhatsApp = () => {
                           {templateDialogMode === "item" && Array.isArray(template.payload.tags) && template.payload.tags.length > 0 ? (
                             <div className="mt-3 flex flex-wrap gap-2">
                               {template.payload.tags.map((tag: string) => (
-                                <span key={`${template.id}-${tag}`} className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-100">
+                                <span key={`${template.id}-${tag}`} className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
                                   {tag}
                                 </span>
                               ))}
                               {Array.isArray(template.payload.media_urls) && template.payload.media_urls.length > 0 ? (
-                                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-100">
+                                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-[hsl(var(--success))]">
                                   {template.payload.media_urls.length} fotoğraf kayıtlı
                                 </span>
                               ) : null}
                             </div>
                           ) : null}
                         </div>
-                        <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-slate-300">
+                        <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold text-muted-foreground">
                           Uygula
                         </span>
                       </div>
                     </button>
                   ))
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-white/10 bg-white/5 p-5 text-sm leading-6 text-slate-300">
+                  <div className="rounded-2xl border border-dashed border-border bg-secondary p-5 text-sm leading-6 text-muted-foreground">
                     {templateDialogMode === "general"
                       ? "Henüz kayıtlı bir DÖF şablonu yok. Genel bilgileri doldurup bu pencereden şablon olarak kaydedebilirsiniz."
                       : "Henüz kayıtlı bir madde şablonu yok. Sık kullandığınız bulgu ve faaliyet setlerini burada saklayabilirsiniz."}

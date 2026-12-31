@@ -3,6 +3,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "./styles/phase2-contrast.css";
 import { initSentry, Sentry } from "@/lib/sentry";
 import { AppCrashFallback } from "@/components/AppCrashFallback";
 import { installDomMutationGuards } from "@/lib/domMutationGuards";

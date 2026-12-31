@@ -18,10 +18,10 @@ export function LandingSectionHeading({
       <p className="text-xs font-black uppercase tracking-[0.24em] !text-sky-600">
         {eyebrow}
       </p>
-      <h2 className="mt-4 text-3xl font-black tracking-[-0.04em] !text-slate-950 sm:text-4xl">
+      <h2 className="mt-4 text-3xl font-black tracking-[-0.04em] text-foreground sm:text-4xl">
         {title}
       </h2>
-      <p className="mt-4 text-base leading-8 !text-slate-700 sm:text-lg">
+      <p className="mt-4 text-base leading-8 text-foreground sm:text-lg">
         {description}
       </p>
     </div>

@@ -1,0 +1,590 @@
+/* Loaded after legacy landing/auth locks so both themes follow Concept C tokens. */
+
+.light .auth-minimal-surface,
+.light .auth-ii.auth-minimal-surface {
+  --background: 210 22.222% 96.471%;
+  --foreground: 196.667 26.471% 13.333%;
+  --card: 0 0% 100%;
+  --card-foreground: 196.667 26.471% 13.333%;
+  --primary: 175.514 100% 20.98%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 187.5 21.053% 92.549%;
+  --secondary-foreground: 196.667 26.471% 13.333%;
+  --muted: 187.5 21.053% 92.549%;
+  --muted-foreground: 200 12.632% 37.255%;
+  --border: 196.364 15.942% 86.471%;
+  --input: 196.8 10.638% 53.922%;
+  --ring: 215.439 80.282% 41.765%;
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  color-scheme: light !important;
+}
+
+.dark .auth-minimal-surface,
+html.dark .auth-minimal-surface,
+body.dark .auth-minimal-surface,
+.dark .auth-ii.auth-minimal-surface {
+  --background: 195 20% 7.843%;
+  --foreground: 192 26.316% 96.275%;
+  --card: 196.364 18.033% 11.961%;
+  --card-foreground: 192 26.316% 96.275%;
+  --primary: 169.231 65.363% 64.902%;
+  --primary-foreground: 176 60% 9.804%;
+  --secondary: 192 17.241% 17.059%;
+  --secondary-foreground: 192 26.316% 96.275%;
+  --muted: 192 17.241% 17.059%;
+  --muted-foreground: 193.333 13.636% 74.118%;
+  --border: 192.632 15.2% 24.51%;
+  --input: 189.474 8.297% 55.098%;
+  --ring: 201.818 100% 78.431%;
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  color-scheme: dark !important;
+}
+
+.auth-minimal-surface,
+.light .auth-minimal-surface,
+.dark .auth-minimal-surface,
+html.dark .auth-minimal-surface,
+body.dark .auth-minimal-surface {
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.auth-minimal-surface *,
+.light .auth-minimal-surface *,
+.dark .auth-minimal-surface *,
+html.dark .auth-minimal-surface *,
+body.dark .auth-minimal-surface * {
+  color-scheme: inherit !important;
+}
+
+.auth-minimal-surface :is(h1, h2, h3, h4, h5, h6, p, label, strong, small, li, td, th, a, button, span),
+.light .auth-minimal-surface :is(h1, h2, h3, h4, h5, h6, p, label, strong, small, li, td, th, a, button, span),
+.dark .auth-minimal-surface :is(h1, h2, h3, h4, h5, h6, p, label, strong, small, li, td, th, a, button, span) {
+  color: inherit;
+}
+
+.auth-minimal-surface .text-foreground,
+.auth-minimal-surface .text-muted-foreground,
+.auth-minimal-surface .text-primary,
+.auth-minimal-surface .text-primary-foreground,
+.auth-minimal-surface .text-destructive {
+  color: unset;
+}
+
+.auth-minimal-surface h1,
+.auth-minimal-surface h2,
+.auth-minimal-surface label,
+.auth-minimal-surface .text-foreground {
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+.auth-minimal-surface .text-muted-foreground,
+.auth-minimal-surface p.text-muted-foreground {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+}
+
+.auth-minimal-surface .text-primary {
+  color: hsl(var(--primary)) !important;
+  -webkit-text-fill-color: hsl(var(--primary)) !important;
+}
+
+.auth-minimal-surface [class*="bg-white"],
+.auth-minimal-surface [class*="bg-slate-50"],
+.auth-minimal-surface [class*="bg-slate-100"],
+.light .auth-minimal-surface [class*="bg-white"],
+.dark .auth-minimal-surface [class*="bg-white"] {
+  background-color: hsl(var(--card)) !important;
+}
+
+.auth-minimal-surface :is(input, textarea, select),
+.light .auth-minimal-surface :is(input, textarea, select),
+.dark .auth-minimal-surface :is(input, textarea, select),
+html.dark .auth-minimal-surface :is(input, textarea, select),
+body.dark .auth-minimal-surface :is(input, textarea, select) {
+  background-color: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  caret-color: hsl(var(--primary)) !important;
+}
+
+.auth-minimal-surface :is(input, textarea, select)::placeholder,
+.light .auth-minimal-surface :is(input, textarea, select)::placeholder,
+.dark .auth-minimal-surface :is(input, textarea, select)::placeholder,
+html.dark .auth-minimal-surface :is(input, textarea, select)::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+  opacity: 1 !important;
+}
+
+.auth-minimal-surface input:-webkit-autofill,
+.auth-minimal-surface input:-webkit-autofill:hover,
+.auth-minimal-surface input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--card)) inset !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+.auth-minimal-surface .auth-minimal-primary,
+.auth-minimal-surface .auth-minimal-primary *,
+.auth-minimal-surface button[type="submit"],
+.auth-minimal-surface button[type="submit"] *,
+.light .auth-minimal-surface .auth-minimal-primary,
+.light .auth-minimal-surface .auth-minimal-primary *,
+.dark .auth-minimal-surface .auth-minimal-primary,
+.dark .auth-minimal-surface .auth-minimal-primary *,
+html.dark .auth-minimal-surface .auth-minimal-primary,
+html.dark .auth-minimal-surface .auth-minimal-primary * {
+  color: hsl(var(--primary-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--primary-foreground)) !important;
+}
+
+.auth-ii .isgvizyon-auth-showcase,
+.light .auth-ii .isgvizyon-auth-showcase,
+.dark .auth-ii .isgvizyon-auth-showcase {
+  background: hsl(var(--sidebar)) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.auth-ii .isgvizyon-auth-showcase :is(h2, p, li, span) {
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.auth-ii .isgvizyon-auth-card,
+.light .auth-ii .isgvizyon-auth-card,
+.dark .auth-ii .isgvizyon-auth-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+@media (max-width: 1023px) {
+  .auth-minimal-surface,
+  .light .auth-minimal-surface,
+  .dark .auth-minimal-surface,
+  html.dark .auth-minimal-surface,
+  body.dark .auth-minimal-surface {
+    background: hsl(var(--background)) !important;
+  }
+}
+
+.light .isgvizyon-landing-dark,
+.light.isgvizyon-landing-dark {
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  color-scheme: light !important;
+}
+
+.dark .isgvizyon-landing-dark,
+html.dark .isgvizyon-landing-dark {
+  --background: 195 20% 7.843%;
+  --foreground: 192 26.316% 96.275%;
+  --card: 196.364 18.033% 11.961%;
+  --primary: 169.231 65.363% 64.902%;
+  --primary-foreground: 176 60% 9.804%;
+  --secondary: 192 17.241% 17.059%;
+  --muted-foreground: 193.333 13.636% 74.118%;
+  --border: 192.632 15.2% 24.51%;
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  color-scheme: dark !important;
+}
+
+.isgvizyon-landing-dark,
+.light .isgvizyon-landing-dark,
+.dark .isgvizyon-landing-dark {
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.isgvizyon-landing-dark :is(.bg-white, .bg-slate-50, .bg-slate-100),
+.light .isgvizyon-landing-dark :is(.bg-white, .bg-slate-50, .bg-slate-100),
+.dark .isgvizyon-landing-dark :is(.bg-white, .bg-slate-50, .bg-slate-100) {
+  background-color: hsl(var(--card)) !important;
+}
+
+.isgvizyon-landing-dark :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700),
+.light .isgvizyon-landing-dark :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700),
+.dark .isgvizyon-landing-dark :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700) {
+  color: hsl(var(--foreground)) !important;
+}
+
+.isgvizyon-landing-dark :is(.text-slate-600, .text-slate-500, .text-slate-400),
+.light .isgvizyon-landing-dark :is(.text-slate-600, .text-slate-500, .text-slate-400),
+.dark .isgvizyon-landing-dark :is(.text-slate-600, .text-slate-500, .text-slate-400) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-header,
+.light .isgvizyon-landing-dark .isgvizyon-marketing-header,
+.dark .isgvizyon-landing-dark .isgvizyon-marketing-header {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-header :is(span, p, button, a),
+.light .isgvizyon-landing-dark .isgvizyon-marketing-header :is(span, p, button, a),
+.dark .isgvizyon-landing-dark .isgvizyon-marketing-header :is(span, p, button, a) {
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-header .isgvizyon-marketing-nav-item,
+.light .isgvizyon-landing-dark .isgvizyon-marketing-header .isgvizyon-marketing-nav-item,
+.dark .isgvizyon-landing-dark .isgvizyon-marketing-header .isgvizyon-marketing-nav-item {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-header .isgvizyon-brand-word,
+.light .isgvizyon-landing-dark .isgvizyon-marketing-header .isgvizyon-brand-word,
+.dark .isgvizyon-landing-dark .isgvizyon-marketing-header .isgvizyon-brand-word {
+  background: none !important;
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  text-shadow: none !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-header button.bg-primary,
+.isgvizyon-landing-dark .isgvizyon-marketing-header button.bg-primary * {
+  color: hsl(var(--primary-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--primary-foreground)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-hero,
+.light .isgvizyon-landing-dark .isgvizyon-marketing-hero,
+.dark .isgvizyon-landing-dark .isgvizyon-marketing-hero {
+  background: hsl(var(--sidebar)) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-hero .isgvizyon-marketing-hero-title,
+.light .isgvizyon-landing-dark .isgvizyon-marketing-hero .isgvizyon-marketing-hero-title,
+.dark .isgvizyon-landing-dark .isgvizyon-marketing-hero .isgvizyon-marketing-hero-title {
+  color: hsl(var(--sidebar-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--sidebar-foreground)) !important;
+  text-shadow: none !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-marketing-hero .isgvizyon-marketing-hero-description,
+.light .isgvizyon-landing-dark .isgvizyon-marketing-hero .isgvizyon-marketing-hero-description,
+.dark .isgvizyon-landing-dark .isgvizyon-marketing-hero .isgvizyon-marketing-hero-description {
+  color: hsl(var(--sidebar-muted)) !important;
+  -webkit-text-fill-color: hsl(var(--sidebar-muted)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-catalog,
+.light .isgvizyon-landing-dark .isgvizyon-feature-catalog,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-catalog {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-catalog input,
+.light .isgvizyon-landing-dark .isgvizyon-feature-catalog input,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-catalog input {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-catalog input::placeholder,
+.light .isgvizyon-landing-dark .isgvizyon-feature-catalog input::placeholder,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-catalog input::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+  opacity: 1 !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-catalog button,
+.light .isgvizyon-landing-dark .isgvizyon-feature-catalog button,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-catalog button {
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-card,
+.light .isgvizyon-landing-dark .isgvizyon-feature-card,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-card {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-category,
+.light .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-category,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-category {
+  color: hsl(var(--primary)) !important;
+  -webkit-text-fill-color: hsl(var(--primary)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-title,
+.light .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-title,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-title {
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-description,
+.light .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-description,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-description {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-action,
+.isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-action *,
+.light .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-action,
+.light .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-action *,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-action,
+.dark .isgvizyon-landing-dark .isgvizyon-feature-card .isgvizyon-feature-action * {
+  color: hsl(var(--primary)) !important;
+  -webkit-text-fill-color: hsl(var(--primary)) !important;
+}
+
+.isgvizyon-landing-dark .isgvizyon-feature-catalog button.bg-primary,
+.isgvizyon-landing-dark .isgvizyon-feature-catalog button.bg-primary * {
+  color: hsl(var(--primary-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--primary-foreground)) !important;
+  background: hsl(var(--primary)) !important;
+}
+
+.dark .ii-module :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700, .text-gray-950, .text-gray-900, .text-gray-800, .text-black, .text-zinc-900, .text-zinc-800),
+html.dark .ii-module :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700, .text-gray-950, .text-gray-900, .text-gray-800, .text-black) {
+  color: hsl(var(--foreground)) !important;
+}
+
+.dark .ii-module :is(.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500, .text-zinc-600, .text-zinc-500),
+html.dark .ii-module :is(.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.dark .ii-module :is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-gray-50, .bg-gray-100),
+html.dark .ii-module :is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-gray-50) {
+  background-color: hsl(var(--card)) !important;
+}
+
+.light .ii-module :is(.text-slate-100, .text-slate-200, .text-slate-300),
+.light .ii-module :is(.bg-slate-950, .bg-slate-900, .bg-slate-800) {
+  color: hsl(var(--foreground));
+}
+
+.ii-module :is(button, a).bg-primary,
+.ii-module :is(button, a).bg-primary * {
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.isgvizyon-hero-sidebar,
+.light .isgvizyon-hero-sidebar,
+.dark .isgvizyon-hero-sidebar {
+  background: hsl(var(--sidebar)) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
+}
+
+.light .isgvizyon-hero-sidebar :is(p, div, span),
+.dark .isgvizyon-hero-sidebar :is(p, div, span),
+.isgvizyon-hero-sidebar :is(p, div, span) {
+  color: hsl(var(--sidebar-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--sidebar-foreground)) !important;
+}
+
+.light .isgvizyon-hero-sidebar .bg-card,
+.light .isgvizyon-hero-sidebar .bg-card :is(p, div, span),
+.dark .isgvizyon-hero-sidebar .bg-card,
+.dark .isgvizyon-hero-sidebar .bg-card :is(p, div, span) {
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+.light .isgvizyon-hero-sidebar .bg-card,
+.dark .isgvizyon-hero-sidebar .bg-card {
+  background: hsl(var(--card)) !important;
+}
+
+.isgvizyon-hero-sidebar .bg-primary,
+.isgvizyon-hero-sidebar .bg-primary * {
+  color: hsl(var(--primary-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--primary-foreground)) !important;
+}
+
+.dark .ii-module :is(.text-emerald-50, .text-emerald-100, .text-emerald-200, .text-cyan-100, .text-cyan-200) {
+  color: hsl(var(--success)) !important;
+}
+
+.light .ii-module :is(.text-emerald-50, .text-emerald-100, .text-emerald-200, .text-cyan-100, .text-cyan-200) {
+  color: hsl(var(--success)) !important;
+}
+
+/* Beat the higher-specificity auth card locks in index.css. */
+.auth-minimal-surface .isgvizyon-auth-card,
+.light .auth-minimal-surface .isgvizyon-auth-card,
+.dark .auth-minimal-surface .isgvizyon-auth-card,
+html.dark .auth-minimal-surface .isgvizyon-auth-card,
+body.dark .auth-minimal-surface .isgvizyon-auth-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: none !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card :is(h1, h2, h3, p, label, span, button, div, a, li),
+.light .auth-minimal-surface .isgvizyon-auth-card :is(h1, h2, h3, p, label, span, button, div, a, li),
+.dark .auth-minimal-surface .isgvizyon-auth-card :is(h1, h2, h3, p, label, span, button, div, a, li) {
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card .text-muted-foreground,
+.auth-minimal-surface .isgvizyon-auth-card p.text-muted-foreground,
+.light .auth-minimal-surface .isgvizyon-auth-card .text-muted-foreground,
+.dark .auth-minimal-surface .isgvizyon-auth-card .text-muted-foreground {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card .text-primary,
+.light .auth-minimal-surface .isgvizyon-auth-card .text-primary,
+.dark .auth-minimal-surface .isgvizyon-auth-card .text-primary {
+  color: hsl(var(--primary)) !important;
+  -webkit-text-fill-color: hsl(var(--primary)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-input-shell="true"],
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-input-shell="true"],
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-input-shell="true"],
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-input-inner="true"],
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-input-inner="true"],
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-input-inner="true"] {
+  background: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  box-shadow: none !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card input,
+.auth-minimal-surface .isgvizyon-auth-card textarea,
+.auth-minimal-surface .isgvizyon-auth-card select,
+.light .auth-minimal-surface .isgvizyon-auth-card input,
+.light .auth-minimal-surface .isgvizyon-auth-card textarea,
+.light .auth-minimal-surface .isgvizyon-auth-card select,
+.dark .auth-minimal-surface .isgvizyon-auth-card input,
+.dark .auth-minimal-surface .isgvizyon-auth-card textarea,
+.dark .auth-minimal-surface .isgvizyon-auth-card select {
+  background-color: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  caret-color: hsl(var(--primary)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card input::placeholder,
+.auth-minimal-surface .isgvizyon-auth-card textarea::placeholder,
+.light .auth-minimal-surface .isgvizyon-auth-card input::placeholder,
+.dark .auth-minimal-surface .isgvizyon-auth-card input::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+  opacity: 1 !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card .auth-minimal-primary,
+.auth-minimal-surface .isgvizyon-auth-card .auth-minimal-primary *,
+.light .auth-minimal-surface .isgvizyon-auth-card .auth-minimal-primary,
+.light .auth-minimal-surface .isgvizyon-auth-card .auth-minimal-primary *,
+.dark .auth-minimal-surface .isgvizyon-auth-card .auth-minimal-primary,
+.dark .auth-minimal-surface .isgvizyon-auth-card .auth-minimal-primary *,
+.auth-minimal-surface .isgvizyon-auth-card button.bg-primary,
+.auth-minimal-surface .isgvizyon-auth-card button.bg-primary *,
+.light .auth-minimal-surface .isgvizyon-auth-card button.bg-primary,
+.light .auth-minimal-surface .isgvizyon-auth-card button.bg-primary *,
+.dark .auth-minimal-surface .isgvizyon-auth-card button.bg-primary,
+.dark .auth-minimal-surface .isgvizyon-auth-card button.bg-primary * {
+  background-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--primary-foreground)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card button.bg-card,
+.light .auth-minimal-surface .isgvizyon-auth-card button.bg-card,
+.dark .auth-minimal-surface .isgvizyon-auth-card button.bg-card,
+.auth-minimal-surface .isgvizyon-auth-card button.bg-card *,
+.light .auth-minimal-surface .isgvizyon-auth-card button.bg-card *,
+.dark .auth-minimal-surface .isgvizyon-auth-card button.bg-card * {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-notice],
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice],
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice],
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="info"],
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="info"],
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="info"] {
+  background: hsl(var(--secondary)) !important;
+  border-color: hsl(var(--border)) !important;
+  color-scheme: inherit !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="success"],
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="success"],
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="success"] {
+  background: hsl(var(--success-soft)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="warning"],
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="warning"],
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="warning"] {
+  background: hsl(var(--warning-soft)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="error"],
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="error"],
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice="error"] {
+  background: hsl(var(--danger-soft)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-notice] :is(div, p, span, strong, small),
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice] :is(div, p, span, strong, small),
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice] :is(div, p, span, strong, small) {
+  color: hsl(var(--foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-card [data-auth-notice] .text-muted-foreground,
+.light .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice] .text-muted-foreground,
+.dark .auth-minimal-surface .isgvizyon-auth-card [data-auth-notice] .text-muted-foreground {
+  color: hsl(var(--muted-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--muted-foreground)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-showcase,
+.light .auth-minimal-surface .isgvizyon-auth-showcase,
+.dark .auth-minimal-surface .isgvizyon-auth-showcase,
+.auth-minimal-surface .isgvizyon-auth-showcase :is(h1, h2, h3, p, label, strong, li, span),
+.light .auth-minimal-surface .isgvizyon-auth-showcase :is(h1, h2, h3, p, label, strong, li, span),
+.dark .auth-minimal-surface .isgvizyon-auth-showcase :is(h1, h2, h3, p, label, strong, li, span) {
+  color: hsl(var(--sidebar-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--sidebar-foreground)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-showcase .text-\[hsl\(var\(--sidebar-muted\)\)\],
+.light .auth-minimal-surface .isgvizyon-auth-showcase p,
+.dark .auth-minimal-surface .isgvizyon-auth-showcase p {
+  color: hsl(var(--sidebar-muted)) !important;
+  -webkit-text-fill-color: hsl(var(--sidebar-muted)) !important;
+}
+
+.auth-minimal-surface .isgvizyon-auth-showcase h2,
+.light .auth-minimal-surface .isgvizyon-auth-showcase h2,
+.dark .auth-minimal-surface .isgvizyon-auth-showcase h2 {
+  color: hsl(var(--sidebar-foreground)) !important;
+  -webkit-text-fill-color: hsl(var(--sidebar-foreground)) !important;
+}

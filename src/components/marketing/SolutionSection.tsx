@@ -3,7 +3,7 @@ import { landingSolutionCards } from "@/lib/landingContent";
 
 export function SolutionSection() {
   return (
-    <section className="relative overflow-hidden bg-white px-4 py-20 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden bg-card px-4 py-20 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute left-0 top-0 h-80 w-80 rounded-full bg-cyan-100/60 blur-3xl" />
       <div className="pointer-events-none absolute right-0 bottom-0 h-96 w-96 rounded-full bg-blue-100/60 blur-3xl" />
 
@@ -13,11 +13,11 @@ export function SolutionSection() {
             Çözüm
           </p>
 
-          <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] !text-slate-950 sm:text-4xl lg:text-5xl">
+          <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-foreground sm:text-4xl lg:text-5xl">
             İSGVizyon tüm operasyonu tek panelde toplar
           </h2>
 
-          <p className="mt-5 max-w-2xl text-base font-medium leading-8 !text-slate-600 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base font-medium leading-8 text-muted-foreground sm:text-lg">
             Saha ile ofis arasındaki süreci tek bir operasyon omurgasına taşıyarak
             görünürlük, takip ve raporlama kabiliyetini güçlendirir.
           </p>
@@ -30,12 +30,12 @@ export function SolutionSection() {
             return (
               <article
                 key={card.title}
-                className="group relative min-h-[260px] overflow-hidden rounded-[30px] border border-slate-200 bg-white p-6 shadow-[0_18px_55px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-[0_24px_70px_rgba(14,165,233,0.15)]"
+                className="group relative min-h-[260px] overflow-hidden rounded-[30px] border border-border bg-card p-6 shadow-[0_18px_55px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-[0_24px_70px_rgba(14,165,233,0.15)]"
               >
                 <div className="pointer-events-none absolute right-0 top-0 h-28 w-28 rounded-bl-[42px] bg-gradient-to-br from-sky-100 to-cyan-50 opacity-90 transition group-hover:from-sky-200 group-hover:to-cyan-100" />
 
                 <div className="relative z-10 flex items-start justify-between gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-sky-700 shadow-sm">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card text-sky-700 shadow-sm">
                     <Icon className="h-5 w-5" />
                   </div>
 
@@ -45,11 +45,11 @@ export function SolutionSection() {
                 </div>
 
                 <div className="relative z-10 mt-7">
-                  <h3 className="text-2xl font-black tracking-[-0.03em] !text-slate-950">
+                  <h3 className="text-2xl font-black tracking-[-0.03em] text-foreground">
                     {card.title}
                   </h3>
 
-                  <p className="mt-4 text-base font-medium leading-8 !text-slate-700">
+                  <p className="mt-4 text-base font-medium leading-8 text-foreground">
                     {card.description}
                   </p>
                 </div>

@@ -227,10 +227,10 @@ export default function OSGBModule() {
             return (
               <div key={feature.title} className="rounded-xl border border-border bg-card p-5 transition hover:border-primary/40">
                 <div className="mb-4 flex items-start justify-between gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-500/10 text-cyan-200">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-500/10 text-primary">
                     <Icon className="h-5 w-5" />
                   </div>
-                  {feature.badge ? <Badge className="bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/15">{feature.badge}</Badge> : null}
+                  {feature.badge ? <Badge className="bg-emerald-500/15 text-[hsl(var(--success))] hover:bg-emerald-500/15">{feature.badge}</Badge> : null}
                 </div>
                 <h3 className="text-base font-semibold text-foreground">{feature.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.description}</p>

@@ -22,7 +22,7 @@ export function ProblemSection() {
           return (
             <article
               key={item.title}
-              className="group relative overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_18px_55px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-[0_24px_70px_rgba(14,165,233,0.12)]"
+              className="group relative overflow-hidden rounded-[28px] border border-border bg-card p-5 shadow-[0_18px_55px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-[0_24px_70px_rgba(14,165,233,0.12)]"
             >
               <div
                 aria-hidden="true"
@@ -34,8 +34,8 @@ export function ProblemSection() {
                   <Icon className="h-5 w-5 transition-transform duration-300 group-hover:scale-[1.04]" />
                 </div>
 
-                <h3 className="mt-5 text-[1.05rem] font-black leading-snug text-slate-950">{item.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{item.description}</p>
+                <h3 className="mt-5 text-[1.05rem] font-black leading-snug text-foreground">{item.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.description}</p>
                 <div className="mt-5 h-px w-10 bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-300 group-hover:w-16" />
               </div>
             </article>

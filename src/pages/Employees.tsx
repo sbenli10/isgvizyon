@@ -820,7 +820,7 @@ export default function Employees() {
 
       {!id && (
         <div className="grid gap-4 lg:grid-cols-2">
-            <Alert className="border-sky-500/20 bg-sky-500/5 text-slate-100">
+            <Alert className="border-sky-500/20 bg-sky-500/5 text-foreground">
             <FileSpreadsheet className="h-4 w-4" />
             <AlertTitle>Toplu çalışan ekleme</AlertTitle>
             <AlertDescription>
@@ -828,7 +828,7 @@ export default function Employees() {
               Desteklenen alanlar arasında `Tc Kimlik No`, `İşe Giriş Tar.`, `İşten Çık.Tar.`, `Cinsiyeti`, `Sigortalı Mes. Kodu`, `Sigortalı Mes. İsmi`, `Telefon`, `E-Posta` yer alır.
             </AlertDescription>
           </Alert>
-          <Alert className="border-amber-500/20 bg-amber-500/5 text-slate-100">
+          <Alert className="border-amber-500/20 bg-amber-500/5 text-foreground">
             <Trash2 className="h-4 w-4" />
             <AlertTitle>Toplu çalışan çıkarma</AlertTitle>
             <AlertDescription>
@@ -929,7 +929,7 @@ export default function Employees() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Sağlık Gözetimi Özeti</p>
-                  <p className="text-sm text-slate-400">Son muayene kayıtları ve sıradaki tarih.</p>
+                  <p className="text-sm text-muted-foreground">Son muayene kayıtları ve sıradaki tarih.</p>
                 </div>
                 <Button variant="outline" className="gap-2" onClick={() => navigate(`/health-surveillance?employeeId=${id}`)}>
                   <Shield className="h-4 w-4" />
@@ -937,7 +937,7 @@ export default function Employees() {
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-slate-800">
+              <div className="rounded-2xl border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -973,7 +973,7 @@ export default function Employees() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">KKD Zimmetleri</p>
-                  <p className="text-sm text-slate-400">Bu çalışana bağlı aktif ve geçmiş KKD kayıtları.</p>
+                  <p className="text-sm text-muted-foreground">Bu çalışana bağlı aktif ve geçmiş KKD kayıtları.</p>
                 </div>
                 <Button variant="outline" className="gap-2" onClick={() => navigate("/ppe-management")}>
                   <Shield className="h-4 w-4" />
@@ -981,7 +981,7 @@ export default function Employees() {
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-slate-800">
+              <div className="rounded-2xl border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -1003,8 +1003,8 @@ export default function Employees() {
                         <TableRow key={item.id}>
                           <TableCell>
                             <div>
-                              <p className="font-medium text-white">{item.item_name}</p>
-                              <p className="text-xs text-slate-400">{item.size_label || "Beden yok"}</p>
+                              <p className="font-medium text-foreground">{item.item_name}</p>
+                              <p className="text-xs text-muted-foreground">{item.size_label || "Beden yok"}</p>
                             </div>
                           </TableCell>
                           <TableCell>{item.due_date || "-"}</TableCell>
@@ -1053,17 +1053,17 @@ export default function Employees() {
                         className={`rounded-2xl border p-5 text-left transition ${
                           isSelected
                             ? "border-sky-400/60 bg-sky-500/10 shadow-lg shadow-sky-900/20"
-                            : "border-slate-800 bg-slate-950/50 hover:border-slate-700 hover:bg-slate-900/70"
+                            : "border-border bg-card/50 hover:border-border hover:bg-card/70"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-2">
-                            <p className="text-lg font-semibold text-white">{group.companyName}</p>
-                            <p className="text-sm text-slate-400">
+                            <p className="text-lg font-semibold text-foreground">{group.companyName}</p>
+                            <p className="text-sm text-muted-foreground">
                               {group.totalEmployees} çalışan, {group.activeCount} aktif, {group.passiveCount} pasif
                             </p>
                           </div>
-                          <ChevronRight className={`h-5 w-5 ${isSelected ? "text-sky-300" : "text-slate-500"}`} />
+                          <ChevronRight className={`h-5 w-5 ${isSelected ? "text-sky-300" : "text-muted-foreground"}`} />
                         </div>
                         <div className="mt-4 flex flex-wrap gap-2">
                           <Badge variant="outline" className="border-emerald-500/30 text-emerald-300">
@@ -1079,11 +1079,11 @@ export default function Employees() {
                 </div>
 
                 {selectedCompanyGroup ? (
-                  <div className="rounded-3xl border border-slate-800 bg-slate-950/50 p-5">
-                    <div className="flex flex-col gap-3 border-b border-slate-800 pb-5 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="rounded-3xl border border-border bg-card/50 p-5">
+                    <div className="flex flex-col gap-3 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
                       <div>
-                        <h3 className="text-2xl font-bold text-white">{selectedCompanyGroup.companyName}</h3>
-                        <p className="text-sm text-slate-400">
+                        <h3 className="text-2xl font-bold text-foreground">{selectedCompanyGroup.companyName}</h3>
+                        <p className="text-sm text-muted-foreground">
                           Bu firmaya bağlı tüm çalışanlar tek ekranda listelenir. Kart değiştirerek firma ekipleri arasında hızlıca geçebilirsiniz.
                         </p>
                       </div>
