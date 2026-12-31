@@ -19,6 +19,7 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: "Inter", sans-serif;
+    font-variant-numeric: tabular-nums;
     min-height: 100dvh;
     padding-bottom: env(safe-area-inset-bottom);
   }
