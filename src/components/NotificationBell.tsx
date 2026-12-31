@@ -11,17 +11,10 @@ import {
   Siren,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { Notification } from "@/types/notification";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotifications } from "@/hooks/useNotifications";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -72,7 +65,7 @@ function NotificationIcon({ type }: { type: string }) {
   return (
     <div
       className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border shadow-sm",
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border",
         item.shell,
       )}
       aria-hidden="true"
@@ -104,14 +97,14 @@ function PriorityBadge({ priority }: { priority: string }) {
 
 export default function NotificationBell() {
   const navigate = useNavigate();
-  const { notifications, unreadCount, markAsRead, markAllAsRead, deleteNotification } =
+  const { notifications, loading, unreadCount, markAsRead, markAllAsRead, deleteNotification } =
     useNotifications();
 
   const [open, setOpen] = useState(false);
 
   const recentNotifications = useMemo(() => notifications.slice(0, 5), [notifications]);
 
-  const handleNotificationClick = (notification: any) => {
+  const handleNotificationClick = (notification: Notification) => {
     markAsRead(notification.id);
     if (notification.action_url) {
       navigate(notification.action_url);
@@ -120,15 +113,15 @@ export default function NotificationBell() {
   };
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Bildirimler"
-          className="relative h-11 w-11 rounded-2xl border border-border/70 bg-background/80 text-foreground shadow-sm transition hover:bg-accent/60"
+          aria-label="Bildirimler" title="Bildirimler"
+          className="relative size-[36px] max-md:size-[44px]"
         >
-          <Bell className="h-4.5 w-4.5 text-foreground" />
+          <Bell className="size-[20px] text-foreground" />
 
           {unreadCount > 0 && (
             <span
@@ -142,183 +135,63 @@ export default function NotificationBell() {
             </span>
           )}
         </Button>
-      </DropdownMenuTrigger>
+      </PopoverTrigger>
 
-      <DropdownMenuContent
-        align="end"
-        className={cn(
-          "w-[min(26.25rem,calc(100vw-1.5rem))] rounded-2xl border border-border/70 bg-background/96 p-0 text-popover-foreground shadow-[0_28px_80px_-34px_rgba(15,23,42,0.45)] backdrop-blur-2xl",
-        )}
-      >
-        <div className="border-b border-border/60 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.10),transparent_32%),linear-gradient(180deg,rgba(255,255,255,0.58),rgba(255,255,255,0.20))] p-4 dark:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),linear-gradient(180deg,rgba(15,23,42,0.78),rgba(15,23,42,0.46))]">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <DropdownMenuLabel className="p-0 text-base font-semibold text-foreground">
-                Bildirim Merkezi
-              </DropdownMenuLabel>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {unreadCount > 0
-                  ? `${unreadCount} okunmamış bildirim var`
-                  : "Tüm bildirimler kontrol edildi"}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="rounded-full border border-primary/15 bg-primary/8 px-2.5 py-1 text-[11px] font-medium text-foreground/80">
-                {notifications.length} kayıt
-              </div>
-              {unreadCount > 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={markAllAsRead}
-                  className="h-8 rounded-xl border border-border/60 bg-background/70 px-3 text-xs text-foreground shadow-sm hover:bg-accent/70"
-                >
-                  <CheckCheck className="mr-1.5 h-3.5 w-3.5" />
-                  Tümünü oku
-                </Button>
-              )}
-            </div>
+      <PopoverContent align="end" aria-label="Bildirim Merkezi"
+        className="z-[var(--z-dropdown)] max-h-[var(--radix-popover-content-available-height)] w-[min(24rem,94vw)] overflow-y-auto p-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
+          <div>
+            <h2 className="text-sm font-semibold">Bildirim Merkezi</h2>
+            <p className="text-xs text-muted-foreground">{unreadCount} okunmamış · {notifications.length} kayıt</p>
           </div>
+          {unreadCount > 0 && <Button variant="ghost" size="sm" onClick={markAllAsRead} className="max-md:min-h-[44px]">
+            <CheckCheck />Tümünü oku
+          </Button>}
         </div>
-
-        <ScrollArea className="h-[420px]">
-          {recentNotifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-border/70 bg-muted/40 shadow-sm">
-                <Bell className="h-7 w-7 text-muted-foreground/70" />
-              </div>
-              <p className="mt-4 text-sm font-medium text-foreground">Henüz bildirim yok</p>
-              <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
-                Yeni görev, uyarı ve operasyon hareketleri burada görünecek.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3 p-3">
-              {recentNotifications.map((notification) => {
-                const unread = !notification.is_read;
-
-                return (
-                  <DropdownMenuItem
-                    key={notification.id}
-                    className="rounded-[22px] p-0 focus:bg-transparent focus:text-inherit"
-                    onSelect={(e) => e.preventDefault()}
-                  >
-                    <div
-                      className={cn(
-                        "relative w-full rounded-[22px] border border-border/70 bg-background/72 p-4 text-foreground shadow-sm transition",
-                        "hover:bg-accent/35",
-                        unread && "border-primary/20 bg-primary/5 shadow-[0_16px_38px_-32px_hsl(var(--primary)/0.85)]",
-                      )}
-                      onClick={() => handleNotificationClick(notification)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          handleNotificationClick(notification);
-                        }
-                      }}
-                    >
-                      {unread && (
-                        <div className="absolute right-4 top-4 h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.14)]" />
-                      )}
-
-                      <div className="flex items-start gap-3">
-                        <NotificationIcon type={notification.type} />
-
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-1 flex items-start justify-between gap-3 pr-4">
-                            <p className="line-clamp-1 text-sm font-semibold text-foreground">
-                              {notification.title}
-                            </p>
-                            <PriorityBadge priority={notification.priority} />
-                          </div>
-
-                          <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
-                            {notification.message}
-                          </p>
-
-                          <div className="mt-3 flex items-center justify-between gap-3">
-                            <span className="text-xs text-muted-foreground">
-                              {formatDistanceToNow(new Date(notification.created_at), {
-                                addSuffix: true,
-                                locale: tr,
-                              })}
-                            </span>
-
-                            {notification.action_url && (
-                              <Button
-                                variant="link"
-                                size="sm"
-                                className="h-auto p-0 text-xs text-primary"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleNotificationClick(notification);
-                                }}
-                              >
-                                {notification.action_label || "Detaya git"}
-                                <ExternalLink className="ml-1 h-3 w-3" />
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex shrink-0 flex-col gap-1">
-                          {unread && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                markAsRead(notification.id);
-                              }}
-                              title="Okundu işaretle"
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
-
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteNotification(notification.id);
-                            }}
-                            title="Sil"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </DropdownMenuItem>
-                );
-              })}
-            </div>
-          )}
-        </ScrollArea>
-
-        {notifications.length > 5 && (
-          <>
-            <DropdownMenuSeparator />
-            <div className="p-3">
-              <Button
-                variant="ghost"
-                className="h-10 w-full justify-center rounded-2xl border border-border/60 bg-background/70 text-sm text-foreground shadow-sm hover:bg-accent/60"
-                onClick={() => {
-                  navigate("/notifications");
-                  setOpen(false);
-                }}
-              >
-                Tüm Bildirimleri Görüntüle
-              </Button>
-            </div>
-          </>
+        {loading && !recentNotifications.length ? (
+          <p role="status" className="p-6 text-center text-sm text-muted-foreground">Bildirimler yükleniyor…</p>
+        ) : !recentNotifications.length ? (
+          <div className="flex flex-col items-center gap-2 p-6 text-sm text-muted-foreground">
+            <Bell className="size-[20px]" />Henüz bildirim yok
+          </div>
+        ) : (
+          <ul className="divide-y">
+            {recentNotifications.map(notification => (
+              <li key={notification.id} className={cn("flex min-w-0 items-start gap-1 p-2", !notification.is_read && "bg-primary-subtle")}>
+                <button type="button" onClick={() => handleNotificationClick(notification)}
+                  className="flex min-w-0 flex-1 gap-2 rounded-md p-2 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+                  <NotificationIcon type={notification.type} />
+                  <span className="min-w-0 flex-1 break-words text-sm">
+                    <span className="block font-semibold">{notification.title}</span>
+                    <PriorityBadge priority={notification.priority} />
+                    <span className="my-1 block text-xs text-muted-foreground">{notification.message}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true, locale: tr })}
+                    </span>
+                    {notification.action_url && <span className="mt-1 inline-flex items-center gap-1 text-xs text-primary">
+                      {notification.action_label || "Detaya git"}<ExternalLink className="size-3 shrink-0" />
+                    </span>}
+                  </span>
+                </button>
+                <div className="flex shrink-0 flex-col">
+                  {!notification.is_read && <Button variant="ghost" size="icon" className="size-8 max-md:size-[44px]"
+                    onClick={() => markAsRead(notification.id)} title="Okundu işaretle" aria-label="Okundu işaretle">
+                    <Check />
+                  </Button>}
+                  <Button variant="ghost" size="icon" className="size-8 hover:text-destructive max-md:size-[44px]"
+                    onClick={() => deleteNotification(notification.id)} title="Sil" aria-label="Bildirimi sil">
+                    <Trash2 />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <Button variant="ghost" className="h-auto min-h-11 w-full whitespace-normal border-t text-sm"
+          onClick={() => { navigate("/notifications"); setOpen(false); }}>
+          Tüm Bildirimleri Görüntüle
+        </Button>
+      </PopoverContent>
+    </Popover>
   );
 }
