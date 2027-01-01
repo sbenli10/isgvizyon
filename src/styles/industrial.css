@@ -92,7 +92,14 @@
   --shadow-lg: 0 18px 40px -12px rgb(0 0 0 / 0.58);
   --shadow-overlay: 0 24px 56px -16px rgb(0 0 0 / 0.72);
 }
-
+@container (min-width: 18rem) {
+  .app-page-surface .operation-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 38rem) {
+  .app-page-surface .operation-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.operation-metrics .ui-metric > div { flex-wrap: nowrap; }
+.operation-metrics .ui-metric { grid-template-rows: auto 1fr; }
 :root, .light, .dark {
   --surface: var(--card);
   --card-foreground: var(--foreground);

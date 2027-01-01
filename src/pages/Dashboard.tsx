@@ -2,15 +2,10 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Archive,
-  Bell,
-  BookOpen,
   Bot,
   Building2,
   CalendarDays,
-  CheckCircle2,
-  ChevronDown,
   ClipboardList,
-  ExternalLink,
   FileText,
   GraduationCap,
   HelpCircle,
@@ -23,19 +18,17 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
   UserPlus,
   Users,
   Zap,
 } from "lucide-react";
-import { KpiCard, PageHeader, StatusIndicator } from "@/components/ui/industrial";
+import { PageHeader, StatusIndicator, SectionHeader } from "@/components/ui/industrial";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,7 +39,10 @@ import { toast } from "sonner";
 import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
 import { fetchAllRows } from "@/lib/serverPagination";
 import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
-import { Skeleton } from "@/components/ui/state";
+import { OperationMetrics, ScopeNotice } from "@/components/OperationMetrics";
+import { complianceScore, documentDates } from "@/lib/operationSummary";
+import type { OsgbWorkspaceTaskRecord } from "@/lib/osgbPlatform";
+import { Link } from "react-router-dom";
 
 type DashboardCompany = {
   id: string;
@@ -69,14 +65,9 @@ type DashboardVisit = {
   status?: string | null;
 };
 
-type DashboardStats = {
-  companies: number;
-  employees: number;
-  documents: number;
-  trainings: number;
-  risks: number;
-  visits: number;
-};
+type DashboardStats = Record<"companies" | "employees" | "documents" | "trainings" | "risks" | "visits", number | null>;
+type Capa = { id: string; status: string; priority: string; deadline: string; assigned_person: string; non_conformity: string; company_id?: string };
+type DocumentDate = { valid_until: string | null; company_id: string };
 
 type VisitCompanySource = "osgb" | "own";
 
@@ -94,73 +85,53 @@ const announcements = [
   {
     title: "Risk Sihirbazı tek ekranda toplandı",
     date: "31 May 2026",
-    tone: "border-cyan-400/40 bg-cyan-500/10 text-cyan-100",
     badge: "Yeni",
   },
   {
     title: "Firma ve çalışan toplu yükleme akışları yenilendi",
     date: "29 May 2026",
-    tone: "border-emerald-400/40 bg-emerald-500/10 text-emerald-100",
   },
   {
     title: "Sertifika üretiminde kuyruk ve hata takibi güçlendirildi",
     date: "27 May 2026",
-    tone: "border-blue-400/40 bg-blue-500/10 text-blue-100",
   },
   {
     title: "İSGBot canlı pilot güvenlik kontrolleri eklendi",
     date: "24 May 2026",
-    tone: "border-violet-400/40 bg-violet-500/10 text-violet-100",
   },
   {
     title: "Evrak takip ve rapor arşivi firma paneline bağlandı",
     date: "21 May 2026",
-    tone: "border-amber-400/40 bg-amber-500/10 text-amber-100",
   },
   {
     title: "PDF ve Word çıktılarına Türkçe karakter iyileştirmeleri yapıldı",
     date: "18 May 2026",
-    tone: "border-fuchsia-400/40 bg-fuchsia-500/10 text-fuchsia-100",
   },
   {
     title: "WhatsApp ile rapor paylaşım akışı hazırlandı",
     date: "15 May 2026",
-    tone: "border-rose-400/40 bg-rose-500/10 text-rose-100",
   },
   {
     title: "OSGB modülünde kapasite ve atama ekranları güncellendi",
     date: "12 May 2026",
-    tone: "border-orange-400/40 bg-orange-500/10 text-orange-100",
   },
 ];
 
-async function safeCount(table: string, filters?: (query: any) => any) {
+async function userRecords<T>(table: string, columns: string, userId: string) {
   try {
-    let query = db.from(table).select("id", { count: "exact", head: true });
-    if (filters) query = filters(query);
-    const { count, error } = await query;
-    if (error) throw error;
-    return count || 0;
-  } catch (error) {
-    console.warn(`[Dashboard] ${table} sayısı alınamadı`, error);
-    return 0;
+    return await fetchAllRows<T>((from, to) => db.from(table).select(columns).eq("user_id", userId)
+      .order("id", { ascending: true }).range(from, to));
+  } catch {
+    return null;
   }
 }
 
-async function safeRows<T>(table: string, select = "*", limit = 20, filters?: (query: any) => any): Promise<T[]> {
-  try {
-    let query = db.from(table).select(select).limit(limit);
-    if (filters) query = filters(query);
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data || []) as T[];
-  } catch (error) {
-    console.warn(`[Dashboard] ${table} verisi alınamadı`, error);
-    return [];
-  }
+async function userCount(table: string, userId: string) {
+  const { count, error } = await db.from(table).select("id", { count: "exact", head: true }).eq("user_id", userId);
+  return error ? null : count;
 }
 
-async function loadAssignedOsgbCompanies(userId?: string | null): Promise<VisitCompanyOption[]> {
+async function loadAssignedOsgbCompanies(userId?: string | null): Promise<VisitCompanyOption[] | null> {
   if (!userId) return [];
 
   try {
@@ -176,7 +147,7 @@ async function loadAssignedOsgbCompanies(userId?: string | null): Promise<VisitC
     const companyIds = Array.from(new Set(assignments.map((item) => item.company_id).filter(Boolean))) as string[];
     if (companyIds.length === 0) return [];
 
-    const companyRows = await fetchAllRows<any>((from, to) =>
+    const companyRows = await fetchAllRows<{ id: string; company_name: string; hazard_class: string; employee_count: number }>((from, to) =>
       db
         .from("isgkatip_companies")
         .select("id,company_name,hazard_class,employee_count")
@@ -184,7 +155,7 @@ async function loadAssignedOsgbCompanies(userId?: string | null): Promise<VisitC
         .range(from, to),
     );
 
-    return ((companyRows || []) as any[]).map((company) => ({
+    return companyRows.map((company) => ({
       id: String(company.id),
       name: String(company.company_name || "İsimsiz OSGB firması"),
       source: "osgb" as const,
@@ -193,7 +164,7 @@ async function loadAssignedOsgbCompanies(userId?: string | null): Promise<VisitC
     }));
   } catch (error) {
     console.warn("[Dashboard] OSGB atanmış firma listesi alınamadı", error);
-    return [];
+    return null;
   }
 }
 
@@ -241,70 +212,48 @@ function getSubscriptionLabel(plan?: string | null, isPaidPlan?: boolean) {
   return "Aktif";
 }
 
-function FeatureCard({
-  title,
-  description,
-  icon: Icon,
-  badge,
-  onClick,
-}: {
-  title: string;
-  description: string;
-  icon: React.ElementType;
-  badge?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group min-w-0 rounded-lg border bg-card p-4 text-left hover:border-primary"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="rounded-md bg-secondary text-primary p-2">
-          <Icon className="h-4 w-4" />
-        </div>
-        {badge ? (
-          <span className="rounded-md bg-secondary px-2 py-1 text-xs font-medium">
-            {badge}
-          </span>
-        ) : null}
+function Score({ value }: { value: number | null }) {
+  const tone = value === null ? "info" : value >= 70 ? "success" : value >= 40 ? "warning" : "danger";
+  return <Card className="p-4">
+    <SectionHeader title="İSG Uyum Skoru" icon={ShieldCheck} />
+    <div className="mt-4 flex flex-wrap items-center gap-4">
+      {value !== null && <div className="relative grid size-24 max-w-full shrink-0 place-items-center">
+        <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" stroke="hsl(var(--secondary))" strokeWidth="8" fill="none" />
+          <circle cx="50" cy="50" r="44" stroke={tone === "danger" ? "hsl(var(--destructive))" : "hsl(var(--" + tone + "))"} strokeWidth="8" fill="none" pathLength="100" strokeDasharray={value + " 100"} />
+        </svg>
+        <span className="ui-number">{value}<span className="text-xs text-muted-foreground">/100</span></span>
+      </div>}
+      <div className="min-w-0 flex-1">
+        <StatusIndicator tone={tone}>{value === null ? "Veri alınamadı" : value >= 70 ? "İyi" : value >= 40 ? "Orta" : "Düşük"}</StatusIndicator>
+        <p className="mt-2 text-xs text-muted-foreground">Firma, çalışan, evrak, eğitim ve risk kayıtlarına göre</p>
       </div>
-      <p className="mt-3 text-base font-semibold leading-tight">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-      <span className="mt-2 inline-flex text-xs font-semibold text-primary">
-        İncele <ExternalLink className="ml-1 h-3 w-3 transition group-hover:translate-x-0.5" />
-      </span>
-    </button>
-  );
-}
-
-function EmptyVisitState() {
-  return (
-    <div className="flex min-h-[160px] flex-col items-center justify-center text-center">
-      <MapPin className="h-9 w-9 text-cyan-300" />
-      <p className="mt-3 text-sm font-black text-white">Ziyaret beklemiyor</p>
-      <p className="mt-1 text-xs text-muted-foreground">Bugün için planlanmış firma ziyareti görünmüyor.</p>
     </div>
-  );
+  </Card>;
 }
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, profile } = useAuth();
-  const { plan, isPaidPlan, currentPeriodEnd, trialEndsAt } = useSubscription();
+  const { plan, isPaidPlan, currentPeriodEnd, trialEndsAt, canAccessOsgb, loading: planLoading, isDemoActive, status } = useSubscription();
   const subscriptionStart = profile?.subscription_started_at || null;
   const subscriptionEnd = currentPeriodEnd || trialEndsAt || (profile?.subscription_expires_at ? new Date(profile.subscription_expires_at) : null);
   const hasUnlimitedPaidPlan = Boolean(isPaidPlan && (plan === "osgb" || !currentPeriodEnd));
+  const [documents, setDocuments] = useState<DocumentDate[] | null>(null);
+  const [capa, setCapa] = useState<Capa[] | null>(null);
+  const [taskLoading, setTaskLoading] = useState(false);
+  const [tasks, setTasks] = useState<OsgbWorkspaceTaskRecord[] | null>(null);
+  const [visitsFailed, setVisitsFailed] = useState(false);
+  const [companiesFailed, setCompaniesFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats>({
-    companies: 0,
-    employees: 0,
-    documents: 0,
-    trainings: 0,
-    risks: 0,
-    visits: 0,
+    companies: null,
+    employees: null,
+    documents: null,
+    trainings: null,
+    risks: null,
+    visits: null,
   });
   const [companies, setCompanies] = useState<DashboardCompany[]>([]);
   const [osgbCompanies, setOsgbCompanies] = useState<VisitCompanyOption[]>([]);
@@ -323,36 +272,42 @@ export default function Dashboard() {
 
     const loadDashboard = async () => {
       setLoading(true);
+      setCompanies([]);
+      setSelectedVisitCompanyId("");
+      setOsgbCompanies([]);
+      setVisits([]);
+      setDocuments(null);
+      setCapa(null);
       const orgId = profile?.organization_id;
       const userId = user?.id;
 
-      const companyFilter = (query: any) => {
-        let next = query.eq("is_active", true);
-        if (orgId) next = next.eq("organization_id", orgId);
-        else if (userId) next = next.eq("user_id", userId);
-        return next;
-      };
-
-      const userFilter = (query: any) => (userId ? query.eq("user_id", userId) : query);
-
+      if (!userId) return;
       const today = getTodayInputValue();
-      const [companyRows, workspaceStats, documentCount, trainingCount, riskCount, visitRows, osgbRows] = await Promise.all([
-        safeRows<DashboardCompany>("companies", "id,name,hazard_class,employee_count,visit_frequency,created_at", 500, (query) =>
-          companyFilter(query).order("created_at", { ascending: false }),
-        ),
+      const [companiesResult, workspaceStats, docs, trainingCount, riskCount, visitsResult, assigned, records] = await Promise.all([
+        db.from("companies").select("id,name,hazard_class,employee_count,visit_frequency,created_at")
+          .eq("is_active", true).eq(orgId ? "organization_id" : "user_id", orgId ?? userId)
+          .order("created_at", { ascending: false }).limit(500),
         loadWorkspaceCompanyStats(orgId, userId),
-        safeCount("company_documents", userFilter),
-        safeCount("trainings", userFilter),
-        safeCount("saved_risk_items", userFilter),
-        safeRows<DashboardVisit>("company_visits", "*", 20, (query) => userFilter(query).order("visit_date", { ascending: true })),
+        userRecords<DocumentDate>("company_documents", "id,company_id,valid_until", userId),
+        userCount("trainings", userId),
+        userCount("saved_risk_items", userId),
+        db.from("company_visits").select("id,company_id,visit_date,visit_time,visit_type,notes,next_visit_date,status").eq("user_id", userId)
+          .or(`visit_date.eq.${today},and(visit_date.is.null,next_visit_date.eq.${today})`).order("visit_time", { ascending: true }).limit(20),
         loadAssignedOsgbCompanies(userId),
+        userRecords<Capa>("capa_records", "id,status,priority,deadline,assigned_person,non_conformity", userId),
       ]);
-
       if (!active) return;
+      const companyRows: DashboardCompany[] = companiesResult.data ?? [];
+      const visitRows: DashboardVisit[] = visitsResult.data ?? [];
+      const osgbRows = assigned ?? [];
+      setCompaniesFailed(!!companiesResult.error);
+      setVisitsFailed(!!visitsResult.error);
+      setDocuments(docs);
+      setCapa(records);
 
       const todaysVisits = visitRows.filter((visit) => String(visit.visit_date || visit.next_visit_date || "").slice(0, 10) === today);
-      const combinedCompanyCount = Math.max(workspaceStats.companies, companyRows.length, osgbRows.length);
-      const combinedEmployeeCount = Math.max(
+      const combinedCompanyCount = workspaceStats.companies === null || !assigned || companiesResult.error ? null : Math.max(workspaceStats.companies, companyRows.length, osgbRows.length);
+      const combinedEmployeeCount = workspaceStats.employees === null || !assigned || companiesResult.error ? null : Math.max(
         workspaceStats.employees,
         companyRows.reduce((sum, company) => sum + (typeof company.employee_count === "number" ? company.employee_count : 0), 0),
         osgbRows.reduce((sum, company) => sum + (typeof company.employeeCount === "number" ? company.employeeCount : 0), 0),
@@ -365,19 +320,38 @@ export default function Dashboard() {
       setStats({
         companies: combinedCompanyCount,
         employees: combinedEmployeeCount,
-        documents: documentCount,
+        documents: docs?.length ?? null,
         trainings: trainingCount,
         risks: riskCount,
-        visits: todaysVisits.length,
+        visits: visitsResult.error ? null : todaysVisits.length,
       });
       setLoading(false);
     };
 
-    void loadDashboard();
+    void loadDashboard().catch(() => {
+      if (!active) return;
+      setStats({ companies: null, employees: null, visits: null, documents: null, trainings: null, risks: null });
+      setVisitsFailed(true);
+      setCompaniesFailed(true);
+      setLoading(false);
+    });
     return () => {
       active = false;
     };
   }, [profile?.organization_id, user?.id]);
+
+  const taskOrg = !planLoading && canAccessOsgb ? profile?.organization_id : null;
+  useEffect(() => {
+    setTasks(null);
+    setTaskLoading(!!taskOrg);
+    if (!taskOrg) return;
+    let active = true;
+    void import("@/lib/osgbPlatform").then(({ listOsgbTasksWorkspace }) => listOsgbTasksWorkspace(taskOrg))
+      .then(rows => { if (active) setTasks(rows.filter(row => row.status === "open" || row.status === "in_progress")); })
+      .catch(() => { if (active) setTasks(null); })
+      .finally(() => { if (active) setTaskLoading(false); });
+    return () => { active = false; };
+  }, [taskOrg]);
 
   const ownVisitCompanies = useMemo<VisitCompanyOption[]>(
     () =>
@@ -474,286 +448,121 @@ export default function Dashboard() {
       company_name: selectedVisitCompany.name,
     };
     setVisits((current) => [createdVisit, ...current].slice(0, 8));
-    setStats((current) => ({ ...current, visits: current.visits + 1 }));
+    setStats((current) => ({ ...current, visits: current.visits === null ? null : current.visits + 1 }));
     setVisitDialogOpen(false);
     toast.success("Firma ziyareti kaydedildi.");
   };
 
-  const displayName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Kullanıcı";
-  const complianceScore = useMemo(() => {
-    if (loading) return 0;
-    if (stats.companies === 0) return 0;
-    const documentWeight = Math.min(35, stats.documents * 4);
-    const employeeWeight = Math.min(25, stats.employees * 2);
-    const trainingWeight = Math.min(20, stats.trainings * 3);
-    const riskWeight = Math.min(20, stats.risks * 3);
-    return Math.max(0, Math.min(100, Math.round(documentWeight + employeeWeight + trainingWeight + riskWeight)));
-  }, [loading, stats]);
-
-  const trendSeries = useMemo(() => {
-    const raw = [stats.visits, stats.companies, stats.employees, stats.documents, stats.trainings, stats.risks].map((value) =>
-      Math.max(0, Number(value) || 0),
-    );
-    const maxValue = Math.max(...raw, 1);
-    return raw.map((value, index) => ({
-      x: 18 + index * 52,
-      y: 96 - (value / maxValue) * 72,
-      value,
-    }));
-  }, [stats]);
-  const trendPoints = trendSeries.map((point) => `${point.x},${point.y}`).join(" ");
-  const trendArea = `18,100 ${trendPoints} ${trendSeries[trendSeries.length - 1]?.x ?? 278},100`;
-  const hasTrendData = trendSeries.some((point) => point.value > 0);
-
+  const displayName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Kullanıcı";
+  const today = getTodayInputValue();
+  const dates = documents && documentDates(documents, today);
+  const openCapa = capa?.filter(record => record.status === "Açık" || record.status === "Devam Ediyor")
+    .sort((a, b) => (a.deadline || "").localeCompare(b.deadline || ""));
+  const companyName = (id?: string | null) => companies.find(row => row.id === id)?.name || osgbCompanies.find(row => row.id === id)?.name;
   const latestCompanies = companies.slice(0, 3);
-
+  const shortcuts = [
+    ["Yeni Firma Ekle", "/profile?tab=companies", Plus],
+    ["Firma Arşivi", "/profile?tab=archive", Archive],
+    ["Firma Yetki", "/profile?tab=settings", Zap],
+    ["Risk Sihirbazı", "/risk-wizard", ShieldAlert],
+    ["İSG Robot AI", "/isg-bot", Sparkles],
+    ["Yardım Merkezi", "/docs/isg-bot-setup", HelpCircle],
+    ["Chrome Store", "/docs/isg-bot-setup", Bot],
+    ["Davet Et Kazan", "/settings?tab=organization", UserPlus],
+  ] as const;
+  const panel = "min-w-0 space-y-3 p-4";
+  const row = "flex min-w-0 flex-wrap items-center justify-between gap-2 border-t py-3 text-sm hover:text-primary";
+  const empty = (label: string) => <p className="text-sm text-muted-foreground">{loading || taskLoading ? "Yükleniyor…" : label}</p>;
+  const planName = planLoading ? "Yükleniyor…" : isDemoActive ? "OSGB Demo" : status === "trial" ? "Deneme" :
+    status === "past_due" ? "Ödeme bekleniyor" : getSubscriptionLabel(plan, isPaidPlan);
   return (
-    <div className="dashboard-pilot w-full min-w-0 space-y-5 px-1 pb-8 sm:px-4">
-      <section className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <PageHeader title={displayName} description={getGreeting()} />
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              size="sm"
-              ref={visitTriggerRef}
-              onClick={handleOpenVisitDialog}
-              className="min-w-0 gap-1 px-3 text-sm font-semibold"
-            >
-              <MapPin className="mr-1.5 h-3.5 w-3.5" />
-              Firma Ziyareti Bildir
-            </Button>
-            {hasUnlimitedPaidPlan ? null : (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => navigate("/settings?tab=billing")}
-              variant="outline"
-              className="h-auto whitespace-normal"
-            >
-              <Rocket className="mr-1.5 h-3.5 w-3.5" />
-              Şimdi Satın Al
-            </Button>
-            )}
-            <div className="min-w-0 text-sm">
-              <p className="font-semibold">Mevcut Abonelik · {getSubscriptionLabel(plan, isPaidPlan)}</p>
-              <p className="ui-caption text-muted-foreground">
-                {subscriptionStart ? `Başlangıç: ${formatDate(subscriptionStart)}` : "Başlangıç tarihi yok"}
-                {" · "}
-                {subscriptionEnd ? `Bitiş: ${formatDate(subscriptionEnd.toISOString())}` : "Bitiş: Süresiz"}
-              </p>
-            </div>
+    <div className="dashboard-pilot min-w-0 space-y-4 pb-6">
+      <div className="border-b pb-4">
+        <PageHeader title="İSG Operasyon Kontrol Merkezi" description={
+          <>{getGreeting()}, {displayName} · {profile?.organization_id ? "Organizasyon" : "Kişisel çalışma alanı"} · {formatDate(today)}</>
+        } actions={<>
+          <Button variant="outline" className="h-auto whitespace-normal" onClick={() => navigate("/profile?tab=companies")}><Plus />Yeni Firma Ekle</Button>
+          <Button ref={visitTriggerRef} onClick={handleOpenVisitDialog} className="h-auto whitespace-normal"><MapPin />Firma Ziyareti Bildir</Button>
+        </>} />
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <Link to="/settings?tab=billing" className="inline-flex items-center font-semibold text-primary">Abonelik: {planName}</Link>
+          {subscriptionStart && <span>Başlangıç: {formatDate(subscriptionStart)}</span>}
+          {subscriptionEnd && <span>Bitiş: {formatDate(subscriptionEnd.toISOString())}</span>}
+          {!hasUnlimitedPaidPlan && !planLoading && <Button variant="outline" size="sm" onClick={() => navigate("/settings?tab=billing")}><Rocket />Şimdi Satın Al</Button>}
         </div>
-      </section>
-
+      </div>
+      <WidgetErrorBoundary name="dashboard-stats">
+        <OperationMetrics loading={loading || taskLoading} items={[
+          { title: "Aktif firmalar", value: stats.companies, icon: Building2, to: "/companies" },
+          { title: "Çalışanlar", value: stats.employees, icon: Users, to: "/employees" },
+          { title: "Açık DÖF", value: openCapa?.length ?? null, icon: ClipboardList, to: "/capa", tone: "warning" },
+          { title: "Süresi dolan evrak", value: dates?.expired ?? null, icon: FileText, to: "/profile?tab=documents", tone: "danger" },
+          { title: "Yaklaşan evrak", value: dates?.upcoming ?? null, subtitle: "Bugün ve 30 gün", icon: CalendarDays, to: "/profile?tab=documents", tone: "warning" },
+          ...(taskOrg ? [{ title: "Açık görevler", value: tasks?.length ?? null, icon: ClipboardList, to: "/osgb/tasks", subtitle: "OSGB" }] : []),
+          { title: "Kayıtlı riskler", value: stats.risks, icon: ShieldAlert, to: "/profile?tab=risks" },
+          { title: "Eğitim kayıtları", value: stats.trainings, icon: GraduationCap, to: "/profile?tab=trainings" },
+        ]} />
+        {!loading && <ScopeNotice companies={stats.companies} employees={stats.employees} />}
+      </WidgetErrorBoundary>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => navigate("/profile?tab=companies")}
-              className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-4 text-left hover:border-primary"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="shrink-0 rounded-md bg-secondary p-2 text-primary">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-semibold">Yeni Firma Ekle</p>
-                  <p className="text-xs text-muted-foreground">Firma bilgilerini kaydet</p>
-                </div>
-              </div>
-              <Badge variant="secondary">Toplu Yükle</Badge>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/docs/isg-bot-setup")}
-              className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-4 text-left hover:border-primary"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="shrink-0 rounded-md bg-secondary p-2 text-primary">
-                  <HelpCircle className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-semibold">Yardım Merkezi</p>
-                  <p className="text-xs text-muted-foreground">Platform rehberleri, adım adım videolar ve pratik çözümler.</p>
-                </div>
-              </div>
-              <ChevronDown className="-rotate-90 h-4 w-4" />
-            </button>
-          </div>
-
-          <WidgetErrorBoundary name="dashboard-stats">
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
-            <Card className="bg-card">
-              <CardContent className="p-4">
-                <p className="text-center text-sm font-semibold">İSG Uyum Skoru</p>
-                <div className="mx-auto mt-4 flex aspect-square w-28 max-w-full items-center justify-center rounded-full border-8 border-secondary border-t-primary">
-                  <div className="text-center">
-                    <p className="ui-number">{loading ? <Skeleton className="mx-auto h-8 w-12" /> : complianceScore}</p>
-                    <p className="text-xs text-muted-foreground">/100</p>
-                  </div>
-                </div>
-                <div className="mt-5 flex items-center justify-center gap-2">
-                  <StatusIndicator tone={complianceScore >= 70 ? "success" : complianceScore >= 40 ? "warning" : "danger"}>
-                    {complianceScore >= 70 ? "İyi" : complianceScore >= 40 ? "Orta" : "Düşük"}
-                  </StatusIndicator>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="ui-metrics">
-              <KpiCard title="Firma" value={loading ? "..." : stats.companies} icon={Building2} />
-              <KpiCard title="Çalışanlar" value={loading ? "..." : stats.employees} icon={Users} />
-              <KpiCard title="Önemli Risk" value={loading ? "..." : stats.risks} icon={ShieldAlert} subtitle="Risk skoru > 140" />
-              <KpiCard title="70 Biten Evrak" value={loading ? "..." : stats.documents} icon={FileText} />
-              <KpiCard title="Açık Görev" value={loading ? "..." : stats.visits} icon={ClipboardList} />
-              <KpiCard title="Eğitim Kapsamı" value={loading ? "..." : `${Math.min(100, stats.trainings * 10)}%`} icon={GraduationCap} subtitle={`Eğitime düşen: ${stats.trainings}`} />
+          <Card className={panel}>
+            <SectionHeader title="Öncelikli işlemler" icon={ClipboardList} />
+            {taskOrg && tasks?.filter(task => task.dueDate && task.dueDate < today).slice(0, 3).map(task =>
+              <Link key={task.id} to={"/osgb/tasks?taskId=" + encodeURIComponent(task.id)} className={row}>
+                <span className="min-w-0 flex-1"><strong>{task.title}</strong>
+                  <span className="block text-xs text-muted-foreground">{[task.companyName, task.assignedTo].filter(Boolean).join(" · ")}</span>
+                </span>
+                <StatusIndicator tone="danger">Geciken görev · {task.status === "open" ? "Açık" : "Devam ediyor"} · {formatDate(task.dueDate)}</StatusIndicator>
+              </Link>)}
+            {openCapa?.slice(0, 4).map(record => <Link key={record.id} className={row} to={"/capa?status=" + encodeURIComponent(record.status)}>
+              <span className="min-w-0 flex-1"><strong>{record.non_conformity}</strong>
+                <span className="block text-xs text-muted-foreground">{[companyName(record.company_id), record.assigned_person].filter(Boolean).join(" · ")}</span>
+              </span>
+              <StatusIndicator tone={record.priority === "Kritik" || record.deadline < today ? "danger" : "warning"}>
+                {record.status} · {record.priority} · {formatDate(record.deadline)}
+              </StatusIndicator>
+            </Link>)}
+            {dates?.dated.slice(0, 3).map((doc, index) => <Link key={index} className={row} to="/profile?tab=documents">
+              <span>{companyName(doc.companyId) || "Evrak takibi"}</span>
+              <StatusIndicator tone={doc.expired ? "danger" : "warning"}>{doc.expired ? "Süresi doldu" : "Yaklaşıyor"} · {formatDate(doc.date)}</StatusIndicator>
+            </Link>)}
+            {loading ? empty("") : !dates || !openCapa || (taskOrg && !tasks) ? empty("Bazı kayıtlar alınamadı.") :
+              !dates.dated.length && !openCapa.length && !tasks?.some(task => task.dueDate && task.dueDate < today) && empty("Öncelikli kayıt yok.")}
+          </Card>
+          <Card className={panel}>
+            <SectionHeader title="Hızlı erişim" />
+            <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
+              {shortcuts.map(([title, to, Icon]) => <Link key={title} to={to} className="flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium hover:bg-primary-subtle hover:text-primary">
+                <Icon className="size-4 shrink-0 text-primary" />{title}
+              </Link>)}
             </div>
-          </div>
-          </WidgetErrorBoundary>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            <FeatureCard title="Firma Arşivi" description="OSGB yönetim PDF belgelerini yükleyin, indeksleyin ve güvenle saklayın." icon={Archive} badge="Yeni" onClick={() => navigate("/profile?tab=archive")} />
-            <FeatureCard title="Firma Yetki" description="OSGB yönetim firmalarınızla portal bağlantısı açın, kendileri yönetsin." icon={Zap} badge="Yeni" onClick={() => navigate("/profile?tab=settings")} />
-            <FeatureCard title="Chrome Store" description="İSGBot eklentisini yükleyin, otomatik güncelleme alın." icon={Bot} badge="Google" onClick={() => navigate("/docs/isg-bot-setup")} />
-            <FeatureCard title="Risk Sihirbazı" description="Akıllı değerlendirme adımlarıyla risk raporu üretin." icon={ShieldAlert} badge="Yeni" onClick={() => navigate("/risk-wizard")} />
-            <FeatureCard title="İSG Robot AI" description="Sektörel İSG sorularınız için akıllı danışmanlık alın." icon={Sparkles} badge="AI" onClick={() => navigate("/isg-bot")} />
-            <FeatureCard title="Davet Et Kazan" description="Arkadaş davet et, üyelik sürenize avantaj kazandırın." icon={UserPlus} badge="Hediye" onClick={() => navigate("/settings?tab=organization")} />
-          </div>
-
-          <Card className="bg-card">
-            <CardHeader className="flex-row flex-wrap items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                  <TrendingUp className="h-5 w-5 text-primary" />
-                  Aktivite Trendi
-                </CardTitle>
-                <p className="mt-1 text-xs text-muted-foreground">Toplam: {stats.companies + stats.employees + stats.documents + stats.trainings + stats.risks}</p>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {["7G", "30G", "12A"].map((item, index) => (
-                  <span key={item} className={cn("rounded-md px-2 py-1 text-xs", index === 1 ? "font-semibold text-primary" : "text-muted-foreground")}>
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="mb-4 flex flex-wrap gap-2 text-[10px]">
-                {["Raporlar", "Riskler", "Eğitimler", "Evraklar"].map((item) => (
-                  <Badge key={item} variant="secondary">{item}</Badge>
-                ))}
-              </div>
-              {hasTrendData ? (
-              <svg viewBox="0 0 300 110" className="h-36 w-full overflow-visible" role="img" aria-label="Aktivite trendi">
-                {[20, 40, 60, 80, 100].map((y) => (
-                  <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgba(148,163,184,0.16)" strokeDasharray="3 4" />
-                ))}
-                <polygon points={trendArea} fill="hsl(var(--primary) / 0.12)" />
-                <polyline points={trendPoints} fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                {trendSeries.map((point) => (
-                  <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="3.5" fill="hsl(var(--primary))" />
-                ))}
-              </svg>
-              ) : (
-                <div className="grid h-36 place-items-center rounded-lg border border-dashed bg-secondary text-center text-xs text-muted-foreground">
-                  Henüz trend oluşturacak firma, çalışan veya operasyon kaydı yok.
-                </div>
-              )}
-            </CardContent>
+          </Card>
+          <Card className={panel}>
+            <SectionHeader title="Son firmalar" icon={Building2} />
+            {latestCompanies.length ? latestCompanies.map(company => <Link key={company.id} className={row} to="/companies">
+              <span className="min-w-0 flex-1 font-medium">{company.name || "İsimsiz firma"}</span>
+              <span className="text-xs text-muted-foreground">{company.hazard_class} {company.employee_count != null && "· " + company.employee_count.toLocaleString("tr-TR") + " çalışan"}</span>
+            </Link>) : empty(companiesFailed ? "Veri alınamadı" : "Henüz firma eklenmemiş.")}
           </Card>
         </div>
-
         <aside className="min-w-0 space-y-4">
-          <Card className="bg-card">
-            <CardHeader className="border-b border-border pb-3">
-              <CardTitle className="flex flex-wrap items-center justify-between text-base font-semibold">
-                <span className="flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4 text-primary" />
-                  Ziyaret Programım
-                </span>
-                <Badge variant="outline" className="text-muted-foreground">Bugün</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              {visits.length === 0 ? (
-                <EmptyVisitState />
-              ) : (
-                <div className="divide-y divide-slate-800">
-                  {visits.slice(0, 5).map((visit) => (
-                    <div key={visit.id} className="p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold">{visit.company_name || "Firma ziyareti"}</p>
-                          <p className="mt-1 text-xs text-muted-foreground">{visit.visit_type || "Planlı ziyaret"} · {formatDate(visit.visit_date || visit.next_visit_date)}</p>
-                        </div>
-                        <Badge variant="secondary">{visit.visit_time || "Saat yok"}</Badge>
-                      </div>
-                      {visit.notes ? <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{visit.notes}</p> : null}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
+          {loading ? <Card className="p-4" role="status">Uyum skoru yükleniyor…</Card> : <Score value={complianceScore(stats)} />}
+          <Card className={panel}>
+            <SectionHeader icon={CalendarDays} title="Bugünkü ziyaretler" actions={<Link className="text-sm text-primary" to="/profile?tab=visits">Program</Link>} />
+            {visits.length ? visits.slice(0, 5).map(visit => <div key={visit.id} className="border-t pt-3 text-sm">
+              <p className="font-semibold">{visit.company_name || companyName(visit.company_id) || "Firma ziyareti"}</p>
+              <p className="text-muted-foreground">{visit.visit_time || "Saat yok"} · {visit.visit_type || "Ziyaret"}</p>
+              {visit.notes && <p className="line-clamp-2 text-xs">{visit.notes}</p>}
+            </div>) : empty(visitsFailed ? "Veri alınamadı" : "Bugün ziyaret yok.")}
           </Card>
-
-          <Card className="bg-card">
-            <CardHeader className="flex-row flex-wrap items-center justify-between border-b border-slate-800 pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Bell className="h-4 w-4 text-primary" />
-                Duyurular & Yenilikler
-              </CardTitle>
-              <Badge variant="secondary">Güncel</Badge>
-            </CardHeader>
-            <CardContent className="max-h-[430px] space-y-2 overflow-y-auto p-3">
-              {announcements.map((item) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  className="flex w-full flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-left"
-                >
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-2">
-                      <Megaphone className="h-3.5 w-3.5 shrink-0" />
-                      <span className="text-xs font-semibold">{item.title}</span>
-                      {item.badge ? <Badge variant="secondary">{item.badge}</Badge> : null}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{item.date}</span>
-                </button>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Building2 className="h-4 w-4 text-primary" />
-                Son Firmalar
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {latestCompanies.length === 0 ? (
-                <p className="rounded-lg border bg-secondary p-4 text-center text-xs text-muted-foreground">Henüz firma eklenmemiş.</p>
-              ) : (
-                latestCompanies.map((company) => (
-                  <div key={company.id} className="rounded-lg border bg-secondary p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="min-w-0 text-sm font-semibold">{company.name || "İsimsiz firma"}</p>
-                      <Badge variant="secondary">{company.hazard_class || "Sınıf yok"}</Badge>
-                    </div>
-                    <div className="mt-3">
-                      <div className="mb-1 flex flex-wrap justify-between text-xs text-muted-foreground">
-                        <span>Takip doluluğu</span>
-                        <span>{Math.min(100, Number(company.employee_count || 0) * 10)}%</span>
-                      </div>
-                      <Progress value={Math.min(100, Number(company.employee_count || 0) * 10)} className="h-1.5" />
-                    </div>
-                  </div>
-                ))
-              )}
-            </CardContent>
+          <Card className={panel}>
+            <SectionHeader title="Duyurular" icon={Megaphone} />
+            <ul className="divide-y">
+              {announcements.map(item => <li key={item.title} className="py-2 text-sm">
+                {item.title} <span className="block text-xs text-muted-foreground">{item.date}</span>
+              </li>)}
+            </ul>
           </Card>
         </aside>
       </div>
@@ -769,7 +578,6 @@ export default function Dashboard() {
                 <MapPin className="h-6 w-6 text-primary" />
                 Firma Ziyareti Bildir
               </span>
-              <Badge variant="secondary">Ziyaretederim</Badge>
             </DialogTitle>
           </DialogHeader>
 
@@ -804,7 +612,7 @@ export default function Dashboard() {
               <div className="max-h-[310px] space-y-2 overflow-y-auto pr-1">
                 {filteredVisitCompanies.length === 0 ? (
                   <div className="rounded-lg border border-dashed bg-secondary p-5 text-center text-sm text-muted-foreground">
-                    Bu kaynakta firma bulunamadı.
+                    {companiesFailed && visitSource === "own" ? "Veri alınamadı" : "Bu kaynakta firma bulunamadı."}
                   </div>
                 ) : (
                   filteredVisitCompanies.map((company) => (

@@ -39,7 +39,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ProfileMetricCard } from "./ProfileMetricCard";
 import SettingsPage from "@/pages/Settings";
 import { cn } from "@/lib/utils";
 import {
@@ -50,7 +49,6 @@ import {
 } from "@/lib/companyArchive";
 import { buildStorageObjectRef, parseStorageObjectRef } from "@/lib/storageObject";
 import { useSubscription } from "@/hooks/useSubscription";
-import { loadWorkspaceCompanyStats } from "@/lib/workspaceCompanyStats";
 import type { jsPDF } from "jspdf";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 import { fetchAllRows } from "@/lib/serverPagination";
@@ -513,19 +511,6 @@ function getSpreadsheetValue(row: GenericRecord, aliases: string[]) {
   return entry?.[1] ?? "";
 }
 
-async function safeCount(table: string, filters?: (query: any) => any) {
-  try {
-    let query = db.from(table).select("id", { count: "exact", head: true });
-    if (filters) query = filters(query);
-    const { count, error } = await query;
-    if (error) throw error;
-    return count || 0;
-  } catch (error) {
-    console.warn(`[Profile] ${table} sayısı alınamadı`, error);
-    return 0;
-  }
-}
-
 async function safeRows<T>(table: string, select = "*", limit = 50, filters?: (query: any) => any): Promise<T[]> {
   try {
     let query = db.from(table).select(select).limit(limit);
@@ -701,125 +686,6 @@ function EmptyState({ title = emptyText, description }: { title?: string; descri
       <Archive className="mx-auto h-10 w-10 text-slate-500" />
       <p className="mt-4 text-sm font-bold text-slate-200">{title}</p>
       <p className="mt-1 text-sm text-slate-500">{description}</p>
-    </div>
-  );
-}
-
-export function ProfileOverview() {
-  const { user, profile } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({
-    companies: 0,
-    employees: 0,
-    capa: 0,
-    controls: 0,
-    meetings: 0,
-    reports: 0,
-    trainings: 0,
-    documents: 0,
-  });
-  const [recentCompanies, setRecentCompanies] = useState<CompanyRow[]>([]);
-  const [recentEmployees, setRecentEmployees] = useState<EmployeeRow[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setLoading(true);
-      const orgId = profile?.organization_id;
-      const userId = user?.id;
-      const userFilter = (query: any) => (userId ? query.eq("user_id", userId) : query);
-
-      const [companyRows, employeeRows, workspaceStats, capa, controls, meetings, reports, trainings, documents] =
-        await Promise.all([
-          loadProfileCompanies(orgId, userId, 1000),
-          loadProfileEmployees(1000),
-          loadWorkspaceCompanyStats(orgId, userId),
-          safeCount("capa_records", userFilter),
-          safeCount("periodic_controls", userFilter),
-          safeCount("board_meetings", userFilter),
-          safeCount("reports", userFilter),
-          safeCount("trainings", userFilter),
-          safeCount("company_documents", userFilter),
-        ]);
-
-      if (!active) return;
-      setStats({
-        companies: Math.max(companyRows.length, workspaceStats.companies),
-        employees: Math.max(employeeRows.length, workspaceStats.employees),
-        capa,
-        controls,
-        meetings,
-        reports,
-        trainings,
-        documents,
-      });
-      setRecentCompanies(companyRows.slice(0, 5));
-      setRecentEmployees(employeeRows.slice(0, 5));
-      setLoading(false);
-    };
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [profile?.organization_id, user?.id]);
-
-  const cards = [
-    ["Aktif Firma", stats.companies, "Sistemde takip edilen firma", Building2, "border-border bg-surface-elevated"],
-    ["Toplam Çalışan", stats.employees, "Firma çalışan kayıtları", Users, "border-border bg-surface-elevated"],
-    ["Açık DÖF", stats.capa, "Takip edilen uygunsuzluk ve aksiyon", AlertTriangle, "border-border bg-surface-elevated"],
-    ["Yaklaşan Periyodik Kontrol", stats.controls, "Planlanan kontrol kayıtları", CalendarDays, "border-border bg-surface-elevated"],
-    ["Taslak Kurul Toplantısı", stats.meetings, "Kurul toplantısı kayıtları", ShieldCheck, "border-border bg-surface-elevated"],
-    ["Bu Ay Oluşturulan Rapor", stats.reports, "Rapor ve çıktı arşivi", ClipboardList, "border-border bg-surface-elevated"],
-    ["Eğitim Bekleyen Çalışan", stats.trainings, "Eğitim kayıt merkezi", GraduationCap, "border-border bg-surface-elevated"],
-    ["Açık Evrak / Belge", stats.documents, "Evrak takip matrisi", FileText, "border-border bg-surface-elevated"],
-  ] as const;
-
-  return (
-    <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(([title, value, description, icon, tone]) => (
-          <ProfileMetricCard key={title} title={title} value={loading ? "..." : value} description={description} icon={icon} tone={tone} />
-        ))}
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <PanelShell title="Yapılacak Kritik İşler" description="Açık DÖF, yaklaşan kontrol ve eksik evraklar tek bakışta izlenir.">
-          <div className="space-y-3 text-sm text-slate-300">
-            {[
-              ["Açık DÖF", stats.capa],
-              ["Yaklaşan kontrol", stats.controls],
-              ["Eksik evrak", stats.documents],
-              ["Eğitim bekleyen çalışan", stats.trainings],
-            ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/30 p-3">
-                <span>{label}</span>
-                <Badge variant="secondary">{value}</Badge>
-              </div>
-            ))}
-          </div>
-        </PanelShell>
-        <PanelShell title="Son Aktiviteler" description="Son eklenen firma ve çalışan kayıtları.">
-          <div className="space-y-3">
-            {recentCompanies.length === 0 && recentEmployees.length === 0 ? (
-              <EmptyState description="İlk firmayı ekleyerek başlayın." />
-            ) : (
-              <>
-                {recentCompanies.map((company) => (
-                  <div key={company.id} className="rounded-xl border border-slate-800 bg-slate-900/30 p-3 text-sm">
-                    <p className="font-bold text-white">Son firma: {company.name}</p>
-                    <p className="text-slate-500">{company.city || "Şehir bilgisi yok"}</p>
-                  </div>
-                ))}
-                {recentEmployees.map((employee) => (
-                  <div key={employee.id} className="rounded-xl border border-slate-800 bg-slate-900/30 p-3 text-sm">
-                    <p className="font-bold text-white">Son çalışan: {fullEmployeeName(employee)}</p>
-                    <p className="text-slate-500">{employee.company_name || employee.job_title || "Firma bilgisi yok"}</p>
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        </PanelShell>
-      </div>
     </div>
   );
 }
