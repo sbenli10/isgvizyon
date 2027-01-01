@@ -33,20 +33,20 @@ export default function BoardMeetingsGuide() {
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-6 space-y-6">
+    <div className="ohs-page theme-page-readable ohs-guide min-w-0 space-y-4 pb-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/board-meetings")}
-            className="text-slate-400 hover:text-white"
+            aria-label="Toplantılara dön" className="text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-white flex items-center gap-3">
+            <h1 className="ui-heading text-foreground break-words flex items-center gap-2">
               <BookOpen className="h-8 w-8 text-blue-500" />
               İSG Kurul Toplantıları - Kullanım Rehberi
             </h1>
@@ -58,7 +58,7 @@ export default function BoardMeetingsGuide() {
 
         <Button
           onClick={() => navigate("/board-meetings/new")}
-          className="gap-2 bg-gradient-to-r from-blue-600 to-purple-600"
+          className="gap-2"
         >
           <Plus className="h-4 w-4" />
           Hemen Başla
@@ -66,7 +66,7 @@ export default function BoardMeetingsGuide() {
       </div>
 
       {/* Quick Start */}
-      <Card className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-500/30">
+      <Card className="border-border bg-card">
         <CardContent className="p-6">
           <div className="flex items-start gap-4">
             <div className="h-12 w-12 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0">
@@ -79,7 +79,7 @@ export default function BoardMeetingsGuide() {
                 gereği düzenlenmesi zorunlu olan kurul toplantılarınızı dijital ortamda
                 yönetmenizi sağlar.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30">
                   AI Destekli Gündem
                 </Badge>
@@ -99,7 +99,7 @@ export default function BoardMeetingsGuide() {
         {/* Ana İçerik */}
         <div className="lg:col-span-2 space-y-6">
           {/* Adım Adım Kılavuz */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <PlayCircle className="h-5 w-5 text-blue-400" />
@@ -110,7 +110,7 @@ export default function BoardMeetingsGuide() {
               <Accordion type="single" collapsible className="space-y-2">
                 {/* Adım 1 */}
                 <AccordionItem value="step1" className="border-slate-800">
-                  <AccordionTrigger className="text-white hover:text-blue-400">
+                  <AccordionTrigger className="text-foreground hover:text-primary">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold text-sm">
                         1
@@ -229,7 +229,7 @@ export default function BoardMeetingsGuide() {
                       Gündem Maddeleri bölümünde <strong>"AI Gündem Öner"</strong>{" "}
                       butonuna tıklayın.
                     </p>
-                    <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/30 rounded-lg p-4 space-y-2">
+                    <div className="rounded-lg border bg-surface-subtle p-4 space-y-2">
                       <div className="flex items-center gap-2">
                         <Sparkles className="h-5 w-5 text-purple-400" />
                         <p className="font-semibold text-white">AI Nasıl Çalışır?</p>
@@ -342,7 +342,7 @@ export default function BoardMeetingsGuide() {
           </Card>
 
           {/* Özellikler */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-purple-400" />
@@ -394,7 +394,7 @@ export default function BoardMeetingsGuide() {
           </Card>
 
           {/* SSS */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-yellow-400" />
@@ -462,14 +462,14 @@ export default function BoardMeetingsGuide() {
         {/* Sağ Sidebar */}
         <div className="space-y-6">
           {/* Hızlı Erişim */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle className="text-white text-lg">Hızlı Erişim</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <Button
                 onClick={() => navigate("/board-meetings/new")}
-                className="w-full gap-2 bg-gradient-to-r from-blue-600 to-purple-600"
+                className="w-full gap-2"
               >
                 <Plus className="h-4 w-4" />
                 Yeni Toplantı Oluştur
@@ -496,7 +496,7 @@ export default function BoardMeetingsGuide() {
           </Card>
 
           {/* İpuçları */}
-          <Card className="bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border-yellow-500/30">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="text-white text-lg flex items-center gap-2">
                 <Lightbulb className="h-5 w-5 text-yellow-400" />
@@ -528,7 +528,7 @@ export default function BoardMeetingsGuide() {
           </Card>
 
           {/* Mevzuat Bilgisi */}
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle className="text-white text-lg flex items-center gap-2">
                 <FileText className="h-5 w-5 text-blue-400" />

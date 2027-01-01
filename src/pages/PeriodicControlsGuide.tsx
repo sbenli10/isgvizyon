@@ -75,15 +75,15 @@ export default function PeriodicControlsGuide() {
   const navigate = useNavigate();
 
   return (
-    <div className="w-full min-w-0 space-y-6 px-4 py-6 lg:px-6">
-      <section className="relative overflow-hidden rounded-3xl border border-slate-700/70 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_22%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.14),transparent_24%),linear-gradient(135deg,#020617_0%,#0b1220_42%,#111827_100%)] p-6 shadow-[0_24px_80px_rgba(2,6,23,0.55)]">
+    <div className="ohs-page theme-page-readable ohs-guide min-w-0 space-y-4 pb-6">
+      <section className="ohs-head">
         <div className="relative z-10 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="border-cyan-400/30 bg-cyan-500/15 text-cyan-100">Periyodik Kontrol Rehberi</Badge>
               <Badge className="border-blue-400/30 bg-blue-500/15 text-blue-100">Operasyon Kullanım Akışı</Badge>
             </div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-50 lg:text-5xl">
+            <h1 className="ui-heading text-foreground break-words">
               Periyodik Kontrol Modülü Nasıl Kullanılır?
             </h1>
             <p className="max-w-4xl text-sm leading-7 text-slate-300 lg:text-base">
@@ -107,7 +107,7 @@ export default function PeriodicControlsGuide() {
 
       <section className="grid gap-4 xl:grid-cols-3">
         {featureCards.map((card) => (
-          <Card key={card.title} className="border-slate-700/70 bg-slate-950/60">
+          <Card key={card.title} className="border-border bg-card">
             <CardContent className="pt-6">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-200">
                 <card.icon className="h-5 w-5" />
@@ -128,7 +128,7 @@ export default function PeriodicControlsGuide() {
 
         <div className="grid gap-4">
           {workflowSteps.map((step) => (
-            <Card key={step.id} className="border-slate-700/70 bg-slate-950/70">
+            <Card key={step.id} className="border-border bg-card">
               <CardContent className="flex items-start gap-4 p-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-200">
                   <step.icon className="h-5 w-5" />
@@ -164,7 +164,7 @@ export default function PeriodicControlsGuide() {
           </CardContent>
         </Card>
 
-        <Card className="border-slate-700/70 bg-slate-950/60">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle className="text-slate-100">Bu modülde ne takip edilir?</CardTitle>
           </CardHeader>

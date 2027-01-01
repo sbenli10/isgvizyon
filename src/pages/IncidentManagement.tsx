@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { KpiCard } from "@/components/ui/industrial";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCheck,
@@ -1086,18 +1087,18 @@ export default function IncidentManagement() {
   };
 
   return (
-    <div className="theme-page-readable w-full min-w-0 space-y-6 py-6">
+    <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-orange-500/20 bg-orange-500/10 text-orange-200">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-warning-subtle text-warning">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-white">
-                İş Kazası / Ramak Kala Merkezi
+              <h1 className="ui-heading text-foreground break-words">
+                İş kazası ve ramak kala
               </h1>
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 Olay kaydı, kök neden, aksiyon takibi ve görev üretimi tek
                 ekranda yönetilir.
               </p>
@@ -1156,47 +1157,21 @@ export default function IncidentManagement() {
             <RefreshCcw className="h-4 w-4" />
             Yenile
           </Button>
-          <Button className="gap-2" onClick={openCreate}>
+          <Button className="gap-2" disabled={!canManage} onClick={openCreate}>
             <Plus className="h-4 w-4" />
             Yeni Kayıt
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-slate-800 bg-slate-950/60">
-          <CardHeader className="pb-2">
-            <CardDescription>Toplam kayıt</CardDescription>
-            <CardTitle className="text-3xl text-white">
-              {summary.total}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="border-slate-800 bg-slate-950/60">
-          <CardHeader className="pb-2">
-            <CardDescription>Bu sayfadaki iş kazası</CardDescription>
-            <CardTitle className="text-3xl text-white">
-              {summary.workAccident}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="border-slate-800 bg-slate-950/60">
-          <CardHeader className="pb-2">
-            <CardDescription>Bu sayfadaki ramak kala</CardDescription>
-            <CardTitle className="text-3xl text-white">
-              {summary.nearMiss}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card className="border-red-500/20 bg-red-500/5">
-          <CardHeader className="pb-2">
-            <CardDescription>Bu sayfadaki kritik açık olay</CardDescription>
-            <CardTitle className="text-3xl text-white">
-              {summary.criticalOpen}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
+      {!loading && !error && (
+        <section className="ohs-metrics" aria-label="Olay özeti">
+          <KpiCard icon={Eye} title="Filtreli toplam" value={summary.total} />
+          <KpiCard icon={ShieldAlert} title="İş kazası" value={summary.workAccident} subtitle="Bu sayfada" />
+          <KpiCard icon={AlertTriangle} title="Ramak kala" value={summary.nearMiss} subtitle="Bu sayfada" />
+          <KpiCard icon={AlertTriangle} title="Kritik açık olay" value={summary.criticalOpen} subtitle="Bu sayfada" tone="danger" />
+        </section>
+      )}
 
       {isViewer && (
         <Alert className="border-slate-700 bg-slate-900/60 text-slate-100">
@@ -1209,164 +1184,172 @@ export default function IncidentManagement() {
         </Alert>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card className="border-slate-800 bg-slate-950/60">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-white">İleri Raporlama Özeti</CardTitle>
-            <CardDescription>
-              Kapanış kalitesi, DÖF bağlantısı ve açık inceleme yükünü tek blokta görün.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500">Kapatılan olay</p>
-              <p className="mt-2 text-3xl font-semibold text-white">{reporting.closedCount}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500">Açık olay</p>
-              <p className="mt-2 text-3xl font-semibold text-white">{reporting.openCount}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500">Bağlı DÖF</p>
-              <p className="mt-2 text-3xl font-semibold text-white">{reporting.linkedCapa}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500">Üst seviye açık inceleme</p>
-              <p className="mt-2 text-3xl font-semibold text-white">{reporting.pendingReview}</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-slate-800 bg-slate-950/60">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-white">Kök Neden Analizi</CardTitle>
-            <CardDescription>
-              En sık tekrar eden neden kümeleri ve kapanış karar dağılımı.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              {reporting.rootCauseBreakdown.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-800 px-4 py-6 text-sm text-slate-400">
-                  Henüz kök neden kategorisi birikmedi.
+      {!loading && !error && (
+        <details className="rounded-lg border bg-card p-4">
+          <summary className="cursor-pointer font-semibold">Raporlama ve kök nedenler · Bu sayfa</summary>
+          <div className="mt-4 space-y-4">
+          <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+            <Card className="border-border bg-card">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-white">İleri Raporlama Özeti</CardTitle>
+                <CardDescription>
+                  Kapanış kalitesi, DÖF bağlantısı ve açık inceleme yükünü tek blokta görün.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Kapatılan olay</p>
+                  <p className="mt-2 text-3xl font-semibold text-white">{reporting.closedCount}</p>
                 </div>
-              ) : (
-                reporting.rootCauseBreakdown.map((item) => (
-                  <div
-                    key={item.key}
-                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3"
-                  >
-                    <span className="text-sm text-slate-200">{item.label}</span>
-                    <Badge variant="outline" className="border-slate-700 text-slate-100">
-                      {item.count}
-                    </Badge>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Açık olay</p>
+                  <p className="mt-2 text-3xl font-semibold text-white">{reporting.openCount}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Bağlı DÖF</p>
+                  <p className="mt-2 text-3xl font-semibold text-white">{reporting.linkedCapa}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Üst seviye açık inceleme</p>
+                  <p className="mt-2 text-3xl font-semibold text-white">{reporting.pendingReview}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-border bg-card">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-white">Kök Neden Analizi</CardTitle>
+                <CardDescription>
+                  En sık tekrar eden neden kümeleri ve kapanış karar dağılımı.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  {reporting.rootCauseBreakdown.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-slate-800 px-4 py-6 text-sm text-slate-400">
+                      Henüz kök neden kategorisi birikmedi.
+                    </div>
+                  ) : (
+                    reporting.rootCauseBreakdown.map((item) => (
+                      <div
+                        key={item.key}
+                        className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3"
+                      >
+                        <span className="text-sm text-slate-200">{item.label}</span>
+                        <Badge variant="outline" className="border-slate-700 text-slate-100">
+                          {item.count}
+                        </Badge>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Kapanış kararı dağılımı</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {reporting.closureDecisionBreakdown.length === 0 ? (
+                      <span className="text-sm text-slate-400">Henüz kapatılmış olay yok.</span>
+                    ) : (
+                      reporting.closureDecisionBreakdown.map((item) => (
+                        <Badge key={item.key} variant="outline" className="border-slate-700 text-slate-200">
+                          {item.label}: {item.count}
+                        </Badge>
+                      ))
+                    )}
                   </div>
-                ))
-              )}
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500">Kapanış kararı dağılımı</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {reporting.closureDecisionBreakdown.length === 0 ? (
-                  <span className="text-sm text-slate-400">Henüz kapatılmış olay yok.</span>
-                ) : (
-                  reporting.closureDecisionBreakdown.map((item) => (
-                    <Badge key={item.key} variant="outline" className="border-slate-700 text-slate-200">
-                      {item.label}: {item.count}
-                    </Badge>
-                  ))
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card className="border-slate-800 bg-slate-950/60">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-white">Operasyon Odağı</CardTitle>
-            <CardDescription>
-              Kullanıcının ilk bakışta müdahale etmesi gereken olay kümeleri.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-2xl border border-amber-500/15 bg-amber-500/5 p-4">
-              <p className="text-xs uppercase tracking-wide text-amber-300/80">
-                Resmi bildirim
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-white">
-                {operationalInsights.requiresNotification}
-              </p>
-              <p className="mt-2 text-sm text-slate-400">
-                Bildirim veya ilave takip gerektiren kayıt sayısı.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 p-4">
-              <p className="text-xs uppercase tracking-wide text-orange-300/80">
-                Aksiyon bekleyen
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-white">
-                {operationalInsights.actionPending}
-              </p>
-              <p className="mt-2 text-sm text-slate-400">
-                Kök neden çalışması veya aksiyon planı bekleyen olaylar.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-4">
-              <p className="text-xs uppercase tracking-wide text-sky-300/80">
-                Bu ay açılan
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-white">
-                {operationalInsights.thisMonth}
-              </p>
-              <p className="mt-2 text-sm text-slate-400">
-                İçinde bulunulan ayda sisteme alınan kayıtlar.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-red-500/15 bg-red-500/5 p-4">
-              <p className="text-xs uppercase tracking-wide text-red-300/80">
-                Açık yüksek risk
-              </p>
-              <p className="mt-2 text-3xl font-semibold text-white">
-                {operationalInsights.unresolvedHighRisk}
-              </p>
-              <p className="mt-2 text-sm text-slate-400">
-                Yüksek veya kritik seviyede kapanmamış olaylar.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+          <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+            <Card className="border-border bg-card">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-white">Operasyon Odağı</CardTitle>
+                <CardDescription>
+                  Kullanıcının ilk bakışta müdahale etmesi gereken olay kümeleri.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-3 md:grid-cols-2">
+                <div className="rounded-2xl border border-amber-500/15 bg-amber-500/5 p-4">
+                  <p className="text-xs uppercase tracking-wide text-amber-300/80">
+                    Resmi bildirim
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-white">
+                    {operationalInsights.requiresNotification}
+                  </p>
+                  <p className="mt-2 text-sm text-slate-400">
+                    Bildirim veya ilave takip gerektiren kayıt sayısı.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 p-4">
+                  <p className="text-xs uppercase tracking-wide text-orange-300/80">
+                    Aksiyon bekleyen
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-white">
+                    {operationalInsights.actionPending}
+                  </p>
+                  <p className="mt-2 text-sm text-slate-400">
+                    Kök neden çalışması veya aksiyon planı bekleyen olaylar.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-4">
+                  <p className="text-xs uppercase tracking-wide text-sky-300/80">
+                    Bu ay açılan
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-white">
+                    {operationalInsights.thisMonth}
+                  </p>
+                  <p className="mt-2 text-sm text-slate-400">
+                    İçinde bulunulan ayda sisteme alınan kayıtlar.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-red-500/15 bg-red-500/5 p-4">
+                  <p className="text-xs uppercase tracking-wide text-red-300/80">
+                    Açık yüksek risk
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-white">
+                    {operationalInsights.unresolvedHighRisk}
+                  </p>
+                  <p className="mt-2 text-sm text-slate-400">
+                    Yüksek veya kritik seviyede kapanmamış olaylar.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
 
-        <Card className="border-slate-800 bg-slate-950/60">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-white">Önerilen Kullanım</CardTitle>
-            <CardDescription>
-              Bu modülün günlük operasyon akışındaki kısa kullanım sırası.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm text-slate-300">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="font-medium text-white">1. Olayı kayda alın</p>
-              <p className="mt-1 text-slate-400">
-                Olay tipi, tarih, lokasyon, etkilenen kişi ve ilk müdahaleyi girin.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="font-medium text-white">2. Kök nedeni netleştirin</p>
-              <p className="mt-1 text-slate-400">
-                Olay açıklaması, kategori ve düzeltici/önleyici aksiyon alanlarını doldurun.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-              <p className="font-medium text-white">3. Göreve dönüştürün</p>
-              <p className="mt-1 text-slate-400">
-                Detay ekranından OSGB görevi üretin, aksiyon planı ekleyin ve dosyaları yükleyin.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            <Card className="border-border bg-card">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-white">Önerilen Kullanım</CardTitle>
+                <CardDescription>
+                  Bu modülün günlük operasyon akışındaki kısa kullanım sırası.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm text-slate-300">
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="font-medium text-white">1. Olayı kayda alın</p>
+                  <p className="mt-1 text-slate-400">
+                    Olay tipi, tarih, lokasyon, etkilenen kişi ve ilk müdahaleyi girin.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="font-medium text-white">2. Kök nedeni netleştirin</p>
+                  <p className="mt-1 text-slate-400">
+                    Olay açıklaması, kategori ve düzeltici/önleyici aksiyon alanlarını doldurun.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+                  <p className="font-medium text-white">3. Göreve dönüştürün</p>
+                  <p className="mt-1 text-slate-400">
+                    Detay ekranından OSGB görevi üretin, aksiyon planı ekleyin ve dosyaları yükleyin.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          </div>
+        </details>
+      )}
 
       {error && (
         <Alert className="border-red-500/20 bg-red-500/10 text-red-100">
@@ -1376,7 +1359,7 @@ export default function IncidentManagement() {
         </Alert>
       )}
 
-      <Card className="border-slate-800 bg-slate-950/60">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="text-white">Kayıtlar</CardTitle>
           <CardDescription>
@@ -1391,7 +1374,7 @@ export default function IncidentManagement() {
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="pl-9"
+                className="pl-9" aria-label="Olay ara"
                 placeholder="Başlık, açıklama, lokasyon veya kişi ile ara"
               />
             </div>
@@ -1401,7 +1384,7 @@ export default function IncidentManagement() {
                 setTypeFilter(value as IncidentType | "ALL")
               }
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Olay türü">
                 <SelectValue placeholder="Tür" />
               </SelectTrigger>
               <SelectContent>
@@ -1416,7 +1399,7 @@ export default function IncidentManagement() {
                 setStatusFilter(value as IncidentStatus | "ALL")
               }
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Durum">
                 <SelectValue placeholder="Durum" />
               </SelectTrigger>
               <SelectContent>
@@ -1434,9 +1417,9 @@ export default function IncidentManagement() {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-sm text-slate-400">
               Olay kayıtları yükleniyor...
             </div>
-          ) : (
-            <div className="rounded-2xl border border-slate-800">
-              <Table>
+          ) : error ? null : (
+            <div className="rounded-lg border">
+              <Table className="min-w-[840px] ohs-table">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Tür</TableHead>
@@ -1592,7 +1575,7 @@ export default function IncidentManagement() {
           if (!open) resetIncidentForm();
         }}
       >
-        <DialogContent className="flex max-h-[90vh] max-w-5xl flex-col overflow-hidden">
+        <DialogContent className="ohs-dialog theme-page-readable flex max-h-[90dvh] max-w-5xl flex-col overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editing
@@ -1929,7 +1912,7 @@ export default function IncidentManagement() {
           }
         }}
       >
-        <DialogContent className="max-w-6xl">
+        <DialogContent className="ohs-dialog theme-page-readable max-w-6xl">
           <DialogHeader>
             <DialogTitle>{selected?.title || "Olay detayı"}</DialogTitle>
             <DialogDescription>
@@ -2341,7 +2324,7 @@ export default function IncidentManagement() {
           setCloseDialogOpen(open);
         }}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="ohs-dialog theme-page-readable max-w-2xl">
           <DialogHeader>
             <DialogTitle>Olay Kapatma Workflow'u</DialogTitle>
             <DialogDescription>

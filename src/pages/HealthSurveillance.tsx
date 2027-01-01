@@ -1,4 +1,6 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { KpiCard, PageHeader } from "@/components/ui/industrial";
+import { ErrorState } from "@/components/ui/state";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Activity, Download, FileUp, HeartPulse, Plus, RefreshCcw, Search, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -122,6 +124,7 @@ function HealthSurveillanceList() {
   const employeeParam = searchParams.get("employeeId") || "ALL";
 
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [taskRefreshing, setTaskRefreshing] = useState(false);
@@ -156,6 +159,7 @@ function HealthSurveillanceList() {
       setLoading(false);
     }
     if (!silent) setLoading(true);
+    setLoadFailed(false);
     try {
       const [recordRows, employeeRows] = await Promise.all([
         listHealthSurveillanceRecordsPage(user.id, {
@@ -176,7 +180,7 @@ function HealthSurveillanceList() {
         totalCount: recordRows.count,
       });
     } catch (error) {
-      console.error(error);
+      setLoadFailed(true);
       toast.error("Sağlık gözetimi verileri yüklenemedi");
     } finally {
       setLoading(false);
@@ -353,54 +357,41 @@ function HealthSurveillanceList() {
   };
 
   return (
-    <div className="theme-page-readable space-y-6">
-      <section className="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.14),transparent_22%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.12),transparent_24%),linear-gradient(135deg,#020617_0%,#0b1220_42%,#111827_100%)] p-6 shadow-[0_24px_80px_rgba(2,6,23,0.48)]">
-        <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="border-emerald-400/30 bg-emerald-500/15 text-emerald-100">Sağlık Gözetimi</Badge>
-              <Badge className="border-blue-400/30 bg-blue-500/15 text-blue-100">Muayene + Uyarı + Görev</Badge>
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-50 lg:text-5xl">Muayene takibini yormayan bir sağlık operasyon akışıyla yönetin</h1>
-            <p className="max-w-4xl text-sm leading-7 text-slate-300 lg:text-base">
-              İşe giriş, periyodik, işe dönüş ve özel durum muayenelerini tek kayıt akışında yönetin.
-              Yaklaşan ve geciken muayeneler görev motoruna aktarılır.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
+    <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
+      <PageHeader title="Sağlık Gözetimi" description="Muayene kayıtları ve takip tarihleri" actions={
+        <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="gap-2" onClick={refreshTasks} disabled={taskRefreshing}>
               <RefreshCcw className={`h-4 w-4 ${taskRefreshing ? "animate-spin" : ""}`} />
               Görevleri yenile
             </Button>
-            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700" onClick={openCreate}>
+            <Button className="gap-2" onClick={openCreate}>
               <Plus className="h-4 w-4" />
               Yeni sağlık kaydı
             </Button>
           </div>
-        </div>
-      </section>
+      } />
+      {loadFailed ? <ErrorState title="Kayıtlar yüklenemedi" onRetry={() => void loadData()} /> : loading ? <p role="status">Kayıtlar yükleniyor…</p> : (
+        <section aria-label="Kayıt özeti" className="ohs-metrics">
+          <KpiCard title="Filtreli toplam" icon={Activity} value={totalCount} />
+          <KpiCard title="Yaklaşan" icon={RefreshCcw} value={stats.warning} subtitle="Bu sayfada" tone="warning" />
+          <KpiCard title="Geciken" icon={RefreshCcw} value={stats.overdue} subtitle="Bu sayfada" tone="danger" />
+          <KpiCard title="Sonuç bekleyen" icon={HeartPulse} value={stats.pending} subtitle="Bu sayfada" />
+        </section>
+      )}
 
-      <section className="grid gap-4 md:grid-cols-4">
-        <Card className="border-slate-700/70 bg-slate-950/60"><CardContent className="pt-6"><p className="text-sm text-slate-400">Toplam kayıt</p><p className="mt-2 text-3xl font-bold text-white">{stats.total}</p></CardContent></Card>
-        <Card className="border-amber-500/20 bg-amber-500/10"><CardContent className="pt-6"><p className="text-sm text-amber-100/80">Yaklaşan</p><p className="mt-2 text-3xl font-bold text-white">{stats.warning}</p></CardContent></Card>
-        <Card className="border-red-500/20 bg-red-500/10"><CardContent className="pt-6"><p className="text-sm text-red-100/80">Geciken</p><p className="mt-2 text-3xl font-bold text-white">{stats.overdue}</p></CardContent></Card>
-        <Card className="border-slate-500/20 bg-slate-500/10"><CardContent className="pt-6"><p className="text-sm text-slate-100/80">Sonuç bekleyen</p><p className="mt-2 text-3xl font-bold text-white">{stats.pending}</p></CardContent></Card>
-      </section>
-
-      <Card className="border-slate-700/70 bg-slate-950/55">
+      <Card className="border-border bg-card">
         <CardHeader className="gap-4">
           <div>
-            <CardTitle className="text-white">Sağlık kayıtları</CardTitle>
+            <CardTitle className="text-foreground">Sağlık kayıtları</CardTitle>
             <CardDescription>Kayıtları çalışan, durum ve arama alanı ile daraltın. Detaya girmeden kritik bilgileri görün.</CardDescription>
           </div>
           <div className="grid gap-3 lg:grid-cols-[1.2fr_0.9fr_0.9fr]">
             <div className="relative">
               <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-500" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Çalışan, firma veya hekim ara" className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Çalışan, firma veya hekim ara" className="pl-9" aria-label="Kayıt ara" />
             </div>
             <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as HealthWorkflowStatus | 'ALL')}>
-              <SelectTrigger><SelectValue placeholder="Durum" /></SelectTrigger>
+              <SelectTrigger aria-label="Durum"><SelectValue placeholder="Durum" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">Tüm durumlar</SelectItem>
                 <SelectItem value="active">Aktif</SelectItem>
@@ -411,7 +402,7 @@ function HealthSurveillanceList() {
               </SelectContent>
             </Select>
             <Select value={employeeFilter} onValueChange={setEmployeeFilter}>
-              <SelectTrigger><SelectValue placeholder="Çalışan" /></SelectTrigger>
+              <SelectTrigger aria-label="Çalışan filtresi"><SelectValue placeholder="Çalışan" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">Tüm çalışanlar</SelectItem>
                 {employees.map((employee) => (<SelectItem key={employee.id} value={employee.id}>{employee.fullName}</SelectItem>))}
@@ -420,7 +411,7 @@ function HealthSurveillanceList() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table className="min-w-[680px] ohs-table">
             <TableHeader>
               <TableRow>
                 <TableHead>Çalışan</TableHead>
@@ -433,7 +424,9 @@ function HealthSurveillanceList() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={6} className="h-32 text-center text-slate-400">Kayıtlar yükleniyor...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="h-24 text-center text-muted-foreground">Kayıtlar yükleniyor...</TableCell></TableRow>
+              ) : loadFailed ? (
+                <TableRow><TableCell colSpan={6}>Kayıtlar alınamadı.</TableCell></TableRow>
               ) : records.length > 0 ? (
                 records.map((record) => (
                   <TableRow key={record.id}>
@@ -462,14 +455,14 @@ function HealthSurveillanceList() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow><TableCell colSpan={6} className="h-32 text-center text-slate-400">Eşleşen sağlık gözetimi kaydı bulunamadı.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="h-24 text-center text-muted-foreground">Eşleşen sağlık gözetimi kaydı bulunamadı.</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
           {totalCount > HEALTH_RECORDS_PAGE_SIZE ? (
             <div className="mt-4 flex items-center justify-between text-sm text-slate-400">
               <span>Sayfa {recordsPage} / {recordsTotalPages}</span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => setRecordsPage((page) => Math.max(1, page - 1))} disabled={recordsPage === 1}>Önceki</Button>
                 <Button variant="outline" size="sm" onClick={() => setRecordsPage((page) => Math.min(recordsTotalPages, page + 1))} disabled={recordsPage === recordsTotalPages}>Sonraki</Button>
               </div>
@@ -479,26 +472,26 @@ function HealthSurveillanceList() {
       </Card>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-4xl">
+        <DialogContent className="ohs-dialog theme-page-readable flex max-h-[90dvh] flex-col overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>{editing ? "Sağlık kaydını düzenle" : "Yeni sağlık gözetimi kaydı"}</DialogTitle>
             <DialogDescription>Gerekli olan minimum alanlarla muayene akışını kaydedin. İleri tıbbi detayları sisteme yüklemek zorunda değilsiniz.</DialogDescription>
           </DialogHeader>
-          <div className="grid flex-1 gap-4 overflow-y-auto py-1 pr-1 md:grid-cols-2">
+          <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-1 pr-1 md:grid-cols-2">
             <div className="space-y-2">
-              <Label>Çalışan</Label>
+              <Label htmlFor="health-field-1">Çalışan</Label>
               <Select value={form.employeeId} onValueChange={(value) => {
                 const selected = employees.find((item) => item.id === value);
                 setForm((prev) => ({ ...prev, employeeId: value, companyId: selected?.companyId || prev.companyId }));
               }}>
-                <SelectTrigger><SelectValue placeholder="Çalışan seçin" /></SelectTrigger>
+                <SelectTrigger id="health-field-1"><SelectValue placeholder="Çalışan seçin" /></SelectTrigger>
                 <SelectContent>{employees.map((employee) => (<SelectItem key={employee.id} value={employee.id}>{employee.fullName}</SelectItem>))}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Muayene türü</Label>
+              <Label htmlFor="health-field-2">Muayene türü</Label>
               <Select value={form.examType} onValueChange={(value) => setForm((prev) => ({ ...prev, examType: value as HealthExamType }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="health-field-2"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pre_employment">İşe giriş</SelectItem>
                   <SelectItem value="periodic">Periyodik</SelectItem>
@@ -507,13 +500,13 @@ function HealthSurveillanceList() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>Muayene tarihi</Label><Input type="date" value={form.examDate} onChange={(e) => setForm((prev) => ({ ...prev, examDate: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Sonraki muayene tarihi</Label><Input type="date" value={form.nextExamDate} onChange={(e) => setForm((prev) => ({ ...prev, nextExamDate: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>İşyeri hekimi</Label><Input value={form.physicianName} onChange={(e) => setForm((prev) => ({ ...prev, physicianName: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="health-field-3">Muayene tarihi</Label><Input id="health-field-3" type="date" value={form.examDate} onChange={(e) => setForm((prev) => ({ ...prev, examDate: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="health-field-4">Sonraki muayene tarihi</Label><Input id="health-field-4" type="date" value={form.nextExamDate} onChange={(e) => setForm((prev) => ({ ...prev, nextExamDate: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="health-field-5">İşyeri hekimi</Label><Input id="health-field-5" value={form.physicianName} onChange={(e) => setForm((prev) => ({ ...prev, physicianName: e.target.value }))} /></div>
             <div className="space-y-2">
-              <Label>Sonuç</Label>
+              <Label htmlFor="health-field-6">Sonuç</Label>
               <Select value={form.resultStatus} onValueChange={(value) => setForm((prev) => ({ ...prev, resultStatus: value as HealthResultStatus }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="health-field-6"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="fit">Uygun</SelectItem>
                   <SelectItem value="conditional_fit">Şartlı uygun</SelectItem>
@@ -523,9 +516,9 @@ function HealthSurveillanceList() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Takip durumu</Label>
+              <Label htmlFor="health-field-7">Takip durumu</Label>
               <Select value={form.status} onValueChange={(value) => setForm((prev) => ({ ...prev, status: value as HealthWorkflowStatus }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="health-field-7"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">Aktif</SelectItem>
                   <SelectItem value="warning">Yaklaşıyor</SelectItem>
@@ -535,37 +528,37 @@ function HealthSurveillanceList() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>Kısıt / öneri</Label><Input value={form.restrictions} onChange={(e) => setForm((prev) => ({ ...prev, restrictions: e.target.value }))} /></div>
-            <div className="space-y-2 md:col-span-2"><Label>Kısa özet</Label><Textarea rows={3} value={form.summary} onChange={(e) => setForm((prev) => ({ ...prev, summary: e.target.value }))} /></div>
-            <div className="space-y-2 md:col-span-2"><Label>Notlar</Label><Textarea rows={4} value={form.notes} onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="health-field-8">Kısıt / öneri</Label><Input id="health-field-8" value={form.restrictions} onChange={(e) => setForm((prev) => ({ ...prev, restrictions: e.target.value }))} /></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="health-field-9">Kısa özet</Label><Textarea id="health-field-9" rows={3} value={form.summary} onChange={(e) => setForm((prev) => ({ ...prev, summary: e.target.value }))} /></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="health-field-10">Notlar</Label><Textarea id="health-field-10" rows={4} value={form.notes} onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))} /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Vazgeç</Button>
-            <Button onClick={() => void handleSave()} disabled={saving} className="bg-emerald-600 hover:bg-emerald-700"><ShieldCheck className="mr-2 h-4 w-4" />{saving ? "Kaydediliyor..." : editing ? "Güncelle" : "Kaydet"}</Button>
+            <Button onClick={() => void handleSave()} disabled={saving} className="gap-2"><ShieldCheck className="mr-2 h-4 w-4" />{saving ? "Kaydediliyor..." : editing ? "Güncelle" : "Kaydet"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={fileDialogOpen} onOpenChange={setFileDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-5xl">
+        <DialogContent className="ohs-dialog theme-page-readable flex max-h-[90dvh] flex-col overflow-y-auto sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>Sağlık dosyaları</DialogTitle>
             <DialogDescription>{fileTarget ? `${fileTarget.employee?.first_name || ''} ${fileTarget.employee?.last_name || ''}`.trim() : 'Çalışan'} için muayene formu, rapor veya destekleyici dosya yükleyin.</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-6 overflow-y-auto py-1 lg:grid-cols-[0.9fr_1.1fr]">
-            <Card className="border-slate-700/70 bg-slate-950/60">
+          <div className="grid min-h-0 gap-6 overflow-y-auto py-1 lg:grid-cols-[0.9fr_1.1fr]">
+            <Card className="border-border bg-card">
               <CardHeader><CardTitle className="text-base text-white">Yeni dosya</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2"><Label>Rapor tarihi</Label><Input type="date" value={fileForm.reportDate} onChange={(e) => setFileForm((prev) => ({ ...prev, reportDate: e.target.value }))} /></div>
-                <div className="space-y-2"><Label>Dosya</Label><Input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onChange={(e) => setFileForm((prev) => ({ ...prev, file: e.target.files?.[0] || null }))} /></div>
-                <div className="space-y-2"><Label>Kısa açıklama</Label><Textarea rows={4} value={fileForm.fileSummary} onChange={(e) => setFileForm((prev) => ({ ...prev, fileSummary: e.target.value }))} /></div>
+                <div className="space-y-2"><Label htmlFor="health-field-11">Rapor tarihi</Label><Input id="health-field-11" type="date" value={fileForm.reportDate} onChange={(e) => setFileForm((prev) => ({ ...prev, reportDate: e.target.value }))} /></div>
+                <div className="space-y-2"><Label htmlFor="health-field-12">Dosya</Label><Input id="health-field-12" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onChange={(e) => setFileForm((prev) => ({ ...prev, file: e.target.files?.[0] || null }))} /></div>
+                <div className="space-y-2"><Label htmlFor="health-field-13">Kısa açıklama</Label><Textarea id="health-field-13" rows={4} value={fileForm.fileSummary} onChange={(e) => setFileForm((prev) => ({ ...prev, fileSummary: e.target.value }))} /></div>
                 <Button onClick={() => void handleUpload()} disabled={uploading} className="w-full bg-emerald-600 hover:bg-emerald-700"><FileUp className="mr-2 h-4 w-4" />{uploading ? 'Yükleniyor...' : 'Dosyayı yükle'}</Button>
               </CardContent>
             </Card>
-            <Card className="border-slate-700/70 bg-slate-950/60">
+            <Card className="border-border bg-card">
               <CardHeader><CardTitle className="text-base text-white">Yüklenen dosyalar</CardTitle></CardHeader>
               <CardContent>
-                <Table>
+                <Table className="min-w-[680px] ohs-table">
                   <TableHeader><TableRow><TableHead>Tarih</TableHead><TableHead>Dosya</TableHead><TableHead>Özet</TableHead><TableHead>İşlem</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {fileRows.length > 0 ? fileRows.map((file) => (
@@ -574,7 +567,7 @@ function HealthSurveillanceList() {
                         <TableCell>{file.file_name}</TableCell>
                         <TableCell className="max-w-[220px] truncate">{file.file_summary || '-'}</TableCell>
                         <TableCell>
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <Button size="sm" variant="outline" onClick={() => void handleDownloadFile(file)}><Download className="h-4 w-4" /></Button>
                             <Button size="sm" variant="outline" onClick={() => void handleDeleteFile(file)}><Trash2 className="h-4 w-4" /></Button>
                           </div>

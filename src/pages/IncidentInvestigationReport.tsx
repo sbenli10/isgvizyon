@@ -77,8 +77,8 @@ const categoryStyles: Record<IshikawaKey, string> = {
 
 function WizardProgress({ activeStep, onStepChange }: { activeStep: number; onStepChange: (index: number) => void }) {
   return (
-    <div className="rounded-2xl border border-slate-700/80 bg-slate-800/80 px-5 py-4 shadow-xl shadow-black/10">
-      <div className="grid grid-cols-6 gap-3">
+    <div className="rounded-lg border bg-card p-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         {steps.map((step, index) => {
           const Icon = step.icon;
           const completed = index < activeStep;
@@ -95,15 +95,15 @@ function WizardProgress({ activeStep, onStepChange }: { activeStep: number; onSt
               <div
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-full text-white transition duration-200 group-hover:scale-105",
-                  completed ? "bg-emerald-500" : active ? `bg-gradient-to-br ${step.color} ring-2 ring-white` : "bg-slate-700 text-slate-500 group-hover:text-slate-200",
+                  completed ? "bg-success-subtle text-success" : active ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground",
                 )}
               >
                 {completed ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
               </div>
-              <span className={cn("text-center text-[11px]", active ? "font-semibold text-white" : completed ? "text-slate-200" : "text-slate-500")}>
+              <span className={cn("text-center text-sm", active ? "font-semibold text-primary" : "text-muted-foreground")}>
                 {step.title}
               </span>
-              {active ? <span className="absolute -bottom-4 h-1 w-full rounded-full bg-gradient-to-r from-red-500 to-orange-500" /> : null}
+              {active ? <span className="h-0.5 w-full rounded-full bg-primary" /> : null}
             </button>
           );
         })}
@@ -120,13 +120,13 @@ function EmptyLanding({
   onCreate: () => void;
 }) {
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-5 py-6 text-white">
-      <div className="rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 p-6 shadow-2xl shadow-red-950/30">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
+      <div className="ohs-head">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <div className="flex items-center gap-3">
               <AlertTriangle className="h-9 w-9" />
-              <h1 className="text-3xl font-bold tracking-normal">İş Kazası İnceleme Raporu</h1>
+              <h1 className="ui-heading text-foreground break-words">İş Kazası İnceleme Raporu</h1>
             </div>
             <p className="mt-3 text-sm text-white/90">Kök neden analizi ve düzeltici faaliyet takibi</p>
           </div>
@@ -169,7 +169,7 @@ function EmptyLanding({
             <p className="mt-3 max-w-md text-sm leading-6 text-blue-200">
               İlk iş kazası inceleme ve kök neden analiz raporunuzu oluşturarak kazaların tekrarını önlemeye başlayın.
             </p>
-            <Button type="button" onClick={onCreate} className="mt-6 h-12 bg-gradient-to-r from-red-600 to-orange-500 px-6 text-base font-semibold text-white hover:from-red-500 hover:to-orange-400">
+            <Button type="button" onClick={onCreate} className="mt-4">
               <Plus className="mr-2 h-5 w-5" />
               İlk Raporunu Oluştur
             </Button>
@@ -177,7 +177,7 @@ function EmptyLanding({
         </Card>
       )}
 
-      <div className="rounded-2xl border border-red-500/35 bg-slate-900 p-5 shadow-sm shadow-red-950/20">
+      <div className="rounded-lg border bg-card p-4">
         <div className="flex items-center gap-2 font-bold text-red-400">
           <AlertTriangle className="h-5 w-5" />
           İş Kazası Raporu Hakkında
@@ -403,7 +403,7 @@ export default function IncidentInvestigationReport() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-5 py-6 text-white">
+    <div className="ohs-page ohs-form min-w-0 space-y-4 pb-6">
       <button type="button" onClick={() => setWizardOpen(false)} className="inline-flex items-center gap-2 text-sm text-blue-200 hover:text-white">
         <ArrowLeft className="h-4 w-4" />
         Rapor Listesine Dön
@@ -419,15 +419,15 @@ export default function IncidentInvestigationReport() {
         )}
       >
       {step === 0 ? (
-        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white">
-          <CardHeader className="bg-gradient-to-r from-blue-700 to-blue-600">
-            <CardTitle className="flex items-center gap-2 text-xl">
+        <Card className="border-border bg-card">
+          <CardHeader className="border-b bg-surface-subtle px-4 py-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
               <ClipboardList className="h-5 w-5" />
               1. Genel Bilgiler ve Kaza Özeti
             </CardTitle>
             <CardDescription className="text-blue-100">Kazanın temel bilgilerini girin.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5 p-6">
+          <CardContent className="space-y-4 p-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 <Label>Firma *</Label>
@@ -487,8 +487,8 @@ export default function IncidentInvestigationReport() {
       ) : null}
 
       {step === 1 ? (
-        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white shadow-2xl shadow-black/20">
-          <CardHeader className="bg-gradient-to-r from-orange-600 to-orange-500 px-6 py-5">
+        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white ">
+          <CardHeader className="border-b bg-surface-subtle px-4 py-3">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Search className="h-5 w-5 text-orange-100" />
               2. Kök Neden Analizi (5 Neden)
@@ -532,9 +532,9 @@ export default function IncidentInvestigationReport() {
       ) : null}
 
       {step === 2 ? (
-        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white shadow-2xl shadow-black/20">
-          <CardHeader className="bg-gradient-to-r from-cyan-600 to-cyan-500 px-6 py-5">
-            <CardTitle className="flex items-center gap-2 text-xl">
+        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white ">
+          <CardHeader className="border-b bg-surface-subtle px-4 py-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
               <Fish className="h-5 w-5 text-blue-100" />
               3. Kaza Nedenleri Analizi (6M Modeli)
             </CardTitle>
@@ -636,8 +636,8 @@ export default function IncidentInvestigationReport() {
       ) : null}
 
       {step === 3 ? (
-        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white shadow-2xl shadow-black/20">
-          <CardHeader className="bg-gradient-to-r from-emerald-600 to-green-500 px-6 py-5">
+        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white ">
+          <CardHeader className="border-b bg-surface-subtle px-4 py-3">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Wrench className="h-5 w-5 text-emerald-100" />
               4. Düzeltici ve Önleyici Faaliyetler (DÖF)
@@ -665,7 +665,7 @@ export default function IncidentInvestigationReport() {
                       <SelectTrigger className="mt-1 h-10 border-slate-600 bg-slate-950/80 !text-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                      <SelectContent className="z-[80] border-border bg-popover text-popover-foreground">
                         <SelectItem value="Yönetsel Önlem">Yönetsel Önlem</SelectItem>
                         <SelectItem value="Teknik Önlem">Teknik Önlem</SelectItem>
                         <SelectItem value="Eğitim / Bilgilendirme">Eğitim / Bilgilendirme</SelectItem>
@@ -691,7 +691,7 @@ export default function IncidentInvestigationReport() {
                       <SelectTrigger className="mt-1 h-10 border-emerald-400 bg-slate-950/80 !text-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                      <SelectContent className="z-[80] border-border bg-popover text-popover-foreground">
                         <SelectItem value="Açık">Açık</SelectItem>
                         <SelectItem value="Kapalı">Kapalı</SelectItem>
                       </SelectContent>
@@ -709,12 +709,12 @@ export default function IncidentInvestigationReport() {
       ) : null}
 
       {step === 4 ? (
-        <Card className="overflow-hidden border-slate-700 bg-slate-800 text-white">
-          <CardHeader className="bg-gradient-to-r from-violet-600 to-fuchsia-500">
+        <Card className="border-border bg-card">
+          <CardHeader className="border-b bg-surface-subtle px-4 py-3">
             <CardTitle>5. Fotoğraf ve Kritik Notlar</CardTitle>
             <CardDescription className="text-violet-50">Kaza yerini fotoğrafla belgeleyin ve kritik notlarınızı ekleyin.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5 p-6">
+          <CardContent className="space-y-4 p-4">
             <div className="rounded-lg border border-violet-400/35 bg-violet-500/10 p-3 text-sm leading-6 text-violet-50">
               <p className="font-semibold text-amber-100">Kritik Püf Noktaları</p>
               <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -822,7 +822,7 @@ export default function IncidentInvestigationReport() {
           Geri
         </Button>
         {step < steps.length - 1 ? (
-          <Button type="button" onClick={() => goToStep(step + 1)} className="bg-gradient-to-r from-red-600 to-orange-500 px-6 text-white hover:from-red-500 hover:to-orange-400">
+          <Button type="button" onClick={() => goToStep(step + 1)} className="gap-2">
             İleri
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>

@@ -261,13 +261,13 @@ export default function BoardMeetingView() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="h-10 w-10 animate-pulse rounded-lg bg-slate-900" />
+      <div className="ohs-page theme-page-readable space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="h-10 w-10 animate-pulse rounded-lg bg-secondary" />
             <div className="space-y-2">
               <div className="h-8 w-64 animate-pulse rounded bg-slate-800" />
-              <div className="h-4 w-80 animate-pulse rounded bg-slate-900" />
+              <div className="h-4 w-full max-w-sm animate-pulse rounded bg-secondary" />
             </div>
           </div>
           <div className="h-10 w-32 animate-pulse rounded-lg bg-slate-900" />
@@ -286,7 +286,7 @@ export default function BoardMeetingView() {
 
   if (!meeting) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
+      <div className="ohs-page theme-page-readable flex items-center justify-center py-8">
         <div className="text-center">
           <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
           <p className="text-white text-lg mb-2">Toplantı bulunamadı</p>
@@ -301,7 +301,7 @@ export default function BoardMeetingView() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-6 space-y-6">
+    <div className="ohs-page theme-page-readable ohs-detail min-w-0 space-y-4 pb-6">
       {activeCompanyId ? (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
@@ -327,33 +327,33 @@ export default function BoardMeetingView() {
       ) : null}
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate(`/board-meetings${contextSuffix}`)}
-            className="text-slate-400 hover:text-white"
+            aria-label="Toplantılara dön" className="text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-white">{meeting.meeting_number || "Toplantı Detayı"}</h1>
+              <h1 className="ui-heading text-foreground break-words">{meeting.meeting_number || "Toplantı Detayı"}</h1>
               {meeting.status === "completed" && (
-                <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+                <Badge variant="success">
                   <CheckCircle2 className="h-3 w-3 mr-1" />
                   Tamamlandı
                 </Badge>
               )}
               {meeting.status === "draft" && (
-                <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">
+                <Badge variant="warning">
                   <Clock className="h-3 w-3 mr-1" />
                   Taslak
                 </Badge>
               )}
               {meeting.status === "cancelled" && (
-                <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
+                <Badge variant="destructive">
                   <XCircle className="h-3 w-3 mr-1" />
                   İptal
                 </Badge>
@@ -369,12 +369,12 @@ export default function BoardMeetingView() {
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={handleDownloadPDF}
             disabled={generatingPDF}
-            className="gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white border-blue-600 hover:from-blue-700 hover:to-purple-700"
+            className="gap-2"
           >
             {generatingPDF ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             PDF İndir
@@ -568,31 +568,31 @@ export default function BoardMeetingView() {
               <CardTitle className="text-white text-lg">İstatistikler</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-slate-400 text-sm">Toplam Katılımcı</span>
                 <Badge variant="outline">{attendees.length}</Badge>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-slate-400 text-sm">Katılan</span>
-                <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+                <Badge variant="success">
                   {attendees.filter((a) => a.status === "attended").length}
                 </Badge>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-slate-400 text-sm">Katılmayan</span>
-                <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
+                <Badge variant="destructive">
                   {attendees.filter((a) => a.status === "absent").length}
                 </Badge>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-slate-400 text-sm">Gündem Sayısı</span>
                 <Badge variant="outline">{agenda.length}</Badge>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-slate-400 text-sm">Karar Sayısı</span>
                 <Badge variant="outline">{agenda.filter((a) => a.decision).length}</Badge>
               </div>
@@ -621,12 +621,12 @@ export default function BoardMeetingView() {
           )}
 
           {/* Actions */}
-          <Card className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-500/30">
+          <Card className="border-border bg-card">
             <CardContent className="p-4 space-y-3">
               <Button
                 onClick={handleDownloadPDF}
                 disabled={generatingPDF}
-                className="w-full gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                className="w-full gap-2 "
               >
                 {generatingPDF ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                 Resmi Tutanak İndir

@@ -606,13 +606,13 @@ export default function BoardMeetingForm() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="h-10 w-10 animate-pulse rounded-lg bg-slate-900" />
+      <div className="ohs-page theme-page-readable space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="h-10 w-10 animate-pulse rounded-lg bg-secondary" />
             <div className="space-y-2">
               <div className="h-8 w-64 animate-pulse rounded bg-slate-800" />
-              <div className="h-4 w-96 animate-pulse rounded bg-slate-900" />
+              <div className="h-4 w-full max-w-sm animate-pulse rounded bg-secondary" />
             </div>
           </div>
           <div className="h-10 w-36 animate-pulse rounded-lg bg-slate-900" />
@@ -624,27 +624,27 @@ export default function BoardMeetingForm() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-6 space-y-6">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate(`/board-meetings${requestedCompanyId ? `?companyId=${encodeURIComponent(requestedCompanyId)}` : ""}`)}
-            className="text-slate-400 hover:text-white"
+            aria-label="Toplantılara dön" className="text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-white">
+            <h1 className="ui-heading text-foreground break-words">
               {isEditMode ? "Toplantıyı Düzenle" : "Yeni Toplantı Oluştur"}
             </h1>
             <p className="text-slate-400 text-sm">İSG Kurul Toplantısı bilgilerini doldurun</p>
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => handleSave("draft")} disabled={saving} className="gap-2">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Taslak Kaydet
@@ -653,7 +653,7 @@ export default function BoardMeetingForm() {
           <Button
             onClick={() => handleSave("completed")}
             disabled={saving}
-            className="gap-2 bg-gradient-to-r from-blue-600 to-purple-600"
+            className="gap-2"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
             Tamamla ve Kaydet
@@ -800,7 +800,7 @@ export default function BoardMeetingForm() {
           {/* Attendees */}
           <Card className="bg-slate-900/50 border-slate-800">
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <CardTitle className="flex items-center gap-2 text-white">
                   <Users className="h-5 w-5 text-purple-400" />
                   Katılımcılar ({attendees.length})
@@ -828,7 +828,7 @@ export default function BoardMeetingForm() {
                   return (
                     <Card key={attendee.client_id} className="bg-slate-800/50 border-slate-700">
                       <CardContent className="p-4 space-y-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-2">
                             <Badge variant="outline">{index + 1}</Badge>
                             {employee && (
@@ -941,12 +941,12 @@ export default function BoardMeetingForm() {
           {/* Agenda */}
           <Card className="bg-slate-900/50 border-slate-800">
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <CardTitle className="flex items-center gap-2 text-white">
                   <FileText className="h-5 w-5 text-green-400" />
                   Gündem Maddeleri ({agendaItems.length})
                 </CardTitle>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     variant="outline"
                     size="sm"
@@ -1100,7 +1100,7 @@ export default function BoardMeetingForm() {
             </Card>
           )}
 
-          <Card className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-500/30">
+          <Card className="border-border bg-card">
             <CardContent className="p-4">
               <div className="flex gap-3">
                 <Sparkles className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
@@ -1114,7 +1114,7 @@ export default function BoardMeetingForm() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-500/30">
+          <Card className="border-border bg-card">
             <CardContent className="p-4">
               <div className="flex gap-3">
                 <Sparkles className="h-5 w-5 text-purple-400 shrink-0 mt-0.5" />

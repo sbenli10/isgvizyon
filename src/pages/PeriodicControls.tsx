@@ -1,4 +1,6 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { KpiCard, PageHeader } from "@/components/ui/industrial";
+import { ErrorState } from "@/components/ui/state";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Download,
@@ -182,6 +184,7 @@ export default function PeriodicControls() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [taskRefreshing, setTaskRefreshing] = useState(false);
@@ -223,6 +226,7 @@ export default function PeriodicControls() {
       setLoading(false);
     }
     if (!silent) setLoading(true);
+    setLoadFailed(false);
 
     try {
       const [controlRows, reportRows, companyRows] = await Promise.all([
@@ -253,7 +257,7 @@ export default function PeriodicControls() {
         reportsTotalCount: reportRows.count,
       });
     } catch (error) {
-      console.error(error);
+      setLoadFailed(true);
       toast.error("Periyodik kontrol verileri yüklenemedi");
     } finally {
       setLoading(false);
@@ -554,54 +558,45 @@ export default function PeriodicControls() {
   };
 
   return (
-    <div className="theme-page-readable space-y-6">
-      <section className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_24%),linear-gradient(135deg,#07111f_0%,#0b1220_48%,#111827_100%)] p-5 shadow-[0_22px_70px_rgba(2,6,23,0.42)]">
-        <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="border-cyan-400/30 bg-cyan-500/15 text-cyan-100">Periyodik Kontrol</Badge>
-              <Badge className="border-blue-400/30 bg-blue-500/15 text-blue-100">{controlsTotalCount} kayıt</Badge>
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-50 lg:text-4xl">Periyodik Kontroller</h1>
-            <p className="max-w-3xl text-sm leading-6 text-slate-300">Ekipman terminlerini takip edin, rapor yükleyin ve geciken kayıtları hızlıca görün.</p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="gap-2 border-slate-700 bg-slate-900/70 text-slate-100 hover:bg-slate-800" onClick={() => navigate("/periodic-controls/guide")}>
+    <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
+      <PageHeader title="Periyodik Kontroller" description="Ekipman, kontrol tarihleri ve raporlar" actions={
+        <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="gap-2" onClick={() => navigate("/periodic-controls/guide")}>
               <LifeBuoy className="h-4 w-4" />
               Nasıl kullanılır?
             </Button>
-            <Button variant="outline" className="gap-2 border-blue-500/30 bg-blue-500/10 text-blue-100 hover:bg-blue-500/20" onClick={downloadPeriodicControlTemplate}>
+            <Button variant="outline" className="gap-2" onClick={downloadPeriodicControlTemplate}>
               <FileSpreadsheet className="h-4 w-4" />
               Şablon indir
             </Button>
-            <Button variant="outline" className="gap-2 border-emerald-500/30 bg-emerald-500/10 text-emerald-100 hover:bg-emerald-500/20" onClick={() => importInputRef.current?.click()}>
+            <Button variant="outline" className="gap-2" onClick={() => importInputRef.current?.click()}>
               <FileSpreadsheet className="h-4 w-4" />
               Excel yükle
             </Button>
-            <Button variant="outline" className="gap-2 border-violet-500/30 bg-violet-500/10 text-violet-100 hover:bg-violet-500/20" onClick={refreshTasks} disabled={taskRefreshing}>
+            <Button variant="outline" className="gap-2" onClick={refreshTasks} disabled={taskRefreshing}>
               <Sparkles className={`h-4 w-4 ${taskRefreshing ? "animate-spin" : ""}`} />
               Görev üret
             </Button>
-            <Button className="gap-2 bg-cyan-600 hover:bg-cyan-700" onClick={openCreate}>
+            <Button className="gap-2" onClick={openCreate}>
               <Plus className="h-4 w-4" />
               Yeni kayıt
             </Button>
           </div>
-        </div>
-      </section>
-      <section className="grid gap-4 md:grid-cols-4">
-        <Card className="border-slate-700/70 bg-slate-950/60"><CardContent className="pt-5"><p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Toplam</p><p className="mt-2 text-3xl font-black text-white">{stats.total}</p></CardContent></Card>
-        <Card className="border-amber-500/20 bg-amber-500/10"><CardContent className="pt-5"><p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-100/80">Yaklaşan</p><p className="mt-2 text-3xl font-black text-white">{stats.warning}</p></CardContent></Card>
-        <Card className="border-red-500/20 bg-red-500/10"><CardContent className="pt-5"><p className="text-xs font-bold uppercase tracking-[0.18em] text-red-100/80">Geciken</p><p className="mt-2 text-3xl font-black text-white">{stats.overdue}</p></CardContent></Card>
-        <Card className="border-emerald-500/20 bg-emerald-500/10"><CardContent className="pt-5"><p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-100/80">Tamamlanan</p><p className="mt-2 text-3xl font-black text-white">{stats.completed}</p></CardContent></Card>
-      </section>
+      } />
+      {loadFailed ? <ErrorState title="Kayıtlar yüklenemedi" onRetry={() => void loadData()} /> : loading ? <p role="status">Kayıtlar yükleniyor…</p> : (
+        <section aria-label="Kayıt özeti" className="ohs-metrics">
+          <KpiCard title="Filtreli toplam" icon={FileSpreadsheet} value={stats.total} />
+          <KpiCard title="Yaklaşan" icon={RefreshCcw} value={stats.warning} subtitle="Bu sayfada" tone="warning" />
+          <KpiCard title="Geciken" icon={RefreshCcw} value={stats.overdue} subtitle="Bu sayfada" tone="danger" />
+          <KpiCard title="Tamamlanan" icon={FileSpreadsheet} value={stats.completed} subtitle="Bu sayfada" />
+        </section>
+      )}
 
-      <Card className="border-slate-700/70 bg-slate-950/55">
+      <Card className="border-border bg-card">
         <CardHeader className="gap-4">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
-              <CardTitle className="text-white">Kontrol Listesi</CardTitle>
+              <CardTitle className="text-foreground">Kontrol Listesi</CardTitle>
               <CardDescription>Termin, firma ve rapor işlemleri.</CardDescription>
             </div>
             <Button variant="outline" className="gap-2" onClick={() => void loadData(true)}>
@@ -613,7 +608,7 @@ export default function PeriodicControls() {
           <div className="grid gap-3 lg:grid-cols-[1.4fr_0.8fr_0.8fr]">
             <div className="relative">
               <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-500" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ekipman, firma, lokasyon veya kategori ara" className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ekipman, firma, lokasyon veya kategori ara" className="pl-9" aria-label="Kayıt ara" />
             </div>
             <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as PeriodicControlStatus | "ALL")}>
               <SelectTrigger><SelectValue placeholder="Durum filtrele" /></SelectTrigger>
@@ -627,7 +622,7 @@ export default function PeriodicControls() {
               </SelectContent>
             </Select>
             <Select value={companyFilter} onValueChange={setCompanyFilter}>
-              <SelectTrigger><SelectValue placeholder="Firma filtrele" /></SelectTrigger>
+              <SelectTrigger aria-label="Firma filtrele"><SelectValue placeholder="Firma filtrele" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">Tüm firmalar</SelectItem>
                 {companies.map((company) => (
@@ -638,7 +633,7 @@ export default function PeriodicControls() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table className="min-w-[680px] ohs-table">
             <TableHeader>
               <TableRow>
                 <TableHead>Ekipman</TableHead>
@@ -651,7 +646,9 @@ export default function PeriodicControls() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={6} className="h-32 text-center text-slate-400">Yükleniyor...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="h-24 text-center text-muted-foreground">Yükleniyor...</TableCell></TableRow>
+              ) : loadFailed ? (
+                <TableRow><TableCell colSpan={6}>Kayıtlar alınamadı.</TableCell></TableRow>
               ) : controls.length > 0 ? (
                 controls.map((control) => (
                   <TableRow key={control.id}>
@@ -670,14 +667,14 @@ export default function PeriodicControls() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow><TableCell colSpan={6} className="h-32 text-center text-slate-400">Kayıt yok.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="h-24 text-center text-muted-foreground">Kayıt yok.</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
           {controlsTotalCount > PERIODIC_CONTROLS_PAGE_SIZE ? (
             <div className="mt-4 flex items-center justify-between text-sm text-slate-400">
               <span>Sayfa {controlsPage} / {controlsTotalPages}</span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => setControlsPage((page) => Math.max(1, page - 1))} disabled={controlsPage === 1}>Önceki</Button>
                 <Button variant="outline" size="sm" onClick={() => setControlsPage((page) => Math.min(controlsTotalPages, page + 1))} disabled={controlsPage === controlsTotalPages}>Sonraki</Button>
               </div>
@@ -686,13 +683,13 @@ export default function PeriodicControls() {
         </CardContent>
       </Card>
 
-      <Card className="border-slate-700/70 bg-slate-950/55">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="text-white">Rapor geçmişi</CardTitle>
           <CardDescription>Yüklenen dosyalar.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table className="min-w-[680px] ohs-table">
             <TableHeader>
               <TableRow>
                 <TableHead>Ekipman</TableHead>
@@ -711,7 +708,7 @@ export default function PeriodicControls() {
                     <TableCell>{report.file_name}</TableCell>
                     <TableCell className="max-w-[340px] truncate">{report.report_summary || "-"}</TableCell>
                     <TableCell>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button size="sm" variant="outline" className="gap-2" onClick={() => void handleDownloadReport(report)}><Download className="h-4 w-4" />İndir</Button>
                         <Button size="sm" variant="outline" className="gap-2" onClick={() => void handleDeleteReport(report)}><Trash2 className="h-4 w-4" />Sil</Button>
                       </div>
@@ -726,7 +723,7 @@ export default function PeriodicControls() {
           {reportsTotalCount > PERIODIC_REPORTS_PAGE_SIZE ? (
             <div className="mt-4 flex items-center justify-between text-sm text-slate-400">
               <span>Sayfa {reportsPage} / {reportsTotalPages}</span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => setReportsPage((page) => Math.max(1, page - 1))} disabled={reportsPage === 1}>Önceki</Button>
                 <Button variant="outline" size="sm" onClick={() => setReportsPage((page) => Math.min(reportsTotalPages, page + 1))} disabled={reportsPage === reportsTotalPages}>Sonraki</Button>
               </div>
@@ -748,33 +745,33 @@ export default function PeriodicControls() {
         }}
       />
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-4xl">
+        <DialogContent className="ohs-dialog theme-page-readable flex max-h-[90dvh] flex-col overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>{editing ? "Periyodik Kontrolü Düzenle" : "Yeni Periyodik Kontrol"}</DialogTitle>
             <DialogDescription>Ekipman, termin ve sonucu girin.</DialogDescription>
           </DialogHeader>
-          <div className="grid flex-1 gap-4 overflow-y-auto py-1 pr-1 md:grid-cols-2">
-            <div className="space-y-2"><Label>Ekipman adı</Label><Input value={form.equipmentName} onChange={(e) => setForm((prev) => ({ ...prev, equipmentName: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Kontrol türü</Label><Input value={form.controlCategory} onChange={(e) => setForm((prev) => ({ ...prev, controlCategory: e.target.value }))} /></div>
+          <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-1 pr-1 md:grid-cols-2">
+            <div className="space-y-2"><Label htmlFor="periodic-field-1">Ekipman adı</Label><Input id="periodic-field-1" value={form.equipmentName} onChange={(e) => setForm((prev) => ({ ...prev, equipmentName: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="periodic-field-2">Kontrol türü</Label><Input id="periodic-field-2" value={form.controlCategory} onChange={(e) => setForm((prev) => ({ ...prev, controlCategory: e.target.value }))} /></div>
             <div className="space-y-2">
-              <Label>Firma</Label>
+              <Label htmlFor="periodic-field-3">Firma</Label>
               <Select value={form.companyId || "NONE"} onValueChange={(value) => setForm((prev) => ({ ...prev, companyId: value === "NONE" ? "" : value }))}>
-                <SelectTrigger><SelectValue placeholder="Firma seçin" /></SelectTrigger>
+                <SelectTrigger id="periodic-field-3"><SelectValue placeholder="Firma seçin" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="NONE">Firma seçilmedi</SelectItem>
                   {companies.map((company) => (<SelectItem key={company.id} value={company.id}>{company.companyName}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>Lokasyon</Label><Input value={form.location} onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Kontrol kuruluşu / uzman</Label><Input value={form.responsibleVendor} onChange={(e) => setForm((prev) => ({ ...prev, responsibleVendor: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Standart / referans</Label><Input value={form.standardReference} onChange={(e) => setForm((prev) => ({ ...prev, standardReference: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Son kontrol tarihi</Label><Input type="date" value={form.lastControlDate} onChange={(e) => setForm((prev) => ({ ...prev, lastControlDate: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Sonraki kontrol tarihi</Label><Input type="date" value={form.nextControlDate} onChange={(e) => setForm((prev) => ({ ...prev, nextControlDate: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="periodic-field-4">Lokasyon</Label><Input id="periodic-field-4" value={form.location} onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="periodic-field-5">Kontrol kuruluşu / uzman</Label><Input id="periodic-field-5" value={form.responsibleVendor} onChange={(e) => setForm((prev) => ({ ...prev, responsibleVendor: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="periodic-field-6">Standart / referans</Label><Input id="periodic-field-6" value={form.standardReference} onChange={(e) => setForm((prev) => ({ ...prev, standardReference: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="periodic-field-7">Son kontrol tarihi</Label><Input id="periodic-field-7" type="date" value={form.lastControlDate} onChange={(e) => setForm((prev) => ({ ...prev, lastControlDate: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="periodic-field-8">Sonraki kontrol tarihi</Label><Input id="periodic-field-8" type="date" value={form.nextControlDate} onChange={(e) => setForm((prev) => ({ ...prev, nextControlDate: e.target.value }))} /></div>
             <div className="space-y-2">
-              <Label>Durum</Label>
+              <Label htmlFor="periodic-field-9">Durum</Label>
               <Select value={form.status} onValueChange={(value) => setForm((prev) => ({ ...prev, status: value as PeriodicControlStatus }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="periodic-field-9"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="scheduled">Planlandı</SelectItem>
                   <SelectItem value="warning">Yaklaşıyor</SelectItem>
@@ -785,9 +782,9 @@ export default function PeriodicControls() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Sonuç</Label>
+              <Label htmlFor="periodic-field-10">Sonuç</Label>
               <Select value={form.resultStatus} onValueChange={(value) => setForm((prev) => ({ ...prev, resultStatus: value as PeriodicControlResult }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="periodic-field-10"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="not_evaluated">Değerlendirilmedi</SelectItem>
                   <SelectItem value="suitable">Uygun</SelectItem>
@@ -796,36 +793,36 @@ export default function PeriodicControls() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2 md:col-span-2"><Label>Notlar</Label><Textarea rows={4} value={form.notes} onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))} /></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="periodic-field-11">Notlar</Label><Textarea id="periodic-field-11" rows={4} value={form.notes} onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))} /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Vazgeç</Button>
-            <Button onClick={() => void handleSave()} disabled={saving} className="bg-cyan-600 hover:bg-cyan-700"><ShieldCheck className="mr-2 h-4 w-4" />{saving ? "Kaydediliyor..." : editing ? "Güncelle" : "Kaydet"}</Button>
+            <Button onClick={() => void handleSave()} disabled={saving} className="gap-2"><ShieldCheck className="mr-2 h-4 w-4" />{saving ? "Kaydediliyor..." : editing ? "Güncelle" : "Kaydet"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-        <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-5xl">
+        <DialogContent className="ohs-dialog theme-page-readable flex max-h-[90dvh] flex-col overflow-y-auto sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>Rapor Yükle ve Geçmişi Gör</DialogTitle>
             <DialogDescription>{uploadTarget?.equipment_name || "Kontrol"} raporları.</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-6 overflow-y-auto py-1 lg:grid-cols-[0.9fr_1.1fr]">
-            <Card className="border-slate-700/70 bg-slate-950/60">
+          <div className="grid min-h-0 gap-6 overflow-y-auto py-1 lg:grid-cols-[0.9fr_1.1fr]">
+            <Card className="border-border bg-card">
               <CardHeader><CardTitle className="text-base text-white">Yeni rapor</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2"><Label>Rapor tarihi</Label><Input type="date" value={reportForm.reportDate} onChange={(e) => setReportForm((prev) => ({ ...prev, reportDate: e.target.value }))} /></div>
-                <div className="space-y-2"><Label>Dosya</Label><Input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onChange={(e) => setReportForm((prev) => ({ ...prev, file: e.target.files?.[0] || null }))} /></div>
-                <div className="space-y-2"><Label>Rapor özeti</Label><Textarea rows={5} value={reportForm.reportSummary} onChange={(e) => setReportForm((prev) => ({ ...prev, reportSummary: e.target.value }))} /></div>
+                <div className="space-y-2"><Label htmlFor="periodic-field-12">Rapor tarihi</Label><Input id="periodic-field-12" type="date" value={reportForm.reportDate} onChange={(e) => setReportForm((prev) => ({ ...prev, reportDate: e.target.value }))} /></div>
+                <div className="space-y-2"><Label htmlFor="periodic-field-13">Dosya</Label><Input id="periodic-field-13" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onChange={(e) => setReportForm((prev) => ({ ...prev, file: e.target.files?.[0] || null }))} /></div>
+                <div className="space-y-2"><Label htmlFor="periodic-field-14">Rapor özeti</Label><Textarea id="periodic-field-14" rows={5} value={reportForm.reportSummary} onChange={(e) => setReportForm((prev) => ({ ...prev, reportSummary: e.target.value }))} /></div>
                 <Button onClick={() => void handleUpload()} disabled={uploading} className="w-full bg-cyan-600 hover:bg-cyan-700"><FileUp className="mr-2 h-4 w-4" />{uploading ? "Yükleniyor..." : "Raporu yükle"}</Button>
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/70 bg-slate-950/60">
+            <Card className="border-border bg-card">
               <CardHeader><CardTitle className="text-base text-white">Kontrol geçmişi</CardTitle></CardHeader>
               <CardContent>
-                <Table>
+                <Table className="min-w-[680px] ohs-table">
                   <TableHeader><TableRow><TableHead>Rapor tarihi</TableHead><TableHead>Dosya</TableHead><TableHead>Özet</TableHead><TableHead>İşlem</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {selectedReports.length > 0 ? (
@@ -835,7 +832,7 @@ export default function PeriodicControls() {
                           <TableCell>{report.file_name}</TableCell>
                           <TableCell className="max-w-[220px] truncate">{report.report_summary || "-"}</TableCell>
                           <TableCell>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                               <Button size="sm" variant="outline" onClick={() => void handleDownloadReport(report)}><Download className="h-4 w-4" /></Button>
                               <Button size="sm" variant="outline" onClick={() => void handleDeleteReport(report)}><Trash2 className="h-4 w-4" /></Button>
                             </div>

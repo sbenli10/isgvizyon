@@ -1204,8 +1204,8 @@ export default function AnnualPlans() {
   }
 
   return (
-    <div className="theme-page-readable min-h-screen bg-background px-4 py-6 text-foreground md:px-8">
-      <div className="w-full min-w-0 space-y-6">
+    <div className="ohs-page theme-page-readable ohs-report min-w-0 space-y-4 pb-6">
+      <div className="w-full min-w-0 space-y-4">
         <Card className="border-border bg-card shadow-sm">
           <CardHeader className="gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-3">
@@ -1213,7 +1213,7 @@ export default function AnnualPlans() {
                 Resmi Word Şablonu
               </div>
               <div>
-                <CardTitle className="text-3xl tracking-tight">Yıllık çalışma planı</CardTitle>
+                <h1 className="ui-heading">Yıllık çalışma planı</h1>
                 <CardDescription className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
                   Bakanlık formatındaki yıllık çalışma planını firma bazında yönetin, ayları kırmızı işaretleme ile
                   planlayın ve resmi Word, Excel veya PDF çıktısı alın.
@@ -1221,7 +1221,7 @@ export default function AnnualPlans() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[420px]">
+            <div className="grid gap-3 sm:grid-cols-3 lg:min-w-0">
               {[
                 {
                   label: "Seçili firma",

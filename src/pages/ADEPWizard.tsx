@@ -984,9 +984,9 @@ export default function ADEPWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(8,145,178,0.22),transparent_34%),linear-gradient(135deg,#020617,#0f172a_52%,#111827)] px-4 py-6 text-white md:px-8">
+    <div className="ohs-page theme-page-readable ohs-wizard min-w-0 space-y-4 pb-6">
       <div className="w-full min-w-0 space-y-6">
-        <Card className="overflow-hidden border-cyan-400/20 bg-slate-950/80 shadow-[0_24px_80px_rgba(8,47,73,0.35)]">
+        <Card className="overflow-hidden border-cyan-400/20 bg-card">
           <CardContent className="p-6 md:p-8">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-3">
@@ -994,7 +994,7 @@ export default function ADEPWizard() {
                   Resmi Word Şablonu
                 </Badge>
                 <div>
-                  <h1 className="text-3xl font-bold tracking-[-0.04em] md:text-4xl">
+                  <h1 className="ui-heading text-foreground break-words">
                     Acil Durum Eylem Planı
                   </h1>
                   <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
@@ -1003,7 +1003,7 @@ export default function ADEPWizard() {
                   </p>
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[430px]">
+              <div className="grid gap-3 sm:grid-cols-3 lg:min-w-0">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                   <div className="text-xs uppercase tracking-[0.18em] text-slate-400">Firma</div>
                   <div className="mt-2 truncate text-sm font-semibold">{planData.firma_bilgileri.unvan || "Seçilmedi"}</div>
@@ -1023,19 +1023,19 @@ export default function ADEPWizard() {
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as WizardTab)} className="space-y-5">
           <TabsList className="grid h-auto grid-cols-1 gap-2 rounded-[24px] border border-white/10 bg-slate-950/70 p-2 md:grid-cols-4">
-            <TabsTrigger value="company" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-cyan-500 data-[state=active]:text-white">
+            <TabsTrigger value="company" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Building2 className="h-4 w-4" />
               Firma & OSGB
             </TabsTrigger>
-            <TabsTrigger value="professionals" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-cyan-500 data-[state=active]:text-white">
+            <TabsTrigger value="professionals" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <ShieldCheck className="h-4 w-4" />
               Yetkililer
             </TabsTrigger>
-            <TabsTrigger value="teams" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-cyan-500 data-[state=active]:text-white">
+            <TabsTrigger value="teams" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Users className="h-4 w-4" />
               Ekipler
             </TabsTrigger>
-            <TabsTrigger value="inventory" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-cyan-500 data-[state=active]:text-white">
+            <TabsTrigger value="inventory" className="gap-2 rounded-2xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <ClipboardList className="h-4 w-4" />
               Envanter & İndir
             </TabsTrigger>
@@ -1427,7 +1427,7 @@ export default function ADEPWizard() {
                         type="button"
                         disabled={templateExporting}
                         onClick={downloadTemplateWordReport}
-                        className="gap-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white hover:from-blue-700 hover:to-cyan-600"
+                        className="gap-2"
                       >
                         {templateExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         Şablonlu Word İndir
@@ -1442,7 +1442,7 @@ export default function ADEPWizard() {
                         {blankTemplateExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         Boş Şablon İndir
                       </Button>
-                      <Button type="button" disabled={saving} onClick={downloadWordReport} className="gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:from-cyan-600 hover:to-blue-700">
+                      <Button type="button" disabled={saving} onClick={downloadWordReport} className="gap-2">
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         Word Olarak Raporu İndir
                       </Button>

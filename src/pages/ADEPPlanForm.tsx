@@ -1,3 +1,4 @@
+import { ErrorState } from "@/components/ui/state";
 import { getErrorMessage } from "@/lib/formatters";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -50,6 +51,7 @@ export default function ADEPPlanForm() {
   const { id } = useParams();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
 
@@ -71,6 +73,7 @@ export default function ADEPPlanForm() {
   }, [id]);
 
   const fetchPlan = async () => {
+    setLoadFailed(false);
     if (!id) return;
 
     setLoading(true);
@@ -98,7 +101,7 @@ export default function ADEPPlanForm() {
         plan_data: planData,
       });
     } catch (error: unknown) {
-      console.error("Plan fetch error:", error);
+      setLoadFailed(true);
       toast.error("Plan yüklenemedi");
     } finally {
       setLoading(false);
@@ -209,12 +212,16 @@ export default function ADEPPlanForm() {
     }
   };
 
+  if (loadFailed) {
+    return <ErrorState title="Plan yüklenemedi" onRetry={() => void fetchPlan()} />;
+  }
+
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 animate-pulse rounded-lg bg-slate-900" />
+            <div className="h-10 w-10 animate-pulse rounded-lg bg-secondary" />
             <div className="space-y-2">
               <div className="h-8 w-56 animate-pulse rounded bg-slate-800" />
               <div className="h-4 w-72 animate-pulse rounded bg-slate-900" />
@@ -229,17 +236,16 @@ export default function ADEPPlanForm() {
   }
 
   return (
-    <div className="space-y-8 pb-10">
-      <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(59,130,246,0.16),_transparent_32%),linear-gradient(135deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] p-6 shadow-[0_30px_80px_rgba(2,6,23,0.45)] md:p-8">
-        <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.05),transparent_35%,transparent_70%,rgba(255,255,255,0.04))]" />
-        <div className="relative grid gap-6 xl:grid-cols-[1.25fr_0.8fr] xl:items-end">
-          <div className="space-y-5">
-            <div className="flex items-center gap-4">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
+      <div className="ohs-head">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] xl:items-start">
+          <div className="space-y-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate("/adep-plans")}
-                className="h-12 w-12 rounded-2xl border border-white/10 bg-white/10 text-white hover:bg-white/15"
+                aria-label="ADEP listesine dön" className="size-10 shrink-0"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
@@ -248,11 +254,11 @@ export default function ADEPPlanForm() {
                   <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-emerald-100">
                     ADEP Detay
                   </span>
-                  <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-slate-200">
-                    Liste ile uyumlu görünüm
+                  <span className="rounded-md border bg-surface-subtle px-2 py-1 text-xs text-muted-foreground">
+                    {id ? "Düzenleme" : "Yeni kayıt"}
                   </span>
                 </div>
-                <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+                <h1 className="ui-heading text-foreground break-words">
                   {id ? "ADEP Düzenle" : "Yeni ADEP Oluştur"}
                 </h1>
                 <p className="mt-2 text-sm text-slate-300">
@@ -261,27 +267,27 @@ export default function ADEPPlanForm() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
-                <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Plan Adı</div>
-                <div className="mt-2 text-sm font-semibold text-white">{formData.plan_name || "Henüz girilmedi"}</div>
+            <div className="ohs-metrics">
+              <div className="rounded-lg border bg-card p-3">
+                <div className="text-xs font-medium text-muted-foreground">Plan Adı</div>
+                <div className="mt-1 text-sm font-semibold text-foreground">{formData.plan_name || "Henüz girilmedi"}</div>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <div className="rounded-lg border bg-card p-3">
                 <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Firma</div>
                 <div className="mt-2 text-sm font-semibold text-white">{formData.company_name || "Firma bekleniyor"}</div>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <div className="rounded-lg border bg-card p-3">
                 <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Tehlike Sınıfı</div>
                 <div className="mt-2 text-sm font-semibold text-white">{formData.hazard_class || "Belirlenmedi"}</div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-[24px] border border-white/10 bg-slate-950/70 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.35)] backdrop-blur">
-            <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Operasyon Kartı</div>
+          <div className="rounded-lg border bg-card p-4">
+            <div className="text-xs font-medium text-muted-foreground">Operasyon Kartı</div>
             <div className="mt-4 space-y-4">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <div className="flex items-center justify-between">
+              <div className="rounded-lg border bg-surface-subtle p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-sm text-slate-400">Revizyon</div>
                     <div className="mt-1 text-lg font-semibold text-white">{formData.plan_data.genel_bilgiler.revizyon_no || "Rev. 0"}</div>
@@ -310,7 +316,7 @@ export default function ADEPPlanForm() {
                   variant="outline"
                   onClick={savePlan}
                   disabled={saving}
-                  className="gap-2 border-white/10 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+                  className="gap-2"
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Kaydet
@@ -318,7 +324,7 @@ export default function ADEPPlanForm() {
                 {id && (
                   <Button
                     onClick={handleGeneratePDF}
-                    className="gap-2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white hover:from-emerald-600 hover:to-cyan-600"
+                    className="gap-2"
                   >
                     <FileDown className="h-4 w-4" />
                     PDF İndir
@@ -340,10 +346,10 @@ export default function ADEPPlanForm() {
         </div>
       </div>
 
-      <Card className="rounded-[28px] border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] shadow-[0_24px_65px_rgba(2,6,23,0.32)]">
+      <Card className="border-border bg-card">
         <CardContent className="pt-6">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-5 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+            <TabsList className="flex w-full flex-wrap rounded-md border bg-surface-subtle p-1">
               <TabsTrigger value="general">Genel Bilgiler</TabsTrigger>
               <TabsTrigger value="legislation">Mevzuat</TabsTrigger>
               <TabsTrigger value="teams">Ekipler</TabsTrigger>
@@ -351,8 +357,8 @@ export default function ADEPPlanForm() {
               <TabsTrigger value="scenarios">Senaryolar</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="general" className="mt-6">
-              <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4 shadow-[0_18px_45px_rgba(2,6,23,0.24)] md:p-6">
+            <TabsContent value="general" className="mt-4">
+              <div className="min-w-0">
               <ADEPGeneralInfo
                 data={formData}
                 planData={formData.plan_data}
@@ -363,7 +369,7 @@ export default function ADEPPlanForm() {
             </TabsContent>
 
             <TabsContent value="legislation" className="mt-6">
-              <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4 shadow-[0_18px_45px_rgba(2,6,23,0.24)] md:p-6">
+              <div className="rounded-lg border bg-card p-4">
               <ADEPLegislationTab
                 data={formData.plan_data.mevzuat}
                 onChange={(data) => updatePlanData("mevzuat", data)}
@@ -372,19 +378,19 @@ export default function ADEPPlanForm() {
             </TabsContent>
 
             <TabsContent value="teams" className="mt-6">
-              <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4 shadow-[0_18px_45px_rgba(2,6,23,0.24)] md:p-6">
+              <div className="rounded-lg border bg-card p-4">
               <ADEPTeamsTab planId={id} />
               </div>
             </TabsContent>
 
             <TabsContent value="contacts" className="mt-6">
-              <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4 shadow-[0_18px_45px_rgba(2,6,23,0.24)] md:p-6">
+              <div className="rounded-lg border bg-card p-4">
               <ADEPContactsTab planId={id} />
               </div>
             </TabsContent>
 
             <TabsContent value="scenarios" className="mt-6">
-              <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4 shadow-[0_18px_45px_rgba(2,6,23,0.24)] md:p-6">
+              <div className="rounded-lg border bg-card p-4">
               <ADEPScenariosTab planId={id} />
               </div>
             </TabsContent>
