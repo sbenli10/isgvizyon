@@ -1,6 +1,9 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, FileSpreadsheet, Plus, RefreshCcw, Shield, Trash2, Upload, Users } from "lucide-react";
+import { maskIdentity, redactIdentity } from "@/lib/recordPrivacy";
+import { ErrorState } from "@/components/ui/state";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { downloadCsv } from "@/lib/csvExport";
@@ -13,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
@@ -222,6 +224,7 @@ export default function Employees() {
   const [activeCount, setActiveCount] = useState(0);
   const [passiveCount, setPassiveCount] = useState(0);
   const [selectedEmployee, setSelectedEmployee] = useState<EmployeeRecord | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   usePageDataTiming(loading);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -292,6 +295,7 @@ export default function Employees() {
 
   const loadData = async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const companyMap = await loadCompanies();
 
@@ -326,14 +330,14 @@ export default function Employees() {
 
       const [activeResult, passiveResult, activeCountResult, passiveCountResult] = await Promise.all([
         applyEmployeeFilters(
-          (supabase as any).from("employees").select("id, company_id, full_name, first_name, last_name, tc_number, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active", { count: "exact" }),
+          (supabase as any).from("employees").select("id, company_id, full_name, first_name, last_name, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active", { count: "exact" }),
           true,
           scopedCompanyId,
         )
           .order(employeeSort, { ascending: true })
           .range(activeRange.from, activeRange.to),
         applyEmployeeFilters(
-          (supabase as any).from("employees").select("id, company_id, full_name, first_name, last_name, tc_number, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active", { count: "exact" }),
+          (supabase as any).from("employees").select("id, company_id, full_name, first_name, last_name, email, phone, job_title, department, start_date, end_date, gender, insured_job_code, insured_job_name, employment_type, is_active", { count: "exact" }),
           false,
           scopedCompanyId,
         )
@@ -353,7 +357,10 @@ export default function Employees() {
       setActiveCount(activeCountResult.count || 0);
       setPassiveCount(passiveCountResult.count || 0);
     } catch (error) {
-      toast.error(getUserFacingErrorDescription(error));
+      setLoadFailed(true);
+      setSelectedEmployee(null);
+      setCompanyIndex([]);
+      toast.error(redactIdentity(getUserFacingErrorDescription(error)));
     } finally {
       setLoading(false);
     }
@@ -426,7 +433,6 @@ export default function Employees() {
     void loadEmployeeHealth();
   }, [id]);
 
-  const filteredEmployees = useMemo(() => [...activeEmployees, ...passiveEmployees], [activeEmployees, passiveEmployees]);
   const companyGroups = useMemo(() => {
     const companyNameById = new Map(companies.map((company) => [company.id, company.name]));
     const groups = new Map<string, {
@@ -477,10 +483,9 @@ export default function Employees() {
       total: activeCount + passiveCount,
       active: activeCount,
       passive: passiveCount,
-      filtered: filteredEmployees.length,
       companies: companyGroups.length,
     }),
-    [activeCount, passiveCount, filteredEmployees.length, companyGroups.length],
+    [activeCount, passiveCount, companyGroups.length],
   );
 
   useEffect(() => {
@@ -547,7 +552,7 @@ export default function Employees() {
       toast.success("Çalışan kaydı eklendi.");
       await loadData();
     } catch (error) {
-      toast.error(getUserFacingErrorDescription(error));
+      toast.error(redactIdentity(getUserFacingErrorDescription(error)));
     } finally {
       setSaving(false);
     }
@@ -629,7 +634,7 @@ export default function Employees() {
         toast.info(errors.slice(0, 3).join(" | "));
       }
     } catch (error) {
-      toast.error(getUserFacingErrorDescription(error));
+      toast.error(redactIdentity(getUserFacingErrorDescription(error)));
     }
   };
 
@@ -672,7 +677,7 @@ export default function Employees() {
       await loadData();
       toast.success(`${ids.size} çalışan pasife alındı.`);
     } catch (error) {
-      toast.error(getUserFacingErrorDescription(error));
+      toast.error(redactIdentity(getUserFacingErrorDescription(error)));
     }
   };
 
@@ -687,7 +692,7 @@ export default function Employees() {
       toast.success("Çalışan tekrar aktife alındı.");
       await loadData();
     } catch (error) {
-      toast.error(getUserFacingErrorDescription(error));
+      toast.error(redactIdentity(getUserFacingErrorDescription(error)));
     }
   };
 
@@ -757,129 +762,55 @@ export default function Employees() {
       XLSX.utils.book_append_sheet(workbook, sheet, "Calisanlar");
       XLSX.writeFile(workbook, "calisanlar.xlsx");
     } catch (error) {
-      toast.error(getUserFacingErrorDescription(error));
+      toast.error(redactIdentity(getUserFacingErrorDescription(error)));
     }
   };
 
   return (
-    <div className="theme-page-readable space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="employee-directory min-w-0 space-y-4 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {id && (
-            <Button variant="ghost" size="icon" aria-label="Çalışanlara dön" onClick={() => navigate("/employees")}>
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          )}
-          <Users className="h-8 w-8 shrink-0 text-primary" />
-          <div>
-            <h1 className="text-3xl font-bold">{id ? "Çalışan Detayı" : "Çalışanlar"}</h1>
-            <p className="text-sm text-muted-foreground">Personel yönetimi, eğitim takibi ve KKD işlemleri.</p>
+          {id && <Button variant="ghost" size="icon" aria-label="Çalışanlara dön" onClick={() => navigate("/employees")}><ArrowLeft /></Button>}
+          <div className="min-w-0">
+            <h1>{id ? "Çalışan Detayı" : "Çalışanlar"}</h1>
+            {!id && <p className="text-sm text-muted-foreground">{loading ? "Yükleniyor…" : loadFailed ? "Kayıtlar alınamadı" :
+              `${summary.total.toLocaleString("tr-TR")} çalışan · ${summary.active} aktif · ${summary.passive} pasif · ${summary.companies} firma grubu`}</p>}
           </div>
         </div>
-
-        {!id && (
-          <div className="flex min-w-0 flex-wrap gap-2 [&>button]:max-w-full [&>button]:whitespace-normal [&>button]:h-auto [&>button]:py-2">
-            <Button variant="outline" className="gap-2" onClick={() => navigate("/ppe-management")}>
-              <Shield className="h-4 w-4" />
-              KKD Zimmet
-            </Button>
-            <Button variant="outline" className="gap-2" onClick={downloadAddTemplate}>
-              <FileSpreadsheet className="h-4 w-4" />
-              Ekleme Şablonu
-            </Button>
-            <Button variant="outline" className="gap-2" onClick={downloadRemoveTemplate}>
-              <Trash2 className="h-4 w-4" />
-              Çıkarma Şablonu
-            </Button>
-            <Button variant="outline" className="gap-2" onClick={() => addInputRef.current?.click()}>
-              <Upload className="h-4 w-4" />
-              Excel ile Ekle
-            </Button>
-            <Button variant="outline" className="gap-2" onClick={() => removeInputRef.current?.click()}>
-              <Trash2 className="h-4 w-4" />
-              Excel ile Çıkar
-            </Button>
-            <Button variant="outline" className="gap-2" onClick={() => void exportEmployees("csv")}>
-              <FileSpreadsheet className="h-4 w-4" />
-              CSV Dışa Aktar
-            </Button>
-            <Button variant="outline" className="gap-2" onClick={() => void exportEmployees("xlsx")}>
-              <FileSpreadsheet className="h-4 w-4" />
-              Excel Dışa Aktar
-            </Button>
-            <Button ref={createTriggerRef} className="gap-2" onClick={() => setDialogOpen(true)}>
-              <Plus className="h-4 w-4" />
-              Yeni Çalışan Ekle
-            </Button>
-          </div>
-        )}
+        {!id && <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => navigate("/ppe-management")}><Shield />KKD Zimmet</Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="outline"><FileSpreadsheet />Aktarım</Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 max-w-[92vw]">
+              <DropdownMenuItem onSelect={downloadAddTemplate}>Ekleme Şablonu</DropdownMenuItem>
+              <DropdownMenuItem onSelect={downloadRemoveTemplate}>Çıkarma Şablonu</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => addInputRef.current?.click()}><Upload className="mr-2 size-4" />Excel ile Ekle</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => removeInputRef.current?.click()}><Trash2 className="mr-2 size-4" />Excel ile Çıkar</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => void exportEmployees("csv")}>CSV Dışa Aktar</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void exportEmployees("xlsx")}>Excel Dışa Aktar</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button ref={createTriggerRef} onClick={() => setDialogOpen(true)}><Plus />Yeni Çalışan Ekle</Button>
+        </div>}
       </div>
-
-      {!id && (
-        <div className="grid gap-4 lg:grid-cols-2">
-            <Alert className="border-info/20 bg-info-subtle text-foreground">
-            <FileSpreadsheet className="h-4 w-4" />
-            <AlertTitle>Toplu çalışan ekleme</AlertTitle>
-            <AlertDescription>
-              Excel dosyasında `Firma`, `Adı Soyadı` veya `Adı` + `Soyadı`, ayrıca meslek/görev bilgisi bulunmalıdır.
-              Desteklenen alanlar arasında `Tc Kimlik No`, `İşe Giriş Tar.`, `İşten Çık.Tar.`, `Cinsiyeti`, `Sigortalı Mes. Kodu`, `Sigortalı Mes. İsmi`, `Telefon`, `E-Posta` yer alır.
-            </AlertDescription>
-          </Alert>
-          <Alert className="border-warning/20 bg-warning-subtle text-foreground">
-            <Trash2 className="h-4 w-4" />
-            <AlertTitle>Toplu çalışan çıkarma</AlertTitle>
-            <AlertDescription>
-              Çıkarma Excel'inde `employee_id`, `tc_number` veya `email` kolonlarından en az biri olmalıdır.
-              Eşleşen çalışanlar silinmez, `pasif` duruma alınır.
-            </AlertDescription>
-          </Alert>
+      {!id && <details className="rounded-md border bg-card p-3 text-sm">
+        <summary className="cursor-pointer font-medium">Excel dosya koşulları</summary>
+        <div className="mt-2 space-y-2 text-muted-foreground">
+          <p>Ekleme: firma, ad ve soyad, görev veya meslek bilgisi gerekir. Diğer alanlar için ekleme şablonunu kullanın.</p>
+          <p>Çıkarma: employee_id, tc_number veya email alanlarından en az biri gerekir. Eşleşen çalışanlar silinmez, pasife alınır.</p>
         </div>
-      )}
-
+      </details>}
       {!id && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <Card className="border-border bg-surface-elevated">
-            <CardHeader className="pb-2">
-              <CardDescription>Toplam çalışan</CardDescription>
-              <CardTitle className="ui-number text-foreground">{summary.total}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-border bg-surface-elevated">
-            <CardHeader className="pb-2">
-              <CardDescription>Aktif çalışan</CardDescription>
-              <CardTitle className="ui-number text-foreground">{summary.active}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-warning/20 bg-warning-subtle">
-            <CardHeader className="pb-2">
-              <CardDescription>Pasif çalışan</CardDescription>
-              <CardTitle className="ui-number text-foreground">{summary.passive}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-info/20 bg-info-subtle">
-            <CardHeader className="pb-2">
-              <CardDescription>Görünen firma</CardDescription>
-              <CardTitle className="ui-number text-foreground">{summary.companies}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="border-success/20 bg-success-subtle">
-            <CardHeader className="pb-2">
-              <CardDescription>Filtre sonucu</CardDescription>
-              <CardTitle className="ui-number text-foreground">{summary.filtered}</CardTitle>
-            </CardHeader>
-          </Card>
-        </div>
-      )}
-
-      {!id && (
-        <div className="grid gap-3 lg:grid-cols-[1.2fr_0.6fr_0.8fr]">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_auto]">
           <Input
-            value={search}
+            aria-label="Çalışan ara" value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Ad, soyad, firma, görev, e-posta, telefon veya TC ile ara"
+            placeholder="Ad, görev, iletişim veya TC ile ara"
           />
           <Select value={employeeSort} onValueChange={(value) => setEmployeeSort(value as "first_name" | "last_name" | "job_title")}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Çalışanları sırala">
               <SelectValue placeholder="Sırala" />
             </SelectTrigger>
             <SelectContent>
@@ -889,7 +820,7 @@ export default function Employees() {
             </SelectContent>
           </Select>
           <Select value={companyFilter} onValueChange={setCompanyFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Firma filtrele">
               <SelectValue placeholder="Firma filtrele" />
             </SelectTrigger>
             <SelectContent>
@@ -901,6 +832,7 @@ export default function Employees() {
               ))}
             </SelectContent>
           </Select>
+          {(search || companyFilter !== "ALL" || employeeSort !== "first_name") && <Button variant="outline" onClick={() => { setSearch(""); setCompanyFilter("ALL"); setSelectedCompanyId(""); setEmployeeSort("first_name"); }}>Filtreleri temizle</Button>}
         </div>
       )}
 
@@ -927,16 +859,16 @@ export default function Employees() {
         }}
       />
 
-      {id ? (
+      {loadFailed ? <ErrorState title="Çalışanlar yüklenemedi" onRetry={() => void loadData()} /> : id && loading ? <p role="status">Çalışan yükleniyor…</p> : id ? (
         <Card>
           <CardHeader>
             <CardTitle>{detailEmployee ? `${detailEmployee.first_name} ${detailEmployee.last_name}` : `Çalışan ID: ${id}`}</CardTitle>
             <CardDescription>{detailEmployee?.company_name || "Çalışan bulunamadı"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 rounded-lg border bg-surface-subtle p-4 md:grid-cols-2">
             <div><p className="text-sm text-muted-foreground">Adı Soyadı</p><p className="font-medium">{detailEmployee?.full_name || `${detailEmployee?.first_name || ""} ${detailEmployee?.last_name || ""}`.trim() || "-"}</p></div>
-            <div><p className="text-sm text-muted-foreground">TC Kimlik No</p><p className="font-medium">{detailEmployee?.tc_number || "-"}</p></div>
+            <div><p className="text-sm text-muted-foreground">TC Kimlik No</p><p className="font-medium">{maskIdentity(detailEmployee?.tc_number)}</p></div>
             <div><p className="text-sm text-muted-foreground">Sigortalı Mes. İsmi</p><p className="font-medium">{detailEmployee?.insured_job_name || detailEmployee?.job_title || "-"}</p></div>
             <div><p className="text-sm text-muted-foreground">Sigortalı Mes. Kodu</p><p className="font-medium">{detailEmployee?.insured_job_code || "-"}</p></div>
             <div><p className="text-sm text-muted-foreground">Departman</p><p className="font-medium">{detailEmployee?.department || "-"}</p></div>
@@ -947,10 +879,10 @@ export default function Employees() {
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Sağlık Gözetimi Özeti</p>
-                  <p className="text-sm text-slate-400">Son muayene kayıtları ve sıradaki tarih.</p>
+                  <p className="text-sm text-muted-foreground">Son muayene kayıtları ve sıradaki tarih.</p>
                 </div>
                 <Button variant="outline" className="gap-2" onClick={() => navigate(`/health-surveillance?employeeId=${id}`)}>
                   <Shield className="h-4 w-4" />
@@ -958,8 +890,8 @@ export default function Employees() {
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-slate-800">
-                <Table>
+              <div className="rounded-lg border">
+                <Table className="min-w-[540px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Muayene</TableHead>
@@ -991,10 +923,10 @@ export default function Employees() {
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">KKD Zimmetleri</p>
-                  <p className="text-sm text-slate-400">Bu çalışana bağlı aktif ve geçmiş KKD kayıtları.</p>
+                  <p className="text-sm text-muted-foreground">Bu çalışana bağlı aktif ve geçmiş KKD kayıtları.</p>
                 </div>
                 <Button variant="outline" className="gap-2" onClick={() => navigate("/ppe-management")}>
                   <Shield className="h-4 w-4" />
@@ -1002,8 +934,8 @@ export default function Employees() {
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-slate-800">
-                <Table>
+              <div className="rounded-lg border">
+                <Table className="min-w-[540px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>KKD</TableHead>
@@ -1024,8 +956,8 @@ export default function Employees() {
                         <TableRow key={item.id}>
                           <TableCell>
                             <div>
-                              <p className="font-medium text-white">{item.item_name}</p>
-                              <p className="text-xs text-slate-400">{item.size_label || "Beden yok"}</p>
+                              <p className="font-medium text-foreground">{item.item_name}</p>
+                              <p className="text-xs text-muted-foreground">{item.size_label || "Beden yok"}</p>
                             </div>
                           </TableCell>
                           <TableCell>{item.due_date || "-"}</TableCell>
@@ -1051,9 +983,9 @@ export default function Employees() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Firma Bazlı Çalışan Havuzu</CardTitle>
+            <CardTitle className="text-base">Firma ekipleri</CardTitle>
             <CardDescription>
-              Önce firmayı seçin, sonra o firmaya ait tüm aktif ve pasif çalışanları tek ekranda yönetin.
+              Sayılar mevcut arama ve firma filtresine göre hesaplanır.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -1067,36 +999,28 @@ export default function Employees() {
               </div>
             ) : (
               <>
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
                   {companyGroups.map((group) => {
                     const isSelected = selectedCompanyGroup?.companyId === group.companyId;
                     return (
                       <button
                         key={group.companyId}
                         type="button"
-                        onClick={() => setSelectedCompanyId(group.companyId)}
-                        className={`min-w-0 rounded-lg border p-4 text-left transition-colors duration-fast ${
+                        aria-pressed={isSelected} onClick={() => setSelectedCompanyId(group.companyId)}
+                        className={`min-w-0 rounded-lg border p-3 text-left transition-colors duration-fast ${
                           isSelected
-                            ? "border-primary bg-primary-subtle shadow-[var(--shadow-sm)]"
+                            ? "border-primary bg-secondary shadow-[var(--shadow-sm)]"
                             : "border-border bg-card hover:border-primary hover:bg-surface-subtle"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 space-y-2">
-                            <p className="break-words text-lg font-semibold text-foreground">{group.companyName}</p>
+                            <p className="break-words text-sm font-semibold text-foreground">{group.companyName}</p>
                             <p className="text-sm text-muted-foreground">
                               {group.totalEmployees} çalışan, {group.activeCount} aktif, {group.passiveCount} pasif
                             </p>
                           </div>
                           <ChevronRight className={`h-5 w-5 ${isSelected ? "text-primary" : "text-muted-foreground"}`} />
-                        </div>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          <StatusBadge tone="success">
-                            Aktif {group.activeCount}
-                          </StatusBadge>
-                          <Badge variant="secondary">
-                            Pasif {group.passiveCount}
-                          </Badge>
                         </div>
                       </button>
                     );
@@ -1104,13 +1028,11 @@ export default function Employees() {
                 </div>
 
                 {selectedCompanyGroup ? (
-                  <div className="min-w-0 rounded-lg border border-border bg-card p-4">
-                    <div className="flex flex-col gap-3 border-b border-slate-800 pb-5 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="min-w-0 border-t pt-4">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                       <div>
-                        <h3 className="break-words text-2xl font-bold text-foreground">{selectedCompanyGroup.companyName}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Bu firmaya bağlı tüm çalışanlar tek ekranda listelenir. Kart değiştirerek firma ekipleri arasında hızlıca geçebilirsiniz.
-                        </p>
+                        <h3 className="break-words text-lg font-semibold text-foreground">{selectedCompanyGroup.companyName}</h3>
+
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <StatusBadge tone="info">
@@ -1125,19 +1047,19 @@ export default function Employees() {
                       </div>
                     </div>
 
-                    <Tabs defaultValue="active" className="mt-5 space-y-4">
-                      <TabsList className="h-auto w-full justify-start">
-                        <TabsTrigger value="active">
+                    <Tabs defaultValue="active" className="mt-3 space-y-3">
+                      <TabsList className="h-auto w-full flex-wrap justify-start">
+                        <TabsTrigger value="active" className="whitespace-normal">
                           Aktif Çalışanlar ({selectedCompanyGroup.activeCount})
                         </TabsTrigger>
-                        <TabsTrigger value="passive">
+                        <TabsTrigger value="passive" className="whitespace-normal">
                           Pasif Çalışanlar ({selectedCompanyGroup.passiveCount})
                         </TabsTrigger>
                       </TabsList>
 
                       <TabsContent value="active" className="mt-0">
-                        <div className="rounded-2xl border border-slate-800">
-                          <Table>
+                        <div className="rounded-lg border">
+                          <Table className="min-w-[540px]">
                             <TableHeader>
                               <TableRow>
                                 <TableHead>Çalışan</TableHead>
@@ -1158,7 +1080,7 @@ export default function Employees() {
                                   <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate(`/employees/${employee.id}`)}>
                                     <TableCell>
                                       <div>
-                                        <p className="font-medium text-foreground">{employee.first_name} {employee.last_name}</p>
+                                        <button type="button" className="max-w-64 break-words text-left font-medium text-primary focus-visible:ring-2 focus-visible:ring-ring">{employee.first_name} {employee.last_name}</button>
                                         <p className="text-xs text-muted-foreground">{employee.department || "Departman yok"}</p>
                                       </div>
                                     </TableCell>
@@ -1183,8 +1105,8 @@ export default function Employees() {
                       </TabsContent>
 
                       <TabsContent value="passive" className="mt-0">
-                        <div className="rounded-2xl border border-slate-800">
-                          <Table>
+                        <div className="rounded-lg border">
+                          <Table className="min-w-[540px]">
                             <TableHeader>
                               <TableRow>
                                 <TableHead>Çalışan</TableHead>
@@ -1205,7 +1127,7 @@ export default function Employees() {
                                   <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate(`/employees/${employee.id}`)}>
                                     <TableCell>
                                       <div>
-                                        <p className="font-medium text-foreground">{employee.first_name} {employee.last_name}</p>
+                                        <button type="button" className="max-w-64 break-words text-left font-medium text-primary focus-visible:ring-2 focus-visible:ring-ring">{employee.first_name} {employee.last_name}</button>
                                         <p className="text-xs text-muted-foreground">{employee.department || "Departman yok"}</p>
                                       </div>
                                     </TableCell>
@@ -1252,35 +1174,38 @@ export default function Employees() {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent returnFocusRef={createTriggerRef} className="max-w-2xl">
+        <DialogContent returnFocusRef={createTriggerRef} className="record-form flex max-w-2xl flex-col overflow-hidden">
           <DialogHeader>
             <DialogTitle>Yeni Çalışan Ekle</DialogTitle>
             <DialogDescription>Zorunlu alanlar: firma, ad, soyad ve sigortalı meslek/görev bilgisi.</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid min-h-0 grid-cols-1 gap-3 overflow-y-auto p-1 md:grid-cols-2">
+            <h3 className="text-sm font-semibold md:col-span-2">Firma ve kimlik</h3>
             <div className="space-y-2 md:col-span-2">
-              <Label>Firma</Label>
+              <Label htmlFor="employee-company">Firma</Label>
               <Select value={form.companyId} onValueChange={(value) => setForm((prev) => ({ ...prev, companyId: value }))}>
-                <SelectTrigger><SelectValue placeholder="Firma seçin" /></SelectTrigger>
+                <SelectTrigger id="employee-company"><SelectValue placeholder="Firma seçin" /></SelectTrigger>
                 <SelectContent>{companies.map((company) => <SelectItem key={company.id} value={company.id}>{company.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="space-y-2 md:col-span-2"><Label>Adı Soyadı</Label><Input value={form.fullName} onChange={(e) => { const fullName = e.target.value; const split = splitFullName(fullName); setForm((prev) => ({ ...prev, fullName, firstName: split.firstName || prev.firstName, lastName: split.lastName || prev.lastName })); }} /></div>
-            <div className="space-y-2"><Label>Ad</Label><Input value={form.firstName} onChange={(e) => setForm((prev) => ({ ...prev, firstName: e.target.value, fullName: `${e.target.value} ${prev.lastName}`.trim() }))} /></div>
-            <div className="space-y-2"><Label>Soyad</Label><Input value={form.lastName} onChange={(e) => setForm((prev) => ({ ...prev, lastName: e.target.value, fullName: `${prev.firstName} ${e.target.value}`.trim() }))} /></div>
-            <div className="space-y-2"><Label>TC Kimlik No</Label><Input value={form.tcNumber} onChange={(e) => setForm((prev) => ({ ...prev, tcNumber: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Sigortalı Mes. Kodu</Label><Input value={form.insuredJobCode} onChange={(e) => setForm((prev) => ({ ...prev, insuredJobCode: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Sigortalı Mes. İsmi</Label><Input value={form.insuredJobName} onChange={(e) => setForm((prev) => ({ ...prev, insuredJobName: e.target.value, jobTitle: e.target.value || prev.jobTitle }))} /></div>
-            <div className="space-y-2"><Label>Görev</Label><Input value={form.jobTitle} onChange={(e) => setForm((prev) => ({ ...prev, jobTitle: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Departman</Label><Input value={form.department} onChange={(e) => setForm((prev) => ({ ...prev, department: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>İşe Giriş Tar.</Label><Input type="date" value={form.startDate} onChange={(e) => setForm((prev) => ({ ...prev, startDate: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>İşten Çık.Tar.</Label><Input type="date" value={form.endDate} onChange={(e) => setForm((prev) => ({ ...prev, endDate: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>Cinsiyeti</Label><Select value={form.gender || "EMPTY"} onValueChange={(value) => setForm((prev) => ({ ...prev, gender: value === "EMPTY" ? "" : value }))}><SelectTrigger><SelectValue placeholder="Cinsiyet seçin" /></SelectTrigger><SelectContent><SelectItem value="EMPTY">Belirtilmedi</SelectItem><SelectItem value="Erkek">Erkek</SelectItem><SelectItem value="Kadın">Kadın</SelectItem><SelectItem value="Diğer">Diğer</SelectItem></SelectContent></Select></div>
-            <div className="space-y-2"><Label>Çalışma Tipi</Label><Select value={form.employmentType} onValueChange={(value) => setForm((prev) => ({ ...prev, employmentType: value }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Süresiz">Süresiz</SelectItem><SelectItem value="Süreli">Süreli</SelectItem><SelectItem value="Stajyer">Stajyer</SelectItem><SelectItem value="Part-Time">Part-Time</SelectItem></SelectContent></Select></div>
-            <div className="space-y-2"><Label>Telefon</Label><Input value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>E-posta</Label><Input value={form.email} onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))} /></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="employee-Ad-Soyad-">Adı Soyadı</Label><Input id="employee-Ad-Soyad-" value={form.fullName} onChange={(e) => { const fullName = e.target.value; const split = splitFullName(fullName); setForm((prev) => ({ ...prev, fullName, firstName: split.firstName || prev.firstName, lastName: split.lastName || prev.lastName })); }} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-Ad">Ad</Label><Input id="employee-Ad" value={form.firstName} onChange={(e) => setForm((prev) => ({ ...prev, firstName: e.target.value, fullName: `${e.target.value} ${prev.lastName}`.trim() }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-Soyad">Soyad</Label><Input id="employee-Soyad" value={form.lastName} onChange={(e) => setForm((prev) => ({ ...prev, lastName: e.target.value, fullName: `${prev.firstName} ${e.target.value}`.trim() }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-TC-Kimlik-No">TC Kimlik No</Label><Input id="employee-TC-Kimlik-No" type="password" autoComplete="off" inputMode="numeric" value={form.tcNumber} onChange={(e) => setForm((prev) => ({ ...prev, tcNumber: e.target.value }))} /></div>
+            <h3 className="border-t pt-3 text-sm font-semibold md:col-span-2">Görev ve çalışma bilgileri</h3>
+            <div className="space-y-2"><Label htmlFor="employee-Sigortal-Mes-Kodu">Sigortalı Mes. Kodu</Label><Input id="employee-Sigortal-Mes-Kodu" value={form.insuredJobCode} onChange={(e) => setForm((prev) => ({ ...prev, insuredJobCode: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-Sigortal-Mes-smi">Sigortalı Mes. İsmi</Label><Input id="employee-Sigortal-Mes-smi" value={form.insuredJobName} onChange={(e) => setForm((prev) => ({ ...prev, insuredJobName: e.target.value, jobTitle: e.target.value || prev.jobTitle }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-G-rev">Görev</Label><Input id="employee-G-rev" value={form.jobTitle} onChange={(e) => setForm((prev) => ({ ...prev, jobTitle: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-Departman">Departman</Label><Input id="employee-Departman" value={form.department} onChange={(e) => setForm((prev) => ({ ...prev, department: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee--e-Giri-Tar-">İşe Giriş Tar.</Label><Input id="employee--e-Giri-Tar-" type="date" value={form.startDate} onChange={(e) => setForm((prev) => ({ ...prev, startDate: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee--ten-k-Tar-">İşten Çık.Tar.</Label><Input id="employee--ten-k-Tar-" type="date" value={form.endDate} onChange={(e) => setForm((prev) => ({ ...prev, endDate: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-gender">Cinsiyeti</Label><Select value={form.gender || "EMPTY"} onValueChange={(value) => setForm((prev) => ({ ...prev, gender: value === "EMPTY" ? "" : value }))}><SelectTrigger id="employee-gender"><SelectValue placeholder="Cinsiyet seçin" /></SelectTrigger><SelectContent><SelectItem value="EMPTY">Belirtilmedi</SelectItem><SelectItem value="Erkek">Erkek</SelectItem><SelectItem value="Kadın">Kadın</SelectItem><SelectItem value="Diğer">Diğer</SelectItem></SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="employee-type">Çalışma Tipi</Label><Select value={form.employmentType} onValueChange={(value) => setForm((prev) => ({ ...prev, employmentType: value }))}><SelectTrigger id="employee-type"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Süresiz">Süresiz</SelectItem><SelectItem value="Süreli">Süreli</SelectItem><SelectItem value="Stajyer">Stajyer</SelectItem><SelectItem value="Part-Time">Part-Time</SelectItem></SelectContent></Select></div>
+            <h3 className="border-t pt-3 text-sm font-semibold md:col-span-2">İletişim</h3>
+            <div className="space-y-2"><Label htmlFor="employee-Telefon">Telefon</Label><Input id="employee-Telefon" value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="employee-E-posta">E-posta</Label><Input id="employee-E-posta" value={form.email} onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))} /></div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="shrink-0 border-t">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Vazgeç</Button>
             <Button onClick={() => void handleCreateEmployee()} disabled={saving} aria-busy={saving}>{saving ? "Kaydediliyor..." : "Kaydet"}</Button>
           </DialogFooter>

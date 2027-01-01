@@ -131,7 +131,6 @@
   --radius-md: var(--radius);
   --radius-lg: 0.625rem;
   --radius-xl: 0.75rem;
-
   --motion-fast: 120ms;
   --motion-normal: 180ms;
   --motion-slow: 280ms;
@@ -278,3 +277,43 @@
 .app-page-surface :is(td, th, input[type="number"], input[type="date"], input[type="time"]) {
   font-variant-numeric: tabular-nums;
 }
+
+/* Directory layouts: the table scrolls independently from the page. */
+:is(.company-pilot, .employee-directory, .record-form, .record-detail) :is(.grid, .flex) > * {
+  min-width: 0;
+}
+:is(.record-form, .record-detail) :is(input, textarea, [role="combobox"]) {
+  max-width: 100%;
+  min-width: 0;
+}
+:is(.record-form, .record-detail, .company-pilot, .employee-directory) :is(p, span, button, h2, h3, label) {
+  overflow-wrap: anywhere;
+}
+:is(.company-pilot, .employee-directory, .record-form, .record-detail) button:not(.ui-icon-button) {
+  white-space: normal;
+  height: auto;
+  min-height: 2.5rem;
+}
+:is(.record-form, .record-detail) :is(div, section, label):is([class*="bg-slate-"], [class*="bg-white/"], [class*="bg-["], [class*="bg-cyan-"], [class*="bg-emerald-"]) {
+  background: hsl(var(--surface-subtle));
+  border-color: hsl(var(--border));
+}
+:is(.record-form, .record-detail) :is(p, span, label, h3, div):is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-400, .text-slate-500) {
+  color: hsl(var(--foreground));
+}
+@media (max-width: 767px) {
+  :is(.company-pilot, .employee-directory, .record-form, .record-detail) button {
+    min-height: 44px;
+  }
+}
+
+/* Legacy light-theme colored-panel overrides use !important. */
+.light :is(.record-form, .record-detail) :is(p, label, span, h3):is([class*="text-slate-"], [class*="text-cyan-"], .text-white, .text-muted-foreground) {
+  color: hsl(var(--foreground)) !important;
+}
+.record-form :is(input, textarea):is([class*="bg-slate-"], [class*="bg-white/"]) {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--input));
+}
+.record-directory :is(td, button) { overflow-wrap: anywhere; }

@@ -1,3 +1,4 @@
+import { redactIdentity } from "@/lib/recordPrivacy";
 import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -455,7 +456,7 @@ const emptyRiskForm: RiskFormState = {
 };
 
 const emptyBulkEmployeeRows: BulkEmployeePreviewRow[] = [
-  
+
 ];
 
 function toPositiveNumber(value: string) {
@@ -652,22 +653,24 @@ async function loadProfileEmployees(_limit = 300): Promise<EmployeeRow[]> {
 }
 
 function PanelShell({
+  directory = false,
   title,
   description,
   children,
   action,
 }: {
+  directory?: boolean;
   title: string;
   description: string;
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (
-    <Card className="border-slate-800 bg-slate-950/80 text-slate-100 shadow-sm">
+    <Card className={directory ? "record-directory min-w-0" : "border-slate-800 bg-slate-950/80 text-slate-100 shadow-sm"}>
       <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <CardTitle className="text-xl font-black text-white">{title}</CardTitle>
-          <CardDescription className="mt-1 text-slate-400">{description}</CardDescription>
+          <CardTitle className={directory ? "text-lg font-semibold" : "text-xl font-black text-white"}>{title}</CardTitle>
+          <CardDescription className={directory ? "mt-1" : "mt-1 text-slate-400"}>{description}</CardDescription>
         </div>
         {action}
       </CardHeader>
@@ -830,7 +833,7 @@ export function ProfileCompaniesTab() {
       setDialogOpen(false);
       loadCompanies();
     } catch (error: unknown) {
-      toast.error("Firma kaydedilemedi.", { description: getUserFacingErrorDescription(error) });
+      toast.error("Firma kaydedilemedi.", { description: redactIdentity(getUserFacingErrorDescription(error)) });
     } finally {
       setSavingCompany(false);
     }
@@ -850,7 +853,7 @@ export function ProfileCompaniesTab() {
       toast.success("Firma ve bağlı kayıtları kalıcı olarak silindi.");
       loadCompanies();
     } catch (error: unknown) {
-      toast.error("Firma silinemedi.", { description: getUserFacingErrorDescription(error) });
+      toast.error("Firma silinemedi.", { description: redactIdentity(getUserFacingErrorDescription(error)) });
     }
   };
 
@@ -869,7 +872,7 @@ export function ProfileCompaniesTab() {
       });
       loadCompanies();
     } catch (error: unknown) {
-      toast.error("Pasif firma kayıtları temizlenemedi.", { description: getUserFacingErrorDescription(error) });
+      toast.error("Pasif firma kayıtları temizlenemedi.", { description: redactIdentity(getUserFacingErrorDescription(error)) });
     } finally {
       setPurgingInactiveCompanies(false);
     }
@@ -947,7 +950,7 @@ export function ProfileCompaniesTab() {
       setBulkCompanyOpen(false);
       loadCompanies();
     } catch (error: unknown) {
-      toast.error("Toplu firma yükleme başarısız.", { description: getUserFacingErrorDescription(error) });
+      toast.error("Toplu firma yükleme başarısız.", { description: redactIdentity(getUserFacingErrorDescription(error)) });
     } finally {
       setBulkCompanyUploading(false);
       if (companyFileInputRef.current) companyFileInputRef.current.value = "";
@@ -1106,23 +1109,20 @@ export function ProfileCompaniesTab() {
   ];
 
   return (
-    <PanelShell
+    <PanelShell directory
       title="Firmalar"
       description="Firma kayıtlarını tablo görünümünde izleyin, yeni firma ekleyin ve firma içi atama alanlarını yönetin."
-      action={<Button onClick={(event) => { companyTriggerRef.current = event.currentTarget; openCompanyDialog(); }} className="rounded-xl bg-blue-600 text-white hover:bg-blue-700"><Plus className="mr-2 h-4 w-4" />Ekle</Button>}
+      action={<Button onClick={(event) => { companyTriggerRef.current = event.currentTarget; openCompanyDialog(); }} className="rounded-md"><Plus className="mr-2 h-4 w-4" />Ekle</Button>}
     >
       <Toolbar>
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Firma ara..." className="h-10 rounded-xl border-slate-700 bg-slate-900 pl-10" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Firma ara..." className="h-10 pl-10" />
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="rounded-xl border-slate-700 bg-slate-900">Tümü</Button>
-          <Button variant="outline" className="rounded-xl border-slate-700 bg-slate-900">A-Z</Button>
-        </div>
+
       </Toolbar>
       <div className="mb-4 flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={() => setBulkCompanyOpen(true)} className="rounded-xl border-slate-800 bg-slate-900"><Upload className="mr-2 h-4 w-4" />Toplu Yükle</Button>
+        <Button variant="outline" size="sm" onClick={() => setBulkCompanyOpen(true)} className="rounded-md"><Upload className="mr-2 h-4 w-4" />Toplu Yükle</Button>
         <Button
           variant="outline"
           size="sm"
@@ -1138,30 +1138,30 @@ export function ProfileCompaniesTab() {
       {filtered.length === 0 ? (
         <EmptyState description="Firma eklemek için Ekle butonunu kullanın." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-800">
+        <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-slate-900 text-slate-400">
+            <thead className="bg-surface-subtle text-muted-foreground">
               <tr>
-                <th className="w-10 px-4 py-3"><input type="checkbox" className="rounded border-slate-700 bg-slate-900" /></th>
+
                 {["Firma Adı", "SGK Sicil No", "Çalışan", "Kullanılan Dk.", "Tehlike Sınıfı", "İşlemler"].map((head) => (
                   <th key={head} className="px-4 py-3 text-left font-bold">{head}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y">
               {filtered.map((company) => (
-                <tr key={company.id} className="cursor-pointer bg-slate-950/40 text-slate-200 hover:bg-slate-900/60" onClick={() => openCompanyDialog(company)}>
-                  <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}><input type="checkbox" className="rounded border-slate-700 bg-slate-900" /></td>
+                <tr key={company.id} className="cursor-pointer text-foreground hover:bg-surface-subtle" onClick={(event) => { companyTriggerRef.current = event.currentTarget.querySelector("button"); openCompanyDialog(company); }}>
+
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600/20 text-blue-300"><Building2 className="h-4 w-4" /></span>
-                      <span className="font-bold">{company.name}</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary text-primary"><Building2 className="h-4 w-4" /></span>
+                      <button className="text-left font-semibold text-primary" type="button">{company.name}</button>
                     </div>
                   </td>
                   <td className="px-4 py-3">{company.sgk_number || "-"}</td>
                   <td className="px-4 py-3">{company.employee_count ?? "-"}</td>
-                  <td className="px-4 py-3"><span className="font-bold text-violet-300">{company.used_minutes ?? 0} dk.</span></td>
-                  <td className="px-4 py-3"><Badge className="bg-emerald-500/10 text-emerald-300">{company.hazard_class || "Az Tehlikeli"}</Badge></td>
+                  <td className="px-4 py-3"><span className="font-medium tabular-nums">{company.used_minutes ?? 0} dk.</span></td>
+                  <td className="px-4 py-3"><Badge variant="outline">{company.hazard_class || "Belirtilmedi"}</Badge></td>
                   <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
                     <div className="flex gap-2">
                       <Button size="icon" variant="ghost" aria-label={`${company.name} firmasını düzenle`} onClick={(event) => { companyTriggerRef.current = event.currentTarget; openCompanyDialog(company); }}><Edit2 className="h-4 w-4" /></Button>
@@ -1175,7 +1175,7 @@ export function ProfileCompaniesTab() {
         </div>
       )}
       <Dialog open={bulkCompanyOpen} onOpenChange={setBulkCompanyOpen}>
-        <DialogContent className="w-[calc(100vw-24px)] overflow-hidden border-slate-700 bg-slate-900 p-0 text-slate-100 sm:max-w-3xl">
+        <DialogContent className="record-form max-h-[90dvh] w-[calc(100vw-24px)] overflow-y-auto p-0 sm:max-w-3xl">
           <DialogHeader className="border-b border-slate-700 px-4 py-4">
             <DialogTitle className="flex items-center gap-3">
               <span className="text-emerald-300"><Building2 className="h-5 w-5" /></span>
@@ -1209,7 +1209,7 @@ export function ProfileCompaniesTab() {
         </DialogContent>
       </Dialog>
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent returnFocusRef={companyTriggerRef} className="w-[calc(100vw-24px)] max-w-[860px] max-h-[calc(100dvh-32px)] overflow-y-auto border-slate-700 bg-slate-900 text-slate-100 sm:max-w-[860px]">
+        <DialogContent returnFocusRef={companyTriggerRef} className="record-form w-[calc(100vw-24px)] max-w-[860px] max-h-[calc(100dvh-32px)] overflow-y-auto bg-card text-foreground sm:max-w-[860px]">
           <DialogHeader className="sr-only">
             <DialogTitle>{editingCompany ? "Firma Düzenle" : "Firma Ekle"}</DialogTitle>
           </DialogHeader>
@@ -1400,14 +1400,14 @@ export function ProfileCompaniesTab() {
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800">
+                      <tbody className="divide-y">
                         {companyEmployees.map((employee) => (
                           <tr key={employee.id} className="bg-slate-900/30">
                             <td className="px-4 py-3 font-bold text-white">{fullEmployeeName(employee)}</td>
                             <td className="px-4 py-3 text-slate-300">{employee.job_title || "-"}</td>
                             <td className="px-4 py-3 text-slate-300">{employee.department || "-"}</td>
                             <td className="px-4 py-3 text-slate-300">{employee.phone || "-"}</td>
-                            <td className="px-4 py-3"><Badge className={employee.is_active === false ? "bg-slate-500/10 text-slate-300" : "bg-emerald-500/10 text-emerald-300"}>{employee.is_active === false ? "Pasif" : "Aktif"}</Badge></td>
+                            <td className="px-4 py-3"><Badge variant={employee.is_active === false ? "secondary" : "outline"}>{employee.is_active === false ? "Pasif" : "Aktif"}</Badge></td>
                           </tr>
                         ))}
                       </tbody>
@@ -1505,7 +1505,7 @@ export function ProfileCompaniesTab() {
           )}
           <DialogFooter className="grid grid-cols-2 gap-3 sm:space-x-0">
             <Button variant="outline" onClick={() => setDialogOpen(false)} className="rounded-xl border-slate-700 bg-slate-700 text-white hover:bg-slate-600">İptal</Button>
-            <Button onClick={saveCompany} disabled={savingCompany} className="rounded-xl bg-blue-600 text-white hover:bg-blue-700">{savingCompany ? "Kaydediliyor..." : "Kaydet"}</Button>
+            <Button onClick={saveCompany} disabled={savingCompany} className="rounded-md">{savingCompany ? "Kaydediliyor..." : "Kaydet"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1521,6 +1521,7 @@ export function ProfileEmployeesTab() {
   const [companies, setCompanies] = useState<CompanyRow[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogTab, setDialogTab] = useState<"edit" | "trainings" | "health" | "ppe" | "documents">("edit");
+  const employeeTriggerRef = useRef<HTMLElement | null>(null);
   const [editingEmployee, setEditingEmployee] = useState<EmployeeRow | null>(null);
   const [employeeCompanyFallback, setEmployeeCompanyFallback] = useState<CompanyRow | null>(null);
   const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
@@ -1629,7 +1630,7 @@ export function ProfileEmployeesTab() {
       setBulkRows(parsedRows);
       toast.success(`${parsedRows.length} çalışan yüklenmeye hazır.`);
     } catch (error) {
-      console.error("[Profile] çalışan Excel aktarımı başarısız", error);
+      console.error("[Profile] çalışan Excel aktarımı başarısız");
       toast.error("Excel dosyası okunamadı.");
     } finally {
       if (employeeFileInputRef.current) employeeFileInputRef.current.value = "";
@@ -1670,7 +1671,7 @@ export function ProfileEmployeesTab() {
       setBulkUploadOpen(false);
       loadEmployees();
     } catch (error: unknown) {
-      console.error("[Profile] toplu çalışan yükleme başarısız", error);
+      console.error("[Profile] toplu çalışan yükleme başarısız");
       toast.error("Toplu çalışan yükleme başarısız.", { description: getFriendlyEmployeeError(error) });
     } finally {
       setBulkUploading(false);
@@ -1684,6 +1685,7 @@ export function ProfileEmployeesTab() {
   };
 
   const openEmployeeDialog = (employee?: EmployeeRow) => {
+    employeeTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const fullName = employee ? fullEmployeeName(employee) : "";
     const split = splitName(fullName);
     setEditingEmployee(employee || null);
@@ -1749,7 +1751,7 @@ export function ProfileEmployeesTab() {
       setDialogOpen(false);
       loadEmployees();
     } catch (error: unknown) {
-      console.error("[Profile] çalışan kaydı başarısız", error);
+      console.error("[Profile] çalışan kaydı başarısız");
       toast.error("Çalışan kaydedilemedi.", { description: getFriendlyEmployeeError(error) });
     } finally {
       setSavingEmployee(false);
@@ -1763,7 +1765,7 @@ export function ProfileEmployeesTab() {
       toast.success("Çalışan pasife alındı.");
       loadEmployees();
     } catch (error: unknown) {
-      toast.error("Çalışan pasife alınamadı.", { description: getUserFacingErrorDescription(error) });
+      toast.error("Çalışan pasife alınamadı.", { description: redactIdentity(getUserFacingErrorDescription(error)) });
     }
   };
 
@@ -1776,47 +1778,42 @@ export function ProfileEmployeesTab() {
   ];
 
   return (
-    <PanelShell
+    <PanelShell directory
       title="Çalışanlar"
       description="Çalışan kayıtlarını tablo görünümünde izleyin, yeni çalışan ekleyin ve çalışan içi takip alanlarını yönetin."
-      action={<Button onClick={() => openEmployeeDialog()} className="rounded-xl bg-blue-600 text-white hover:bg-blue-700"><Plus className="mr-2 h-4 w-4" />Ekle</Button>}
+      action={<Button onClick={() => openEmployeeDialog()} className="rounded-md"><Plus className="mr-2 h-4 w-4" />Ekle</Button>}
     >
       <Toolbar>
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Çalışan ara..." className="h-10 rounded-xl border-slate-700 bg-slate-900 pl-10" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Çalışan ara..." className="h-10 pl-10" />
         </div>
-        <div className="flex flex-wrap gap-2">
-          {["Eğitim", "EK2", "A-Z", "Rapor Al"].map((item) => (
-            <Button key={item} variant="outline" className="rounded-xl border-slate-700 bg-slate-900">{item}</Button>
-          ))}
-        </div>
+
       </Toolbar>
       <div className="mb-4 flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={openBulkUploadDialog} className="rounded-xl border-slate-800 bg-slate-900"><Upload className="mr-2 h-4 w-4" />Toplu Yükle</Button>
+        <Button variant="outline" size="sm" onClick={openBulkUploadDialog} className="rounded-md"><Upload className="mr-2 h-4 w-4" />Toplu Yükle</Button>
         <p className="text-xs text-slate-500">Çalışanların üzerine tıklayarak ayrıntılara ulaşabilirsiniz.</p>
       </div>
       {filtered.length === 0 ? (
         <EmptyState title="Henüz çalışan eklenmemiş" description="Çalışan eklemek için Ekle butonunu kullanın." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-800">
+        <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[860px] text-sm">
-            <thead className="bg-slate-900 text-slate-400">
+            <thead className="bg-surface-subtle text-muted-foreground">
               <tr>
-                <th className="w-10 px-4 py-3"><input type="checkbox" className="rounded border-slate-700 bg-slate-900" /></th>
+
                 {["Çalışan", "Firma", "Görev", "Departman", "Telefon", "Durum", "İşlemler"].map((head) => (
                   <th key={head} className="px-4 py-3 text-left font-bold">{head}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y">
               {filtered.map((employee) => (
-                <tr key={employee.id} className="cursor-pointer bg-slate-950/40 text-slate-200 hover:bg-slate-900/60" onClick={() => openEmployeeDialog(employee)}>
-                  <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}><input type="checkbox" className="rounded border-slate-700 bg-slate-900" /></td>
+                <tr key={employee.id} className="cursor-pointer text-foreground hover:bg-surface-subtle" onClick={() => openEmployeeDialog(employee)}>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600/20 text-emerald-300"><Users className="h-4 w-4" /></span>
-                      <span className="font-bold">{fullEmployeeName(employee)}</span>
+                      <button className="text-left font-semibold text-primary" type="button">{fullEmployeeName(employee)}</button>
                     </div>
                   </td>
                   <td className="px-4 py-3">{employee.company_name || "-"}</td>
@@ -1826,8 +1823,8 @@ export function ProfileEmployeesTab() {
                   <td className="px-4 py-3"><Badge className={employee.is_active === false ? "bg-slate-500/10 text-slate-300" : "bg-emerald-500/10 text-emerald-300"}>{employee.is_active === false ? "Pasif" : "Aktif"}</Badge></td>
                   <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
                     <div className="flex gap-2">
-                      <Button size="icon" variant="ghost" onClick={() => openEmployeeDialog(employee)}><Edit2 className="h-4 w-4" /></Button>
-                      <Button size="icon" variant="ghost" onClick={() => archiveEmployee(employee)}><Trash2 className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" aria-label={`${fullEmployeeName(employee)} kaydını düzenle`} onClick={() => openEmployeeDialog(employee)}><Edit2 className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" aria-label={`${fullEmployeeName(employee)} kaydını pasife al`} onClick={() => archiveEmployee(employee)}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </td>
                 </tr>
@@ -1837,7 +1834,7 @@ export function ProfileEmployeesTab() {
         </div>
       )}
       <Dialog open={bulkUploadOpen} onOpenChange={setBulkUploadOpen}>
-        <DialogContent className="max-h-[calc(100dvh-24px)] w-[calc(100vw-20px)] overflow-hidden border-slate-700 bg-slate-900 p-0 text-slate-100 sm:max-w-5xl">
+        <DialogContent className="record-form max-h-[calc(100dvh-24px)] w-[calc(100vw-20px)] overflow-y-auto p-0 sm:max-w-5xl">
           <DialogHeader className="border-b border-slate-700 px-4 py-4 sm:px-5">
             <DialogTitle className="flex items-center gap-3">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300">
@@ -1897,7 +1894,7 @@ export function ProfileEmployeesTab() {
                       {bulkRows.map((row, index) => (
                         <tr key={row.id} className="border-t border-slate-800">
                           <td className="px-2 py-1 text-slate-400">{index + 1}</td>
-                          <td className="px-2 py-1"><Input value={row.tcNo} onChange={(event) => updateBulkRow(row.id, "tcNo", event.target.value)} className="h-8 w-28 rounded border-slate-700 bg-slate-800 text-xs" /></td>
+                          <td className="px-2 py-1"><Input type="password" aria-label="T.C. kimlik numarası" autoComplete="off" value={row.tcNo} onChange={(event) => updateBulkRow(row.id, "tcNo", event.target.value)} className="h-8 w-28 rounded border-slate-700 bg-slate-800 text-xs" /></td>
                           <td className="px-2 py-1"><Input value={row.firstName} onChange={(event) => updateBulkRow(row.id, "firstName", event.target.value)} className="h-8 w-24 rounded border-slate-700 bg-slate-800 text-xs" /></td>
                           <td className="px-2 py-1"><Input value={row.lastName} onChange={(event) => updateBulkRow(row.id, "lastName", event.target.value)} className="h-8 w-24 rounded border-slate-700 bg-slate-800 text-xs" /></td>
                           <td className="px-2 py-1"><Input value={formatPreviewDate(row.birthDate)} onChange={(event) => updateBulkRow(row.id, "birthDate", event.target.value)} className="h-8 w-24 rounded border-slate-700 bg-slate-800 text-xs" /></td>
@@ -1928,15 +1925,15 @@ export function ProfileEmployeesTab() {
         </DialogContent>
       </Dialog>
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="flex max-h-[calc(100dvh-28px)] overflow-hidden border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl shadow-black/40 sm:max-w-4xl">
+        <DialogContent returnFocusRef={employeeTriggerRef} className="record-form flex max-h-[calc(100dvh-28px)] overflow-y-auto bg-card p-0 sm:max-w-4xl">
           <div className="flex max-h-[calc(100dvh-28px)] w-full flex-col [&>button]:hidden">
-            <DialogHeader className="border-b border-slate-800 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.18),transparent_36%),linear-gradient(135deg,#0f172a,#111827)] px-6 py-5">
+            <DialogHeader className="border-b px-4 py-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <DialogTitle className="text-xl font-black text-white">
+                  <DialogTitle className="text-lg font-semibold text-foreground">
                     {editingEmployee ? "Çalışan Bilgilerini Düzenle" : "Yeni Çalışan Ekle"}
                   </DialogTitle>
-                  <DialogDescription className="mt-1 text-slate-400">
+                  <DialogDescription className="mt-1 text-muted-foreground">
                     Çalışan kimlik, görev ve takip bilgilerini tek pencerede yönetin.
                   </DialogDescription>
                 </div>
@@ -1975,9 +1972,9 @@ export function ProfileEmployeesTab() {
                   <div className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-wider text-slate-400">Firma *</Label>
+                        <Label className="text-sm font-medium text-foreground">Firma *</Label>
                         <Select value={employeeForm.company_id} onValueChange={(value) => setEmployeeForm({ ...employeeForm, company_id: value })}>
-                          <SelectTrigger className="h-11 rounded-xl border-slate-700 bg-slate-800/90"><SelectValue placeholder="Firma seçin" /></SelectTrigger>
+                          <SelectTrigger className="h-11"><SelectValue placeholder="Firma seçin" /></SelectTrigger>
                           <SelectContent>
                             {[...companies, ...(employeeCompanyFallback ? [employeeCompanyFallback] : [])]
                               .filter((company, index, list) => list.findIndex((item) => item.id === company.id) === index)
@@ -1986,28 +1983,28 @@ export function ProfileEmployeesTab() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-wider text-slate-400">Ad Soyad *</Label>
-                        <Input value={employeeForm.full_name} onChange={(e) => setEmployeeForm({ ...employeeForm, full_name: e.target.value })} placeholder="Örn: Ahmet Yılmaz" className="h-11 rounded-xl border-slate-700 bg-slate-800/90 font-semibold" />
+                        <Label className="text-sm font-medium text-foreground">Ad Soyad *</Label>
+                        <Input value={employeeForm.full_name} onChange={(e) => setEmployeeForm({ ...employeeForm, full_name: e.target.value })} placeholder="Örn: Ahmet Yılmaz" className="h-11 font-semibold" />
                       </div>
                     </div>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-wider text-slate-400">T.C. Kimlik No</Label>
-                      <Input placeholder="T.C. kimlik numarası" value={employeeForm.tc_number} onChange={(e) => setEmployeeForm({ ...employeeForm, tc_number: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                      <Label className="text-sm font-medium text-foreground">T.C. Kimlik No</Label>
+                      <Input placeholder="T.C. kimlik numarası" type="password" aria-label="T.C. kimlik numarası" autoComplete="off" value={employeeForm.tc_number} onChange={(e) => setEmployeeForm({ ...employeeForm, tc_number: e.target.value })} className="h-11" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-wider text-slate-400">Telefon</Label>
-                      <Input placeholder="Telefon" value={employeeForm.phone} onChange={(e) => setEmployeeForm({ ...employeeForm, phone: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                      <Label className="text-sm font-medium text-foreground">Telefon</Label>
+                      <Input placeholder="Telefon" value={employeeForm.phone} onChange={(e) => setEmployeeForm({ ...employeeForm, phone: e.target.value })} className="h-11" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-wider text-slate-400">E-posta</Label>
-                      <Input placeholder="E-posta" value={employeeForm.email} onChange={(e) => setEmployeeForm({ ...employeeForm, email: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                      <Label className="text-sm font-medium text-foreground">E-posta</Label>
+                      <Input placeholder="E-posta" value={employeeForm.email} onChange={(e) => setEmployeeForm({ ...employeeForm, email: e.target.value })} className="h-11" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-wider text-slate-400">İşe Giriş Tarihi</Label>
-                      <Input type="date" value={employeeForm.start_date} onChange={(e) => setEmployeeForm({ ...employeeForm, start_date: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                      <Label className="text-sm font-medium text-foreground">İşe Giriş Tarihi</Label>
+                      <Input type="date" value={employeeForm.start_date} onChange={(e) => setEmployeeForm({ ...employeeForm, start_date: e.target.value })} className="h-11" />
                     </div>
                   </div>
 
@@ -2015,20 +2012,20 @@ export function ProfileEmployeesTab() {
                     <p className="mb-4 text-sm font-black text-white">Görev ve SGK Bilgileri</p>
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-wider text-slate-400">Görev / Ünvan</Label>
-                        <Input placeholder="Örn: Kaynak Ustası" value={employeeForm.job_title} onChange={(e) => setEmployeeForm({ ...employeeForm, job_title: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                        <Label className="text-sm font-medium text-foreground">Görev / Ünvan</Label>
+                        <Input placeholder="Örn: Kaynak Ustası" value={employeeForm.job_title} onChange={(e) => setEmployeeForm({ ...employeeForm, job_title: e.target.value })} className="h-11" />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-wider text-slate-400">Departman</Label>
-                        <Input placeholder="Departman" value={employeeForm.department} onChange={(e) => setEmployeeForm({ ...employeeForm, department: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                        <Label className="text-sm font-medium text-foreground">Departman</Label>
+                        <Input placeholder="Departman" value={employeeForm.department} onChange={(e) => setEmployeeForm({ ...employeeForm, department: e.target.value })} className="h-11" />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-wider text-slate-400">Sigortalı Meslek Kodu</Label>
-                        <Input placeholder="Sigortalı Meslek Kodu" value={employeeForm.insured_job_code} onChange={(e) => setEmployeeForm({ ...employeeForm, insured_job_code: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                        <Label className="text-sm font-medium text-foreground">Sigortalı Meslek Kodu</Label>
+                        <Input placeholder="Sigortalı Meslek Kodu" value={employeeForm.insured_job_code} onChange={(e) => setEmployeeForm({ ...employeeForm, insured_job_code: e.target.value })} className="h-11" />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-wider text-slate-400">Sigortalı Meslek İsmi</Label>
-                        <Input placeholder="Sigortalı Meslek İsmi" value={employeeForm.insured_job_name} onChange={(e) => setEmployeeForm({ ...employeeForm, insured_job_name: e.target.value })} className="h-11 rounded-xl border-slate-700 bg-slate-800/90" />
+                        <Label className="text-sm font-medium text-foreground">Sigortalı Meslek İsmi</Label>
+                        <Input placeholder="Sigortalı Meslek İsmi" value={employeeForm.insured_job_name} onChange={(e) => setEmployeeForm({ ...employeeForm, insured_job_name: e.target.value })} className="h-11" />
                       </div>
                     </div>
                   </div>
@@ -2044,7 +2041,7 @@ export function ProfileEmployeesTab() {
             </div>
             <DialogFooter className="grid grid-cols-2 gap-3 border-t border-slate-800 bg-slate-950/50 px-6 py-5 sm:space-x-0">
               <Button variant="outline" onClick={() => setDialogOpen(false)} className="h-11 rounded-xl border-slate-700 bg-slate-700 text-white hover:bg-slate-600">İptal</Button>
-              <Button onClick={saveEmployee} disabled={savingEmployee} className="h-11 rounded-xl bg-blue-600 text-white hover:bg-blue-700">{savingEmployee ? "Kaydediliyor..." : "Kaydet"}</Button>
+              <Button onClick={saveEmployee} disabled={savingEmployee} className="h-11">{savingEmployee ? "Kaydediliyor..." : "Kaydet"}</Button>
             </DialogFooter>
           </div>
         </DialogContent>
