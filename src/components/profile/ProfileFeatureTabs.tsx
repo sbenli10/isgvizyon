@@ -2092,48 +2092,48 @@ export function ProfileTrainingsTab() {
   };
 
   return (
-    <PanelShell title="Eğitmenler" description="Firma seçin, çalışanları belirleyin ve eğitim kaydını tamamlayın.">
-      <div className="mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-300">
+    <PanelShell directory title="Eğitim kaydı" description="Firma seçin, çalışanları belirleyin ve eğitim kaydını tamamlayın.">
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
         {["Firma Seçin", "Çalışan Seçin", "Eğitim Kaydı"].map((step, index) => (
-          <Badge key={step} className="rounded-full bg-slate-800 text-slate-100">{index + 1}. {step}</Badge>
+          <Badge key={step} variant="secondary">{index + 1}. {step}</Badge>
         ))}
       </div>
       <div className="grid gap-4 xl:grid-cols-3">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
-          <Label>Firma Seçin</Label>
+        <div className="min-w-0 rounded-lg border bg-surface-subtle p-3">
+          <Label htmlFor="training-company">Firma seçin</Label>
           <Select value={companyId} onValueChange={setCompanyId}>
-            <SelectTrigger className="mt-2 rounded-xl border-slate-700 bg-slate-900"><SelectValue placeholder="Firma seçin" /></SelectTrigger>
+            <SelectTrigger id="training-company" className="mt-2 bg-card"><SelectValue placeholder="Firma seçin" /></SelectTrigger>
             <SelectContent>{companies.map((company) => <SelectItem key={company.id} value={company.id}>{company.name}</SelectItem>)}</SelectContent>
           </Select>
         </div>
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
-          <div className="flex items-center justify-between">
+        <div className="min-w-0 rounded-lg border bg-surface-subtle p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Label>Çalışan Seçin</Label>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" disabled={!companyId} onClick={() => setSelectedEmployees(employees.map((e) => e.id))}>Tümünü seç</Button>
+            <div className="flex min-w-0 flex-wrap gap-2">
+              <Button size="sm" variant="outline" className="h-auto max-w-full whitespace-normal" disabled={!companyId} onClick={() => setSelectedEmployees(employees.map((e) => e.id))}>Tümünü seç</Button>
               <Button size="sm" variant="outline" onClick={() => setSelectedEmployees([])}>Temizle</Button>
             </div>
           </div>
           <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
-            {!companyId ? <p className="text-sm text-slate-500">Önce firma seçin.</p> : employees.map((employee) => (
-              <label key={employee.id} className="flex cursor-pointer items-center gap-2 rounded-xl bg-slate-950/50 p-2 text-sm">
+            {!companyId ? <p className="text-sm text-muted-foreground">Önce firma seçin.</p> : employees.map((employee) => (
+              <label key={employee.id} className="flex cursor-pointer items-center gap-2 rounded-md bg-card p-2 text-sm">
                 <input type="checkbox" checked={selectedEmployees.includes(employee.id)} onChange={(event) => setSelectedEmployees((prev) => event.target.checked ? [...prev, employee.id] : prev.filter((id) => id !== employee.id))} />
                 {fullEmployeeName(employee)}
               </label>
             ))}
           </div>
         </div>
-        <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/30 p-4">
-          <Label>Eğitim Başlığı</Label>
-          <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="rounded-xl border-slate-700 bg-slate-900" />
+        <div className="space-y-3 min-w-0 rounded-lg border bg-surface-subtle p-4">
+          <Label htmlFor="training-title">Eğitim başlığı</Label>
+          <Input id="training-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="bg-card" />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input type="date" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })} className="rounded-xl border-slate-700 bg-slate-900" />
-            <Input type="date" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })} className="rounded-xl border-slate-700 bg-slate-900" />
-            <Input type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} className="rounded-xl border-slate-700 bg-slate-900" />
-            <Input placeholder="Eğitim süresi" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className="rounded-xl border-slate-700 bg-slate-900" />
+            <div className="min-w-0 space-y-1"><Label htmlFor="training-starts_at">Başlangıç</Label><Input id="training-starts_at" type="date" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })} className="bg-card" /></div>
+            <div className="min-w-0 space-y-1"><Label htmlFor="training-ends_at">Bitiş</Label><Input id="training-ends_at" type="date" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })} className="bg-card" /></div>
+            <div className="min-w-0 space-y-1"><Label htmlFor="training-valid_until">Geçerlilik</Label><Input id="training-valid_until" type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} className="bg-card" /></div>
+            <div className="min-w-0 space-y-1"><Label htmlFor="training-duration">Süre</Label><Input id="training-duration" placeholder="Eğitim süresi" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className="bg-card" /></div>
           </div>
-          <Textarea placeholder="Açıklama" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="rounded-xl border-slate-700 bg-slate-900" />
-          <Button onClick={saveTraining} className="w-full rounded-xl bg-blue-600 text-white hover:bg-blue-700">Eğitimleri Tamamla</Button>
+          <Textarea aria-label="Açıklama" placeholder="Açıklama" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="bg-card" />
+          <Button onClick={saveTraining} className="h-auto w-full whitespace-normal">Eğitim kaydını oluştur</Button>
         </div>
       </div>
     </PanelShell>
@@ -2147,13 +2147,28 @@ export function ProfileDocumentsTab() {
   const [bulkUploading, setBulkUploading] = useState(false);
   const [companies, setCompanies] = useState<CompanyRow[]>([]);
   const [documents, setDocuments] = useState<GenericRecord[]>([]);
+  const [documentSearch, setDocumentSearch] = useState("");
+  const [documentLoadFailed, setDocumentLoadFailed] = useState(false);
+  const [documentLoading, setDocumentLoading] = useState(true);
   const [form, setForm] = useState({ company_id: "", document_type: "", report_date: "", valid_until: "", document_name: "", notes: "" });
   const documentFileInputRef = useRef<HTMLInputElement | null>(null);
   const documentTypes = ["Risk Analizi", "Acil Durum Planı", "Eğitim Katılım Formu", "Periyodik Kontrol Raporu", "İSG Kurulu Tutanağı", "Çalışma İzin Formu", "İş Kazası Bildirimi", "Meslek Hastalığı Bildirimi", "Sağlık Raporu", "Diğer"];
 
   const load = async () => {
+    setDocumentLoading(true);
     setCompanies(await loadProfileCompanies(profile?.organization_id, user?.id, 500));
-    setDocuments(await safeRows<GenericRecord>("company_documents", "*", 500, (q) => (user?.id ? q.eq("user_id", user.id) : q)));
+    try {
+      let query = db.from("company_documents").select("*").limit(500);
+      if (user?.id) query = query.eq("user_id", user.id);
+      const { data, error } = await query;
+      if (error) throw error;
+      setDocuments((data || []) as GenericRecord[]);
+      setDocumentLoadFailed(false);
+    } catch {
+      setDocumentLoadFailed(true);
+    } finally {
+      setDocumentLoading(false);
+    }
   };
   useEffect(() => { void load(); }, [profile?.organization_id, user?.id]);
 
@@ -2249,33 +2264,38 @@ export function ProfileDocumentsTab() {
     }
   };
 
+  const term = documentSearch.trim().toLocaleLowerCase("tr-TR");
+  const matches = (text: string) => text.toLocaleLowerCase("tr-TR").includes(term);
+  const matchingTypes = documentTypes.filter(matches);
+  const matchingCompanies = companies.filter(company => matches(company.name));
+  const visibleTypes = matchingCompanies.length ? documentTypes : matchingTypes;
+  const visibleCompanies = matchingTypes.length && !matchingCompanies.length ? companies : matchingCompanies;
+
   return (
-    <PanelShell title="Evrak Takip" description="Firma bazlı evrak durumlarını matris olarak izleyin." action={<Button onClick={() => setOpen(true)} className="rounded-xl bg-blue-600 text-white"><Plus className="mr-2 h-4 w-4" />Evrak Ekle</Button>}>
+    <PanelShell directory title="Evrak Takip" description="Yüklenen ilk 500 evrak kaydında firma ve belge türü eşleşmeleri." action={<Button onClick={() => setOpen(true)} className="gap-2"><Plus className="mr-2 h-4 w-4" />Evrak Ekle</Button>}>
       <Toolbar>
-        <Input placeholder="Firma veya evrak ara..." className="h-10 rounded-xl border-slate-700 bg-slate-900" />
-        <Button onClick={() => setBulkOpen(true)} variant="outline" className="rounded-xl border-slate-700 bg-slate-900 text-slate-100"><Upload className="mr-2 h-4 w-4" />Toplu Yükle</Button>
-        <div className="flex flex-wrap gap-2 text-xs">
-          {["Geçerli", "30 gün içinde dolacak", "Süresi dolmuş / Yok", "Eklenecek"].map((item) => <Badge key={item} className="bg-slate-800 text-slate-100">{item}</Badge>)}
-        </div>
+        <Input aria-label="Firma veya evrak türü ara" placeholder="Firma veya evrak türü ara..." value={documentSearch} onChange={event => setDocumentSearch(event.target.value)} />
+        <Button onClick={() => setBulkOpen(true)} variant="outline" className="gap-2"><Upload className="mr-2 h-4 w-4" />Toplu Yükle</Button>
+
       </Toolbar>
-      <div className="overflow-x-auto rounded-2xl border border-slate-800">
-        <table className="w-full min-w-[980px] text-xs">
-          <thead className="bg-slate-900 text-slate-400"><tr><th className="px-3 py-3 text-left">Firma</th>{documentTypes.map((type) => <th key={type} className="px-3 py-3 text-left">{type}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-800">
-            {companies.map((company) => (
-              <tr key={company.id} className="bg-slate-950/40">
-                <td className="px-3 py-3 font-bold text-white">{company.name}</td>
-                {documentTypes.map((type) => {
+      {documentLoading ? <p role="status">Evraklar yükleniyor…</p> : documentLoadFailed ? <p role="alert">Evraklar yüklenemedi.</p> : !visibleCompanies.length ? <p>Firma bulunamadı.</p> : <div className="max-w-full overflow-x-auto rounded-lg border">
+        <table aria-label="Firma evrakları" className={cn("w-full text-sm", visibleTypes.length > 3 && "min-w-[980px]")}>
+          <thead className="bg-surface-subtle text-foreground"><tr><th className="px-3 py-3 text-left">Firma</th>{visibleTypes.map((type) => <th key={type} className="px-3 py-3 text-left">{type}</th>)}</tr></thead>
+          <tbody className="divide-y">
+            {visibleCompanies.map((company) => (
+              <tr key={company.id} className="bg-card">
+                <td className="px-3 py-3 font-medium text-foreground">{company.name}</td>
+                {visibleTypes.map((type) => {
                   const exists = documents.some((doc) => doc.company_id === company.id && doc.document_type === type);
-                  return <td key={type} className="px-3 py-3"><Badge className={exists ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300"}>{exists ? "Var" : "Yok"}</Badge></td>;
+                  return <td key={type} className="px-3 py-3"><Badge variant={exists ? "success" : "outline"}>{exists ? "Var" : "Kayıt yok"}</Badge></td>;
                 })}
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
       <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
-        <DialogContent className="max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] overflow-hidden border-slate-700 bg-slate-900 p-0 text-slate-100 sm:max-w-3xl">
+        <DialogContent className="ohs-dialog theme-page-readable max-h-[90dvh] overflow-y-auto p-0 sm:max-w-3xl">
           <DialogHeader className="border-b border-slate-700 px-5 py-4">
             <DialogTitle className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
@@ -2329,14 +2349,14 @@ export function ProfileDocumentsTab() {
         </DialogContent>
       </Dialog>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-slate-800 bg-slate-950 text-slate-100 sm:max-w-lg">
+        <DialogContent className="ohs-dialog sm:max-w-lg">
           <DialogHeader><DialogTitle>Yeni Evrak Ekle</DialogTitle><DialogDescription>Firma evrak takibine yeni kayıt ekleyin.</DialogDescription></DialogHeader>
           <div className="grid gap-3">
-            <Select value={form.company_id} onValueChange={(value) => setForm({ ...form, company_id: value })}><SelectTrigger><SelectValue placeholder="Firma *" /></SelectTrigger><SelectContent>{companies.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
-            <Select value={form.document_type} onValueChange={(value) => setForm({ ...form, document_type: value })}><SelectTrigger><SelectValue placeholder="Evrak Tipi *" /></SelectTrigger><SelectContent>{documentTypes.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select>
+            <Select value={form.company_id} onValueChange={(value) => setForm({ ...form, company_id: value })}><SelectTrigger aria-label="Firma"><SelectValue placeholder="Firma *" /></SelectTrigger><SelectContent>{companies.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
+            <Select value={form.document_type} onValueChange={(value) => setForm({ ...form, document_type: value })}><SelectTrigger aria-label="Evrak tipi"><SelectValue placeholder="Evrak Tipi *" /></SelectTrigger><SelectContent>{documentTypes.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select>
             <Input placeholder="Evrak Adı *" value={form.document_name} onChange={(e) => setForm({ ...form, document_name: e.target.value })} />
-            <Input type="date" value={form.report_date} onChange={(e) => setForm({ ...form, report_date: e.target.value })} />
-            <Input type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} />
+            <Input aria-label="Rapor tarihi" type="date" value={form.report_date} onChange={(e) => setForm({ ...form, report_date: e.target.value })} />
+            <Input aria-label="Geçerlilik tarihi" type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} />
             <Textarea placeholder="Notlar" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>İptal</Button><Button onClick={save}>Kaydet</Button></DialogFooter>

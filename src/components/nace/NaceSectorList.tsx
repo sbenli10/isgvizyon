@@ -245,16 +245,16 @@ export default function NaceSectorList() {
   }
 
   return (
-    <div className="w-full min-w-0 space-y-6 p-4 text-slate-100 sm:p-6">
-      <section className="relative overflow-hidden rounded-[2rem] border border-cyan-400/20 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_30%),linear-gradient(135deg,#020617_0%,#0f172a_50%,#082f49_100%)] p-6 shadow-2xl shadow-slate-950/40 lg:p-8">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+    <div className="ohs-page theme-page-readable ohs-lookup min-w-0 space-y-4 pb-6">
+      <section className="ohs-head">
+
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl">
             <Badge className="w-fit border border-cyan-300/25 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/10">
               <Sparkles className="mr-2 h-3.5 w-3.5" />
               NACE Veri Kütüphanesi
             </Badge>
-            <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h1 className="ui-heading text-foreground break-words">
               Sektör, faaliyet ve tehlike sınıfını tek listede yönetin
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
@@ -283,7 +283,7 @@ export default function NaceSectorList() {
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <Card key={item.label} className={cn("border bg-slate-950/80 text-slate-100 shadow-lg shadow-slate-950/20", item.className)}>
+            <Card key={item.label} className={cn("border bg-card text-foreground", item.className)}>
               <CardContent className="flex items-center justify-between gap-4 p-5">
                 <div>
                   <p className="text-3xl font-black">{item.value}</p>
@@ -296,7 +296,7 @@ export default function NaceSectorList() {
         })}
       </div>
 
-      <Card className="border-slate-800 bg-slate-950/85 text-slate-100 shadow-xl shadow-slate-950/20">
+      <Card className="border-border bg-card text-foreground">
         <CardContent className="space-y-4 p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative min-w-0 flex-1">
@@ -348,7 +348,7 @@ export default function NaceSectorList() {
               <Button variant="outline" className="rounded-xl border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800" onClick={resetFilters}>
                 Filtreleri Sıfırla
               </Button>
-              <Button className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 font-bold text-white hover:from-blue-500 hover:to-cyan-400" onClick={exportToCSV}>
+              <Button className="gap-2" onClick={exportToCSV}>
                 <Download className="mr-2 h-4 w-4" />
                 CSV İndir
               </Button>
@@ -357,7 +357,7 @@ export default function NaceSectorList() {
         </CardContent>
       </Card>
 
-      <Card className="overflow-hidden border-slate-800 bg-slate-950/85 text-slate-100 shadow-xl shadow-slate-950/20">
+      <Card className="overflow-hidden border-border bg-card text-foreground">
         <CardContent className="p-0">
           {filteredCodes.length === 0 ? (
             <div className="grid min-h-[260px] place-items-center p-8 text-center">

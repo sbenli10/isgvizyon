@@ -581,7 +581,7 @@ export default function SafetyLibrary() {
       <div className="space-y-6">
         <div className="rounded-3xl border border-slate-800 bg-slate-950/70 p-8">
           <div className="h-8 w-64 animate-pulse rounded bg-slate-800" />
-          <div className="mt-3 h-4 w-[28rem] animate-pulse rounded bg-slate-900" />
+          <div className="mt-3 h-4 w-full max-w-md animate-pulse rounded bg-slate-900" />
         </div>
       </div>
     );
@@ -589,7 +589,7 @@ export default function SafetyLibrary() {
 
   if (isArchiveTab(activeTab)) {
     return (
-      <div className="theme-page-readable space-y-6">
+      <div className="ohs-page theme-page-readable ohs-lookup min-w-0 space-y-4 pb-6">
         {activeCompanyId || activeCompanyName ? (
           <Card className="border-primary/20 bg-primary/5">
             <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
@@ -615,14 +615,14 @@ export default function SafetyLibrary() {
           </Card>
         ) : null}
 
-        <section className="rounded-3xl border border-slate-800 bg-[radial-gradient(circle_at_top_left,_rgba(245,158,11,0.18),_transparent_32%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.16),_transparent_30%),linear-gradient(135deg,rgba(2,6,23,0.98),rgba(15,23,42,0.96))] p-8">
+        <section className="ohs-head">
           <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
             <div className="max-w-3xl space-y-3">
               <Badge className="border-amber-500/30 bg-amber-500/15 text-amber-100">
                 Firma arşivi merkezi
               </Badge>
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-white">Firma Arşivi</h1>
+                <h1 className="ui-heading text-foreground break-words">Firma Arşivi</h1>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   Her firma için otomatik oluşturulan Analizler, Belgeler, Fotoğraflar ve Bilgiler klasörlerini
                   tek ekranda yönetin. Dosyaları sayfa sayfa yükleyin, tek tıkla indirin, gerekirse ZIP olarak topluca dışarı alın.
@@ -630,7 +630,7 @@ export default function SafetyLibrary() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3 xl:min-w-[420px]">
+            <div className="ohs-metrics">
               <Card className="border-slate-800 bg-slate-900/70"><CardContent className="p-4"><p className="text-xs uppercase tracking-[0.18em] text-slate-500">Firma klasörü</p><p className="mt-2 text-2xl font-semibold text-white">{archiveCompanies.length}</p></CardContent></Card>
               <Card className="border-slate-800 bg-slate-900/70"><CardContent className="p-4"><p className="text-xs uppercase tracking-[0.18em] text-slate-500">Alt klasör</p><p className="mt-2 text-2xl font-semibold text-white">{archiveCompanies.length * COMPANY_ARCHIVE_FOLDERS.length}</p></CardContent></Card>
               <Card className="border-slate-800 bg-slate-900/70"><CardContent className="p-4"><p className="text-xs uppercase tracking-[0.18em] text-slate-500">Arşiv dosyası</p><p className="mt-2 text-2xl font-semibold text-white">{archiveFileCount}</p></CardContent></Card>
@@ -772,7 +772,7 @@ export default function SafetyLibrary() {
                       }`}
                     >
                       <button type="button" className="w-full text-left" onClick={() => setSelectedArchiveFolder(folder.name)}>
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <p className="font-semibold text-white">{folder.name}</p>
                             <p className="mt-1 text-xs text-slate-400">{folder.fileCount} dosya</p>
@@ -903,7 +903,7 @@ export default function SafetyLibrary() {
   }
 
   return (
-    <div className="theme-page-readable space-y-6">
+    <div className="ohs-page theme-page-readable ohs-lookup min-w-0 space-y-4 pb-6">
       {activeCompanyId || activeCompanyName ? (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
@@ -929,14 +929,14 @@ export default function SafetyLibrary() {
         </Card>
       ) : null}
 
-      <section className="rounded-3xl border border-slate-800 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_30%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.16),_transparent_30%),linear-gradient(135deg,rgba(2,6,23,0.98),rgba(15,23,42,0.96))] p-8">
+      <section className="ohs-head">
         <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-3">
             <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-100">
               Kurumsal bilgi merkezi
             </Badge>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-white">İSG Kütüphanesi</h1>
+              <h1 className="ui-heading text-foreground break-words">İSG Kütüphanesi</h1>
               <p className="mt-2 text-sm leading-6 text-slate-300">
                 Konu kartlarını, resmi yayınları ve kurum içi dokümanları tek sayfada toplayın.
                 Denetim hazırlığı, eğitim ve doküman erişimi aynı arşiv düzeninde ilerlesin.
@@ -944,7 +944,7 @@ export default function SafetyLibrary() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3 xl:min-w-[420px]">
+          <div className="grid gap-3 sm:grid-cols-3 xl:min-w-0">
             <Card className="border-slate-800 bg-slate-900/70"><CardContent className="p-4"><p className="text-xs uppercase tracking-[0.18em] text-slate-500">Koleksiyon</p><p className="mt-2 text-2xl font-semibold text-white">{collections.length}</p></CardContent></Card>
             <Card className="border-slate-800 bg-slate-900/70"><CardContent className="p-4"><p className="text-xs uppercase tracking-[0.18em] text-slate-500">Katalog kaydı</p><p className="mt-2 text-2xl font-semibold text-white">{items.length}</p></CardContent></Card>
             <Card className="border-slate-800 bg-slate-900/70"><CardContent className="p-4"><p className="text-xs uppercase tracking-[0.18em] text-slate-500">Arşiv dosyası</p><p className="mt-2 text-2xl font-semibold text-white">{files.length}</p></CardContent></Card>

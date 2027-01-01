@@ -427,7 +427,7 @@ export default function DisciplinaryNotice() {
   };
 
   return (
-    <div className="min-h-screen bg-[#101827] px-4 py-5 text-slate-100 sm:px-6 lg:px-8">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-3">
@@ -435,7 +435,7 @@ export default function DisciplinaryNotice() {
               <Gavel className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-white">İSG Ceza ve Tebliğ Tutanağı</h1>
+              <h1 className="ui-heading text-foreground break-words">İSG Ceza ve Tebliğ Tutanağı</h1>
               <p className="max-w-2xl text-sm text-slate-400">
                 Çalışana yönelik kural ihlali tutanağı ve savunma/tebliğ belgesini firma bilgileriyle hazırlayın.
               </p>
@@ -474,7 +474,7 @@ export default function DisciplinaryNotice() {
           </div>
         </div>
 
-        <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+        <Card className="border-border bg-card">
           <CardContent className="space-y-3 p-4">
             <div>
               <Label className="text-xs text-slate-300">Logo (PDF başlığı - İSG logo alanı)</Label>
@@ -498,7 +498,7 @@ export default function DisciplinaryNotice() {
         {activeTab === "employer" ? (
           <div className="grid gap-5 xl:grid-cols-[1fr_1fr]">
             <div className="space-y-5">
-              <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+              <Card className="border-border bg-card">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base text-white">
                     <Building2 className="h-4 w-4 text-orange-300" />
@@ -509,10 +509,10 @@ export default function DisciplinaryNotice() {
                   <div className="sm:col-span-2">
                     <Label className="text-xs text-slate-300">Firma</Label>
                     <Select value={record.companyId} onValueChange={handleCompanyChange}>
-                      <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                      <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                         <SelectValue placeholder={loading ? "Firmalar yükleniyor..." : "Firma seçin"} />
                       </SelectTrigger>
-                      <SelectContent className="z-[80] max-h-80 border-slate-700 bg-slate-950 text-white">
+                      <SelectContent className="z-[80] max-h-80 border-border bg-popover text-popover-foreground">
                         {companies.map((company) => (
                           <SelectItem key={company.id} value={company.id}>
                             {companyDisplayName(company)}
@@ -523,35 +523,35 @@ export default function DisciplinaryNotice() {
                   </div>
                   <div className="sm:col-span-2">
                     <Label className="text-xs text-slate-300">Adres</Label>
-                    <Input value={record.companyAddress} onChange={(event) => patchRecord({ companyAddress: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                    <Input value={record.companyAddress} onChange={(event) => patchRecord({ companyAddress: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                   </div>
                   <div>
                     <Label className="text-xs text-slate-300">SGK Sicil No</Label>
-                    <Input value={record.workplaceRegistrationNumber} onChange={(event) => patchRecord({ workplaceRegistrationNumber: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                    <Input value={record.workplaceRegistrationNumber} onChange={(event) => patchRecord({ workplaceRegistrationNumber: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                   </div>
                   <div>
                     <Label className="text-xs text-slate-300">İşveren / Vekil</Label>
-                    <Input value={record.employerName} onChange={(event) => patchRecord({ employerName: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                    <Input value={record.employerName} onChange={(event) => patchRecord({ employerName: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                   </div>
                   <div>
                     <Label className="text-xs text-slate-300">Düzenleyen (İSG Uzmanı)</Label>
-                    <Input value={record.employeeName} onChange={(event) => patchRecord({ employeeName: event.target.value })} placeholder="Ad Soyad" className="mt-1 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                    <Input value={record.employeeName} onChange={(event) => patchRecord({ employeeName: event.target.value })} placeholder="Ad Soyad" className="mt-1 border-input bg-card text-foreground placeholder:text-slate-500" />
                   </div>
                   <div>
                     <Label className="text-xs text-slate-300">Tebliğ Tarihi</Label>
-                    <Input type="date" value={record.deliveryDate} onChange={(event) => patchRecord({ deliveryDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                    <Input type="date" value={record.deliveryDate} onChange={(event) => patchRecord({ deliveryDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                   </div>
                   <div>
                     <Label className="text-xs text-slate-300">Belge Tarihi</Label>
-                    <Input type="date" value={record.noticeDate} onChange={(event) => patchRecord({ noticeDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                    <Input type="date" value={record.noticeDate} onChange={(event) => patchRecord({ noticeDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                   </div>
                   <div>
                     <Label className="text-xs text-slate-300">Tehlike Sınıfı</Label>
                     <Select value={record.hazardClass} onValueChange={(value) => updateIpcPenalty({ hazardClass: value })}>
-                      <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                      <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                         <SelectValue placeholder="Seçiniz" />
                       </SelectTrigger>
-                      <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                      <SelectContent className="z-[80] border-border bg-popover text-popover-foreground">
                         {hazardOptions.map((item) => (
                           <SelectItem key={item} value={item}>{item}</SelectItem>
                         ))}
@@ -561,7 +561,7 @@ export default function DisciplinaryNotice() {
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+              <Card className="rounded-2xl border-slate-700/80 bg-slate-900/70 ">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base text-white">
                     <Users className="h-4 w-4 text-orange-400" />
@@ -613,7 +613,7 @@ export default function DisciplinaryNotice() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+              <Card className="border-border bg-card">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base text-white">Açıklama ve Talep</CardTitle>
                 </CardHeader>
@@ -622,14 +622,14 @@ export default function DisciplinaryNotice() {
                     value={record.ipcExplanation || ""}
                     onChange={(event) => patchRecord({ ipcExplanation: event.target.value })}
                     placeholder="Örn. Yukarıda belirtilen eksikliklerin 15 gün içinde giderilmesi, eksik belge ve uygulamaların tamamlanarak yazılı dönüş yapılması..."
-                    className="min-h-32 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500"
+                    className="min-h-32 border-input bg-card text-foreground placeholder:text-slate-500"
                   />
                 </CardContent>
               </Card>
             </div>
 
             <div className="space-y-5">
-              <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+              <Card className="border-border bg-card">
                 <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
                   <div>
                     <CardTitle className="flex items-center gap-2 text-sm text-white">
@@ -709,7 +709,7 @@ export default function DisciplinaryNotice() {
                                 min={1}
                                 value={line.quantity}
                                 onChange={(event) => updateIpcLine(line.id, { quantity: Number(event.target.value) })}
-                                className="mt-1 h-9 border-slate-700 bg-slate-950/60 text-white"
+                                className="mt-1 h-9 border-input bg-card text-foreground"
                               />
                             </div>
                             <div>
@@ -719,7 +719,7 @@ export default function DisciplinaryNotice() {
                                 min={0}
                                 value={line.unitAmount}
                                 onChange={(event) => updateIpcLine(line.id, { unitAmount: Number(event.target.value) })}
-                                className="mt-1 h-9 border-slate-700 bg-slate-950/60 text-white"
+                                className="mt-1 h-9 border-input bg-card text-foreground"
                               />
                             </div>
                             <div>
@@ -736,7 +736,7 @@ export default function DisciplinaryNotice() {
                               value={line.correctiveAction}
                               onChange={(event) => updateIpcLine(line.id, { correctiveAction: event.target.value })}
                               placeholder="örn. Depo bölümünde aylık periyodik kontroller yapılmıyor"
-                              className="mt-1 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500"
+                              className="mt-1 border-input bg-card text-foreground placeholder:text-slate-500"
                             />
                           </div>
                         </div>
@@ -749,10 +749,10 @@ export default function DisciplinaryNotice() {
                   )}
                   <div className="rounded-lg border border-slate-700 bg-slate-950/30 p-3">
                     <Label className="text-xs text-slate-300">Serbest kural / ceza açıklaması</Label>
-                    <Textarea value={record.ipcRuleTitle || ""} onChange={(event) => patchRecord({ ipcRuleId: "", ipcRuleTitle: event.target.value })} className="mt-2 min-h-20 border-slate-700 bg-slate-950/60 text-white" />
+                    <Textarea value={record.ipcRuleTitle || ""} onChange={(event) => patchRecord({ ipcRuleId: "", ipcRuleTitle: event.target.value })} className="mt-2 min-h-20 border-input bg-card text-foreground" />
                     <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_120px_auto]">
-                      <Input value={record.ipcRuleArticle || ""} onChange={(event) => patchRecord({ ipcRuleArticle: event.target.value })} placeholder="Madde / yasal dayanak" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
-                      <Input type="number" value={record.ipcBaseAmount || 0} onChange={(event) => updateIpcPenalty({ ipcBaseAmount: Number(event.target.value) })} placeholder="Tutar (TL)" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                      <Input value={record.ipcRuleArticle || ""} onChange={(event) => patchRecord({ ipcRuleArticle: event.target.value })} placeholder="Madde / yasal dayanak" className="border-input bg-card text-foreground placeholder:text-slate-500" />
+                      <Input type="number" value={record.ipcBaseAmount || 0} onChange={(event) => updateIpcPenalty({ ipcBaseAmount: Number(event.target.value) })} placeholder="Tutar (TL)" className="border-input bg-card text-foreground placeholder:text-slate-500" />
                       <Button type="button" onClick={addCustomIpcLine} className="bg-orange-500 text-white hover:bg-orange-400">
                         <Plus className="mr-2 h-4 w-4" />
                         Ekle
@@ -762,7 +762,7 @@ export default function DisciplinaryNotice() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+              <Card className="border-border bg-card">
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-center justify-between gap-4">
                     <p className="text-sm font-black text-white">Toplam Yükümlülük Cezası</p>
@@ -774,12 +774,12 @@ export default function DisciplinaryNotice() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+              <Card className="border-border bg-card">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base text-white">İşveren Takip Notu</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Textarea value={record.ipcRequestNote || ""} onChange={(event) => patchRecord({ ipcRequestNote: event.target.value })} placeholder="Örn. Alınan aksiyon, ödeme planı veya düzeltici faaliyet notu..." className="min-h-28 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Textarea value={record.ipcRequestNote || ""} onChange={(event) => patchRecord({ ipcRequestNote: event.target.value })} placeholder="Örn. Alınan aksiyon, ödeme planı veya düzeltici faaliyet notu..." className="min-h-28 border-input bg-card text-foreground placeholder:text-slate-500" />
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Button type="button" onClick={saveRecord} disabled={saving} className="bg-slate-800 text-white hover:bg-slate-700">
                       {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
@@ -797,7 +797,7 @@ export default function DisciplinaryNotice() {
         ) : (
         <div className="grid gap-5 xl:grid-cols-[1fr_1fr]">
           <div className="space-y-5">
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Building2 className="h-4 w-4 text-rose-300" />
@@ -808,10 +808,10 @@ export default function DisciplinaryNotice() {
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Firma</Label>
                   <Select value={record.companyId} onValueChange={handleCompanyChange}>
-                    <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                    <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                       <SelectValue placeholder={loading ? "Firmalar yükleniyor..." : "Firma seçin"} />
                     </SelectTrigger>
-                    <SelectContent className="z-[80] max-h-80 border-slate-700 bg-slate-950 text-white">
+                    <SelectContent className="z-[80] max-h-80 border-border bg-popover text-popover-foreground">
                       {companies.map((company) => (
                         <SelectItem key={company.id} value={company.id}>
                           {companyDisplayName(company)}
@@ -822,19 +822,19 @@ export default function DisciplinaryNotice() {
                 </div>
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Adres</Label>
-                  <Input value={record.companyAddress} onChange={(event) => patchRecord({ companyAddress: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input value={record.companyAddress} onChange={(event) => patchRecord({ companyAddress: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">SGK Sicil No</Label>
-                  <Input value={record.workplaceRegistrationNumber} onChange={(event) => patchRecord({ workplaceRegistrationNumber: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input value={record.workplaceRegistrationNumber} onChange={(event) => patchRecord({ workplaceRegistrationNumber: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Tehlike Sınıfı</Label>
                   <Select value={record.hazardClass} onValueChange={(value) => patchRecord({ hazardClass: value })}>
-                    <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                    <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                       <SelectValue placeholder="Seçiniz" />
                     </SelectTrigger>
-                    <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                    <SelectContent className="z-[80] border-border bg-popover text-popover-foreground">
                       {["Az Tehlikeli", "Tehlikeli", "Çok Tehlikeli"].map((item) => (
                         <SelectItem key={item} value={item}>{item}</SelectItem>
                       ))}
@@ -843,16 +843,16 @@ export default function DisciplinaryNotice() {
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">İşveren / Vekil</Label>
-                  <Input value={record.employerName} onChange={(event) => patchRecord({ employerName: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input value={record.employerName} onChange={(event) => patchRecord({ employerName: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Düzenleyen (İSG Uzmanı)</Label>
-                  <Input placeholder="Ad Soyad" className="mt-1 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Input placeholder="Ad Soyad" className="mt-1 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <UserRound className="h-4 w-4 text-rose-300" />
@@ -863,10 +863,10 @@ export default function DisciplinaryNotice() {
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Çalışan</Label>
                   <Select value={record.employeeId || ""} onValueChange={handleEmployeeChange} disabled={!record.companyId || employeesLoading}>
-                    <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                    <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                       <SelectValue placeholder={!record.companyId ? "Önce firma seçin" : employeesLoading ? "Çalışanlar yükleniyor..." : "Çalışan seçin veya elle girin"} />
                     </SelectTrigger>
-                    <SelectContent className="z-[80] max-h-80 border-slate-700 bg-slate-950 text-white">
+                    <SelectContent className="z-[80] max-h-80 border-border bg-popover text-popover-foreground">
                       {employees.map((employee) => (
                         <SelectItem key={employee.id} value={employee.id}>
                           {employee.full_name || `${employee.first_name} ${employee.last_name}`}
@@ -877,27 +877,27 @@ export default function DisciplinaryNotice() {
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Ad Soyad</Label>
-                  <Input value={record.employeeName} onChange={(event) => patchRecord({ employeeName: event.target.value, employeeId: null })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input value={record.employeeName} onChange={(event) => patchRecord({ employeeName: event.target.value, employeeId: null })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">T.C. Kimlik No</Label>
-                  <Input value={record.employeeNationalId} onChange={(event) => patchRecord({ employeeNationalId: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input value={record.employeeNationalId} onChange={(event) => patchRecord({ employeeNationalId: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Görevi</Label>
-                  <Input value={record.employeeJobTitle} onChange={(event) => patchRecord({ employeeJobTitle: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input value={record.employeeJobTitle} onChange={(event) => patchRecord({ employeeJobTitle: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Bölüm</Label>
-                  <Input value={record.employeeDepartment} onChange={(event) => patchRecord({ employeeDepartment: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input value={record.employeeDepartment} onChange={(event) => patchRecord({ employeeDepartment: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">İşe Giriş Tarihi</Label>
-                  <Input type="date" value={record.employeeStartDate || ""} onChange={(event) => patchRecord({ employeeStartDate: event.target.value || null })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="date" value={record.employeeStartDate || ""} onChange={(event) => patchRecord({ employeeStartDate: event.target.value || null })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Tutanak Belge Tarihi</Label>
-                  <Input type="date" value={record.noticeDate} onChange={(event) => patchRecord({ noticeDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="date" value={record.noticeDate} onChange={(event) => patchRecord({ noticeDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div className="space-y-3 sm:col-span-2">
                   <Label className="text-sm font-bold text-slate-100">İstihdam Şekli</Label>
@@ -952,31 +952,31 @@ export default function DisciplinaryNotice() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base text-white">Olay Bilgileri</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label className="text-xs text-slate-300">Olay Tarihi</Label>
-                  <Input type="date" value={record.incidentDate} onChange={(event) => patchRecord({ incidentDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="date" value={record.incidentDate} onChange={(event) => patchRecord({ incidentDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Olay Saati</Label>
-                  <Input value={record.incidentTime} onChange={(event) => patchRecord({ incidentTime: event.target.value })} placeholder="--:--" className="mt-1 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Input value={record.incidentTime} onChange={(event) => patchRecord({ incidentTime: event.target.value })} placeholder="--:--" className="mt-1 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Olay Yeri</Label>
-                  <Input value={record.incidentPlace} onChange={(event) => patchRecord({ incidentPlace: event.target.value })} placeholder="örn. Üretim sahası, kaynak atölyesi" className="mt-1 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Input value={record.incidentPlace} onChange={(event) => patchRecord({ incidentPlace: event.target.value })} placeholder="örn. Üretim sahası, kaynak atölyesi" className="mt-1 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Olay Açıklaması</Label>
-                  <Textarea value={record.incidentDescription} onChange={(event) => patchRecord({ incidentDescription: event.target.value })} placeholder="Olayın gelişimi, yapılan uyarılar ve çalışanın davranışı..." className="mt-1 min-h-28 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Textarea value={record.incidentDescription} onChange={(event) => patchRecord({ incidentDescription: event.target.value })} placeholder="Olayın gelişimi, yapılan uyarılar ve çalışanın davranışı..." className="mt-1 min-h-28 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Users className="h-4 w-4 text-rose-300" />
@@ -985,8 +985,8 @@ export default function DisciplinaryNotice() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                  <Input value={manualWitness.fullName} onChange={(event) => setManualWitness((current) => ({ ...current, fullName: event.target.value }))} placeholder="Ad Soyad" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
-                  <Input value={manualWitness.jobTitle} onChange={(event) => setManualWitness((current) => ({ ...current, jobTitle: event.target.value }))} placeholder="Görevi (örn. Vardiya Amiri)" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Input value={manualWitness.fullName} onChange={(event) => setManualWitness((current) => ({ ...current, fullName: event.target.value }))} placeholder="Ad Soyad" className="border-input bg-card text-foreground placeholder:text-slate-500" />
+                  <Input value={manualWitness.jobTitle} onChange={(event) => setManualWitness((current) => ({ ...current, jobTitle: event.target.value }))} placeholder="Görevi (örn. Vardiya Amiri)" className="border-input bg-card text-foreground placeholder:text-slate-500" />
                   <Button type="button" onClick={addWitness} className="bg-rose-500 text-white hover:bg-rose-400">
                     <Plus className="mr-2 h-4 w-4" />
                     Ekle
@@ -1012,7 +1012,7 @@ export default function DisciplinaryNotice() {
           </div>
 
           <div className="space-y-5">
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
@@ -1042,9 +1042,9 @@ export default function DisciplinaryNotice() {
                 </div>
                 <div className="rounded-lg border border-slate-700 bg-slate-950/30 p-3">
                   <Label className="text-xs text-slate-300">Özel madde ekle</Label>
-                  <Textarea value={customRule} onChange={(event) => setCustomRule(event.target.value)} placeholder="İhlal açıklaması..." className="mt-2 min-h-20 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Textarea value={customRule} onChange={(event) => setCustomRule(event.target.value)} placeholder="İhlal açıklaması..." className="mt-2 min-h-20 border-input bg-card text-foreground placeholder:text-slate-500" />
                   <div className="mt-2 flex gap-2">
-                    <Input value={customRuleReference} onChange={(event) => setCustomRuleReference(event.target.value)} placeholder="Yasal dayanak / iç yönerge" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                    <Input value={customRuleReference} onChange={(event) => setCustomRuleReference(event.target.value)} placeholder="Yasal dayanak / iç yönerge" className="border-input bg-card text-foreground placeholder:text-slate-500" />
                     <Button type="button" onClick={addCustomRule} className="bg-rose-500 text-white hover:bg-rose-400">
                       <Plus className="mr-2 h-4 w-4" />
                       Ekle
@@ -1054,7 +1054,7 @@ export default function DisciplinaryNotice() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Gavel className="h-4 w-4 text-rose-400" />
@@ -1128,23 +1128,23 @@ export default function DisciplinaryNotice() {
                 )}
                 <div>
                   <Label className="text-xs text-slate-300">Çalışanın Savunması</Label>
-                  <Textarea value={record.employeeDefense} onChange={(event) => patchRecord({ employeeDefense: event.target.value })} placeholder="Çalışanın savunma veya beyanı..." className="mt-1 min-h-24 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Textarea value={record.employeeDefense} onChange={(event) => patchRecord({ employeeDefense: event.target.value })} placeholder="Çalışanın savunma veya beyanı..." className="mt-1 min-h-24 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Ceza / İşlem Notu</Label>
-                  <Textarea value={record.penaltyNote} onChange={(event) => patchRecord({ penaltyNote: event.target.value })} placeholder="Uygulanan işlem, tekrar halinde yapılacak işlem..." className="mt-1 min-h-24 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Textarea value={record.penaltyNote} onChange={(event) => patchRecord({ penaltyNote: event.target.value })} placeholder="Uygulanan işlem, tekrar halinde yapılacak işlem..." className="mt-1 min-h-24 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base text-white">Tebliğ / Tebellüğ</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
                   <Label className="text-xs text-slate-300">Tebliğ Tarihi</Label>
-                  <Input type="date" value={record.deliveryDate} onChange={(event) => patchRecord({ deliveryDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="date" value={record.deliveryDate} onChange={(event) => patchRecord({ deliveryDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Çalışanın İmza Durumu</Label>

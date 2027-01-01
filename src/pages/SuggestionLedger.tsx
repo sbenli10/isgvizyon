@@ -322,16 +322,16 @@ export default function SuggestionLedger() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b1220] px-4 py-5 text-slate-100 sm:px-6 lg:px-8">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
       <div className="mx-auto max-w-7xl space-y-5">
-        <div className="flex flex-col gap-4 rounded-3xl border border-cyan-400/15 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-5 shadow-2xl shadow-black/25 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <div className="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-300/25 bg-gradient-to-br from-cyan-500 to-violet-600 text-white shadow-lg shadow-cyan-950/30">
+              <div className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-subtle text-primary">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-3xl font-black tracking-tight text-white">İSG Tespit ve Öneri Defteri</h1>
+                <h1 className="ui-heading text-foreground break-words">İSG Tespit ve Öneri Defteri</h1>
                 <p className="mt-1 max-w-2xl text-sm text-slate-300">Örnek defter kayıtlarını seçin, firmaya ait bilgilerle kaydedin ve PDF çıktısı alın.</p>
               </div>
             </div>
@@ -367,7 +367,7 @@ export default function SuggestionLedger() {
         </div>
 
         {activeTab === "risk" ? (
-          <Card className="border-slate-600/70 bg-slate-900/85 shadow-2xl shadow-black/20">
+          <Card className="border-slate-600/70 bg-slate-900/85 ">
             <CardContent className="p-5">
               <div className="flex items-start gap-3">
                 <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-violet-300" />
@@ -388,7 +388,7 @@ export default function SuggestionLedger() {
         ) : activeTab === "history" ? (
           <div className="space-y-3">
             {history.length === 0 ? (
-              <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+              <Card className="border-slate-700/70 bg-slate-900/80  backdrop-blur">
                 <CardContent className="p-5">
                   <p className="rounded-lg border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">Henüz defter kaydı yok.</p>
                 </CardContent>
@@ -398,7 +398,7 @@ export default function SuggestionLedger() {
                 const expanded = expandedHistoryCompany === group.companyName;
                 const firstLoadedRecord = group.items.map((item) => historyDetails[item.id]).find(Boolean);
                 return (
-                  <Card key={group.companyName} className="overflow-hidden border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+                  <Card key={group.companyName} className="overflow-hidden border-slate-700/70 bg-slate-900/80  backdrop-blur">
                     <button
                       type="button"
                       className={cn(
@@ -506,16 +506,16 @@ export default function SuggestionLedger() {
 
         <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
           <div className="space-y-4">
-            <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+            <Card className="border-slate-700/70 bg-slate-900/80  backdrop-blur">
               <CardContent className="p-4">
                 <div className="grid gap-3 md:grid-cols-3">
                   <div>
                     <Label className="text-xs text-slate-300">Konu</Label>
                     <Select value={category} onValueChange={setCategory}>
-                      <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                      <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                      <SelectContent className="z-[80] border-border bg-popover text-popover-foreground">
                         {suggestionCategories.map((item) => (
                           <SelectItem key={item} value={item}>
                             {item}
@@ -527,10 +527,10 @@ export default function SuggestionLedger() {
                   <div>
                     <Label className="text-xs text-slate-300">Öncelik</Label>
                     <Select value={priority} onValueChange={(value) => setPriority(value as typeof priority)}>
-                      <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                      <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                      <SelectContent className="z-[80] border-border bg-popover text-popover-foreground">
                         {suggestionPriorities.map((item) => (
                           <SelectItem key={item} value={item}>
                             {item}
@@ -555,7 +555,7 @@ export default function SuggestionLedger() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+            <Card className="border-slate-700/70 bg-slate-900/80  backdrop-blur">
               <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
@@ -596,7 +596,7 @@ export default function SuggestionLedger() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+            <Card className="border-slate-700/70 bg-slate-900/80  backdrop-blur">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Plus className="h-4 w-4 text-cyan-300" />
@@ -611,7 +611,7 @@ export default function SuggestionLedger() {
                     value={manualFinding}
                     onChange={(event) => setManualFinding(event.target.value)}
                     placeholder="Tespitinizi yazın..."
-                    className="mt-1 min-h-20 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500"
+                    className="mt-1 min-h-20 border-input bg-card text-foreground placeholder:text-slate-500"
                   />
                 </div>
                 <div>
@@ -620,7 +620,7 @@ export default function SuggestionLedger() {
                     value={manualSuggestion}
                     onChange={(event) => setManualSuggestion(event.target.value)}
                     placeholder="Önerinizi yazın..."
-                    className="mt-1 min-h-20 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500"
+                    className="mt-1 min-h-20 border-input bg-card text-foreground placeholder:text-slate-500"
                   />
                 </div>
                 <Button type="button" className="bg-sky-500 text-white hover:bg-sky-400" onClick={addManualEntry}>
@@ -632,7 +632,7 @@ export default function SuggestionLedger() {
           </div>
 
           <div className="space-y-4">
-            <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+            <Card className="border-slate-700/70 bg-slate-900/80  backdrop-blur">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <FileText className="h-4 w-4 text-cyan-300" />
@@ -648,7 +648,7 @@ export default function SuggestionLedger() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+            <Card className="border-slate-700/70 bg-slate-900/80  backdrop-blur">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Building2 className="h-4 w-4 text-amber-300" />
@@ -659,10 +659,10 @@ export default function SuggestionLedger() {
                 <div>
                   <Label className="text-xs text-slate-300">Firma</Label>
                   <Select value={record.companyId} onValueChange={handleCompanyChange}>
-                    <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                    <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                       <SelectValue placeholder="Firma seçin" />
                     </SelectTrigger>
-                    <SelectContent className="z-[80] max-h-80 border-slate-700 bg-slate-950 text-white">
+                    <SelectContent className="z-[80] max-h-80 border-border bg-popover text-popover-foreground">
                       {companies.map((company) => (
                         <SelectItem key={company.id} value={company.id}>
                           {companyDisplayName(company)}
@@ -675,17 +675,17 @@ export default function SuggestionLedger() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label className="text-xs text-slate-300">SGK Sicil No</Label>
-                    <Input value={record.sgkRegistryNo} onChange={(event) => patchRecord({ sgkRegistryNo: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                    <Input value={record.sgkRegistryNo} onChange={(event) => patchRecord({ sgkRegistryNo: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                   </div>
                   <div>
                     <Label className="text-xs text-slate-300">Tehlike Sınıfı</Label>
-                    <Input value={record.hazardClass} onChange={(event) => patchRecord({ hazardClass: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                    <Input value={record.hazardClass} onChange={(event) => patchRecord({ hazardClass: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                   </div>
                 </div>
 
                 <div>
                   <Label className="text-xs text-slate-300">Düzenleme Tarihi</Label>
-                  <Input type="date" value={record.recordDate} onChange={(event) => patchRecord({ recordDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="date" value={record.recordDate} onChange={(event) => patchRecord({ recordDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
 
                 <div className="rounded-lg border border-dashed border-slate-700 p-4">
@@ -708,7 +708,7 @@ export default function SuggestionLedger() {
                     value={record.generalNote}
                     onChange={(event) => patchRecord({ generalNote: event.target.value })}
                     placeholder="Örn. 12.05.2026 tarihli saha ziyaretinde..."
-                    className="mt-1 min-h-20 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500"
+                    className="mt-1 min-h-20 border-input bg-card text-foreground placeholder:text-slate-500"
                   />
                 </div>
 
@@ -738,7 +738,7 @@ export default function SuggestionLedger() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/70 bg-slate-900/80 shadow-2xl shadow-black/20 backdrop-blur">
+            <Card className="border-slate-700/70 bg-slate-900/80  backdrop-blur">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base text-white">Son Kayıtlar</CardTitle>
               </CardHeader>

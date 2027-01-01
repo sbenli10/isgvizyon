@@ -301,12 +301,12 @@ export default function MykMandatoryQuery() {
   };
 
   return (
-    <main className="min-h-screen bg-[#101827] px-5 py-8 text-white">
+    <main className="ohs-page theme-page-readable ohs-lookup min-w-0 space-y-4 pb-6">
       <div className="mx-auto max-w-6xl space-y-5">
         <header>
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-6 w-6 text-indigo-300" />
-            <h1 className="text-2xl font-black">MYK Zorunluluk Sorgula</h1>
+            <h1 className="ui-heading text-foreground break-words">MYK Zorunluluk Sorgula</h1>
           </div>
           <p className="mt-2 max-w-4xl text-sm text-blue-100/80">
             Meslek adı veya yeterlilik kodu ile MYK belge zorunluluğu kapsamındaki kayıtları kendi veritabanınız üzerinden sorgulayın.
