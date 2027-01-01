@@ -18,8 +18,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Inter", sans-serif;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-sans);
     min-height: 100dvh;
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -1162,10 +1161,9 @@ body.dark .auth-minimal-surface :is(input, textarea, select) {
   color: #047857 !important;
 }
 
-/* Single-theme auth lock: login/register screens must stay dark after theme toggle removal. */
-html,
+/* Native controls inherit the resolved theme outside the dedicated auth surfaces. */
 body {
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 
 .auth-minimal-surface,

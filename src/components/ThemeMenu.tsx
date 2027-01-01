@@ -11,11 +11,11 @@ export function ThemeMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="icon" variant="ghost" className="ui-icon-button shrink-0" aria-label="Tema" title="Tema">
+        <Button type="button" size="icon" variant="ghost" className="ui-icon-button shrink-0 size-[36px] max-md:size-[44px]" aria-label="Tema" title="Tema">
           <Icon aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="z-[70] w-44">
+      <DropdownMenuContent align="end" className="z-[var(--z-dropdown)] w-44">
         <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
           <DropdownMenuRadioItem value="light"><Sun className="mr-2 size-4" />Açık</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="dark"><Moon className="mr-2 size-4" />Koyu</DropdownMenuRadioItem>

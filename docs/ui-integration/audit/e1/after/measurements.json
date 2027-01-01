@@ -1,0 +1,2752 @@
+[
+  {
+    "shot": "dashboard-light-1440",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-light-390",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-light-320",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-light-768",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-light-1024",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-light-1440",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(177, 35, 55)"
+    ],
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-light-390",
+    "sidebarColor": null,
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(177, 35, 55)"
+    ],
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-light-320",
+    "sidebarColor": null,
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(177, 35, 55)"
+    ],
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-light-768",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(177, 35, 55)"
+    ],
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-light-1024",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(177, 35, 55)"
+    ],
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-light-1440",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-light-390",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-light-320",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-light-768",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-light-1024",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-light-1440",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-light-390",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-light-320",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-light-768",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-light-1024",
+    "sidebarColor": "rgb(18, 44, 44)",
+    "risk": null,
+    "low": [],
+    "theme": "light",
+    "first": [
+      "light",
+      "rgb(244, 246, 248)"
+    ],
+    "body": "rgb(244, 246, 248)",
+    "scheme": "light",
+    "colors": {
+      "primary": "rgb(0, 107, 99)",
+      "primary-foreground": "rgb(255, 255, 255)",
+      "background": "rgb(244, 246, 248)",
+      "card": "rgb(255, 255, 255)",
+      "sidebar": "rgb(18, 44, 44)",
+      "foreground": "rgb(25, 38, 43)",
+      "muted-foreground": "rgb(83, 99, 107)",
+      "ring": "rgb(0, 122, 113)",
+      "input": "rgb(118, 134, 142)",
+      "success": "rgb(23, 100, 69)",
+      "info": "rgb(24, 92, 155)",
+      "warning": "rgb(136, 80, 0)",
+      "destructive": "rgb(177, 35, 55)",
+      "risk-low": "rgb(23, 100, 69)",
+      "risk-medium": "rgb(136, 80, 0)",
+      "risk-high": "rgb(173, 68, 11)",
+      "risk-critical": "rgb(177, 35, 55)"
+    },
+    "contrasts": {
+      "foreground": 15.52,
+      "muted-foreground": 6.24,
+      "primary": 6.4,
+      "ring": 5.22,
+      "input": 3.77,
+      "success": 7.13,
+      "info": 6.9,
+      "warning": 6.57,
+      "destructive": 6.64,
+      "risk-low": 7.13,
+      "risk-medium": 6.57,
+      "risk-high": 5.82,
+      "risk-critical": 6.64
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(0, 107, 99)",
+      "rgb(255, 255, 255)",
+      6.4
+    ],
+    "form": [
+      "rgb(244, 246, 248)",
+      "rgb(25, 38, 43)",
+      "light"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-dark-1440",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-dark-390",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-dark-320",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-dark-768",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "dashboard-dark-1024",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-dark-1440",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(255, 157, 168)"
+    ],
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-dark-390",
+    "sidebarColor": null,
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(255, 157, 168)"
+    ],
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-dark-320",
+    "sidebarColor": null,
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(255, 157, 168)"
+    ],
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-dark-768",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(255, 157, 168)"
+    ],
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "companies-dark-1024",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": [
+      "Risk: Çok tehlikeli",
+      "rgb(255, 157, 168)"
+    ],
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-dark-1440",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-dark-390",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-dark-320",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-dark-768",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "profile-dark-1024",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": null,
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-dark-1440",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1440,
+      "surface": 1120,
+      "available": 1120,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-dark-390",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 390,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-dark-320",
+    "sidebarColor": null,
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 320,
+      "surface": 0,
+      "available": 0,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-dark-768",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 768,
+      "surface": 464,
+      "available": 464,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  },
+  {
+    "shot": "training-dark-1024",
+    "sidebarColor": "rgb(14, 34, 34)",
+    "risk": null,
+    "low": [],
+    "theme": "dark",
+    "first": [
+      "dark",
+      "rgb(16, 22, 24)"
+    ],
+    "body": "rgb(16, 22, 24)",
+    "scheme": "dark",
+    "colors": {
+      "primary": "rgb(107, 224, 203)",
+      "primary-foreground": "rgb(10, 40, 38)",
+      "background": "rgb(16, 22, 24)",
+      "card": "rgb(25, 33, 36)",
+      "sidebar": "rgb(14, 34, 34)",
+      "foreground": "rgb(243, 247, 248)",
+      "muted-foreground": "rgb(180, 194, 198)",
+      "ring": "rgb(107, 224, 203)",
+      "input": "rgb(131, 147, 150)",
+      "success": "rgb(138, 221, 172)",
+      "info": "rgb(154, 203, 255)",
+      "warning": "rgb(255, 212, 124)",
+      "destructive": "rgb(255, 157, 168)",
+      "risk-low": "rgb(138, 221, 172)",
+      "risk-medium": "rgb(255, 212, 124)",
+      "risk-high": "rgb(252, 178, 125)",
+      "risk-critical": "rgb(255, 157, 168)"
+    },
+    "contrasts": {
+      "foreground": 15.16,
+      "muted-foreground": 8.93,
+      "primary": 10.24,
+      "ring": 10.24,
+      "input": 5.12,
+      "success": 10.14,
+      "info": 9.62,
+      "warning": 11.65,
+      "destructive": 8.28,
+      "risk-low": 10.14,
+      "risk-medium": 11.65,
+      "risk-high": 9.19,
+      "risk-critical": 8.28
+    },
+    "normal": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "enlarged": {
+      "width": 1024,
+      "surface": 704,
+      "available": 704,
+      "overflow": []
+    },
+    "button": [
+      "rgb(107, 224, 203)",
+      "rgb(10, 40, 38)",
+      9.78
+    ],
+    "form": [
+      "rgb(16, 22, 24)",
+      "rgb(243, 247, 248)",
+      "dark"
+    ],
+    "motion": "0ms"
+  }
+]

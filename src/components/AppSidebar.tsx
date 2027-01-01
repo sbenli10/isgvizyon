@@ -1,231 +1,23 @@
-﻿import React, { useEffect, useMemo, useState } from "react";
-import {
-  LayoutDashboard,
-  ClipboardCheck,
-  ClipboardList,
-  FileText,
-  Brain,
-  Settings,
-  Shield,
-  ShieldCheck,
-  ShieldAlert,
-  ShieldPlus,
-  ChevronRight,
-  LogOut,
-  User,
-  UserCheck,
-  BookOpen,
-  TrendingUp,
-  Flame,
-  Calendar,
-  Users,
-  Mail,
-  Bot,
-  ChevronDown,
-  History,
-  Award,
-  Briefcase,
-  CalendarClock,
-  MapPinned,
-  HeartPulse,
-  Search,
-  CircleHelp,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Star,
-  Sparkles,
-  Headphones,
-  Inbox,
-  Bell,
-  Building2,
-} from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
-
-import { NavLink } from "@/components/NavLink";
-import { Wordmark } from "@/components/BrandMark";
+import React, { useEffect, useState } from "react";
+import { Settings, ShieldCheck, LogOut, ChevronDown, Search, PanelLeftClose, PanelLeftOpen, Star, Clock, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { usePlanLimits } from "@/hooks/usePlanLimits";
-import { hasPlatformAdminSession } from "@/lib/platformAdminSession";
+import { activeMenuItem, flattenMenu, normalizeMenuText, type MenuItem, type MenuGroup } from "@/hooks/useAppNavigation";
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarHeader,
   SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
 
-interface MenuItem {
-  title: string;
-  url: string;
-  icon: React.ComponentType<{ className?: string }>;
-  iconClassName?: string;
-  badge?: string | number | null;
-  children?: MenuItem[];
-}
-
-interface MenuGroup {
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  items: MenuItem[];
-}
-
 const SIDEBAR_SECTIONS_STORAGE_KEY = "isgvizyon-sidebar-sections";
 const SIDEBAR_FAVORITES_STORAGE_KEY = "isgvizyon-sidebar-favorites";
-
-const sidebarShell = cn(
-  "border-r border-white/10 bg-sidebar text-sidebar-foreground",
-  "shadow-none",
-);
-
-const sidebarGlow = "bg-sidebar";
-
-const sectionLabel =
-  "mb-1 mt-2 flex h-6 w-full items-center justify-between rounded-md px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[hsl(var(--sidebar-muted))] transition-colors hover:bg-[hsl(var(--sidebar-hover))] hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring";
-
-const menuItemBase =
-  "group relative flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium leading-tight outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-sidebar-ring";
-
-const menuItemIdle =
-  "text-sidebar-foreground hover:bg-[hsl(var(--sidebar-hover))] hover:text-white";
-
-const menuItemActive = cn(
-  "bg-[rgba(107,224,203,0.16)] text-white font-semibold",
-);
-
-const submenuItemBase =
-  "group relative flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium leading-tight outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-sidebar-ring";
-
-const menuTitleClass =
-  "min-w-0 flex-1 overflow-hidden text-left leading-[1.15] line-clamp-2 break-normal";
-
-const subtleLine =
-  "absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-violet-400 opacity-0 transition-opacity duration-150";
-
-const subtleLineActive = "opacity-100";
-
-const actionButton = cn(
-  "flex h-9 w-9 max-md:size-11 items-center justify-center rounded-lg text-slate-300/80 transition-colors duration-150",
-  "hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
-);
-
-const collapsedUtilityButton = cn(
-  "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-500/20 max-md:size-11 bg-sidebar-accent text-slate-300 transition",
-  "hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
-);
-
-const badgeClassNames = (badge: MenuItem["badge"]) => {
-  if (badge === "AI") {
-    return "border border-violet-400/20 bg-violet-500/18 text-violet-200";
-  }
-
-  if (badge === "NEW") {
-    return "border border-emerald-400/20 bg-emerald-500/12 text-emerald-200";
-  }
-
-  if (badge === "Beta") {
-    return "border border-sky-400/20 bg-sky-500/12 text-sky-200";
-  }
-
-  if (badge === "Pro") {
-    return "border border-amber-400/25 bg-amber-500/12 text-amber-200";
-  }
-
-  if (typeof badge === "number") {
-    return "border border-indigo-400/20 bg-indigo-500/12 text-indigo-100";
-  }
-
-  return "border border-slate-400/15 bg-white/[0.05] text-slate-200";
-};
-
-function PillBadge({ value }: { value: string | number }) {
-  return (
-    <span
-      className={cn(
-        "ml-auto inline-flex h-[18px] items-center gap-0.5 rounded-md px-1.5 text-[11px] font-semibold uppercase",
-        badgeClassNames(value),
-      )}
-    >
-      {value === "AI" ? <Sparkles className="h-3 w-3" /> : null}
-      {value === "NEW" ? "Yeni" : value}
-    </span>
-  );
-}
-
-const getItemAccent = (item: MenuItem) => {
-  if (item.iconClassName) return item.iconClassName;
-
-  const map: Array<[RegExp, string]> = [
-    [
-      /(bot|otomasyon|yapay zeka|ai|analizi|sorgulama)/i,
-      "text-cyan-400 group-hover:text-cyan-300",
-    ],
-    [
-      /(risk|kkd|iş kazası|güvenlik)/i,
-      "text-violet-400 group-hover:text-violet-300",
-    ],
-    [
-      /(döf|kurul|doküman|belge|sertifika|form|talimat|muayene)/i,
-      "text-amber-400 group-hover:text-amber-300",
-    ],
-    [
-      /(acil|tahliye|kroki|plan)/i,
-      "text-orange-400 group-hover:text-orange-300",
-    ],
-    [
-      /(osgb|firma|çalışan|ziyaret|programı|atama|arşiv|iş ilan)/i,
-      "text-teal-400 group-hover:text-teal-300",
-    ],
-    [
-      /(profil|panel|dashboard)/i,
-      "text-blue-400 group-hover:text-blue-300",
-    ],
-    [
-      /(nace|rapor|raporları)/i,
-      "text-fuchsia-400 group-hover:text-fuchsia-300",
-    ],
-  ];
-
-  const match = map.find(([regex]) => regex.test(item.title) || regex.test(item.url));
-
-  return (
-    match?.[1] ??
-    "text-slate-300 group-hover:text-white"
-  );
-};
-
-function MenuIcon({ item, active }: { item: MenuItem; active: boolean }) {
-  const Icon = item.icon;
-
-  return (
-    <Icon
-      className={cn(
-        "h-[18px] w-[18px] shrink-0 stroke-[1.9] transition-colors duration-150",
-        active ? "text-sidebar-primary" : "text-[hsl(var(--sidebar-muted))] group-hover:text-sidebar-foreground",
-      )}
-    />
-  );
-}
-
-function SubMenuIcon({ item, active }: { item: MenuItem; active: boolean }) {
-  const Icon = item.icon;
-
-  return (
-    <Icon
-      className={cn(
-        "h-4 w-4 shrink-0 stroke-[1.85] transition-colors duration-150",
-        active ? "text-sidebar-primary" : "text-[hsl(var(--sidebar-muted))] group-hover:text-sidebar-foreground",
-      )}
-    />
-  );
-}
 
 const readStoredStringArray = (key: string) => {
   if (typeof window === "undefined") return [];
@@ -239,893 +31,195 @@ const readStoredStringArray = (key: string) => {
   }
 };
 
-export function AppSidebar() {
-  const { state, toggleSidebar, isMobile, setOpenMobile } = useSidebar();
-  const collapsed = state === "collapsed";
+function PillBadge({ value }: { value: string | number }) {
+  return <span className={cn("shrink-0 rounded px-1 py-0.5 text-[11px] font-semibold",
+    value === "AI" ? "bg-violet-400/15 text-violet-200" : "bg-sidebar-accent text-sidebar-primary")}>
+    {value === "NEW" ? "Yeni" : value}
+  </span>;
+}
 
-  const { signOut, user, profile } = useAuth();
-  const { hasAccess } = usePlanLimits();
-  const canAccessOsgbModule = hasAccess("osgb_module").allowed;
-  const canAccessIsgBot = hasAccess("isg_bot").allowed;
-  const canManagePlatform = Boolean(profile?.is_platform_admin && hasPlatformAdminSession());
+function useStoredMenu(key: string) {
+  const [values, setValues] = useState(() => readStoredStringArray(key));
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(values)); } catch { /* Storage is optional. */ }
+  }, [key, values]);
+  return [values, setValues] as const;
+}
 
+const iconButton = "flex size-[36px] shrink-0 items-center justify-center rounded-md text-[hsl(var(--sidebar-muted))] hover:bg-sidebar-accent hover:text-sidebar-foreground max-md:size-[44px]";
+
+export function AppSidebar({ groups, onSearch }: { groups: MenuGroup[]; onSearch: () => void }) {
+  const { state, toggleSidebar, isMobile, setOpenMobile, openMobile } = useSidebar();
+  const collapsed = !isMobile && state === "collapsed";
+  const { signOut } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const [draftMeetingsCount, setDraftMeetingsCount] = useState(0);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [flyoutMenu, setFlyoutMenu] = useState<{ item: MenuItem; groupLabel: string; top: number; left: number } | null>(null);
-  const flyoutCloseTimer = React.useRef<number | null>(null);
-
-  const [favoriteUrls, setFavoriteUrls] = useState<string[]>(() =>
-    readStoredStringArray(SIDEBAR_FAVORITES_STORAGE_KEY),
-  );
-
-  const [collapsedGroups, setCollapsedGroups] = useState<string[]>(() =>
-    readStoredStringArray(SIDEBAR_SECTIONS_STORAGE_KEY),
-  );
+  const { pathname, search } = useLocation();
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const [popover, setPopover] = useState<string | null>(null);
+  const [favorites, setFavorites] = useStoredMenu(SIDEBAR_FAVORITES_STORAGE_KEY);
+  const [closedGroups, setClosedGroups] = useStoredMenu(SIDEBAR_SECTIONS_STORAGE_KEY);
+  const [recent, setRecent] = useState<string[]>([]);
+  const current = activeMenuItem(groups, pathname, search)?.item.url;
+  const entries = flattenMenu(groups);
+  const lookup = (urls: string[]) => urls.map(url => entries.find(({ item }) => item.url === url)?.item)
+    .filter((item): item is MenuItem => Boolean(item));
+  const normalized = normalizeMenuText(query);
 
   useEffect(() => {
-    if (user) void fetchDraftMeetingsCount();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
-
+    const parent = groups.flatMap(group => group.items).find(item => item.url !== current && item.children?.some(child => child.url === current));
+    setExpanded(parent ? [parent.url] : []);
+    setPopover(null);
+  }, [current, groups, isMobile]);
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(SIDEBAR_FAVORITES_STORAGE_KEY, JSON.stringify(favoriteUrls));
-  }, [favoriteUrls]);
-
+    if (current) setRecent(prev => [current, ...prev.filter(url => url !== current)].slice(0, 5));
+  }, [current]);
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(SIDEBAR_SECTIONS_STORAGE_KEY, JSON.stringify(collapsedGroups));
-  }, [collapsedGroups]);
+    setQuery("");
+    setPopover(null);
+    if (isMobile) setOpenMobile(false);
+  }, [pathname, search, isMobile, setOpenMobile]);
+  useEffect(() => {
+    if (collapsed || (isMobile && !openMobile)) setQuery("");
+    if (!collapsed) setPopover(null);
+  }, [collapsed, openMobile, isMobile]);
 
-  const fetchDraftMeetingsCount = async () => {
-    if (!user) return;
+  const matches = (text: string) => normalizeMenuText(text).includes(normalized);
+  const filtered = groups.map(group => ({
+    ...group,
+    items: group.items.flatMap(item => {
+      if (matches(group.label) || matches(item.title)) return [item];
+      const children = item.children?.filter(child => matches(child.title));
+      return children?.length ? [{ ...item, children }] : [];
+    }),
+  })).filter(group => group.items.length);
+  const close = () => {
+    setPopover(null);
+    if (isMobile) setOpenMobile(false);
+  };
+  const toggle = (values: string[], key: string) => values.includes(key)
+    ? values.filter(url => url !== key) : [key, ...values];
 
-    try {
-      const { count, error } = await supabase
-        .from("board_meetings")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .eq("status", "draft");
-
-      if (!error) setDraftMeetingsCount(count || 0);
-    } catch (error) {
-      console.error("Failed to fetch draft meetings count:", error);
+  const row = (item: MenuItem, nested = false, shortcut = false, parentUrl?: string): React.ReactNode => {
+    const Icon = item.icon;
+    const favorite = favorites.includes(item.url);
+    const active = current === item.url && item.url !== parentUrl;
+    const children = shortcut ? undefined : item.children;
+    const hasChildren = !!children?.length;
+    const open = Boolean(normalized || expanded.includes(item.url));
+    const highlighted = active || (collapsed && children?.some(child => child.url === current));
+    const appearance = cn("flex min-h-10 min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left text-sm font-medium leading-snug hover:bg-sidebar-accent max-md:min-h-[44px]",
+      highlighted ? "bg-sidebar-accent text-sidebar-primary shadow-[inset_2px_0_0_hsl(var(--sidebar-primary))]" : "text-sidebar-foreground");
+    const icon = <Icon className={cn("size-[18px] shrink-0", !highlighted && "text-[hsl(var(--sidebar-muted))]")} />;
+    const name = <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.title}</span>;
+    if (collapsed && !nested) {
+      const trigger = hasChildren ? (
+        <PopoverTrigger className={cn(appearance, "w-full justify-center")} aria-label={item.title} aria-current={highlighted ? "page" : undefined}>{icon}</PopoverTrigger>
+      ) : (
+        <Link to={item.url} onClick={close} aria-label={item.title} aria-current={active ? "page" : undefined}
+          className={cn(appearance, "justify-center")}>{icon}</Link>
+      );
+      const labeled = <Tooltip>
+        <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+        <TooltipContent side="right" className="z-[var(--z-dropdown)]">{item.title}</TooltipContent>
+      </Tooltip>;
+      return <div key={item.url}>{hasChildren ? <Popover open={popover === item.url} onOpenChange={value => setPopover(value ? item.url : null)}>
+        {labeled}
+        <PopoverContent side="right" align="start" className="max-h-[var(--radix-popover-content-available-height)] w-[264px] overflow-y-auto bg-sidebar p-2 text-sidebar-foreground z-[var(--z-dropdown)]">
+          {row(item, true, true)}
+          {children?.map(child => row(child, true, false, item.url))}
+        </PopoverContent>
+      </Popover> : labeled}</div>;
     }
+    return <div key={item.url}>
+      <div className={cn("group/entry flex min-w-0 items-center gap-0.5", active && "bg-sidebar-accent rounded-md")}>
+        <Link to={item.url} onClick={close} aria-current={active ? "page" : undefined}
+          className={cn(appearance, "flex-1")}>
+          {icon}{name}
+          {item.badge != null && <PillBadge value={item.badge} />}
+        </Link>
+        <button type="button" aria-pressed={favorite}
+          aria-label={item.title + (favorite ? " favorilerden çıkar" : " favorilere ekle")}
+          title={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
+          onClick={() => setFavorites(prev => toggle(prev, item.url).slice(0, 8))}
+          className={cn(iconButton, "md:size-7", favorite ? "text-amber-300" : "md:opacity-0 group-hover/entry:opacity-100 group-focus-within/entry:opacity-100")}>
+          <Star className={cn("size-4", favorite && "fill-current")} />
+        </button>
+        {hasChildren && !normalized && <button type="button" className={cn(iconButton, "md:size-7")}
+          aria-expanded={open} aria-label={item.title + " alt menüsü"} onClick={() => setExpanded(prev => toggle(prev, item.url))}>
+          <ChevronDown className={cn("size-4", !open && "-rotate-90")} />
+        </button>}
+      </div>
+      {open && hasChildren && <div className="ml-3 border-l border-sidebar-border pl-2">
+        {children?.map(child => row(child, true, false, item.url))}
+      </div>}
+    </div>;
   };
 
-  const menuGroups: MenuGroup[] = useMemo(
-    () => {
-      return [
-        {
-          label: "Yönetim",
-          icon: LayoutDashboard,
-          items: [
-            { title: "Kontrol Merkezi", url: "/dashboard", icon: LayoutDashboard, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
-            { title: "Bildirimler", url: "/notifications", icon: Bell, iconClassName: "text-blue-400 group-hover:text-blue-300", badge: null },
-            { title: "Firma Yönetimi", url: "/companies", icon: Building2, iconClassName: "text-teal-400 group-hover:text-teal-300", badge: null },
-            { title: "Çalışan Yönetimi", url: "/employees", icon: Users, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: null },
-            { title: "Profilim", url: "/profile", icon: User, iconClassName: "text-blue-400 group-hover:text-blue-300", badge: null },
-            {
-              title: "İSGPratik Bot",
-              url: canAccessIsgBot ? "/isg-bot" : "/settings?tab=billing&upgrade=1",
-              icon: Bot,
-              iconClassName: "text-cyan-400 group-hover:text-cyan-300",
-              badge: canAccessIsgBot ? "AI" : "Kilitli",
-            },
-            canAccessOsgbModule
-              ? {
-                  title: "OSGB Yönetimi",
-                  url: "/osgb",
-                  icon: Briefcase,
-                  iconClassName: "text-indigo-400 group-hover:text-indigo-300",
-                  badge: "NEW",
-                  children: [
-                    {
-                      title: "Dashboard",
-                      url: "/osgb?panel=dashboard",
-                      icon: LayoutDashboard,
-                      iconClassName: "text-blue-400 group-hover:text-blue-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Personel Havuzu",
-                      url: "/osgb?panel=personnel",
-                      icon: Users,
-                      iconClassName: "text-violet-400 group-hover:text-violet-300",
-                      badge: null,
-                    },
-                    {
-                      title: "OSGB Firmaları",
-                      url: "/osgb?panel=companies",
-                      icon: Briefcase,
-                      iconClassName: "text-emerald-400 group-hover:text-emerald-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Firma Çalışanları",
-                      url: "/osgb?panel=employees",
-                      icon: UserCheck,
-                      iconClassName: "text-cyan-400 group-hover:text-cyan-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Firma Takip",
-                      url: "/osgb?panel=tracking",
-                      icon: ShieldCheck,
-                      iconClassName: "text-lime-400 group-hover:text-lime-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Finans",
-                      url: "/osgb?panel=finance",
-                      icon: Briefcase,
-                      iconClassName: "text-amber-400 group-hover:text-amber-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Personel Görevlendirme",
-                      url: "/osgb?panel=assignments",
-                      icon: Users,
-                      iconClassName: "text-pink-400 group-hover:text-pink-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Firma Yetkilendir",
-                      url: "/osgb?panel=authorization",
-                      icon: Shield,
-                      iconClassName: "text-fuchsia-400 group-hover:text-fuchsia-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Firma Ziyaretleri",
-                      url: "/osgb?panel=visits",
-                      icon: MapPinned,
-                      iconClassName: "text-sky-400 group-hover:text-sky-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Müşteri Gönderimleri",
-                      url: "/osgb?panel=portalUploads",
-                      icon: Inbox,
-                      iconClassName: "text-cyan-400 group-hover:text-cyan-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Arşiv",
-                      url: "/osgb?panel=archive",
-                      icon: FileText,
-                      iconClassName: "text-orange-400 group-hover:text-orange-300",
-                      badge: null,
-                    },
-                    {
-                      title: "Çözüm Ortağı Ağı",
-                      url: "/osgb?panel=partners",
-                      icon: Users,
-                      iconClassName: "text-cyan-400 group-hover:text-cyan-300",
-                      badge: null,
-                    },
-                    {
-                      title: "İSG-KATİP Senkronize",
-                      url: "/osgb?panel=katip",
-                      icon: ClipboardCheck,
-                      iconClassName: "text-rose-400 group-hover:text-rose-300",
-                      badge: null,
-                    },
-                  ],
-                }
-              : null,
-          ].filter((item): item is NonNullable<typeof item> => item !== null),
-        },
-        {
-          label: "Risk Yönetimi",
-          icon: ShieldAlert,
-          items: [
-            { title: "Risk Değerlendirme", url: "/risk-wizard", icon: TrendingUp, iconClassName: "text-violet-400 group-hover:text-violet-300", badge: "AI" },
-            { title: "Acil Durum Planı", url: "/adep-wizard", icon: Flame, iconClassName: "text-amber-400 group-hover:text-amber-300", badge: null },
-            { title: "ADEP Planlarım", url: "/adep-plans", icon: FileText, iconClassName: "text-orange-400 group-hover:text-orange-300", badge: null },
-            {
-              title: "Kroki Editörü",
-              url: "/evacuation-editor",
-              icon: MapPinned,
-              iconClassName: "text-cyan-400 group-hover:text-cyan-300",
-              badge: "NEW",
-              children: [
-                {
-                  title: "Tahliye Kroki",
-                  url: "/evacuation-editor",
-                  icon: MapPinned,
-                  iconClassName: "text-cyan-400 group-hover:text-cyan-300",
-                  badge: "NEW",
-                },
-                {
-                  title: "Kroki Geçmişleri",
-                  url: "/evacuation-editor/history",
-                  icon: History,
-                  iconClassName: "text-blue-400 group-hover:text-blue-300",
-                  badge: null,
-                },
-                {
-                  title: "AI Kroki Analizi",
-                  url: "/blueprint-analyzer",
-                  icon: Search,
-                  iconClassName: "text-cyan-400 group-hover:text-cyan-300",
-                  badge: "AI",
-                },
-                {
-                  title: "Kroki Kullanım Rehberi",
-                  url: "/blueprint-analyzer/how-to",
-                  icon: CircleHelp,
-                  iconClassName: "text-slate-300 group-hover:text-white",
-                  badge: null,
-                },
-              ],
-            },
-            { title: "İş Kazası / Ramak Kala", url: "/incidents", icon: ShieldAlert, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: "NEW" },
-          ],
-        },
-        {
-          label: "Formlar & Belgeler",
-          icon: Award,
-          items: [
-            { title: "DÖF Oluştur", url: "/bulk-capa", icon: ShieldPlus, iconClassName: "text-violet-400 group-hover:text-violet-300", badge: null },
-            { title: "AI Saha Analizi", url: "/reports", icon: Search, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: "AI" },
-            {
-              title: "Kurul Toplantısı",
-              url: "/board-meetings",
-              icon: Users,
-              iconClassName: "text-blue-400 group-hover:text-blue-300",
-              badge: draftMeetingsCount > 0 ? draftMeetingsCount : "AI",
-            },
-            { title: "Atama Yazıları", url: "/assignment-letters", icon: FileText, iconClassName: "text-amber-400 group-hover:text-amber-300", badge: null },
-            { title: "Eğitim Katılımı", url: "/egitim-katilimi", icon: Award, iconClassName: "text-orange-400 group-hover:text-orange-300", badge: null },
-            { title: "İşbaşı Eğitim Tutanağı", url: "/isbasi-oryantasyon-egitim-tutanagi", icon: Users, iconClassName: "text-emerald-400 group-hover:text-emerald-300", badge: null },
-            { title: "Tatbikat Tutanağı", url: "/acil-durum-tatbikat-tutanagi", icon: Flame, iconClassName: "text-orange-400 group-hover:text-orange-300", badge: null },
-            { title: "Tespit ve Öneri Defteri", url: "/tespit-oneri-defteri", icon: ClipboardCheck, iconClassName: "text-amber-400 group-hover:text-amber-300", badge: null },
-            {
-              title: "Sertifika Oluştur",
-              url: "/dashboard/certificates",
-              icon: Award,
-              iconClassName: "text-teal-400 group-hover:text-teal-300",
-              badge: "NEW",
-            },
-            { title: "Eğitim Soruları", url: "/egitim-sorulari", icon: CircleHelp, iconClassName: "text-violet-400 group-hover:text-violet-300", badge: "AI" },
-            { title: "KKD Formu", url: "/ppe-management?form=kkd", icon: Shield, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: "NEW" },
-            { title: "İş İzin Formu", url: "/work-instructions?form=is-izin", icon: ClipboardList, iconClassName: "text-lime-400 group-hover:text-lime-300", badge: null },
-            { title: "Ceza ve Tebliğ Tutanağı", url: "/ceza-teblig-tutanagi", icon: ShieldAlert, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
-            { title: "İş Kazası Raporu", url: "/incident-reports", icon: ShieldAlert, iconClassName: "text-red-400 group-hover:text-red-300", badge: null },
-            { title: "Talimat Oluştur", url: "/work-instructions?form=talimat", icon: ClipboardList, iconClassName: "text-blue-400 group-hover:text-blue-300", badge: "AI" },
-            { title: "Muayene Formu (EK2)", url: "/health-surveillance?form=ek2", icon: HeartPulse, iconClassName: "text-pink-400 group-hover:text-pink-300", badge: null },
-            { title: "İSG Kütüphanesi", url: "/safety-library", icon: BookOpen, iconClassName: "text-sky-400 group-hover:text-sky-300", badge: null },
-            {
-              title: "Sertifika Geçmişi",
-              url: "/dashboard/certificates/history",
-              icon: History,
-              iconClassName: "text-blue-400 group-hover:text-blue-300",
-              badge: null,
-            },
-          ],
-        },
-        {
-          label: "Operasyon Takibi",
-          icon: Briefcase,
-          items: [
-            { title: "DÖF Yönetimi", url: "/capa", icon: ClipboardCheck, iconClassName: "text-violet-400 group-hover:text-violet-300", badge: null },
-            { title: "Denetimler", url: "/inspections", icon: ShieldAlert, iconClassName: "text-rose-400 group-hover:text-rose-300", badge: null },
-            {
-              title: "Periyodik Kontrol",
-              url: "/periodic-controls",
-              icon: CalendarClock,
-              iconClassName: "text-amber-400 group-hover:text-amber-300",
-              badge: "NEW",
-            },
-            { title: "Sağlık Gözetimi", url: "/health-surveillance", icon: HeartPulse, iconClassName: "text-pink-400 group-hover:text-pink-300", badge: "NEW" },
-            { title: "KKD Zimmet", url: "/ppe-management", icon: Shield, iconClassName: "text-emerald-400 group-hover:text-emerald-300", badge: "NEW" },
-          ],
-        },
-        {
-          label: "Planlama & Sorgulama",
-          icon: Calendar,
-          items: [
-            { title: "Yıllık Planlar", url: "/annual-plans", icon: Calendar, iconClassName: "text-teal-400 group-hover:text-teal-300", badge: null },
-            { title: "Yapay Zeka Raporları", url: "/document-analysis", icon: Brain, iconClassName: "text-fuchsia-400 group-hover:text-fuchsia-300", badge: "Beta" },
-            { title: "NACE Kod Sorgulama", url: "/nace-query", icon: Shield, iconClassName: "text-cyan-400 group-hover:text-cyan-300", badge: "AI" },
-            { title: "MYK Sorgula", url: "/myk-zorunluluk-sorgula", icon: ShieldCheck, iconClassName: "text-indigo-400 group-hover:text-indigo-300", badge: "NEW" },
-            {
-              title: "NACE Sektör Listesi",
-              url: "/nace-query/sectors",
-              icon: BookOpen,
-              iconClassName: "text-sky-400 group-hover:text-sky-300",
-              badge: null,
-            },
-          ],
-        },
-        {
-          label: "Genel",
-          icon: LayoutDashboard,
-          items: [
-            canManagePlatform
-              ? {
-                  title: "Platform Yönetimi",
-                  url: "/platform-admin",
-                  icon: ShieldCheck,
-                  iconClassName: "text-violet-400 group-hover:text-violet-300",
-                  badge: "Admin",
-                }
-              : null,
-            { title: "İş İlanları", url: "/is-ilanlari", icon: Briefcase, iconClassName: "text-emerald-400 group-hover:text-emerald-300", badge: "NEW" },
-            { title: "E-posta Arşivi", url: "/email-history", icon: Mail, iconClassName: "text-blue-400 group-hover:text-blue-300", badge: null },
-            { title: "Ayarlar", url: "/settings", icon: Settings, iconClassName: "text-slate-300 group-hover:text-white", badge: null },
-          ].filter((item): item is NonNullable<typeof item> => item !== null),
-        },
-      ];
-    },
-    [
-      canManagePlatform,
-      canAccessIsgBot,
-      canAccessOsgbModule,
-      draftMeetingsCount,
-    ],
+  const shortcuts = (label: string, items: MenuItem[], Icon: typeof Star) => items.length > 0 && (
+    <SidebarGroup className="gap-0.5 px-0 py-1">
+      <div className="flex items-center gap-2 px-2 py-1.5 text-xs font-semibold text-[hsl(var(--sidebar-muted))]">
+        <Icon className="size-3.5" />{label}
+      </div>
+      {items.map(item => row(item, false, true))}
+    </SidebarGroup>
   );
-
-  const isItemActive = (item: MenuItem): boolean => {
-    const currentPath = `${location.pathname}${location.search}`;
-    const itemPath = item.url.split("?")[0];
-    const isSelfActive =
-      item.url === "/"
-        ? location.pathname === "/"
-        : item.url.includes("?")
-          ? currentPath === item.url
-          : location.pathname === itemPath || location.pathname.startsWith(`${itemPath}/`);
-
-    const isChildActive = item.children?.some((child) => isItemActive(child)) ?? false;
-
-    return isSelfActive || isChildActive;
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate("/auth");
-  };
-
-  const normalizedSearch = searchQuery.trim().toLocaleLowerCase("tr-TR");
-
-  const flatMenuItems = useMemo(() => {
-    return menuGroups.flatMap((group) =>
-      group.items.flatMap((item) => (item.children?.length ? [item, ...item.children] : [item])),
-    );
-  }, [menuGroups]);
-
-  const favoriteItems = useMemo(() => {
-    return favoriteUrls
-      .map((url) => flatMenuItems.find((item) => item.url === url))
-      .filter((item): item is MenuItem => Boolean(item));
-  }, [favoriteUrls, flatMenuItems]);
-
-  const filteredMenuGroups = useMemo(() => {
-    if (!normalizedSearch) return menuGroups;
-
-    return menuGroups
-      .map((group) => {
-        const matchesGroup = group.label.toLocaleLowerCase("tr-TR").includes(normalizedSearch);
-
-        const items = group.items
-          .map((item) => {
-            const matchesItem = item.title.toLocaleLowerCase("tr-TR").includes(normalizedSearch);
-
-            const filteredChildren = item.children?.filter((child) =>
-              child.title.toLocaleLowerCase("tr-TR").includes(normalizedSearch),
-            );
-
-            if (matchesGroup || matchesItem) return item;
-            if (filteredChildren?.length) return { ...item, children: filteredChildren };
-
-            return null;
-          })
-          .filter((x): x is MenuItem => x !== null);
-
-        return items.length ? { ...group, items } : null;
-      })
-      .filter((g): g is MenuGroup => g !== null);
-  }, [menuGroups, normalizedSearch]);
-
-  const displayGroups = filteredMenuGroups;
-
-  const isFavorite = (url: string) => favoriteUrls.includes(url);
-
-  const toggleFavoriteItem = (item: MenuItem) => {
-    setFavoriteUrls((prev) =>
-      prev.includes(item.url)
-        ? prev.filter((url) => url !== item.url)
-        : [item.url, ...prev].slice(0, 8),
-    );
-  };
-
-  const toggleFavorite = (event: React.MouseEvent, item: MenuItem) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    toggleFavoriteItem(item);
-  };
-
-  const handleFavoriteKeyDown = (event: React.KeyboardEvent, item: MenuItem) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    toggleFavoriteItem(item);
-  };
-
-  const toggleGroup = (label: string) => {
-    if (collapsed || normalizedSearch) return;
-
-    setCollapsedGroups((prev) =>
-      prev.includes(label) ? prev.filter((it) => it !== label) : [...prev, label],
-    );
-  };
-
-  const closeMobileSidebar = () => {
-    if (isMobile) {
-      setOpenMobile(false);
-    }
-  };
-
-  const cancelFlyoutClose = () => {
-    if (flyoutCloseTimer.current != null) {
-      window.clearTimeout(flyoutCloseTimer.current);
-      flyoutCloseTimer.current = null;
-    }
-  };
-
-  const scheduleFlyoutClose = () => {
-    cancelFlyoutClose();
-    flyoutCloseTimer.current = window.setTimeout(() => {
-      setFlyoutMenu(null);
-    }, 120);
-  };
-
-  const openFlyout = (event: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>, item: MenuItem, groupLabel: string) => {
-    if (!item.children?.length || isMobile) return;
-
-    cancelFlyoutClose();
-    const rect = event.currentTarget.getBoundingClientRect();
-    const panelHeight = Math.min(560, 52 + item.children.length * 42);
-    const top = Math.max(8, Math.min(rect.top - 8, window.innerHeight - panelHeight - 8));
-
-    setFlyoutMenu({
-      item,
-      groupLabel,
-      top,
-      left: rect.right + 8,
-    });
-  };
-
-  const closeFlyout = () => {
-    cancelFlyoutClose();
-    setFlyoutMenu(null);
-  };
+  const toggleLabel = isMobile ? "Menüyü kapat" : collapsed ? "Menüyü genişlet" : "Menüyü daralt";
 
   return (
-    <Sidebar
-      collapsible="icon"
-      desktopSpacer={false}
-      style={
-        {
-          "--sidebar-width": "15.5rem",
-          "--sidebar-width-icon": "4.25rem",
-        } as React.CSSProperties
-      }
-      className={cn("top-0 z-[60] h-dvh bg-sidebar p-0")}
-    >
-      <div
-        className={cn(
-          sidebarShell,
-          sidebarGlow,
-          "flex h-full min-h-0 flex-col overflow-hidden rounded-none border-y-0 border-l-0",
-          isMobile && "border-0 shadow-none",
-        )}
-      >
-        {collapsed && (
-          <div className="border-b border-white/[0.08] px-2 py-2">
-            <div className="flex flex-col items-center justify-center gap-2">
-              <Wordmark compact light />
-              <button
-                onClick={toggleSidebar}
-                className={collapsedUtilityButton}
-                title="Menüyü genişlet"
-                aria-label="Menüyü genişlet"
-                type="button"
-              >
-                <PanelLeftOpen className="h-4 w-4 stroke-[1.9]" />
+    <Sidebar collapsible="icon" className="h-dvh border-sidebar-border z-[var(--z-sidebar)]">
+      <SidebarHeader className="shrink-0 gap-0 border-b border-sidebar-border p-0">
+        <div className={cn("flex min-h-[60px] items-center justify-between gap-2 px-3 py-2", collapsed && "justify-center")}>
+          {!collapsed && <Link to="/dashboard" onClick={close} className="flex min-w-0 items-center gap-2.5">
+            <span className="grid size-[32px] shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+              <ShieldCheck className="size-[20px]" />
+            </span>
+            <span className="min-w-0 text-sm font-bold leading-tight">İSG Vizyon
+              <span className="block text-[11px] font-medium text-sidebar-primary">Industrial Pro</span>
+            </span>
+          </Link>}
+          <button type="button" onClick={isMobile ? close : toggleSidebar} title={toggleLabel} aria-label={toggleLabel} className={iconButton}>
+            {isMobile ? <X className="size-5" /> : collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
+          </button>
+        </div>
+        {collapsed ? <button type="button" className={cn(iconButton, "mx-auto mb-2")} aria-label="Menüde ara" title="Menüde ara" onClick={onSearch}>
+          <Search className="size-5" />
+        </button> : <div className="relative mx-3 mb-3">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[hsl(var(--sidebar-muted))]" />
+          <Input type="search" aria-label="Menüde ara" placeholder="Menüde ara" value={query}
+            onChange={event => setQuery(event.target.value)}
+            className="h-9 rounded-md border-sidebar-border bg-sidebar-accent pl-9 shadow-none max-md:h-[44px]" />
+        </div>}
+      </SidebarHeader>
+      <SidebarContent role="navigation" aria-label="Ana navigasyon" className="gap-1 overscroll-contain px-2 py-2 [scrollbar-width:thin]">
+        {!collapsed && !normalized && <>
+          {shortcuts("Sık Kullanılanlar", lookup(favorites), Star)}
+          {shortcuts("Son kullanılanlar", lookup(recent.filter(url => url !== current && !favorites.includes(url))), Clock)}
+        </>}
+        {filtered.map(group => {
+          const closed = !collapsed && !normalized && closedGroups.includes(group.label);
+          return <SidebarGroup key={group.label} className="gap-0.5 p-0">
+            {collapsed ? <div className="mx-2 my-1 border-t border-sidebar-border" /> : (
+              <button type="button" disabled={!!normalized} onClick={() => setClosedGroups(prev => toggle(prev, group.label))}
+                aria-expanded={!closed}
+                className="flex min-h-8 items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-xs font-semibold text-[hsl(var(--sidebar-muted))] hover:bg-sidebar-accent max-md:min-h-[44px]">
+                {group.label}
+                {!normalized && <ChevronDown className={cn("size-4 shrink-0", closed && "-rotate-90")} />}
               </button>
-            </div>
-          </div>
-        )}
-
-        <SidebarHeader
-          className={cn(
-            "border-b border-white/[0.08] px-2 py-2",
-            collapsed && "hidden",
-          )}
-        >
-          <div className="mb-2 flex h-10 items-center px-1">
-            <Wordmark light />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 stroke-[1.9] text-[#B4C2C6]" />
-              <Input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                aria-label="Menüde ara"
-                placeholder="Menüde ara..."
-                className={cn(
-                  "h-8 rounded-xl border border-slate-500/25 bg-sidebar-accent pl-8 pr-2 text-sm text-slate-100 shadow-none",
-                  "placeholder:text-[#B4C2C6]/75 hover:bg-sidebar-accent focus-visible:border-indigo-400/45 focus-visible:ring-1 focus-visible:ring-indigo-400/30",
-                )}
-              />
-            </div>
-
-            <button
-              onClick={isMobile ? closeMobileSidebar : toggleSidebar}
-              className="flex h-8 w-8 max-md:size-11 items-center justify-center rounded-lg border border-slate-500/20 bg-sidebar-accent text-slate-300 transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring"
-              title={isMobile ? "Menüyü kapat" : collapsed ? "Menüyü aç" : "Menüyü daralt"}
-              aria-label={isMobile ? "Menüyü kapat" : collapsed ? "Menüyü aç" : "Menüyü daralt"}
-              type="button"
-            >
-              {collapsed ? (
-                <PanelLeftOpen className="h-4 w-4 stroke-[1.9]" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4 stroke-[1.9]" />
-              )}
-            </button>
-          </div>
-        </SidebarHeader>
-
-        <SidebarContent className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 pt-2 overscroll-contain [scrollbar-color:rgba(120,144,184,0.28)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/25 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400/35">
-          {!collapsed && !normalizedSearch && (
-            <SidebarGroup className="px-1 pb-1 pt-0">
-              <div className="mb-1 mt-2 flex h-6 items-center gap-2 px-2 text-xs font-semibold uppercase tracking-normal text-[#B4C2C6]">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                <span>Sık Kullanılanlar</span>
-              </div>
-              <SidebarGroupContent>
-                {favoriteItems.length ? (
-                  <SidebarMenu className="gap-0.5">
-                    {favoriteItems.map((item) => {
-                      const active = isItemActive(item);
-                      const favorite = isFavorite(item.url);
-
-                      return (
-                        <SidebarMenuItem key={`favorite-${item.url}`}>
-                          <SidebarMenuButton asChild tooltip={item.title}>
-                            <NavLink
-                              to={item.url}
-                              end={item.url === "/"}
-                              onClick={closeMobileSidebar}
-                              aria-current={active ? "page" : undefined}
-                              className={cn(menuItemBase, menuItemIdle, active && menuItemActive)}
-                              activeClassName=""
-                            >
-                              <span className={cn(subtleLine, active && subtleLineActive)} />
-                              <MenuIcon item={item} active={active} />
-                              <span className="min-w-0 flex-1 truncate text-left">{item.title}</span>
-                              {item.badge && <PillBadge value={item.badge} />}
-                              <span
-                                role="button"
-                                tabIndex={0}
-                                onClick={(event) => toggleFavorite(event, item)}
-                                onKeyDown={(event) => handleFavoriteKeyDown(event, item)}
-                                className={cn(
-                                  "flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 transition hover:text-amber-300",
-                                  favorite && "text-amber-300",
-                                )}
-                                title={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                                aria-label={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                              >
-                                <Star className={cn("h-3.5 w-3.5 stroke-[1.9]", favorite && "fill-amber-300")} />
-                              </span>
-                            </NavLink>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      );
-                    })}
-                  </SidebarMenu>
-                ) : (
-                  <div className="px-2 py-1 text-[11px] text-[#B4C2C6]/70">Henüz favori yok.</div>
-                )}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {!collapsed && normalizedSearch && displayGroups.length === 0 && (
-            <div className="m-2 rounded-lg border border-white/[0.08] bg-white/[0.03] p-3 text-center text-xs text-[#B4C2C6]">
-              Menü bulunamadı.
-            </div>
-          )}
-
-          {displayGroups.map((group) => {
-            const groupCollapsed = collapsedGroups.includes(group.label) && !normalizedSearch;
-
-            return (
-              <SidebarGroup key={`${group.label}-${group.items.length}`} className="px-1 py-0">
-                {!collapsed ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleGroup(group.label)}
-                    className={sectionLabel}
-                    title={groupCollapsed ? `${group.label} grubunu aç` : `${group.label} grubunu kapat`}
-                    aria-label={groupCollapsed ? `${group.label} grubunu aç` : `${group.label} grubunu kapat`}
-                    aria-expanded={!groupCollapsed}
-                  >
-                    <span>{group.label}</span>
-                    <ChevronDown
-                      className={cn(
-                        "h-3.5 w-3.5 stroke-[1.9] transition-transform duration-150",
-                        groupCollapsed && "-rotate-90",
-                      )}
-                    />
-                  </button>
-                ) : (
-                  <div className="my-2 flex justify-center">
-                    <div className="h-5 w-px rounded-full bg-white/[0.10]" />
-                  </div>
-                )}
-
-                {!groupCollapsed && (
-                  <SidebarGroupContent>
-                    <SidebarMenu className="gap-0.5">
-                      {group.items.map((item) => {
-                        const hasChildren = Boolean(item.children?.length);
-                        const active = isItemActive(item);
-                        const flyoutOpen = flyoutMenu?.item.url === item.url;
-                        const favorite = isFavorite(item.url);
-
-                        if (hasChildren) {
-                          return (
-                            <SidebarMenuItem
-                              key={`${group.label}-${item.title}-${item.url}`}
-                              onMouseEnter={(event) => openFlyout(event, item, group.label)}
-                              onMouseLeave={scheduleFlyoutClose}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  navigate(item.url);
-                                  closeMobileSidebar();
-                                }}
-                                onFocus={(event) => openFlyout(event, item, group.label)}
-                                className={cn(
-                                  menuItemBase,
-                                  menuItemIdle,
-                                  active && menuItemActive,
-                                  collapsed && "justify-center px-0",
-                                )}
-                                aria-current={active ? "page" : undefined}
-                                aria-haspopup="menu"
-                                aria-expanded={flyoutOpen}
-                                aria-label={item.title}
-                              >
-                                <span className={cn(subtleLine, active && subtleLineActive)} />
-                                <MenuIcon item={item} active={active} />
-
-                                {!collapsed && (
-                                  <>
-                                    <span className={menuTitleClass}>
-                                      {item.title}
-                                    </span>
-
-                                    <span
-                                      role="button"
-                                      tabIndex={0}
-                                      onClick={(event) => toggleFavorite(event, item)}
-                                      onKeyDown={(event) => handleFavoriteKeyDown(event, item)}
-                                      className={cn(
-                                        "flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 transition",
-                                        "opacity-0 hover:text-amber-300 group-hover:opacity-100",
-                                        favorite && "opacity-100 text-amber-300",
-                                      )}
-                                      title={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                                      aria-label={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                                    >
-                                      <Star
-                                        className={cn(
-                                          "h-3.5 w-3.5 stroke-[1.9]",
-                                          favorite && "fill-amber-300",
-                                        )}
-                                      />
-                                    </span>
-
-                                    {item.badge && <PillBadge value={item.badge} />}
-
-                                    <ChevronDown
-                                      className={cn(
-                                        "hidden",
-                                      )}
-                                    />
-                                    <ChevronRight className="h-3.5 w-3.5 shrink-0 stroke-[1.9] text-slate-500 opacity-70 transition duration-150 group-hover:translate-x-0.5 group-hover:text-slate-300 group-hover:opacity-100" />
-                                  </>
-                                )}
-                              </button>
-                            </SidebarMenuItem>
-                          );
-                        }
-
-                        return (
-                          <SidebarMenuItem key={`${group.label}-${item.title}-${item.url}`}>
-                            <SidebarMenuButton asChild tooltip={item.title}>
-                              <NavLink
-                                to={item.url}
-                                end={item.url === "/"}
-                                onClick={closeMobileSidebar}
-                                aria-current={active ? "page" : undefined}
-                                className={cn(
-                                  menuItemBase,
-                                  menuItemIdle,
-                                  active && menuItemActive,
-                                  collapsed && "justify-center px-0",
-                                )}
-                                activeClassName=""
-                              >
-                                <span className={cn(subtleLine, active && subtleLineActive)} />
-                                <MenuIcon item={item} active={active} />
-
-                                {!collapsed && (
-                                  <>
-                                    <span className={menuTitleClass}>
-                                      {item.title}
-                                    </span>
-
-                                    <span
-                                      role="button"
-                                      tabIndex={0}
-                                      onClick={(event) => toggleFavorite(event, item)}
-                                      onKeyDown={(event) => handleFavoriteKeyDown(event, item)}
-                                      className={cn(
-                                        "flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 transition",
-                                        "opacity-0 hover:text-amber-300 group-hover:opacity-100",
-                                        favorite && "opacity-100 text-amber-300",
-                                      )}
-                                      title={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                                      aria-label={favorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                                    >
-                                      <Star
-                                        className={cn(
-                                          "h-3.5 w-3.5 stroke-[1.9]",
-                                          favorite && "fill-amber-300",
-                                        )}
-                                      />
-                                    </span>
-
-                                    {item.badge && <PillBadge value={item.badge} />}
-
-                                    <ChevronRight className="h-3.5 w-3.5 shrink-0 stroke-[1.9] text-slate-500 opacity-70 transition duration-150 group-hover:translate-x-0.5 group-hover:text-slate-300 group-hover:opacity-100" />
-                                  </>
-                                )}
-                              </NavLink>
-                            </SidebarMenuButton>
-                          </SidebarMenuItem>
-                        );
-                      })}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                )}
-              </SidebarGroup>
-            );
-          })}
-        </SidebarContent>
-
-        {!isMobile && flyoutMenu && flyoutMenu.item.children?.length ? (
-          <div
-            role="menu"
-            aria-label={`${flyoutMenu.item.title} alt menüsü`}
-            onMouseEnter={cancelFlyoutClose}
-            onMouseLeave={scheduleFlyoutClose}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") closeFlyout();
-            }}
-            className="fixed z-[90] w-[17rem] overflow-hidden rounded-xl border border-white/10 bg-sidebar py-3 shadow-[var(--ui-shadow-pop)]"
-            style={{ top: flyoutMenu.top, left: flyoutMenu.left }}
-          >
-            <div className="border-b border-white/[0.06] px-4 pb-2">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B4C2C6]">
-                {flyoutMenu.item.title}
-              </p>
-            </div>
-            <div className="max-h-[520px] overflow-y-auto px-2 py-2 [scrollbar-color:rgba(120,144,184,0.28)_transparent] [scrollbar-width:thin]">
-              {flyoutMenu.item.children.map((child) => {
-                const childActive = isItemActive(child);
-                const childFavorite = isFavorite(child.url);
-
-                return (
-                  <NavLink
-                    key={`${flyoutMenu.item.url}-${child.url}`}
-                    to={child.url}
-                    role="menuitem"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      closeMobileSidebar();
-                      closeFlyout();
-                    }}
-                    aria-current={childActive ? "page" : undefined}
-                    className={cn(
-                      "group relative flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-200 transition",
-                      "hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
-                      childActive && "bg-[rgba(107,224,203,0.16)] text-white",
-                    )}
-                    activeClassName=""
-                  >
-                    <SubMenuIcon item={child} active={childActive} />
-                    <span className="min-w-0 flex-1 truncate text-left">{child.title}</span>
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      onClick={(event) => toggleFavorite(event, child)}
-                      onKeyDown={(event) => handleFavoriteKeyDown(event, child)}
-                      className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 transition",
-                        "opacity-0 hover:text-amber-300 group-hover:opacity-100",
-                        childFavorite && "opacity-100 text-amber-300",
-                      )}
-                      title={childFavorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                      aria-label={childFavorite ? "Favorilerden çıkar" : "Favorilere ekle"}
-                    >
-                      <Star className={cn("h-3.5 w-3.5 stroke-[1.9]", childFavorite && "fill-amber-300")} />
-                    </span>
-                    {child.badge && <PillBadge value={child.badge} />}
-                  </NavLink>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
-        <SidebarFooter className="border-t border-sidebar-border bg-sidebar px-2 py-2">
-          <div
-            className={cn(
-              "flex items-center gap-1.5 [&_button]:h-9 [&_button]:w-9 [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-slate-300/80 [&_button]:shadow-none [&_button]:backdrop-blur-0 [&_button:hover]:bg-white/[0.06] [&_button:hover]:text-white",
-              collapsed ? "flex-col justify-center" : "justify-between",
             )}
-          >
-            <button className={actionButton} title="Yardım" aria-label="Yardım" type="button">
-              <CircleHelp className="h-4 w-4 stroke-[1.9]" />
-            </button>
-
-            <button
-              onClick={() => {
-                closeMobileSidebar();
-                navigate("/settings");
-              }}
-              className={actionButton}
-              title="Ayarlar"
-              aria-label="Ayarlar"
-              type="button"
-            >
-              <Settings className="h-4 w-4 stroke-[1.9]" />
-            </button>
-
-            <button className={actionButton} title="Destek" aria-label="Destek" type="button">
-              <Headphones className="h-4 w-4 stroke-[1.9]" />
-            </button>
-
-            <button
-              onClick={() => {
-                closeMobileSidebar();
-                void handleSignOut();
-              }}
-              className={cn(actionButton, "hover:bg-red-500/10 hover:text-red-300")}
-              title="Çıkış yap"
-              aria-label="Çıkış yap"
-              type="button"
-            >
-              <LogOut className="h-4 w-4 stroke-[1.9]" />
-            </button>
-          </div>
-        </SidebarFooter>
-      </div>
+            {!closed && group.items.map(item => row(item))}
+          </SidebarGroup>;
+        })}
+        {!filtered.length && <p className="p-3 text-sm">Sonuç bulunamadı.</p>}
+      </SidebarContent>
+      <SidebarFooter className={cn("shrink-0 flex-row items-center justify-between border-t border-sidebar-border", collapsed && "flex-col")}>
+        <Link to="/settings" onClick={close} className={iconButton} title="Ayarlar" aria-label="Ayarlar"><Settings className="size-4" /></Link>
+        <button type="button" className={iconButton} title="Çıkış yap" aria-label="Çıkış yap" onClick={async () => {
+          close();
+          await signOut();
+          navigate("/auth");
+        }}><LogOut className="size-4" /></button>
+      </SidebarFooter>
     </Sidebar>
   );
 }

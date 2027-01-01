@@ -1,0 +1,1038 @@
+[
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "bar": 73
+    },
+    "enlarged": {
+      "document": 320,
+      "width": 272,
+      "content": 272,
+      "bar": 125
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "bar": 125
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 342,
+      "content": 342,
+      "bar": 125
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1006,
+      "content": 1006,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "light",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "bar": 73
+    },
+    "enlarged": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "bar": 73
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "bar": 125
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 342,
+      "content": 342,
+      "bar": 125
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "light",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "bar": 0
+    }
+  },
+  {
+    "theme": "light",
+    "mode": "full",
+    "requests": [
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=*&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&order=created_at.desc&offset=0&limit=25"
+      ],
+      [
+        "risk_templates",
+        "GET",
+        "?select=*"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=employee_count&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&offset=0&limit=500"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.%C3%87ok+Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Az+Tehlikeli"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=*&company_id=eq.00000000-0000-4000-8000-000000000003&or=%28is_active.eq.true%2Cis_active.is.null%29&order=first_name.asc"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=*&company_id=eq.00000000-0000-4000-8000-000000000003&or=%28is_active.eq.true%2Cis_active.is.null%29&order=first_name.asc"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=*&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.%C3%87ok+Tehlikeli&order=created_at.desc&offset=0&limit=25"
+      ],
+      [
+        "risk_templates",
+        "GET",
+        "?select=*"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=employee_count&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&offset=0&limit=500"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.%C3%87ok+Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Az+Tehlikeli"
+      ],
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&is_active=eq.true&order=name.asc&offset=0&limit=500"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=company_id%2Cis_active&offset=0&limit=500"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.true&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.false&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.false"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&is_active=eq.true&order=name.asc&offset=0&limit=500"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=company_id%2Cis_active&offset=0&limit=500"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.true&company_id=eq.00000000-0000-4000-8000-000000000003&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.false&company_id=eq.00000000-0000-4000-8000-000000000003&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.false"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&is_active=eq.true&order=name.asc&offset=0&limit=500"
+      ],
+      [
+        "ppe_assignments",
+        "GET",
+        "?select=id%2Cdue_date%2Cstatus%2Cquantity%2Csize_label%2Cinventory%3Appe_inventory%28item_name%29&employee_id=eq.00000000-0000-4000-8000-000000000050&order=due_date.asc"
+      ],
+      [
+        "health_surveillance_records",
+        "GET",
+        "?select=id%2Cexam_type%2Cexam_date%2Cnext_exam_date%2Cresult_status%2Cstatus%2Cphysician_name&employee_id=eq.00000000-0000-4000-8000-000000000050&order=exam_date.desc"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&id=eq.00000000-0000-4000-8000-000000000050"
+      ]
+    ]
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "bar": 73
+    },
+    "enlarged": {
+      "document": 320,
+      "width": 272,
+      "content": 272,
+      "bar": 125
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "bar": 125
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 342,
+      "content": 342,
+      "bar": 125
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1006,
+      "content": 1006,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "bar": 0
+    }
+  },
+  {
+    "name": "companies",
+    "theme": "dark",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "bar": 73
+    },
+    "enlarged": {
+      "document": 323,
+      "width": 272,
+      "content": 299,
+      "bar": 125
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "bar": 125
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "bar": 65
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "bar": 65
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1006,
+      "content": 1006,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "bar": 0
+    }
+  },
+  {
+    "name": "employees",
+    "theme": "dark",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "bar": 0
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "bar": 0
+    }
+  },
+  {
+    "theme": "dark",
+    "mode": "full",
+    "requests": [
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=*&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&order=created_at.desc&offset=0&limit=25"
+      ],
+      [
+        "risk_templates",
+        "GET",
+        "?select=*"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=employee_count&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&offset=0&limit=500"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.%C3%87ok+Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Az+Tehlikeli"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=*&company_id=eq.00000000-0000-4000-8000-000000000003&or=%28is_active.eq.true%2Cis_active.is.null%29&order=first_name.asc"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=*&company_id=eq.00000000-0000-4000-8000-000000000003&or=%28is_active.eq.true%2Cis_active.is.null%29&order=first_name.asc"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=*&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.%C3%87ok+Tehlikeli&order=created_at.desc&offset=0&limit=25"
+      ],
+      [
+        "risk_templates",
+        "GET",
+        "?select=*"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=employee_count&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&offset=0&limit=500"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.%C3%87ok+Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Tehlikeli"
+      ],
+      [
+        "companies",
+        "HEAD",
+        "?select=id&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&hazard_class=eq.Az+Tehlikeli"
+      ],
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&is_active=eq.true&order=name.asc&offset=0&limit=500"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=company_id%2Cis_active&offset=0&limit=500"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.true&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.false&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.false"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&is_active=eq.true&order=name.asc&offset=0&limit=500"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=company_id%2Cis_active&offset=0&limit=500"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.true&company_id=eq.00000000-0000-4000-8000-000000000003&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&is_active=eq.false&company_id=eq.00000000-0000-4000-8000-000000000003&order=first_name.asc&offset=0&limit=25"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.false"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&is_active=eq.true&order=name.asc&offset=0&limit=500"
+      ],
+      [
+        "ppe_assignments",
+        "GET",
+        "?select=id%2Cdue_date%2Cstatus%2Cquantity%2Csize_label%2Cinventory%3Appe_inventory%28item_name%29&employee_id=eq.00000000-0000-4000-8000-000000000050&order=due_date.asc"
+      ],
+      [
+        "health_surveillance_records",
+        "GET",
+        "?select=id%2Cexam_type%2Cexam_date%2Cnext_exam_date%2Cresult_status%2Cstatus%2Cphysician_name&employee_id=eq.00000000-0000-4000-8000-000000000050&order=exam_date.desc"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Ccompany_id%2Cfull_name%2Cfirst_name%2Clast_name%2Ctc_number%2Cemail%2Cphone%2Cjob_title%2Cdepartment%2Cstart_date%2Cend_date%2Cgender%2Cinsured_job_code%2Cinsured_job_name%2Cemployment_type%2Cis_active&id=eq.00000000-0000-4000-8000-000000000050"
+      ]
+    ]
+  }
+]

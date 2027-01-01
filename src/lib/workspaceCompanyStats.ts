@@ -1,23 +1,30 @@
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/serverPagination";
 
-const db = supabase as any;
+const db = supabase as unknown as { from(table: string): {
+  select(columns: string, options?: { count: "exact"; head: true }): CountQuery;
+} };
+interface CountQuery extends PromiseLike<{ count: number | null; error: { message?: string } | null; data: unknown[] | null }> {
+  eq(key: string, value: string | boolean): CountQuery;
+  in(key: string, values: string[]): CountQuery;
+  range(from: number, to: number): CountQuery;
+}
 
 export type WorkspaceCompanyStats = {
-  companies: number;
-  employees: number;
+  companies: number | null;
+  employees: number | null;
 };
 
-async function safeCount(table: string, apply?: (query: any) => any) {
+async function safeCount(table: string, apply: (query: CountQuery) => CountQuery) {
   try {
     let query = db.from(table).select("id", { count: "exact", head: true });
     if (apply) query = apply(query);
     const { count, error } = await query;
     if (error) throw error;
-    return count || 0;
+    return count;
   } catch (error) {
     console.warn(`[workspaceCompanyStats] ${table} sayısı alınamadı`, error);
-    return 0;
+    return null;
   }
 }
 
@@ -30,10 +37,10 @@ async function safeEmployeeCount(companyIds: string[]) {
       .eq("is_active", true)
       .in("company_id", companyIds);
     if (error) throw error;
-    return count || 0;
+    return count;
   } catch (error) {
     console.warn("[workspaceCompanyStats] çalışan sayısı alınamadı", error);
-    return 0;
+    return null;
   }
 }
 
@@ -51,7 +58,7 @@ export async function loadWorkspaceCompanyStats(
       });
     } catch (error) {
       console.warn("[workspaceCompanyStats] companies alınamadı", error);
-      return [];
+      return null;
     }
   };
 
@@ -65,14 +72,14 @@ export async function loadWorkspaceCompanyStats(
       : Promise.resolve(0),
   ]);
 
-  const ownEmployeeCount = await safeEmployeeCount(ownCompanies.map((company) => company.id));
-  const ownCompanyEmployeeSum = ownCompanies.reduce(
+  const ownEmployeeCount = await safeEmployeeCount((ownCompanies ?? []).map((company) => company.id));
+  const ownCompanyEmployeeSum = (ownCompanies ?? []).reduce(
     (sum, company) => sum + (typeof company.employee_count === "number" ? company.employee_count : 0),
     0,
   );
 
   return {
-    companies: Math.max(ownCompanies.length, osgbCompanyCount),
-    employees: Math.max(ownEmployeeCount, osgbEmployeeCount, ownCompanyEmployeeSum),
+    companies: !ownCompanies || osgbCompanyCount === null ? null : Math.max(ownCompanies.length, osgbCompanyCount),
+    employees: !ownCompanies || ownEmployeeCount === null || osgbEmployeeCount === null ? null : Math.max(ownEmployeeCount, osgbEmployeeCount, ownCompanyEmployeeSum),
   };
 }

@@ -64,6 +64,7 @@ import {
   generateRisksWithGemini,
   type GeminiRiskResult,
 } from "@/services/geminiService";
+import { Progress } from "@/components/ui/progress";
 import type { RiskItem } from "@/types/risk-assessment";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -4694,16 +4695,11 @@ export default function RiskAssessmentWizard() {
                     Adım {currentStep + 1} / {WIZARD_STEPS.length}
                   </p>
                 </div>
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-400/10 text-lg font-black text-cyan-100">
+                <div className="flex min-h-14 min-w-14 items-center justify-center rounded-lg border border-primary/20 bg-primary-subtle px-2 text-lg font-bold tabular-nums text-primary">
                   %{Math.round(progressRatio)}
                 </div>
               </div>
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 transition-all duration-500"
-                  style={{ width: `${progressRatio}%` }}
-                />
-              </div>
+              <Progress className="mt-4" value={progressRatio} aria-label="Genel ilerleme" />
               <p className="mt-3 text-xs leading-5 text-slate-400">
                 Taslak otomatik korunur. Zorunlu alan bulunmadığından bilgileri
                 daha sonra tamamlayabilirsiniz.

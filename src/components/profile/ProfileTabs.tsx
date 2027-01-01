@@ -29,29 +29,20 @@ type ProfileTabsProps = {
 
 export function ProfileTabs({ tabs, activeTab, onChange }: ProfileTabsProps) {
   return (
-    <div className="overflow-x-auto rounded-[26px] border border-white/10 bg-slate-950/55 p-2 shadow-2xl shadow-black/15 backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div className="flex min-w-max gap-2">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onChange(tab.id)}
-              className={cn(
-                "inline-flex h-11 items-center gap-2 rounded-2xl border px-3.5 text-sm font-black transition-all",
-                active
-                  ? "border-cyan-300/35 bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-cyan-950/25"
-                  : "border-white/5 bg-white/[0.04] text-slate-300 hover:border-cyan-300/25 hover:bg-cyan-400/10 hover:text-white",
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {tab.label}
-            </button>
-          );
-        })}
+    <nav aria-label="Profil sekmeleri" className="min-w-0">
+      <select aria-label="Profil sekmesi" value={activeTab} onChange={event => onChange(event.target.value as ProfileTab)}
+        className="min-h-11 w-full rounded-md border bg-card px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring xl:hidden">
+        {tabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+      </select>
+      <div className="hidden space-y-1 rounded-lg border bg-card p-2 xl:block">
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" aria-current={id === activeTab ? "page" : undefined} onClick={() => onChange(id)}
+            className={cn("flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring",
+              id === activeTab ? "bg-primary-subtle text-primary" : "hover:bg-accent")}>
+            <Icon className="size-4 shrink-0" />{label}
+          </button>
+        ))}
       </div>
-    </div>
+    </nav>
   );
 }

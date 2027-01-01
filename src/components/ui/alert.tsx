@@ -8,8 +8,8 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-background text-foreground",
-        destructive: "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
+        default: "bg-surface-subtle text-foreground",
+        destructive: "border-destructive/30 bg-destructive-subtle text-destructive [&>svg]:text-destructive",
       },
     },
     defaultVariants: {
@@ -28,7 +28,7 @@ Alert.displayName = "Alert";
 
 const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h5 ref={ref} className={cn("mb-1 font-medium leading-none tracking-tight", className)} {...props} />
+    <h5 ref={ref} className={cn("mb-1 break-words font-semibold leading-snug", className)} {...props} />
   ),
 );
 AlertTitle.displayName = "AlertTitle";

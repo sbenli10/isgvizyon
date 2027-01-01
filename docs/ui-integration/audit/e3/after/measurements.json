@@ -1,0 +1,706 @@
+[
+  {
+    "theme": "light",
+    "planCode": "osgb",
+    "admin": false,
+    "links": [
+      "/dashboard",
+      "/dashboard",
+      "/profile",
+      "/isg-bot",
+      "/osgb",
+      "/risk-wizard",
+      "/adep-wizard",
+      "/adep-plans",
+      "/evacuation-editor",
+      "/incidents",
+      "/bulk-capa",
+      "/reports",
+      "/board-meetings",
+      "/assignment-letters",
+      "/egitim-katilimi",
+      "/isbasi-oryantasyon-egitim-tutanagi",
+      "/acil-durum-tatbikat-tutanagi",
+      "/tespit-oneri-defteri",
+      "/dashboard/certificates",
+      "/egitim-sorulari",
+      "/ppe-management?form=kkd",
+      "/work-instructions?form=is-izin",
+      "/ceza-teblig-tutanagi",
+      "/incident-reports",
+      "/work-instructions?form=talimat",
+      "/health-surveillance?form=ek2",
+      "/safety-library",
+      "/dashboard/certificates/history",
+      "/capa",
+      "/inspections",
+      "/periodic-controls",
+      "/health-surveillance",
+      "/ppe-management",
+      "/annual-plans",
+      "/document-analysis",
+      "/nace-query",
+      "/myk-zorunluluk-sorgula",
+      "/nace-query/sectors",
+      "/is-ilanlari",
+      "/email-history",
+      "/settings",
+      "/settings"
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "header": 320,
+      "available": 320,
+      "sidebar": null,
+      "bottom": 320,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    "enlarged": {
+      "document": 320,
+      "header": 320,
+      "available": 320,
+      "sidebar": null,
+      "bottom": 320,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    }
+  },
+  {
+    "theme": "light",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "header": 360,
+      "available": 360,
+      "sidebar": null,
+      "bottom": 360,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    "enlarged": {
+      "document": 360,
+      "header": 360,
+      "available": 360,
+      "sidebar": null,
+      "bottom": 360,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    }
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "header": 390,
+      "available": 390,
+      "sidebar": null,
+      "bottom": 390,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    "enlarged": {
+      "document": 390,
+      "header": 390,
+      "available": 390,
+      "sidebar": null,
+      "bottom": 390,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    }
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "header": 504,
+      "available": 504,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        36,
+        36,
+        36,
+        36
+      ]
+    },
+    "enlarged": {
+      "document": 768,
+      "header": 504,
+      "available": 504,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        36,
+        36,
+        36,
+        36
+      ]
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "header": 760,
+      "available": 760,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        69,
+        36,
+        36,
+        36
+      ]
+    },
+    "enlarged": {
+      "document": 1024,
+      "header": 760,
+      "available": 760,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        69,
+        36,
+        36,
+        36
+      ]
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "header": 1102,
+      "available": 1102,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    },
+    "enlarged": {
+      "document": 1366,
+      "header": 1102,
+      "available": 1102,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "header": 1176,
+      "available": 1176,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    },
+    "enlarged": {
+      "document": 1440,
+      "header": 1176,
+      "available": 1176,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "header": 1656,
+      "available": 1656,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    },
+    "enlarged": {
+      "document": 1920,
+      "header": 1656,
+      "available": 1656,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "planCode": "osgb",
+    "admin": false,
+    "links": [
+      "/dashboard",
+      "/dashboard",
+      "/profile",
+      "/isg-bot",
+      "/osgb",
+      "/risk-wizard",
+      "/adep-wizard",
+      "/adep-plans",
+      "/evacuation-editor",
+      "/incidents",
+      "/bulk-capa",
+      "/reports",
+      "/board-meetings",
+      "/assignment-letters",
+      "/egitim-katilimi",
+      "/isbasi-oryantasyon-egitim-tutanagi",
+      "/acil-durum-tatbikat-tutanagi",
+      "/tespit-oneri-defteri",
+      "/dashboard/certificates",
+      "/egitim-sorulari",
+      "/ppe-management?form=kkd",
+      "/work-instructions?form=is-izin",
+      "/ceza-teblig-tutanagi",
+      "/incident-reports",
+      "/work-instructions?form=talimat",
+      "/health-surveillance?form=ek2",
+      "/safety-library",
+      "/dashboard/certificates/history",
+      "/capa",
+      "/inspections",
+      "/periodic-controls",
+      "/health-surveillance",
+      "/ppe-management",
+      "/annual-plans",
+      "/document-analysis",
+      "/nace-query",
+      "/myk-zorunluluk-sorgula",
+      "/nace-query/sectors",
+      "/is-ilanlari",
+      "/email-history",
+      "/settings",
+      "/settings"
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "header": 320,
+      "available": 320,
+      "sidebar": null,
+      "bottom": 320,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    "enlarged": {
+      "document": 320,
+      "header": 320,
+      "available": 320,
+      "sidebar": null,
+      "bottom": 320,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "header": 360,
+      "available": 360,
+      "sidebar": null,
+      "bottom": 360,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    "enlarged": {
+      "document": 360,
+      "header": 360,
+      "available": 360,
+      "sidebar": null,
+      "bottom": 360,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "header": 390,
+      "available": 390,
+      "sidebar": null,
+      "bottom": 390,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    "enlarged": {
+      "document": 390,
+      "header": 390,
+      "available": 390,
+      "sidebar": null,
+      "bottom": 390,
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "header": 504,
+      "available": 504,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        36,
+        36,
+        36,
+        36
+      ]
+    },
+    "enlarged": {
+      "document": 768,
+      "header": 504,
+      "available": 504,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        36,
+        36,
+        36,
+        36
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "header": 760,
+      "available": 760,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        69,
+        36,
+        36,
+        36
+      ]
+    },
+    "enlarged": {
+      "document": 1024,
+      "header": 760,
+      "available": 760,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        101,
+        36,
+        36,
+        36
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "header": 1102,
+      "available": 1102,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    },
+    "enlarged": {
+      "document": 1366,
+      "header": 1102,
+      "available": 1102,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "header": 1176,
+      "available": 1176,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    },
+    "enlarged": {
+      "document": 1440,
+      "header": 1176,
+      "available": 1176,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "header": 1656,
+      "available": 1656,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    },
+    "enlarged": {
+      "document": 1920,
+      "header": 1656,
+      "available": 1656,
+      "sidebar": 263,
+      "bottom": null,
+      "buttons": [
+        36,
+        126,
+        36,
+        36,
+        143
+      ]
+    }
+  },
+  {
+    "theme": "system",
+    "planCode": "free",
+    "admin": false,
+    "links": [
+      "/dashboard",
+      "/dashboard",
+      "/profile",
+      "/risk-wizard",
+      "/adep-wizard",
+      "/adep-plans",
+      "/evacuation-editor",
+      "/incidents",
+      "/reports",
+      "/board-meetings",
+      "/assignment-letters",
+      "/egitim-katilimi",
+      "/isbasi-oryantasyon-egitim-tutanagi",
+      "/acil-durum-tatbikat-tutanagi",
+      "/tespit-oneri-defteri",
+      "/egitim-sorulari",
+      "/ppe-management?form=kkd",
+      "/work-instructions?form=is-izin",
+      "/ceza-teblig-tutanagi",
+      "/incident-reports",
+      "/work-instructions?form=talimat",
+      "/health-surveillance?form=ek2",
+      "/safety-library",
+      "/capa",
+      "/inspections",
+      "/periodic-controls",
+      "/health-surveillance",
+      "/ppe-management",
+      "/annual-plans",
+      "/document-analysis",
+      "/nace-query",
+      "/myk-zorunluluk-sorgula",
+      "/nace-query/sectors",
+      "/is-ilanlari",
+      "/email-history",
+      "/settings",
+      "/settings"
+    ]
+  },
+  {
+    "theme": "system",
+    "planCode": "osgb",
+    "admin": true,
+    "links": [
+      "/dashboard",
+      "/dashboard",
+      "/profile",
+      "/isg-bot",
+      "/osgb",
+      "/risk-wizard",
+      "/adep-wizard",
+      "/adep-plans",
+      "/evacuation-editor",
+      "/incidents",
+      "/bulk-capa",
+      "/reports",
+      "/board-meetings",
+      "/assignment-letters",
+      "/egitim-katilimi",
+      "/isbasi-oryantasyon-egitim-tutanagi",
+      "/acil-durum-tatbikat-tutanagi",
+      "/tespit-oneri-defteri",
+      "/dashboard/certificates",
+      "/egitim-sorulari",
+      "/ppe-management?form=kkd",
+      "/work-instructions?form=is-izin",
+      "/ceza-teblig-tutanagi",
+      "/incident-reports",
+      "/work-instructions?form=talimat",
+      "/health-surveillance?form=ek2",
+      "/safety-library",
+      "/dashboard/certificates/history",
+      "/capa",
+      "/inspections",
+      "/periodic-controls",
+      "/health-surveillance",
+      "/ppe-management",
+      "/annual-plans",
+      "/document-analysis",
+      "/nace-query",
+      "/myk-zorunluluk-sorgula",
+      "/nace-query/sectors",
+      "/platform-admin",
+      "/is-ilanlari",
+      "/email-history",
+      "/settings",
+      "/settings"
+    ]
+  }
+]

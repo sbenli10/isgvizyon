@@ -1,0 +1,1762 @@
+[
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "clipped": [],
+      "bar": 73,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 320,
+      "width": 272,
+      "content": 286,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 342,
+      "content": 342,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1006,
+      "content": 1006,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "light",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        14.32,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "clipped": [],
+      "bar": 73,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 320,
+      "width": 272,
+      "content": 272,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 342,
+      "content": 342,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "clipped": [
+        "1248"
+      ],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1006,
+      "content": 1006,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "light",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52,
+        15.52
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "theme": "light",
+    "mode": "full",
+    "requests": [
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname%2Chazard_class%2Cemployee_count%2Cvisit_frequency%2Ccreated_at&limit=500&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&order=created_at.desc"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cemployee_count&is_active=eq.true&offset=0&limit=500&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "isgkatip_companies",
+        "HEAD",
+        "?select=id&org_id=eq.00000000-0000-4000-8000-000000000002&is_deleted=eq.false"
+      ],
+      [
+        "osgb_company_employees",
+        "HEAD",
+        "?select=id&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "company_documents",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "trainings",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "saved_risk_items",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "company_visits",
+        "GET",
+        "?select=*&limit=20&user_id=eq.00000000-0000-4000-8000-000000000001&order=visit_date.asc"
+      ],
+      [
+        "osgb_assignments",
+        "GET",
+        "?select=company_id&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.active&offset=0&limit=500"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true&company_id=in.%2800000000-0000-4000-8000-000000000003%29"
+      ],
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=*&is_active=eq.true&order=created_at.desc&offset=0&limit=500&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Cfirst_name%2Clast_name%2Cfull_name%2Ccompany_id%2Cjob_title%2Cdepartment%2Ctc_number%2Cphone%2Cemail%2Cstart_date%2Cis_active&is_active=eq.true&order=first_name.asc&offset=0&limit=500"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cemployee_count&is_active=eq.true&offset=0&limit=500&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "isgkatip_companies",
+        "HEAD",
+        "?select=id&org_id=eq.00000000-0000-4000-8000-000000000002&is_deleted=eq.false"
+      ],
+      [
+        "osgb_company_employees",
+        "HEAD",
+        "?select=id&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "capa_records",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "periodic_controls",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "reports",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "trainings",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "company_documents",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "platform_runtime_settings",
+        "GET",
+        "?select=setting_value&setting_key=eq.osgb_demo"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&id=in.%2800000000-0000-4000-8000-000000000003%29"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true&company_id=in.%2800000000-0000-4000-8000-000000000003%29"
+      ]
+    ]
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "clipped": [],
+      "bar": 73,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 320,
+      "width": 272,
+      "content": 286,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 342,
+      "content": 342,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1006,
+      "content": 1006,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "dashboard",
+    "theme": "dark",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        16.93,
+        15.16,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 320,
+    "normal": {
+      "document": 320,
+      "width": 296,
+      "content": 296,
+      "clipped": [],
+      "bar": 73,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 320,
+      "width": 272,
+      "content": 272,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 360,
+    "normal": {
+      "document": 360,
+      "width": 336,
+      "content": 336,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 360,
+      "width": 312,
+      "content": 312,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 390,
+    "normal": {
+      "document": 390,
+      "width": 366,
+      "content": 366,
+      "clipped": [],
+      "bar": 65,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 390,
+      "width": 342,
+      "content": 342,
+      "clipped": [],
+      "bar": 125,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 768,
+    "normal": {
+      "document": 768,
+      "width": 472,
+      "content": 472,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 768,
+      "width": 440,
+      "content": 440,
+      "clipped": [
+        "1248"
+      ],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 1024,
+    "normal": {
+      "document": 1024,
+      "width": 712,
+      "content": 712,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1024,
+      "width": 664,
+      "content": 664,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 1366,
+    "normal": {
+      "document": 1366,
+      "width": 1054,
+      "content": 1054,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1366,
+      "width": 1006,
+      "content": 1006,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 1440,
+    "normal": {
+      "document": 1440,
+      "width": 1128,
+      "content": 1128,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1440,
+      "width": 1080,
+      "content": 1080,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "name": "profile",
+    "theme": "dark",
+    "width": 1920,
+    "normal": {
+      "document": 1920,
+      "width": 1608,
+      "content": 1608,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    },
+    "enlarged": {
+      "document": 1920,
+      "width": 1560,
+      "content": 1560,
+      "clipped": [],
+      "bar": 0,
+      "contrast": [
+        18.7,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75,
+        13.75
+      ],
+      "reduced": true
+    }
+  },
+  {
+    "theme": "dark",
+    "mode": "full",
+    "requests": [
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname%2Chazard_class%2Cemployee_count%2Cvisit_frequency%2Ccreated_at&limit=500&is_active=eq.true&organization_id=eq.00000000-0000-4000-8000-000000000002&order=created_at.desc"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cemployee_count&is_active=eq.true&offset=0&limit=500&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "isgkatip_companies",
+        "HEAD",
+        "?select=id&org_id=eq.00000000-0000-4000-8000-000000000002&is_deleted=eq.false"
+      ],
+      [
+        "osgb_company_employees",
+        "HEAD",
+        "?select=id&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "company_documents",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "trainings",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "saved_risk_items",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "company_visits",
+        "GET",
+        "?select=*&limit=20&user_id=eq.00000000-0000-4000-8000-000000000001&order=visit_date.asc"
+      ],
+      [
+        "osgb_assignments",
+        "GET",
+        "?select=company_id&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.active&offset=0&limit=500"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true&company_id=in.%2800000000-0000-4000-8000-000000000003%29"
+      ],
+      [
+        "profiles",
+        "GET",
+        "?select=*&id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "notifications",
+        "GET",
+        "?select=id%2Cuser_id%2Ctype%2Ccategory%2Ctitle%2Cmessage%2Caction_url%2Caction_label%2Crelated_id%2Crelated_table%2Cis_read%2Cread_at%2Cpriority%2Ccreated_at%2Cexpires_at%2Cmetadata&user_id=eq.00000000-0000-4000-8000-000000000001&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29&order=created_at.desc&limit=50"
+      ],
+      [
+        "notifications",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001&is_read=eq.false&or=%28expires_at.is.null%2Cexpires_at.gt.now%28%29%29"
+      ],
+      [
+        "subscription_plans",
+        "GET",
+        "?select=plan_code%2Cplan_name%2Cprice%2Ccurrency%2Cbilling_period%2Cis_active&is_active=eq.true"
+      ],
+      [
+        "plan_features",
+        "GET",
+        "?select=plan_code%2Cfeature_key%2Climit_value%2Cis_enabled%2Cperiod"
+      ],
+      [
+        "user_demo_subscriptions",
+        "GET",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&demo_type=eq.osgb_full_demo"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=*&is_active=eq.true&order=created_at.desc&offset=0&limit=500&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "employees",
+        "GET",
+        "?select=id%2Cfirst_name%2Clast_name%2Cfull_name%2Ccompany_id%2Cjob_title%2Cdepartment%2Ctc_number%2Cphone%2Cemail%2Cstart_date%2Cis_active&is_active=eq.true&order=first_name.asc&offset=0&limit=500"
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cemployee_count&is_active=eq.true&offset=0&limit=500&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "isgkatip_companies",
+        "HEAD",
+        "?select=id&org_id=eq.00000000-0000-4000-8000-000000000002&is_deleted=eq.false"
+      ],
+      [
+        "osgb_company_employees",
+        "HEAD",
+        "?select=id&organization_id=eq.00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "capa_records",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "periodic_controls",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "reports",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "trainings",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "company_documents",
+        "HEAD",
+        "?select=id&user_id=eq.00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "platform_runtime_settings",
+        "GET",
+        "?select=setting_value&setting_key=eq.osgb_demo"
+      ],
+      [
+        "board_meetings",
+        "HEAD",
+        "?select=*&user_id=eq.00000000-0000-4000-8000-000000000001&status=eq.draft"
+      ],
+      [
+        "get_my_billing_overview",
+        "POST",
+        ""
+      ],
+      [
+        "companies",
+        "GET",
+        "?select=id%2Cname&id=in.%2800000000-0000-4000-8000-000000000003%29"
+      ],
+      [
+        "employees",
+        "HEAD",
+        "?select=id&is_active=eq.true&company_id=in.%2800000000-0000-4000-8000-000000000003%29"
+      ]
+    ]
+  }
+]

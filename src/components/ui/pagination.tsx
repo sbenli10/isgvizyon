@@ -39,6 +39,8 @@ const PaginationLink = ({ className, isActive, size = "icon", ...props }: Pagina
         variant: isActive ? "outline" : "ghost",
         size,
       }),
+      "tabular-nums",
+      isActive && "border-primary bg-primary-subtle text-primary",
       className,
     )}
     {...props}
