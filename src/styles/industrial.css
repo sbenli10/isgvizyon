@@ -102,6 +102,13 @@
 .operation-metrics .ui-metric { grid-template-rows: auto 1fr; }
 :root, .light, .dark {
   --surface: var(--card);
+  --surface-2: var(--surface-subtle);
+  --danger-soft: var(--destructive-subtle);
+  --warning-soft: var(--warning-subtle);
+  --success-soft: var(--success-subtle);
+  --info-soft: var(--info-subtle);
+  --sidebar-hover: var(--sidebar-accent);
+  --ui-shadow-pop: var(--shadow-overlay);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
@@ -184,6 +191,9 @@
 .ui-metric svg, .ui-status svg { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; }
 .ui-header h1 > svg, .ui-header h2 > svg { width: var(--icon-lg); height: var(--icon-lg); }
 .ui-metric .ui-number { max-width: 100%; }
+.ui-metric[data-tone="danger"] { border-inline-start: 3px solid hsl(var(--destructive)); }
+.ui-metric[data-tone="warning"] { border-inline-start: 3px solid hsl(var(--warning)); }
+.ui-metric[data-tone="success"] { border-inline-start: 3px solid hsl(var(--success)); }
 .ui-metric .ui-caption { color: hsl(var(--muted-foreground)); }
 .ui-metric .ui-label { font: 600 var(--ui-body) var(--font-sans); overflow-wrap: anywhere; }
 .ui-status { display: inline-flex; gap: var(--space-2); align-items: center; font: 600 var(--ui-body) var(--font-sans); }

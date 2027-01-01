@@ -25,20 +25,26 @@ type MetricProps = {
   value: string | number;
   icon: LucideIcon;
   subtitle?: string;
+  tone?: "danger" | "warning" | "success";
+  onClick?: () => void;
   className?: string;
 };
 
-export function KpiCard({ title, value, icon: Icon, subtitle, className }: MetricProps) {
-  return (
-    <Card className={cn("ui-metric bg-surface-elevated", className)}>
+export function KpiCard({ title, value, icon: Icon, subtitle, className, tone, onClick }: MetricProps) {
+  const body = (
+    <>
       <div>
         <p className="ui-label min-w-0">{title}</p>
         <Icon aria-hidden className="size-4 text-muted-foreground" />
       </div>
       <p className="ui-number">{value}</p>
       {subtitle && <p className="ui-caption">{subtitle}</p>}
-    </Card>
+    </>
   );
+  const styles = cn("ui-metric bg-surface-elevated", className);
+  return onClick ? (
+    <button type="button" onClick={onClick} className={cn("w-full rounded-lg border text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-ring", styles)} data-tone={tone}>{body}</button>
+  ) : <Card className={styles} data-tone={tone}>{body}</Card>;
 }
 
 const icons = { info: Info, warning: AlertTriangle, danger: CircleAlert, success: CheckCircle2 };
@@ -58,12 +64,13 @@ export function RiskIndicator({ tone, children }: { tone: Tone; children: ReactN
   );
 }
 
-type HeaderProps = { title: ReactNode; description?: ReactNode; actions?: ReactNode; icon?: LucideIcon };
+type HeaderProps = { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; actions?: ReactNode; icon?: LucideIcon };
 
-function Header({ title, icon: Icon, description, actions, level: Heading }: HeaderProps & { level: "h1" | "h2" }) {
+function Header({ eyebrow, title, icon: Icon, description, actions, level: Heading }: HeaderProps & { level: "h1" | "h2" }) {
   return (
     <div className="ui-header flex min-w-0 flex-wrap items-center justify-between gap-4">
       <div className="min-w-0">
+        {eyebrow && <p className="mb-1 text-xs font-medium text-muted-foreground">{eyebrow}</p>}
         <Heading className={cn("flex flex-wrap items-center gap-2", Heading === "h1" ? "ui-heading" : "ui-section")}>
           {Icon && <Icon aria-hidden className="size-5 shrink-0 text-primary" />}
           {title}

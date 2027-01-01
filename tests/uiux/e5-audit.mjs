@@ -107,12 +107,15 @@ async function run(browser,theme,mode="full"){
                 await root.locator("[data-company-row]").first().waitFor();
                 await shot("company-table");
             }
-            await root.getByRole("button",{name:/Görüntüle|firmasını görüntüle/i}).first().click();
+            const detailTrigger = root.getByRole("button",{name:/Görüntüle|firmasını görüntüle/i}).first();
+            await detailTrigger.click();
             await dialog.waitFor();
             await shot("company-detail");
             if(phase==="after"){await page.setViewportSize({width:390,height:844});await shot("company-detail-mobile");await page.setViewportSize({width:1440,height:900});}
             await close();
-            if(phase==="after") await root.locator("button:focus").waitFor();
+            if(phase==="after") {
+                await detailTrigger.and(page.locator(":focus")).waitFor();
+            }
             await root.getByRole("button",{name:/firmasını düzenle/}).first().click();
             await root.getByText("Firma Düzenle",{exact:true}).first().waitFor();
             await shot("company-edit");
@@ -151,7 +154,7 @@ async function run(browser,theme,mode="full"){
             }
             await close();
             if(phase==="after") {
-                await root.locator("button:focus").waitFor();
+                await root.getByRole("button",{name:"Yeni Çalışan Ekle",exact:true}).and(page.locator(":focus")).waitFor();
                 await click("Sonraki");
                 await root.getByText("Zeynep Çalışan",{exact:true}).first().waitFor();
                 await shot("employee-page2");

@@ -43,7 +43,6 @@ import { OperationMetrics, ScopeNotice } from "@/components/OperationMetrics";
 import { complianceScore, documentDates } from "@/lib/operationSummary";
 import type { OsgbWorkspaceTaskRecord } from "@/lib/osgbPlatform";
 import { Link } from "react-router-dom";
-
 type DashboardCompany = {
   id: string;
   name?: string | null;
@@ -482,6 +481,8 @@ export default function Dashboard() {
           <>{getGreeting()}, {displayName} · {profile?.organization_id ? "Organizasyon" : "Kişisel çalışma alanı"} · {formatDate(today)}</>
         } actions={<>
           <Button variant="outline" className="h-auto whitespace-normal" onClick={() => navigate("/profile?tab=companies")}><Plus />Yeni Firma Ekle</Button>
+          <Button variant="outline" onClick={() => navigate("/risk-wizard")}>Risk Sihirbazı</Button>
+          <Button variant="outline" onClick={() => navigate("/capa")}>DÖF Yönetimi</Button>
           <Button ref={visitTriggerRef} onClick={handleOpenVisitDialog} className="h-auto whitespace-normal"><MapPin />Firma Ziyareti Bildir</Button>
         </>} />
         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">

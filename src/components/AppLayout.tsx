@@ -1,3 +1,4 @@
+import { breadcrumbsForPath } from "@/lib/appBreadcrumbs";
 import { ThemeMenu } from "@/components/ThemeMenu";
 import { AppSidebar } from "@/components/AppSidebar";
 import { activeMenuItem, flattenMenu, normalizeMenuText, useAppNavigation, type MenuGroup } from "@/hooks/useAppNavigation";
@@ -107,8 +108,9 @@ function AppLayoutShell({ children }: { children: React.ReactNode }) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const current = activeMenuItem(groups, pathname, search);
   const fallback = routeMeta.find(item => pathname === item.match || pathname.startsWith(item.match + "/"));
-  const title = pathname === "/dashboard" ? "Ana Panel" : current?.item.title ?? fallback?.label ?? "Operasyon Merkezi";
-  const section = current?.group ?? fallback?.section ?? "İSG Vizyon";
+  const osgbPath = pathname === "/osgb" || pathname === "/osgb/" ? breadcrumbsForPath(pathname, search) : [];
+  const title = osgbPath.length === 3 ? osgbPath[2].label : pathname === "/dashboard" ? "Ana Panel" : current?.item.title ?? fallback?.label ?? "Operasyon Merkezi";
+  const section = osgbPath.length === 3 ? osgbPath[1].label : current?.group ?? fallback?.section ?? "İSG Vizyon";
   const name = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Kullanıcı";
   const membership = isPaidPlan && status !== "past_due" ? (plan === "osgb" ? "OSGB" : "Premium") : null;
   const showCreate = !loading && !profile?.organization_id && canAccessOsgb;

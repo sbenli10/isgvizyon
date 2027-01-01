@@ -398,6 +398,15 @@ export default function CompanyManager() {
   const [viewingCompany, setViewingCompany] = useState<Company | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
   const detailTriggerRef = useRef<HTMLElement | null>(null);
+  const detailTriggerKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewingCompany || !detailTriggerKey.current) return;
+    const key = detailTriggerKey.current;
+    detailTriggerKey.current = null;
+    const trigger = detailTriggerRef.current;
+    if (trigger?.isConnected) trigger.focus();
+    else document.querySelector<HTMLButtonElement>(`[data-company-trigger="${CSS.escape(key)}"]`)?.focus();
+  }, [viewingCompany]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [statsFailed, setStatsFailed] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -1117,8 +1126,9 @@ export default function CompanyManager() {
   // HANDLERS
   // ============================================
 
-  const handleViewCompany = async (companyId: string) => {
-    detailTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const handleViewCompany = async (companyId: string, trigger: HTMLButtonElement) => {
+    detailTriggerRef.current = trigger;
+    detailTriggerKey.current = trigger.dataset.companyTrigger ?? null;
     let company = companies.find(c => c.id === companyId);
     if (!company) {
       const { data, error } = await (supabase as any).from("companies").select("*").eq("id", companyId).maybeSingle();
@@ -2839,7 +2849,7 @@ export default function CompanyManager() {
                           <Building2 className="h-4 w-4" />
                         </span>
                         <div>
-                          <button type="button" className="max-w-64 break-words text-left font-semibold hover:text-primary focus-visible:ring-2 focus-visible:ring-ring" onClick={() => handleViewCompany(company.id)}>{company.company_name}</button>
+                          <button type="button" className="max-w-64 break-words text-left font-semibold hover:text-primary focus-visible:ring-2 focus-visible:ring-ring" data-company-trigger={`name-${company.id}`} onClick={(event) => handleViewCompany(company.id, event.currentTarget)}>{company.company_name}</button>
                           <p className="text-xs text-slate-500">{company.industry_sector || "Sektör bilgisi yok"}</p>
                         </div>
                       </div>
@@ -2867,7 +2877,7 @@ export default function CompanyManager() {
                         <Button 
                           size="icon" 
                           variant="ghost"
-                          onClick={() => handleViewCompany(company.id)}
+                          data-company-trigger={company.id} onClick={(event) => handleViewCompany(company.id, event.currentTarget)}
                           className="hover:text-primary max-md:size-11"
                           title="Görüntüle"
                           aria-label={`${company.company_name} firmasını görüntüle`}
@@ -3004,7 +3014,7 @@ export default function CompanyManager() {
                     </div>
 
                     <div className="mt-5 flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" className="flex-1 min-h-11" aria-label={`${company.company_name} firmasını görüntüle`} onClick={() => handleViewCompany(company.id)}>
+                      <Button size="sm" variant="outline" className="flex-1 min-h-11" aria-label={`${company.company_name} firmasını görüntüle`} data-company-trigger={company.id} onClick={(event) => handleViewCompany(company.id, event.currentTarget)}>
                         <Eye className="mr-2 h-4 w-4" />
                         Görüntüle
                       </Button>
@@ -3033,10 +3043,9 @@ export default function CompanyManager() {
       </RouteErrorBoundary>
       )}
 
-{viewingCompany && (
-  <RouteErrorBoundary routeKey="companies:view-modal" componentName="CompanyManagerViewModal">
+<RouteErrorBoundary routeKey="companies:view-modal" componentName="CompanyManagerViewModal">
     <Dialog open={!!viewingCompany} onOpenChange={() => setViewingCompany(null)}>
-      <DialogContent returnFocusRef={detailTriggerRef}
+      {viewingCompany && <DialogContent returnFocusRef={detailTriggerRef}
         className="record-detail flex w-[calc(100vw-20px)] max-w-4xl max-h-[calc(100dvh-24px)] flex-col gap-0 overflow-y-auto rounded-lg bg-card p-0 sm:max-h-[88dvh]"
       >
         {(() => {
@@ -3312,10 +3321,9 @@ export default function CompanyManager() {
             </>
           );
         })()}
-      </DialogContent>
+      </DialogContent>}
     </Dialog>
   </RouteErrorBoundary>
-)}
     </div>    
   );
 }
