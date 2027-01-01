@@ -1,0 +1,7488 @@
+[
+  {
+    "name": "assignment-letters",
+    "theme": "light",
+    "path": "/assignment-letters",
+    "title": "İSG Belge Merkezi\nİSG formları ve atama yazıları\n\nAtama, eğitim, olay bildirimi, tatbikat ve çalışan",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "egitim-katilimi",
+    "theme": "light",
+    "path": "/egitim-katilimi",
+    "title": "Eğitim Katılım Formu\n\nEğitim bilgileri, günler ve katılımcılar\n\nTaslak\nYeni Katılım\nTaslağı Kaydet\nP",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "isbasi-oryantasyon-egitim-tutanagi",
+    "theme": "light",
+    "path": "/isbasi-oryantasyon-egitim-tutanagi",
+    "title": "İşbaşı / Oryantasyon Eğitim Tutanağı\n\nİşe yeni başlayan her çalışan için ayrı, tek sayfalık tutanak ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "acil-durum-tatbikat-tutanagi",
+    "theme": "light",
+    "path": "/acil-durum-tatbikat-tutanagi",
+    "title": "Acil Durum Tatbikat Tutanağı\n\nAcil durum tatbikatını planlayın, ekipleri ve kontrol listesini kayded",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "tespit-oneri-defteri",
+    "theme": "light",
+    "path": "/tespit-oneri-defteri",
+    "title": "İSG Tespit ve Öneri Defteri\n\nÖrnek defter kayıtlarını seçin, firmaya ait bilgilerle kaydedin ve PDF ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ceza-teblig-tutanagi",
+    "theme": "light",
+    "path": "/ceza-teblig-tutanagi",
+    "title": "İSG Ceza ve Tebliğ Tutanağı\n\nÇalışana yönelik kural ihlali tutanağı ve savunma/tebliğ belgesini firm",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "incidents",
+    "theme": "light",
+    "path": "/incidents",
+    "title": "İş kazası ve ramak kala\n\nOlay kaydı, kök neden, aksiyon takibi ve görev üretimi tek ekranda yönetili",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "incident-reports",
+    "theme": "light",
+    "path": "/incident-reports",
+    "title": "İş Kazası İnceleme Raporu\n\nKök neden analizi ve düzeltici faaliyet takibi\n\nYeni Rapor Oluştur\nHenüz ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-assessments",
+    "theme": "light",
+    "path": "/risk-assessments",
+    "title": "Risk Değerlendirmeleri\n\nDeğerlendirme araçları\n\nYeni Risk Değerlendirmesi\nTüm Risk Değerlendirmeleri",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-assessments/:id",
+    "theme": "light",
+    "path": "/risk-assessments/00000000-0000-4000-8000-000000000003",
+    "title": "Risk Detayı\n\nDeğerlendirme araçları\n\nRisk ID: 00000000-0000-4000-8000-000000000003\n\nDurum\n\nBu risk b",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-wizard",
+    "theme": "light",
+    "path": "/risk-wizard",
+    "title": "Risk yönetimi\n4 adım\nRisk değerlendirmesi\n\nFirma ve ekip bilgilerini aktarın, kapsamı belirleyin, ri",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "findings",
+    "theme": "light",
+    "path": "/findings",
+    "title": "Saha Bulguları\n\n26 bulgu\n\nYeni Denetim\nTüm durumlar\nAçık\nÇözüldü\nEn yeni\nTermine göre\n\nÖrnek kontrol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "pagination, search, detail"
+  },
+  {
+    "name": "findings/:id",
+    "theme": "light",
+    "path": "/findings/00000000-0000-4000-8000-000000000003",
+    "title": "Bulgu Detayı\n\nDenetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler\n\nÖrnek kontrol\n\nDurum\n\nAçı",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "inspections",
+    "theme": "light",
+    "path": "/inspections",
+    "title": "Saha denetimleri\n\nSayfa 1 · 0 kayıt\n\nYeni Denetim\nPDF İndir\n\nToplam denetim\n\n0\n\nKritik veya yüksek r",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "dialog, focus, validation, fine-kinney, reset, filter"
+  },
+  {
+    "name": "form-builder",
+    "theme": "light",
+    "path": "/form-builder",
+    "title": "İSG Denetim Şablonu Oluşturucu\n\nÖzel denetim formları oluşturun ve kaydedin\n\nÖnizleme\nŞablonu Kaydet",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "capa",
+    "theme": "light",
+    "path": "/capa",
+    "title": "DÖF yönetimi\n\nDüzeltici ve önleyici faaliyetler\n\nYeni aksiyon kaydı\n\nToplam kayıt\n\n26\n\nAçık\n\n26\n\nDev",
+    "surface": 1,
+    "widths": [],
+    "error": "locator.evaluate: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.app-page-surface')\u001b[22m\n\u001b[2m    - locator resolved to visible <div class=\"app-page-surface min-w-0 max-w-full\">…</div>\u001b[22m\n"
+  },
+  {
+    "name": "board-meetings",
+    "theme": "light",
+    "path": "/board-meetings",
+    "title": "İSG Kurul Toplantıları\n\nToplantıları yönetin, gündem oluşturun ve tutanak çıkarın\n\nYeni Toplantı\nNas",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings/new",
+    "theme": "light",
+    "path": "/board-meetings/new",
+    "title": "Yeni Toplantı Oluştur\n\nİSG Kurul Toplantısı bilgilerini doldurun\n\nTaslak Kaydet\nTamamla ve Kaydet\nTo",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings/:id",
+    "theme": "light",
+    "path": "/board-meetings/00000000-0000-4000-8000-000000000003",
+    "title": "Kurul 01\nTaslak\n\n12 Ocak 2026\n\nPDF İndir\nDüzenle\nSil\nToplantı Bilgileri\n\nFirma\n\nÖrnek Çelik Üretim v",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "PDF"
+  },
+  {
+    "name": "board-meetings/:id/edit",
+    "theme": "light",
+    "path": "/board-meetings/00000000-0000-4000-8000-000000000003/edit",
+    "title": "Toplantıyı Düzenle\n\nİSG Kurul Toplantısı bilgilerini doldurun\n\nTaslak Kaydet\nTamamla ve Kaydet\nTopla",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings/guide",
+    "theme": "light",
+    "path": "/board-meetings/guide",
+    "title": "İSG Kurul Toplantıları - Kullanım Rehberi\n\nAdım adım öğrenin ve profesyonel toplantılar düzenleyin\n\n",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-wizard",
+    "theme": "light",
+    "path": "/adep-wizard",
+    "title": "Resmi Word Şablonu\nAcil Durum Eylem Planı\n\nSadece resmi şablonda gerekli olan firma, OSGB, yetkili, ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans",
+    "theme": "light",
+    "path": "/adep-plans",
+    "title": "ADEP Plan Merkezi\nKurumsal plan listesi\nAcil Durum Eylem Planları\n\nHazırlanan planları yönetin, PDF ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-list",
+    "theme": "light",
+    "path": "/adep-list",
+    "title": "ADEP Plan Merkezi\nKurumsal plan listesi\nAcil Durum Eylem Planları\n\nHazırlanan planları yönetin, PDF ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans/new",
+    "theme": "light",
+    "path": "/adep-plans/new",
+    "title": "ADEP DETAY\nYeni kayıt\nYeni ADEP Oluştur\n\nAcil Durum Eylem Planı için temel bilgileri, ekipleri ve se",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans/:id",
+    "theme": "light",
+    "path": "/adep-plans/00000000-0000-4000-8000-000000000003",
+    "title": "ADEP DETAY\nDüzenleme\nADEP Düzenle\n\nAcil Durum Eylem Planı için temel bilgileri, ekipleri ve senaryol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans/:id/edit",
+    "theme": "light",
+    "path": "/adep-plans/00000000-0000-4000-8000-000000000003/edit",
+    "title": "ADEP DETAY\nDüzenleme\nADEP Düzenle\n\nAcil Durum Eylem Planı için temel bilgileri, ekipleri ve senaryol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "annual-plans",
+    "theme": "light",
+    "path": "/annual-plans",
+    "title": "Resmi Word Şablonu\nYıllık çalışma planı\n\nBakanlık formatındaki yıllık çalışma planını firma bazında ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ppe-management",
+    "theme": "light",
+    "path": "/ppe-management",
+    "title": "KKD Zimmet Takibi\n\nTeslim edilen kişisel koruyucu donanımları kayıt bazında izleyin.\n\nKKD Formu Aç\n\n",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "periodic-controls",
+    "theme": "light",
+    "path": "/periodic-controls",
+    "title": "Periyodik Kontroller\n\nEkipman, kontrol tarihleri ve raporlar\n\nNasıl kullanılır?\nŞablon indir\nExcel y",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "Excel template"
+  },
+  {
+    "name": "periodic-controls/guide",
+    "theme": "light",
+    "path": "/periodic-controls/guide",
+    "title": "Periyodik Kontrol Rehberi\nOperasyon Kullanım Akışı\nPeriyodik Kontrol Modülü Nasıl Kullanılır?\n\nBu mo",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "health-surveillance",
+    "theme": "light",
+    "path": "/health-surveillance",
+    "title": "Sağlık Gözetimi\n\nMuayene kayıtları ve takip tarihleri\n\nGörevleri yenile\nYeni sağlık kaydı\n\nFiltreli ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "safety-library",
+    "theme": "light",
+    "path": "/safety-library",
+    "title": "Kurumsal bilgi merkezi\nİSG Kütüphanesi\n\nKonu kartlarını, resmi yayınları ve kurum içi dokümanları te",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "safety-library/guide",
+    "theme": "light",
+    "path": "/safety-library/guide",
+    "title": "İSG Kütüphanesi Rehberi\nKurumsal Kullanım Akışı\nİSG Kütüphanesi Nasıl Kullanılır?\n\nBu alan, tehlike ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "nace-query",
+    "theme": "light",
+    "path": "/nace-query",
+    "title": "NACE Tehlike Sınıfı ve AI Risk Analizi\nNACE kodundan tehlike sınıfını ve ön risk başlıklarını hızlıc",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "nace-query/sectors",
+    "theme": "light",
+    "path": "/nace-query/sectors",
+    "title": "NACE Veri Kütüphanesi\nSektör, faaliyet ve tehlike sınıfını tek listede yönetin\n\nTüm NACE kodlarını a",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "myk-zorunluluk-sorgula",
+    "theme": "light",
+    "path": "/myk-zorunluluk-sorgula",
+    "title": "MYK Zorunluluk Sorgula\n\nMeslek adı veya yeterlilik kodu ile MYK belge zorunluluğu kapsamındaki kayıt",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "myk-sorgula",
+    "theme": "light",
+    "path": "/myk-zorunluluk-sorgula",
+    "title": "MYK Zorunluluk Sorgula\n\nMeslek adı veya yeterlilik kodu ile MYK belge zorunluluğu kapsamındaki kayıt",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "is-ilanlari",
+    "theme": "light",
+    "path": "/is-ilanlari",
+    "title": "İş İlanları\nNasıl Yapılır?\nBildirimler\nÜcretsiz İlan Ver\nYenile\nTüm İller\nTarih:\nSon 3 Gün\nSon 7 Gün",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "assignment-letters",
+    "theme": "dark",
+    "path": "/assignment-letters",
+    "title": "İSG Belge Merkezi\nİSG formları ve atama yazıları\n\nAtama, eğitim, olay bildirimi, tatbikat ve çalışan",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "egitim-katilimi",
+    "theme": "dark",
+    "path": "/egitim-katilimi",
+    "title": "Eğitim Katılım Formu\n\nEğitim bilgileri, günler ve katılımcılar\n\nTaslak\nYeni Katılım\nTaslağı Kaydet\nP",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "isbasi-oryantasyon-egitim-tutanagi",
+    "theme": "dark",
+    "path": "/isbasi-oryantasyon-egitim-tutanagi",
+    "title": "İşbaşı / Oryantasyon Eğitim Tutanağı\n\nİşe yeni başlayan her çalışan için ayrı, tek sayfalık tutanak ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "acil-durum-tatbikat-tutanagi",
+    "theme": "dark",
+    "path": "/acil-durum-tatbikat-tutanagi",
+    "title": "Acil Durum Tatbikat Tutanağı\n\nAcil durum tatbikatını planlayın, ekipleri ve kontrol listesini kayded",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "tespit-oneri-defteri",
+    "theme": "dark",
+    "path": "/tespit-oneri-defteri",
+    "title": "İSG Tespit ve Öneri Defteri\n\nÖrnek defter kayıtlarını seçin, firmaya ait bilgilerle kaydedin ve PDF ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ceza-teblig-tutanagi",
+    "theme": "dark",
+    "path": "/ceza-teblig-tutanagi",
+    "title": "İSG Ceza ve Tebliğ Tutanağı\n\nÇalışana yönelik kural ihlali tutanağı ve savunma/tebliğ belgesini firm",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "incidents",
+    "theme": "dark",
+    "path": "/incidents",
+    "title": "İş kazası ve ramak kala\n\nOlay kaydı, kök neden, aksiyon takibi ve görev üretimi tek ekranda yönetili",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "incident-reports",
+    "theme": "dark",
+    "path": "/incident-reports",
+    "title": "İş Kazası İnceleme Raporu\n\nKök neden analizi ve düzeltici faaliyet takibi\n\nYeni Rapor Oluştur\nHenüz ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-assessments",
+    "theme": "dark",
+    "path": "/risk-assessments",
+    "title": "Risk Değerlendirmeleri\n\nDeğerlendirme araçları\n\nYeni Risk Değerlendirmesi\nTüm Risk Değerlendirmeleri",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-assessments/:id",
+    "theme": "dark",
+    "path": "/risk-assessments/00000000-0000-4000-8000-000000000003",
+    "title": "Risk Detayı\n\nDeğerlendirme araçları\n\nRisk ID: 00000000-0000-4000-8000-000000000003\n\nDurum\n\nBu risk b",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-wizard",
+    "theme": "dark",
+    "path": "/risk-wizard",
+    "title": "Risk yönetimi\n4 adım\nRisk değerlendirmesi\n\nFirma ve ekip bilgilerini aktarın, kapsamı belirleyin, ri",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "findings",
+    "theme": "dark",
+    "path": "/findings",
+    "title": "Saha Bulguları\n\n26 bulgu\n\nYeni Denetim\nTüm durumlar\nAçık\nÇözüldü\nEn yeni\nTermine göre\n\nÖrnek kontrol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "pagination, search, detail"
+  },
+  {
+    "name": "findings/:id",
+    "theme": "dark",
+    "path": "/findings/00000000-0000-4000-8000-000000000003",
+    "title": "Bulgu Detayı\n\nDenetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler\n\nÖrnek kontrol\n\nDurum\n\nAçı",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "inspections",
+    "theme": "dark",
+    "path": "/inspections",
+    "title": "Saha denetimleri\n\nSayfa 1 · 0 kayıt\n\nYeni Denetim\nPDF İndir\n\nToplam denetim\n\n0\n\nKritik veya yüksek r",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "dialog, focus, validation, fine-kinney, reset, filter"
+  },
+  {
+    "name": "form-builder",
+    "theme": "dark",
+    "path": "/form-builder",
+    "title": "İSG Denetim Şablonu Oluşturucu\n\nÖzel denetim formları oluşturun ve kaydedin\n\nÖnizleme\nŞablonu Kaydet",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "capa",
+    "theme": "dark",
+    "path": "/capa",
+    "title": "DÖF yönetimi\n\nDüzeltici ve önleyici faaliyetler\n\nYeni aksiyon kaydı\n\nToplam kayıt\n\n26\n\nAçık\n\n26\n\nDev",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings",
+    "theme": "dark",
+    "path": "/board-meetings",
+    "title": "İSG Kurul Toplantıları\n\nToplantıları yönetin, gündem oluşturun ve tutanak çıkarın\n\nYeni Toplantı\nNas",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings/new",
+    "theme": "dark",
+    "path": "/board-meetings/new",
+    "title": "Yeni Toplantı Oluştur\n\nİSG Kurul Toplantısı bilgilerini doldurun\n\nTaslak Kaydet\nTamamla ve Kaydet\nTo",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings/:id",
+    "theme": "dark",
+    "path": "/board-meetings/00000000-0000-4000-8000-000000000003",
+    "title": "Kurul 01\nTaslak\n\n12 Ocak 2026\n\nPDF İndir\nDüzenle\nSil\nToplantı Bilgileri\n\nFirma\n\nÖrnek Çelik Üretim v",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "PDF"
+  },
+  {
+    "name": "board-meetings/:id/edit",
+    "theme": "dark",
+    "path": "/board-meetings/00000000-0000-4000-8000-000000000003/edit",
+    "title": "Toplantıyı Düzenle\n\nİSG Kurul Toplantısı bilgilerini doldurun\n\nTaslak Kaydet\nTamamla ve Kaydet\nTopla",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings/guide",
+    "theme": "dark",
+    "path": "/board-meetings/guide",
+    "title": "İSG Kurul Toplantıları - Kullanım Rehberi\n\nAdım adım öğrenin ve profesyonel toplantılar düzenleyin\n\n",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-wizard",
+    "theme": "dark",
+    "path": "/adep-wizard",
+    "title": "Resmi Word Şablonu\nAcil Durum Eylem Planı\n\nSadece resmi şablonda gerekli olan firma, OSGB, yetkili, ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans",
+    "theme": "dark",
+    "path": "/adep-plans",
+    "title": "ADEP Plan Merkezi\nKurumsal plan listesi\nAcil Durum Eylem Planları\n\nHazırlanan planları yönetin, PDF ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-list",
+    "theme": "dark",
+    "path": "/adep-list",
+    "title": "ADEP Plan Merkezi\nKurumsal plan listesi\nAcil Durum Eylem Planları\n\nHazırlanan planları yönetin, PDF ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans/new",
+    "theme": "dark",
+    "path": "/adep-plans/new",
+    "title": "ADEP DETAY\nYeni kayıt\nYeni ADEP Oluştur\n\nAcil Durum Eylem Planı için temel bilgileri, ekipleri ve se",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans/:id",
+    "theme": "dark",
+    "path": "/adep-plans/00000000-0000-4000-8000-000000000003",
+    "title": "ADEP DETAY\nDüzenleme\nADEP Düzenle\n\nAcil Durum Eylem Planı için temel bilgileri, ekipleri ve senaryol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans/:id/edit",
+    "theme": "dark",
+    "path": "/adep-plans/00000000-0000-4000-8000-000000000003/edit",
+    "title": "ADEP DETAY\nDüzenleme\nADEP Düzenle\n\nAcil Durum Eylem Planı için temel bilgileri, ekipleri ve senaryol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "annual-plans",
+    "theme": "dark",
+    "path": "/annual-plans",
+    "title": "Resmi Word Şablonu\nYıllık çalışma planı\n\nBakanlık formatındaki yıllık çalışma planını firma bazında ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ppe-management",
+    "theme": "dark",
+    "path": "/ppe-management",
+    "title": "KKD Zimmet Takibi\n\nTeslim edilen kişisel koruyucu donanımları kayıt bazında izleyin.\n\nKKD Formu Aç\n\n",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "periodic-controls",
+    "theme": "dark",
+    "path": "/periodic-controls",
+    "title": "Periyodik Kontroller\n\nEkipman, kontrol tarihleri ve raporlar\n\nNasıl kullanılır?\nŞablon indir\nExcel y",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "Excel template"
+  },
+  {
+    "name": "periodic-controls/guide",
+    "theme": "dark",
+    "path": "/periodic-controls/guide",
+    "title": "Periyodik Kontrol Rehberi\nOperasyon Kullanım Akışı\nPeriyodik Kontrol Modülü Nasıl Kullanılır?\n\nBu mo",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "health-surveillance",
+    "theme": "dark",
+    "path": "/health-surveillance",
+    "title": "Sağlık Gözetimi\n\nMuayene kayıtları ve takip tarihleri\n\nGörevleri yenile\nYeni sağlık kaydı\n\nFiltreli ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "safety-library",
+    "theme": "dark",
+    "path": "/safety-library",
+    "title": "Kurumsal bilgi merkezi\nİSG Kütüphanesi\n\nKonu kartlarını, resmi yayınları ve kurum içi dokümanları te",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "safety-library/guide",
+    "theme": "dark",
+    "path": "/safety-library/guide",
+    "title": "İSG Kütüphanesi Rehberi\nKurumsal Kullanım Akışı\nİSG Kütüphanesi Nasıl Kullanılır?\n\nBu alan, tehlike ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "nace-query",
+    "theme": "dark",
+    "path": "/nace-query",
+    "title": "NACE Tehlike Sınıfı ve AI Risk Analizi\nNACE kodundan tehlike sınıfını ve ön risk başlıklarını hızlıc",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "nace-query/sectors",
+    "theme": "dark",
+    "path": "/nace-query/sectors",
+    "title": "NACE Veri Kütüphanesi\nSektör, faaliyet ve tehlike sınıfını tek listede yönetin\n\nTüm NACE kodlarını a",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "myk-zorunluluk-sorgula",
+    "theme": "dark",
+    "path": "/myk-zorunluluk-sorgula",
+    "title": "MYK Zorunluluk Sorgula\n\nMeslek adı veya yeterlilik kodu ile MYK belge zorunluluğu kapsamındaki kayıt",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "myk-sorgula",
+    "theme": "dark",
+    "path": "/myk-zorunluluk-sorgula",
+    "title": "MYK Zorunluluk Sorgula\n\nMeslek adı veya yeterlilik kodu ile MYK belge zorunluluğu kapsamındaki kayıt",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "is-ilanlari",
+    "theme": "dark",
+    "path": "/is-ilanlari",
+    "title": "İş İlanları\nNasıl Yapılır?\nBildirimler\nÜcretsiz İlan Ver\nYenile\nTüm İller\nTarih:\nSon 3 Gün\nSon 7 Gün",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  }
+]
