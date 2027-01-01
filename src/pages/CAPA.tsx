@@ -1,3 +1,5 @@
+import { KpiCard, PageHeader } from "@/components/ui/industrial";
+import { ErrorState } from "@/components/ui/state";
 import { getErrorMessage } from "@/lib/formatters";
 //src\pages\CAPA.tsx
 import { useEffect, useMemo, useState } from "react";
@@ -12,7 +14,6 @@ import {
   Eye,
   Search,
   Loader2,
-  TrendingUp,
   FileText,
   ShieldCheck,
   ArrowRight,
@@ -52,7 +53,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/serverPagination";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { differenceInCalendarDays, format, isPast, parseISO } from "date-fns";
+import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { withTemporaryBodyChild } from "@/lib/safeDom";
 import { resolveStorageObjectUrl } from "@/lib/storageObject";
 import { uploadFileOptimized } from "@/lib/storageHelper";
@@ -72,6 +73,7 @@ interface CAPARecord {
   corrective_action: string;
   assigned_person: string;
   deadline: string;
+  missingDeadline?: boolean;
   status: CAPAStatus;
   priority: CAPAPriority;
   notes?: string;
@@ -130,12 +132,6 @@ const priorityLevel = {
   Düşük: "low",
 } as const satisfies Record<CAPAPriority, RiskLevel>;
 
-const statusAccent: Record<CAPAStatus, string> = {
-  Açık: "from-rose-500/15 via-rose-500/5 to-transparent",
-  "Devam Ediyor": "from-amber-500/15 via-amber-500/5 to-transparent",
-  Tamamlandı: "from-emerald-500/15 via-emerald-500/5 to-transparent",
-};
-
 const priorityWeight: Record<CAPAPriority, number> = {
   Kritik: 4,
   Yüksek: 3,
@@ -158,6 +154,7 @@ const compactCapaRecord = (record: CAPARecord): CAPARecord => ({
   corrective_action: (record.corrective_action || "").slice(0, 180),
   assigned_person: (record.assigned_person || "").slice(0, 80),
   deadline: record.deadline,
+  missingDeadline: record.missingDeadline,
   status: record.status,
   priority: record.priority,
   notes: (record.notes || "").slice(0, CAPA_NOTES_PREVIEW_LIMIT),
@@ -303,9 +300,17 @@ const formatDateLabel = (date: string) => {
   }
 };
 
+const displayDueDays = (record: CAPARecord) => {
+  if (record.missingDeadline || !record.deadline) return null;
+  const days = differenceInCalendarDays(parseISO(record.deadline), new Date());
+  return Number.isFinite(days) ? days : null;
+};
+
+const isOverdueRecord = (record: CAPARecord) => record.status !== "Tamamlandı" && (displayDueDays(record) ?? 0) < 0;
+
 const getDeadlineLabel = (record: CAPARecord) => {
-  if (!record.deadline) return "Termin tanımlanmadı";
-  const dueDays = differenceInCalendarDays(parseISO(record.deadline), new Date());
+  const dueDays = displayDueDays(record);
+  if (dueDays === null) return "Termin tanımlanmadı";
   if (record.status === "Tamamlandı") return "Kapanış tamamlandı";
   if (dueDays < 0) return `${Math.abs(dueDays)} gündür gecikmiş`;
   if (dueDays === 0) return "Bugün kapanmalı";
@@ -359,7 +364,7 @@ const getClosureEvidence = (record: CAPARecord) => {
 };
 
 const getReminderPanel = (record: CAPARecord) => {
-  const dueDays = record.deadline ? differenceInCalendarDays(parseISO(record.deadline), new Date()) : null;
+  const dueDays = displayDueDays(record);
 
   if (record.status === "Tamamlandı") {
     return {
@@ -559,6 +564,7 @@ export default function CAPA() {
 
   const [records, setRecords] = useState<CAPARecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<"all" | CAPAStatus>(() => parseStatusFilter(searchParams.get("status")));
@@ -722,6 +728,7 @@ export default function CAPA() {
   const fetchRecords = async (silent = false) => {
     if (!user) return;
     if (!silent) setLoading(true);
+    setLoadFailed(false);
 
     try {
       // 1. SORGULARI HAZIRLA (Henüz beklemeye başlama)
@@ -820,6 +827,7 @@ export default function CAPA() {
           root_cause: inspection?.risk_definition || "Toplu DÖF kaydından dönüştürülen bulgu.",
           corrective_action: inspection?.corrective_action || finding.action_required || "Belirtilmemiş",
           assigned_person: finding.assigned_to || "Atanmamış",
+          missingDeadline: !finding.due_date,
           deadline: finding.due_date || new Date().toISOString().split("T")[0],
           status: (finding.is_resolved ? "Tamamlandı" : "Açık") as CAPAStatus,
           priority: (
@@ -876,7 +884,7 @@ export default function CAPA() {
       saveCapaCache(user.id, allRecords);
 
     } catch (error: unknown) {
-      console.error("CAPA yükleme hatası:", error);
+      setLoadFailed(true);
       toast.error(getUserFacingErrorDescription(error));
     } finally {
       setLoading(false);
@@ -1510,7 +1518,7 @@ export default function CAPA() {
     const open = scopedRecords.filter((r) => r.status === "Açık").length;
     const inProgress = scopedRecords.filter((r) => r.status === "Devam Ediyor").length;
     const completed = scopedRecords.filter((r) => r.status === "Tamamlandı").length;
-    const overdue = scopedRecords.filter((r) => r.status !== "Tamamlandı" && r.deadline && isPast(parseISO(r.deadline))).length;
+    const overdue = scopedRecords.filter(isOverdueRecord).length;
     const critical = scopedRecords.filter((r) => r.priority === "Kritik").length;
     const completionRate = scopedRecords.length ? Math.round((completed / scopedRecords.length) * 100) : 0;
     const highestPressure =
@@ -1555,7 +1563,7 @@ export default function CAPA() {
     }));
 
   return (
-    <div className="theme-page-readable space-y-8">
+    <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
       {activeCompanyId ? (
         <section className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -1580,225 +1588,212 @@ export default function CAPA() {
         </section>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-[28px] border border-primary/20 bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.16),_transparent_28%),linear-gradient(145deg,rgba(7,10,24,0.98),rgba(15,23,42,0.94))] p-6 shadow-[0_24px_90px_rgba(10,14,35,0.45)] lg:p-8">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:34px_34px] opacity-40" />
-        <div className="relative grid gap-6 xl:grid-cols-[1.35fr_0.9fr]">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-info/20 bg-info-subtle px-3 py-1 text-xs font-medium text-info">
-              <ShieldCheck className="h-3.5 w-3.5" /> DÖF Operasyon Merkezi
+      <PageHeader title="DÖF yönetimi" description="Düzeltici ve önleyici faaliyetler" actions={
+    <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+      <DialogTrigger asChild>
+        <Button className="gap-2"><Plus className="h-4 w-4" />Yeni aksiyon kaydı</Button>
+      </DialogTrigger>
+      <DialogContent className="ohs-dialog theme-page-readable max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader className="space-y-2 border-b pb-3">
+          <div className="inline-flex w-fit items-center gap-2 rounded-md bg-info-subtle px-2 py-1 text-xs font-medium text-info"><Sparkles className="h-3.5 w-3.5" />{editingId ? "Aksiyon kaydı düzenleme" : "Yeni aksiyon planı"}</div>
+          <DialogTitle className="text-xl font-semibold text-foreground">{editingId ? "DÖF kaydını güncelle" : "Yeni DÖF / CAPA kaydı oluştur"}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-5 pt-2">
+          <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
+            <div className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
+              <div className="space-y-2"><Label htmlFor="capa-field-1" className="text-sm font-medium text-foreground">Uygunsuzluk tanımı</Label><Textarea id="capa-field-1" placeholder="Bulgunun ne olduğunu açık ve ölçülebilir biçimde yazın." value={nonConformity} onChange={(e) => setNonConformity(e.target.value)} rows={4} className="bg-card text-foreground" /></div>
+              <div className="space-y-2"><Label htmlFor="capa-field-2" className="text-sm font-medium text-foreground">Kök neden analizi</Label><Textarea id="capa-field-2" placeholder="Bu uygunsuzluk neden tekrar ediyor veya neden oluştu?" value={rootCause} onChange={(e) => setRootCause(e.target.value)} rows={3} className="bg-card text-foreground" /></div>
+              <div className="space-y-2"><Label htmlFor="capa-field-3" className="text-sm font-medium text-foreground">Düzeltici faaliyet</Label><Textarea id="capa-field-3" placeholder="Sorumlu ekibin yapacağı somut aksiyonları listeleyin." value={correctiveAction} onChange={(e) => setCorrectiveAction(e.target.value)} rows={4} className="bg-card text-foreground" /></div>
             </div>
-            <div className="space-y-3">
-              <h1 className="text-3xl font-semibold tracking-tight text-foreground lg:text-4xl">Aksiyonları ata, takip et ve kapanışı standart bir akışla yönet.</h1>
-              <p className="max-w-3xl text-sm leading-6 text-foreground lg:text-base">Bu alan denetim bulgularını aksiyona dönüştürmek için var. DÖF kayıtlarını sorumlu kişi, termin, öncelik ve kapanış kalitesi üzerinden tek panelde yönetiyoruz.</p>
+            <div className="space-y-3 rounded-lg border bg-surface-subtle p-3">
+              <div className="space-y-1"><p className="text-xs uppercase tracking-[0.2em] text-cyan-200/70">Aksiyon mantığı</p><p className="text-sm text-foreground">Bu ekran denetim kaydı tutmak için değil, kapatılacak işi yönetmek için tasarlandı.</p></div>
+              <div className="space-y-2 rounded-md border bg-card p-3"><p className="text-xs text-muted-foreground">Zorunlu alanlar</p><ul className="space-y-2 text-sm text-foreground"><li>• Uygunsuzluk tanımı</li><li>• Kök neden</li><li>• Düzeltici faaliyet</li><li>• Sorumlu kişi ve termin</li></ul></div>
+              <div className="rounded-md border bg-card p-3 text-sm text-foreground">Öncelik ve termin burada aksiyon baskısını belirler. Detaylı denetim bağlamı gerekiyorsa yine Denetimler sayfasından geliyoruz.</div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"><p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Toplam kayıt</p><p className="mt-3 text-3xl font-semibold text-foreground">{stats.total}</p><p className="mt-1 text-xs text-muted-foreground">Aksiyon havuzu</p></div>
-              <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 backdrop-blur"><p className="text-xs uppercase tracking-[0.2em] text-destructive">Açık + kritik</p><p className="mt-3 text-3xl font-semibold text-foreground">{stats.open + stats.critical}</p><p className="mt-1 text-xs text-destructive">Öncelikli müdahale</p></div>
-              <div className="rounded-2xl border border-amber-400/20 bg-amber-400/10 p-4 backdrop-blur"><p className="text-xs uppercase tracking-[0.2em] text-warning">Geciken kayıt</p><p className="mt-3 text-3xl font-semibold text-foreground">{stats.overdue}</p><p className="mt-1 text-xs text-warning">Termin baskısı</p></div>
-              <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4 backdrop-blur"><p className="text-xs uppercase tracking-[0.2em] text-success">Kapanış oranı</p><p className="mt-3 text-3xl font-semibold text-foreground">%{stats.completionRate}</p><p className="mt-1 text-xs text-success">Tamamlanan iş akışı</p></div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="space-y-2 md:col-span-2 xl:col-span-1"><Label htmlFor="capa-field-4" className="text-sm font-medium text-foreground">Sorumlu kişi</Label><Input id="capa-field-4" placeholder="Ad Soyad" value={assignedPerson} onChange={(e) => setAssignedPerson(e.target.value)} className="bg-card text-foreground" /></div>
+            <div className="space-y-2"><Label htmlFor="capa-field-5" className="text-sm font-medium text-foreground">Termin</Label><Input id="capa-field-5" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="bg-card text-foreground" /></div>
+            <div className="space-y-2"><Label htmlFor="capa-field-6" className="text-sm font-medium text-foreground">Öncelik</Label><Select value={priority} onValueChange={(value: CAPAPriority) => setPriority(value)}><SelectTrigger id="capa-field-6" className="bg-card text-foreground"><SelectValue /></SelectTrigger><SelectContent className="bg-popover text-popover-foreground"><SelectItem value="Düşük">🟢 Düşük</SelectItem><SelectItem value="Orta">🟡 Orta</SelectItem><SelectItem value="Yüksek">🟠 Yüksek</SelectItem><SelectItem value="Kritik">🔴 Kritik</SelectItem></SelectContent></Select></div>
+          </div>
+          {restoredDraftLabel ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 p-4 text-sm text-cyan-50 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold">{restoredDraftLabel} geri yüklendi</p>
+                <p className="mt-1 text-cyan-100/80">Kaydedilmemiş alanlar otomatik olarak formunuza geri taşındı.</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  clearDraft();
+                  resetForm();
+                }}
+                className="border-cyan-300/30 bg-transparent text-cyan-50 hover:bg-cyan-400/10"
+              >
+                Taslağı temizle
+              </Button>
             </div>
-            <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
-              <DialogTrigger asChild>
-                <Button className="h-11 gap-2 rounded-xl border-0 bg-cyan-400 text-slate-950 hover:bg-cyan-300"><Plus className="h-4 w-4" />Yeni aksiyon kaydı</Button>
-              </DialogTrigger>
-              <DialogContent className="max-h-[90vh] overflow-y-auto border border-slate-700 bg-slate-950/95 sm:max-w-3xl">
-                <DialogHeader className="space-y-3 border-b border-white/10 pb-4">
-                  <div className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-200"><Sparkles className="h-3.5 w-3.5" />{editingId ? "Aksiyon kaydı düzenleme" : "Yeni aksiyon planı"}</div>
-                  <DialogTitle className="text-xl font-semibold text-foreground">{editingId ? "DÖF kaydını güncelle" : "Yeni DÖF / CAPA kaydı oluştur"}</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-5 pt-2">
-                  <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
-                    <div className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
-                      <div className="space-y-2"><Label className="text-sm font-semibold text-slate-100">Uygunsuzluk tanımı</Label><Textarea placeholder="Bulgunun ne olduğunu açık ve ölçülebilir biçimde yazın." value={nonConformity} onChange={(e) => setNonConformity(e.target.value)} rows={4} className="border-white/10 bg-slate-900/80 text-slate-100" /></div>
-                      <div className="space-y-2"><Label className="text-sm font-semibold text-slate-100">Kök neden analizi</Label><Textarea placeholder="Bu uygunsuzluk neden tekrar ediyor veya neden oluştu?" value={rootCause} onChange={(e) => setRootCause(e.target.value)} rows={3} className="border-white/10 bg-slate-900/80 text-slate-100" /></div>
-                      <div className="space-y-2"><Label className="text-sm font-semibold text-slate-100">Düzeltici faaliyet</Label><Textarea placeholder="Sorumlu ekibin yapacağı somut aksiyonları listeleyin." value={correctiveAction} onChange={(e) => setCorrectiveAction(e.target.value)} rows={4} className="border-white/10 bg-slate-900/80 text-slate-100" /></div>
-                    </div>
-                    <div className="space-y-4 rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-5">
-                      <div className="space-y-1"><p className="text-xs uppercase tracking-[0.2em] text-cyan-200/70">Aksiyon mantığı</p><p className="text-sm text-foreground">Bu ekran denetim kaydı tutmak için değil, kapatılacak işi yönetmek için tasarlandı.</p></div>
-                      <div className="space-y-2 rounded-xl border border-white/10 bg-slate-900/70 p-4"><p className="text-xs text-muted-foreground">Zorunlu alanlar</p><ul className="space-y-2 text-sm text-foreground"><li>• Uygunsuzluk tanımı</li><li>• Kök neden</li><li>• Düzeltici faaliyet</li><li>• Sorumlu kişi ve termin</li></ul></div>
-                      <div className="rounded-xl border border-white/10 bg-slate-900/70 p-4 text-sm text-foreground">Öncelik ve termin burada aksiyon baskısını belirler. Detaylı denetim bağlamı gerekiyorsa yine Denetimler sayfasından geliyoruz.</div>
-                    </div>
+          ) : null}
+          <div className="space-y-2 rounded-2xl border border-white/10 bg-white/5 p-5"><Label htmlFor="capa-field-7" className="text-sm font-medium text-foreground">Operasyon notu</Label><Textarea id="capa-field-7" placeholder="Kapanış kanıtı, yönetici notu veya ekip içi açıklamalar..." value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className="bg-card text-foreground" /></div>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <Label className="text-sm font-medium text-foreground">Kapanış kanıtları</Label>
+                <p className="mt-1 text-sm text-muted-foreground">Dosya, belge ve fotoğraf kanıtlarını aynı kayda bağlayarak kapanış kalitesini güçlendirin.</p>
+              </div>
+              {editingRecord?.source === "findings" && (
+                <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs text-amber-100">
+                  Bu kayıt için yeni kanıt yüklemeleri Denetimler akışında yönetilir
+                </span>
+              )}
+            </div>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  key: "media" as const,
+                  label: "Fotoğraf kanıtı",
+                  hint: "Saha görselleri ve doğrulama fotoğrafları",
+                  icon: <Camera className="h-4 w-4 text-sky-300" />,
+                  files: mediaFiles,
+                },
+                {
+                  key: "document" as const,
+                  label: "Belge yükle",
+                  hint: "Form, tutanak, PDF veya resmi doküman",
+                  icon: <FileBadge2 className="h-4 w-4 text-violet-300" />,
+                  files: documentFiles,
+                },
+                {
+                  key: "attachment" as const,
+                  label: "Ek dosya",
+                  hint: "Teknik çizim, Excel veya destekleyici dosya",
+                  icon: <Paperclip className="h-4 w-4 text-amber-300" />,
+                  files: attachmentFiles,
+                },
+              ].map((item) => (
+                <div key={item.key} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
+                  <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    {item.icon}
+                    {item.label}
                   </div>
-                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <div className="space-y-2 md:col-span-2 xl:col-span-1"><Label className="text-sm font-semibold text-slate-100">Sorumlu kişi</Label><Input placeholder="Ad Soyad" value={assignedPerson} onChange={(e) => setAssignedPerson(e.target.value)} className="border-white/10 bg-slate-900/80 text-slate-100" /></div>
-                    <div className="space-y-2"><Label className="text-sm font-semibold text-slate-100">Termin</Label><Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="border-white/10 bg-slate-900/80 text-slate-100" /></div>
-                    <div className="space-y-2"><Label className="text-sm font-semibold text-slate-100">Öncelik</Label><Select value={priority} onValueChange={(value: CAPAPriority) => setPriority(value)}><SelectTrigger className="border-white/10 bg-slate-900/80 text-slate-100"><SelectValue /></SelectTrigger><SelectContent className="border-slate-700 bg-slate-950 text-slate-100"><SelectItem value="Düşük">🟢 Düşük</SelectItem><SelectItem value="Orta">🟡 Orta</SelectItem><SelectItem value="Yüksek">🟠 Yüksek</SelectItem><SelectItem value="Kritik">🔴 Kritik</SelectItem></SelectContent></Select></div>
-                  </div>
-                  {restoredDraftLabel ? (
-                    <div className="flex flex-col gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/10 p-4 text-sm text-cyan-50 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="font-semibold">{restoredDraftLabel} geri yüklendi</p>
-                        <p className="mt-1 text-cyan-100/80">Kaydedilmemiş alanlar otomatik olarak formunuza geri taşındı.</p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          clearDraft();
-                          resetForm();
-                        }}
-                        className="border-cyan-300/30 bg-transparent text-cyan-50 hover:bg-cyan-400/10"
-                      >
-                        Taslağı temizle
-                      </Button>
-                    </div>
-                  ) : null}
-                  <div className="space-y-2 rounded-2xl border border-white/10 bg-white/5 p-5"><Label className="text-sm font-semibold text-slate-100">Operasyon notu</Label><Textarea placeholder="Kapanış kanıtı, yönetici notu veya ekip içi açıklamalar..." value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className="border-white/10 bg-slate-900/80 text-slate-100" /></div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <Label className="text-sm font-semibold text-slate-100">Kapanış kanıtları</Label>
-                        <p className="mt-1 text-sm text-muted-foreground">Dosya, belge ve fotoğraf kanıtlarını aynı kayda bağlayarak kapanış kalitesini güçlendirin.</p>
-                      </div>
-                      {editingRecord?.source === "findings" && (
-                        <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs text-amber-100">
-                          Bu kayıt için yeni kanıt yüklemeleri Denetimler akışında yönetilir
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-4 grid gap-4 md:grid-cols-3">
-                      {[
-                        {
-                          key: "media" as const,
-                          label: "Fotoğraf kanıtı",
-                          hint: "Saha görselleri ve doğrulama fotoğrafları",
-                          icon: <Camera className="h-4 w-4 text-sky-300" />,
-                          files: mediaFiles,
-                        },
-                        {
-                          key: "document" as const,
-                          label: "Belge yükle",
-                          hint: "Form, tutanak, PDF veya resmi doküman",
-                          icon: <FileBadge2 className="h-4 w-4 text-violet-300" />,
-                          files: documentFiles,
-                        },
-                        {
-                          key: "attachment" as const,
-                          label: "Ek dosya",
-                          hint: "Teknik çizim, Excel veya destekleyici dosya",
-                          icon: <Paperclip className="h-4 w-4 text-amber-300" />,
-                          files: attachmentFiles,
-                        },
-                      ].map((item) => (
-                        <div key={item.key} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-                          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            {item.icon}
-                            {item.label}
-                          </div>
-                          <p className="mt-2 text-xs leading-5 text-muted-foreground">{item.hint}</p>
-                          <label
-                            className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/5 px-3 py-4 text-sm text-foreground transition hover:border-cyan-400/30 hover:bg-cyan-400/5"
-                            onDragOver={(event) => event.preventDefault()}
-                            onDrop={(event) => handleDropSelection(event, item.key)}
-                          >
-                            <Upload className="h-4 w-4" />
-                            Sürükle bırak veya dosya seç
-                            <input
-                              type="file"
-                              className="hidden"
-                              accept={item.key === "media" ? "image/*" : item.key === "document" ? ".pdf,.doc,.docx,.png,.jpg,.jpeg" : "*/*"}
-                              multiple
-                              onChange={(event) => handleFileSelection(event, item.key)}
-                              disabled={Boolean(editingRecord?.source === "findings")}
-                            />
-                          </label>
-                          {editingRecord && (
-                            <p className="mt-2 text-[11px] text-muted-foreground">
-                              Mevcut kayıt:
-                              {" "}
-                              {item.key === "media"
-                                ? `${editingRecord.media_urls?.length || 0} fotoğraf`
-                                : item.key === "document"
-                                  ? `${editingRecord.document_urls?.length || 0} belge`
-                                  : `${editingRecord.file_urls?.length || 0} dosya`}
-                            </p>
-                          )}
-                          <div className="mt-3 space-y-2">
-                            {item.files.length > 0 ? (
-                              item.files.map((file, index) => (
-                                <div key={`${item.key}-${file.name}-${index}`} className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-foreground">
-                                  <div className="min-w-0">
-                                    <div className="truncate font-medium text-foreground">{file.name}</div>
-                                    <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
-                                      <span>{getFileKind(file.name, file.type)}</span>
-                                      <span>•</span>
-                                      <span>{formatBytes(file.size)}</span>
-                                    </div>
-                                  </div>
-                                  <button type="button" className="text-muted-foreground transition hover:text-foreground" onClick={() => removeSelectedFile(item.key, index)}>
-                                    Kaldır
-                                  </button>
-                                </div>
-                              ))
-                            ) : (
-                              <p className="text-xs text-muted-foreground">Henüz yeni dosya seçilmedi.</p>
-                            )}
-                          </div>
-                          {uploadProgress[item.key] > 0 && (
-                            <div className="mt-3 rounded-xl border border-white/10 bg-black/20 px-3 py-3">
-                              <div className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-                                <span>Yükleme ilerlemesi</span>
-                                <div className="flex items-center gap-2">
-                                  <span className={`rounded-full border px-2 py-0.5 ${uploadProgress[item.key] >= 100 ? "border-emerald-400/30 bg-emerald-400/15 text-emerald-100" : "border-cyan-400/30 bg-cyan-400/15 text-cyan-100"}`}>
-                                    {getUploadStatusLabel(uploadProgress[item.key])}
-                                  </span>
-                                  <span>%{uploadProgress[item.key]}</span>
-                                </div>
-                              </div>
-                              <div className="mt-2 h-2 rounded-full bg-white/10">
-                                <div
-                                  className="h-2 rounded-full bg-gradient-to-r from-cyan-400 via-violet-400 to-emerald-300 transition-all duration-300"
-                                  style={{ width: `${uploadProgress[item.key]}%` }}
-                                />
-                              </div>
+                  <p className="mt-2 text-xs leading-5 text-muted-foreground">{item.hint}</p>
+                  <label
+                    className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/5 px-3 py-4 text-sm text-foreground transition hover:border-cyan-400/30 hover:bg-cyan-400/5"
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => handleDropSelection(event, item.key)}
+                  >
+                    <Upload className="h-4 w-4" />
+                    Sürükle bırak veya dosya seç
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept={item.key === "media" ? "image/*" : item.key === "document" ? ".pdf,.doc,.docx,.png,.jpg,.jpeg" : "*/*"}
+                      multiple
+                      onChange={(event) => handleFileSelection(event, item.key)}
+                      disabled={Boolean(editingRecord?.source === "findings")}
+                    />
+                  </label>
+                  {editingRecord && (
+                    <p className="mt-2 text-[11px] text-muted-foreground">
+                      Mevcut kayıt:
+                      {" "}
+                      {item.key === "media"
+                        ? `${editingRecord.media_urls?.length || 0} fotoğraf`
+                        : item.key === "document"
+                          ? `${editingRecord.document_urls?.length || 0} belge`
+                          : `${editingRecord.file_urls?.length || 0} dosya`}
+                    </p>
+                  )}
+                  <div className="mt-3 space-y-2">
+                    {item.files.length > 0 ? (
+                      item.files.map((file, index) => (
+                        <div key={`${item.key}-${file.name}-${index}`} className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-foreground">
+                          <div className="min-w-0">
+                            <div className="truncate font-medium text-foreground">{file.name}</div>
+                            <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                              <span>{getFileKind(file.name, file.type)}</span>
+                              <span>•</span>
+                              <span>{formatBytes(file.size)}</span>
                             </div>
-                          )}
+                          </div>
+                          <button type="button" className="text-muted-foreground transition hover:text-foreground" onClick={() => removeSelectedFile(item.key, index)}>
+                            Kaldır
+                          </button>
                         </div>
-                      ))}
-                    </div>
+                      ))
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Henüz yeni dosya seçilmedi.</p>
+                    )}
                   </div>
-                  <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-4 sm:flex-row sm:justify-end"><Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }} className="border-white/10 bg-transparent text-foreground hover:bg-white/5">Vazgeç</Button><Button onClick={handleSubmit} className="gap-2 rounded-xl border-0 bg-cyan-400 text-slate-950 hover:bg-cyan-300"><CheckCircle2 className="h-4 w-4" />{editingId ? "Aksiyon kaydını güncelle" : "Aksiyon kaydını oluştur"}</Button></div>
+                  {uploadProgress[item.key] > 0 && (
+                    <div className="mt-3 rounded-xl border border-white/10 bg-black/20 px-3 py-3">
+                      <div className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
+                        <span>Yükleme ilerlemesi</span>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded-full border px-2 py-0.5 ${uploadProgress[item.key] >= 100 ? "border-emerald-400/30 bg-emerald-400/15 text-emerald-100" : "border-cyan-400/30 bg-cyan-400/15 text-cyan-100"}`}>
+                            {getUploadStatusLabel(uploadProgress[item.key])}
+                          </span>
+                          <span>%{uploadProgress[item.key]}</span>
+                        </div>
+                      </div>
+                      <div className="mt-2 h-2 rounded-full bg-white/10">
+                        <div
+                          className="h-2 rounded-full bg-primary"
+                          style={{ width: `${uploadProgress[item.key]}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-          <div className="rounded-[24px] border border-white/10 bg-slate-950/60 p-5 backdrop-blur">
-            <div className="flex items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Operasyon özeti</p><h2 className="mt-2 text-lg font-semibold text-foreground">Takip baskısını gösteren özet</h2></div><TrendingUp className="h-5 w-5 text-cyan-300" /></div>
-            <div className="mt-5 space-y-4">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><div className="flex items-center justify-between text-sm text-foreground"><span>Aktif iş yükü</span><span>{stats.open + stats.inProgress} kayıt</span></div><div className="mt-3 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full bg-gradient-to-r from-cyan-400 to-violet-400" style={{ width: `${Math.min(100, Math.max(12, stats.total ? ((stats.open + stats.inProgress) / stats.total) * 100 : 12))}%` }} /></div></div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">En yüksek baskı</p>{stats.highestPressure ? <div className="mt-3 space-y-2"><p className="text-sm font-medium text-foreground">{stats.highestPressure.non_conformity}</p><div className="flex flex-wrap gap-2 text-xs"><RiskBadge level={priorityLevel[stats.highestPressure.priority]}>{stats.highestPressure.priority}</RiskBadge><span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-foreground">{getDeadlineLabel(stats.highestPressure)}</span></div></div> : <p className="mt-3 text-sm text-muted-foreground">Şu anda öne çıkan açık kayıt yok.</p>}</div>
-              <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4 text-sm text-foreground">Bu ekranda DÖF kayıtlarının sorumlusu, termini, ilerleme durumu ve kapanış kalitesi takip edilir.</div>
+              ))}
             </div>
           </div>
+          <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-4 sm:flex-row sm:justify-end"><Button variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }} className="border-white/10 bg-transparent text-foreground hover:bg-white/5">Vazgeç</Button><Button onClick={handleSubmit} className="gap-2 rounded-xl border-0 bg-cyan-400 text-slate-950 hover:bg-cyan-300"><CheckCircle2 className="h-4 w-4" />{editingId ? "Aksiyon kaydını güncelle" : "Aksiyon kaydını oluştur"}</Button></div>
         </div>
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-        {[{ label: "Toplam kayıt", value: stats.total, hint: "Aksiyon havuzu", icon: <FileText className="h-4 w-4 text-cyan-300" />, tone: "border-white/10 bg-white/5" }, { label: "Açık kayıt", value: stats.open, hint: "İlk müdahale bekliyor", icon: <AlertTriangle className="h-4 w-4 text-rose-300" />, tone: "border-rose-500/20 bg-rose-500/5" }, { label: "Takipte", value: stats.inProgress, hint: "Devam eden aksiyon", icon: <Clock className="h-4 w-4 text-amber-300" />, tone: "border-amber-500/20 bg-amber-500/5" }, { label: "Tamamlandı", value: stats.completed, hint: "Kapanan kayıt", icon: <CheckCircle2 className="h-4 w-4 text-emerald-300" />, tone: "border-emerald-500/20 bg-emerald-500/5" }, { label: "Geciken", value: stats.overdue, hint: "Takvim baskısı", icon: <TimerReset className="h-4 w-4 text-orange-300" />, tone: "border-orange-500/20 bg-orange-500/5" }].map((item) => <div key={item.label} className={`glass-card rounded-3xl border p-5 ${item.tone}`}><div className="flex items-center justify-between"><p className="text-sm text-foreground">{item.label}</p>{item.icon}</div><p className="mt-4 text-3xl font-semibold text-foreground">{item.value}</p><p className="mt-1 text-xs text-muted-foreground">{item.hint}</p></div>)}
-      </section>
-
-      <section className="glass-card rounded-[28px] border border-white/10 p-5 lg:p-6">
+      </DialogContent>
+    </Dialog>
+      } />
+      {!loading && !loadFailed && (
+        <section className="ohs-metrics" aria-label="DÖF özeti">
+          <KpiCard title="Toplam kayıt" value={stats.total} icon={FileText} />
+          <KpiCard title="Açık" value={stats.open} icon={AlertTriangle} tone="warning" />
+          <KpiCard title="Devam ediyor" value={stats.inProgress} icon={Clock} />
+          <KpiCard title="Tamamlandı" value={stats.completed} icon={CheckCircle2} tone="success" />
+          <KpiCard title="Geciken" value={stats.overdue} icon={TimerReset} tone="danger" />
+          <KpiCard title="Kritik" value={stats.critical} icon={ShieldCheck} tone="danger" />
+        </section>
+      )}
+      {!loading && !loadFailed && stats.highestPressure && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3 text-sm">
+          <span className="font-medium">Öncelikli kayıt</span>
+          <RiskBadge level={priorityLevel[stats.highestPressure.priority]}>{stats.highestPressure.priority}</RiskBadge>
+          <span className="min-w-0 flex-1 break-words">{stats.highestPressure.non_conformity}</span>
+          <span>{getDeadlineLabel(stats.highestPressure)}</span>
+        </div>
+      )}
+      <section className="ohs-filter" aria-label="DÖF filtreleri">
         <div className="grid gap-4 lg:grid-cols-[1.4fr_0.9fr]">
-          <div className="space-y-2"><Label className="text-sm font-semibold text-slate-100">Kayıt ara</Label><div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input placeholder="Uygunsuzluk, sorumlu kişi, kök neden..." value={searchText} onChange={(e) => setSearchText(e.target.value)} className="h-11 border-white/10 bg-slate-950/70 pl-10 text-slate-100" /></div></div>
-          <div className="space-y-2"><Label className="text-sm font-semibold text-slate-100">Durum filtresi</Label><Select value={filterStatus} onValueChange={(value: "all" | CAPAStatus) => setFilterStatus(value)}><SelectTrigger className="h-11 border-white/10 bg-slate-950/70 text-slate-100"><SelectValue /></SelectTrigger><SelectContent className="border-slate-700 bg-slate-950 text-slate-100"><SelectItem value="all">Tüm durumlar</SelectItem><SelectItem value="Açık">🔴 Açık</SelectItem><SelectItem value="Devam Ediyor">🟡 Devam Ediyor</SelectItem><SelectItem value="Tamamlandı">✅ Tamamlandı</SelectItem></SelectContent></Select></div>
+          <div className="space-y-2"><Label className="text-sm font-medium text-foreground">Kayıt ara</Label><div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Kayıt ara" placeholder="Uygunsuzluk, sorumlu kişi, kök neden..." value={searchText} onChange={(e) => setSearchText(e.target.value)} className="pl-10" /></div></div>
+          <div className="space-y-2"><Label htmlFor="capa-field-8" className="text-sm font-medium text-foreground">Durum filtresi</Label><Select value={filterStatus} onValueChange={(value: "all" | CAPAStatus) => setFilterStatus(value)}><SelectTrigger id="capa-field-8" aria-label="Durum filtresi" className="h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-popover text-popover-foreground"><SelectItem value="all">Tüm durumlar</SelectItem><SelectItem value="Açık">🔴 Açık</SelectItem><SelectItem value="Devam Ediyor">🟡 Devam Ediyor</SelectItem><SelectItem value="Tamamlandı">✅ Tamamlandı</SelectItem></SelectContent></Select></div>
         </div>
       </section>
 
       {loading ? (
         <div className="py-16 text-center"><Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-cyan-300" /><p className="text-sm text-muted-foreground">CAPA kayıtları yükleniyor...</p></div>
-      ) : filteredRecords.length === 0 ? (
+      ) : loadFailed ? <ErrorState title="DÖF kayıtları yüklenemedi" onRetry={() => void fetchRecords()} /> : filteredRecords.length === 0 ? (
         <div className="glass-card rounded-[28px] border border-white/10 p-12 text-center"><FileText className="mx-auto h-12 w-12 text-muted-foreground" /><h3 className="mt-4 text-lg font-semibold text-foreground">Gösterilecek aksiyon kaydı yok</h3><p className="mt-2 text-sm text-muted-foreground">Yeni bir CAPA kaydı oluşturarak atama ve takip akışını başlatabiliriz.</p></div>
       ) : (
         <section className="grid gap-5 xl:grid-cols-2">
           {filteredRecords.map((record) => {
-            const isOverdue = record.status !== "Tamamlandı" && record.deadline && isPast(parseISO(record.deadline));
+            const isOverdue = isOverdueRecord(record);
             const escalationLog = escalationMap[record.id];
             const escalationLine = getEscalationLine(record, escalationLog);
             const escalationCount = escalationCountMap[record.id] || 0;
 
             return (
-              <article key={record.id} className={`group relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br ${statusAccent[record.status]} p-[1px] shadow-[0_20px_60px_rgba(3,8,24,0.35)] transition-transform duration-300 hover:-translate-y-1`}>
-                <div className="rounded-[27px] bg-slate-950/95 p-5 lg:p-6">
+              <article key={record.id} className="group rounded-lg border bg-card hover:border-primary">
+                <div className="p-4">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1813,90 +1808,94 @@ export default function CAPA() {
                         <p className="mt-1 text-sm text-muted-foreground">{getNextActionLabel(record)}</p>
                       </div>
                     </div>
-                    <Button variant="outline" onClick={() => { setDetailRecord(record); setDetailsOpen(true); }} className="h-10 rounded-xl border-white/10 bg-white/5 text-slate-100 hover:bg-white/10"><Eye className="mr-2 h-4 w-4" />Detayı aç</Button>
+                    <Button variant="outline" onClick={() => { setDetailRecord(record); setDetailsOpen(true); }} className="gap-2"><Eye className="mr-2 h-4 w-4" />Detayı aç</Button>
                   </div>
 
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Sorumlu</p><p className="mt-2 text-sm font-medium text-foreground">{record.assigned_person}</p></div>
-                    <div className={`rounded-2xl border p-4 ${isOverdue ? "border-destructive/25 bg-destructive/10" : "border-white/10 bg-white/5"}`}><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Termin</p><p className="mt-2 text-sm font-medium text-foreground">{formatDateLabel(record.deadline)}</p><p className={`mt-1 text-xs ${isOverdue ? "text-destructive" : "text-muted-foreground"}`}>{getDeadlineLabel(record)}</p></div>
+                    <div className={`rounded-2xl border p-4 ${isOverdue ? "border-destructive/25 bg-destructive/10" : "border-white/10 bg-white/5"}`}><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Termin</p><p className="mt-2 text-sm font-medium text-foreground">{record.missingDeadline ? "Belirtilmedi" : formatDateLabel(record.deadline)}</p><p className={`mt-1 text-xs ${isOverdue ? "text-destructive" : "text-muted-foreground"}`}>{getDeadlineLabel(record)}</p></div>
                     <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Aksiyon odağı</p><p className="mt-2 text-sm font-medium text-foreground">{getFocusLabel(record)}</p></div>
                     <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Oluşturulma</p><p className="mt-2 text-sm font-medium text-foreground">{formatDateLabel(record.created_at)}</p></div>
                   </div>
 
-                  <div className="mt-5 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kök neden özeti</p>
-                      <p className="mt-2 line-clamp-3 text-sm leading-6 text-foreground">{record.root_cause}</p>
+                  <details className="mt-3 rounded-md border bg-surface-subtle p-3">
+                    <summary className="cursor-pointer text-sm font-medium">Kök neden, aksiyon, kanıt ve hatırlatmalar</summary>
+                    <div className="mt-5 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kök neden özeti</p>
+                        <p className="mt-2 line-clamp-3 text-sm leading-6 text-foreground">{record.root_cause}</p>
+                      </div>
+                      <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4">
+                        <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/80">Sonraki önerilen aksiyon</p>
+                        <p className="mt-2 text-sm leading-6 text-foreground">{getNextActionLabel(record)}</p>
+                        <Button onClick={() => { setDetailRecord(record); setDetailsOpen(true); }} className="mt-3">
+                          {getActionButtonLabel(record)}
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4">
-                      <p className="text-xs uppercase tracking-[0.18em] text-cyan-200/80">Sonraki önerilen aksiyon</p>
-                      <p className="mt-2 text-sm leading-6 text-foreground">{getNextActionLabel(record)}</p>
-                      <Button onClick={() => { setDetailRecord(record); setDetailsOpen(true); }} className="mt-4 h-10 rounded-xl border-0 bg-cyan-400 text-slate-950 hover:bg-cyan-300">
-                        {getActionButtonLabel(record)}
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
 
-                  <div className="mt-4 grid gap-4 md:grid-cols-2">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kapanış kanıtı</p>
-                      <div className="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3 text-sm text-foreground">
-                        <span>Kanıt seviyesi</span>
-                        <span>{getClosureEvidence(record).quality}</span>
+                    <div className="mt-4 grid gap-4 md:grid-cols-2">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kapanış kanıtı</p>
+                        <div className="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3 text-sm text-foreground">
+                          <span>Kanıt seviyesi</span>
+                          <span>{getClosureEvidence(record).quality}</span>
+                        </div>
+                        <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                          <div className="rounded-md border bg-surface-subtle p-3">
+                            <div className="flex items-center gap-2 text-foreground">
+                              <CheckCheck className="h-4 w-4 text-emerald-300" />
+                              Not
+                            </div>
+                            <p className="mt-2 text-foreground">{getClosureEvidence(record).hasNotes ? "Var" : "Eksik"}</p>
+                          </div>
+                          <div className="rounded-md border bg-surface-subtle p-3">
+                            <div className="flex items-center gap-2 text-foreground">
+                              <Camera className="h-4 w-4 text-sky-300" />
+                              Fotoğraf
+                            </div>
+                            <p className="mt-2 text-foreground">{getClosureEvidence(record).mediaCount} adet</p>
+                          </div>
+                          <div className="rounded-md border bg-surface-subtle p-3">
+                            <div className="flex items-center gap-2 text-foreground">
+                              <FileText className="h-4 w-4 text-violet-300" />
+                              Belge
+                            </div>
+                            <p className="mt-2 text-foreground">{getClosureEvidence(record).documentCount} adet</p>
+                          </div>
+                          <div className="rounded-md border bg-surface-subtle p-3">
+                            <div className="flex items-center gap-2 text-foreground">
+                              <Briefcase className="h-4 w-4 text-amber-300" />
+                              Dosya
+                            </div>
+                            <p className="mt-2 text-foreground">{getClosureEvidence(record).fileCount} adet</p>
+                          </div>
+                        </div>
                       </div>
-                      <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                        <div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3">
-                          <div className="flex items-center gap-2 text-foreground">
-                            <CheckCheck className="h-4 w-4 text-emerald-300" />
-                            Not
-                          </div>
-                          <p className="mt-2 text-foreground">{getClosureEvidence(record).hasNotes ? "Var" : "Eksik"}</p>
+                      <div className={`rounded-2xl border p-4 ${getReminderPanel(record).tone}`}>
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-xs uppercase tracking-[0.18em]">Otomatik hatırlatma</p>
+                          <BellRing className="h-4 w-4" />
                         </div>
-                        <div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3">
-                          <div className="flex items-center gap-2 text-foreground">
-                            <Camera className="h-4 w-4 text-sky-300" />
-                            Fotoğraf
+                        <p className="mt-3 text-sm font-medium">{getReminderPanel(record).title}</p>
+                        <p className="mt-2 text-sm leading-6 opacity-90">{getReminderPanel(record).body}</p>
+                        <span className="mt-4 inline-flex rounded-full border border-current/20 px-2.5 py-1 text-xs">{getReminderPanel(record).badge}</span>
+                        {escalationLine && (
+                          <div className="mt-4 rounded-xl border border-current/20 bg-black/10 px-3 py-3 text-xs leading-5">
+                            <span className="font-medium">Eskalasyon geçmişi:</span> {escalationLine}
+                            {escalationCount > 0 && <span className="ml-2 rounded-full border border-current/20 px-2 py-0.5 text-[11px]">Toplam {escalationCount} uyarı</span>}
                           </div>
-                          <p className="mt-2 text-foreground">{getClosureEvidence(record).mediaCount} adet</p>
-                        </div>
-                        <div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3">
-                          <div className="flex items-center gap-2 text-foreground">
-                            <FileText className="h-4 w-4 text-violet-300" />
-                            Belge
-                          </div>
-                          <p className="mt-2 text-foreground">{getClosureEvidence(record).documentCount} adet</p>
-                        </div>
-                        <div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3">
-                          <div className="flex items-center gap-2 text-foreground">
-                            <Briefcase className="h-4 w-4 text-amber-300" />
-                            Dosya
-                          </div>
-                          <p className="mt-2 text-foreground">{getClosureEvidence(record).fileCount} adet</p>
-                        </div>
+                        )}
                       </div>
                     </div>
-                    <div className={`rounded-2xl border p-4 ${getReminderPanel(record).tone}`}>
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-xs uppercase tracking-[0.18em]">Otomatik hatırlatma</p>
-                        <BellRing className="h-4 w-4" />
-                      </div>
-                      <p className="mt-3 text-sm font-medium">{getReminderPanel(record).title}</p>
-                      <p className="mt-2 text-sm leading-6 opacity-90">{getReminderPanel(record).body}</p>
-                      <span className="mt-4 inline-flex rounded-full border border-current/20 px-2.5 py-1 text-xs">{getReminderPanel(record).badge}</span>
-                      {escalationLine && (
-                        <div className="mt-4 rounded-xl border border-current/20 bg-black/10 px-3 py-3 text-xs leading-5">
-                          <span className="font-medium">Eskalasyon geçmişi:</span> {escalationLine}
-                          {escalationCount > 0 && <span className="ml-2 rounded-full border border-current/20 px-2 py-0.5 text-[11px]">Toplam {escalationCount} uyarı</span>}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+
+                  </details>
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{record.media_urls && record.media_urls.length > 0 && <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">📷 {record.media_urls.length} görsel</span>}<span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">ID: {record.id.slice(0, 8)}</span></div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Select value={record.status} onValueChange={(value: CAPAStatus) => updateStatus(record.id, value)}><SelectTrigger className="h-10 w-[180px] rounded-xl border-white/10 bg-slate-900/80 text-slate-100"><SelectValue /></SelectTrigger><SelectContent className="border-slate-700 bg-slate-950 text-slate-100"><SelectItem value="Açık">🔴 Açık</SelectItem><SelectItem value="Devam Ediyor">🟡 Devam Ediyor</SelectItem><SelectItem value="Tamamlandı">✅ Tamamlandı</SelectItem></SelectContent></Select>
+                      <Select value={record.status} onValueChange={(value: CAPAStatus) => updateStatus(record.id, value)}><SelectTrigger className="h-10 w-[180px] rounded-xl border-white/10 bg-slate-900/80 text-slate-100"><SelectValue /></SelectTrigger><SelectContent className="bg-popover text-popover-foreground"><SelectItem value="Açık">🔴 Açık</SelectItem><SelectItem value="Devam Ediyor">🟡 Devam Ediyor</SelectItem><SelectItem value="Tamamlandı">✅ Tamamlandı</SelectItem></SelectContent></Select>
                       <Button variant="outline" onClick={() => handleEdit(record)} className="h-10 rounded-xl border-white/10 bg-white/5 text-slate-100 hover:bg-white/10"><Edit2 className="mr-2 h-4 w-4" />Düzenle</Button>
                       <Button variant="ghost" onClick={() => handleDelete(record.id)} className="h-10 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"><Trash2 className="mr-2 h-4 w-4" />Sil</Button>
                     </div>
@@ -1909,7 +1908,7 @@ export default function CAPA() {
       )}
 
       <Dialog open={detailsOpen} onOpenChange={(open) => { setDetailsOpen(open); if (!open) setPreviewEvidenceUrl(null); }}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto border border-slate-700 bg-slate-950/95 sm:max-w-5xl">
+        <DialogContent className="ohs-dialog theme-page-readable max-h-[92dvh] overflow-y-auto sm:max-w-5xl">
           {detailRecord && (
             <>
               <DialogHeader className="space-y-3 border-b border-white/10 pb-5">
@@ -1924,8 +1923,8 @@ export default function CAPA() {
               </DialogHeader>
               <div className="grid gap-6 pt-2 xl:grid-cols-[1.15fr_0.85fr]">
                 <div className="space-y-5">
-                  <div className="grid gap-4 md:grid-cols-3">{detailSummary.map((item) => <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-4"><div className="flex items-center justify-between"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>{item.icon}</div><p className="mt-3 text-sm font-medium leading-6 text-foreground">{item.value}</p></div>)}</div>
-                  <div className="grid gap-4 md:grid-cols-2"><div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Sorumlu kişi</p><p className="mt-3 text-base font-medium text-foreground">{detailRecord.assigned_person}</p></div><div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Termin</p><p className="mt-3 text-base font-medium text-foreground">{formatDateLabel(detailRecord.deadline)}</p></div></div>
+                  <div className="grid gap-4 md:grid-cols-3">{detailSummary.map((item) => <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>{item.icon}</div><p className="mt-3 text-sm font-medium leading-6 text-foreground">{item.value}</p></div>)}</div>
+                  <div className="grid gap-4 md:grid-cols-2"><div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Sorumlu kişi</p><p className="mt-3 text-base font-medium text-foreground">{detailRecord.assigned_person}</p></div><div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Termin</p><p className="mt-3 text-base font-medium text-foreground">{detailRecord.missingDeadline ? "Belirtilmedi" : formatDateLabel(detailRecord.deadline)}</p></div></div>
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kök neden</p><p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-foreground">{detailRecord.root_cause}</p></div>
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Düzeltici faaliyet planı</p><p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-foreground">{detailRecord.corrective_action}</p></div>
                   {detailRecord.notes && <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Operasyon notu</p><p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-foreground">{detailRecord.notes}</p></div>}
@@ -1953,7 +1952,7 @@ export default function CAPA() {
                   <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.18em] text-cyan-200/80">Önerilen sonraki adım</p><h3 className="mt-2 text-lg font-semibold text-foreground">{getActionButtonLabel(detailRecord)}</h3></div><ShieldCheck className="h-5 w-5 text-cyan-300" /></div><p className="mt-3 text-sm leading-6 text-foreground">{getNextActionLabel(detailRecord)}</p><Button onClick={() => handleEdit(detailRecord)} className="mt-4 h-10 w-full rounded-xl border-0 bg-cyan-400 text-slate-950 hover:bg-cyan-300"><Edit3 className="mr-2 h-4 w-4" />Kaydı düzenle</Button></div>
                   {detailReminder && <div className={`rounded-2xl border p-5 ${detailReminder.tone}`}><div className="flex items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.18em] opacity-80">Otomatik hatırlatma</p><h3 className="mt-2 text-lg font-semibold">{detailReminder.title}</h3></div><BellRing className="h-5 w-5" /></div><p className="mt-3 text-sm leading-6 opacity-90">{detailReminder.body}</p><span className="mt-4 inline-flex rounded-full border border-current/20 px-2.5 py-1 text-xs">{detailReminder.badge}</span>{detailEscalationTimeline.length > 0 ? <div className="mt-4 rounded-xl border border-current/20 bg-black/10 px-3 py-3"><div className="flex items-center justify-between gap-3"><p className="text-xs font-medium uppercase tracking-[0.16em]">Eskalasyon geçmişi</p><span className="rounded-full border border-current/20 px-2 py-0.5 text-[11px]">Toplam {detailEscalationTimeline.length} uyarı</span></div><div className="mt-3 space-y-3">{detailEscalationTimeline.map((item, index) => <div key={item.id} className="flex gap-3 text-xs"><div className="flex flex-col items-center"><span className="h-2.5 w-2.5 rounded-full bg-current" />{index !== detailEscalationTimeline.length - 1 && <span className="mt-1 h-full w-px bg-current/30" />}</div><div className="min-w-0 pb-2"><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{item.title}</p><span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${item.severity.className}`}>{item.severity.label}</span></div><p className="mt-1 opacity-90">{item.description}</p><p className="mt-1 opacity-70">{formatDateLabel(item.timestamp)} · {formatTimeLabel(item.timestamp)} · {item.actorName}</p></div></div>)}</div></div> : getEscalationLine(detailRecord, escalationMap[detailRecord.id]) ? <div className="mt-4 rounded-xl border border-current/20 bg-black/10 px-3 py-3 text-xs leading-5"><span className="font-medium">Eskalasyon geçmişi:</span> {getEscalationLine(detailRecord, escalationMap[detailRecord.id])}{(escalationCountMap[detailRecord.id] || 0) > 0 && <span className="ml-2 rounded-full border border-current/20 px-2 py-0.5 text-[11px]">Toplam {escalationCountMap[detailRecord.id]} uyarı</span>}</div> : null}</div>}
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Risk özeti</p><div className="mt-4 space-y-3 text-sm text-foreground"><div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><span>Öncelik seviyesi</span><RiskBadge level={priorityLevel[detailRecord.priority]}>{detailRecord.priority}</RiskBadge></div><div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><span>Termin baskısı</span><span>{getDeadlineLabel(detailRecord)}</span></div><div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><span>Kayıt kaynağı</span><span>{detailRecord.source === "findings" ? "Toplu DÖF" : "Manuel"}</span></div></div></div>
-                  {detailEvidence && <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kapanış kanıtı</p><div className="mt-4 space-y-3 text-sm text-foreground"><div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><span>Kanıt seviyesi</span><span>{detailEvidence.quality}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><p className="text-xs text-muted-foreground">Dosya</p><p className="mt-2 text-foreground">{detailEvidence.fileCount} adet</p></div><div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><p className="text-xs text-muted-foreground">Belge</p><p className="mt-2 text-foreground">{detailEvidence.documentCount} adet</p></div><div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><p className="text-xs text-muted-foreground">Fotoğraf</p><p className="mt-2 text-foreground">{detailEvidence.mediaCount} adet</p></div><div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><p className="text-xs text-muted-foreground">Kapanış notu</p><p className="mt-2 text-foreground">{detailEvidence.hasNotes ? "Var" : "Eksik"}</p></div></div><div className="grid gap-3"><div className="rounded-xl border border-white/10 bg-slate-900/70 p-3"><div className="flex items-center justify-between gap-3"><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Belge bağlantıları</p><span className="text-xs text-muted-foreground">{detailRecord.document_urls?.length || 0}</span></div><div className="mt-3 space-y-2">{detailRecord.document_urls && detailRecord.document_urls.length > 0 ? detailRecord.document_urls.map((url, index) => { const meta = getEvidenceMetaByUrl(url); return <div key={`document-${index}`} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2"><div className="flex items-center justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-medium text-foreground">{meta?.name || url.split('/').pop()}</p><p className="mt-1 text-[11px] text-muted-foreground">{getFileKind(meta?.name || url, meta?.mime)} • {formatBytes(meta?.size)}</p></div><div className="flex items-center gap-1">{isPreviewableEvidence(url) && <Button type="button" size="sm" variant="ghost" onClick={() => previewEvidence(url)} className="h-8 px-2 text-foreground hover:bg-white/10">Önizle</Button>}<Button type="button" size="sm" variant="ghost" onClick={() => openEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><ExternalLink className="h-3.5 w-3.5" /></Button><Button type="button" size="sm" variant="ghost" onClick={() => void downloadEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><Download className="h-3.5 w-3.5" /></Button></div></div></div>; }) : <p className="text-xs text-muted-foreground">Henüz belge eklenmedi.</p>}</div></div><div className="rounded-xl border border-white/10 bg-slate-900/70 p-3"><div className="flex items-center justify-between gap-3"><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Ek dosyalar</p><span className="text-xs text-muted-foreground">{detailRecord.file_urls?.length || 0}</span></div><div className="mt-3 space-y-2">{detailRecord.file_urls && detailRecord.file_urls.length > 0 ? detailRecord.file_urls.map((url, index) => { const meta = getEvidenceMetaByUrl(url); return <div key={`file-${index}`} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2"><div className="flex items-center justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-medium text-foreground">{meta?.name || url.split('/').pop()}</p><p className="mt-1 text-[11px] text-muted-foreground">{getFileKind(meta?.name || url, meta?.mime)} • {formatBytes(meta?.size)}</p></div><div className="flex items-center gap-1"><Button type="button" size="sm" variant="ghost" onClick={() => openEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><ExternalLink className="h-3.5 w-3.5" /></Button><Button type="button" size="sm" variant="ghost" onClick={() => void downloadEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><Download className="h-3.5 w-3.5" /></Button></div></div></div>; }) : <p className="text-xs text-muted-foreground">Henüz ek dosya bulunmuyor.</p>}</div></div></div></div></div>}
+                  {detailEvidence && <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kapanış kanıtı</p><div className="mt-4 space-y-3 text-sm text-foreground"><div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/70 px-3 py-3"><span>Kanıt seviyesi</span><span>{detailEvidence.quality}</span></div><div className="grid grid-cols-2 gap-3"><div className="rounded-md border bg-surface-subtle p-3"><p className="text-xs text-muted-foreground">Dosya</p><p className="mt-2 text-foreground">{detailEvidence.fileCount} adet</p></div><div className="rounded-md border bg-surface-subtle p-3"><p className="text-xs text-muted-foreground">Belge</p><p className="mt-2 text-foreground">{detailEvidence.documentCount} adet</p></div><div className="rounded-md border bg-surface-subtle p-3"><p className="text-xs text-muted-foreground">Fotoğraf</p><p className="mt-2 text-foreground">{detailEvidence.mediaCount} adet</p></div><div className="rounded-md border bg-surface-subtle p-3"><p className="text-xs text-muted-foreground">Kapanış notu</p><p className="mt-2 text-foreground">{detailEvidence.hasNotes ? "Var" : "Eksik"}</p></div></div><div className="grid gap-3"><div className="rounded-xl border border-white/10 bg-slate-900/70 p-3"><div className="flex items-center justify-between gap-3"><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Belge bağlantıları</p><span className="text-xs text-muted-foreground">{detailRecord.document_urls?.length || 0}</span></div><div className="mt-3 space-y-2">{detailRecord.document_urls && detailRecord.document_urls.length > 0 ? detailRecord.document_urls.map((url, index) => { const meta = getEvidenceMetaByUrl(url); return <div key={`document-${index}`} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2"><div className="flex items-center justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-medium text-foreground">{meta?.name || url.split('/').pop()}</p><p className="mt-1 text-[11px] text-muted-foreground">{getFileKind(meta?.name || url, meta?.mime)} • {formatBytes(meta?.size)}</p></div><div className="flex items-center gap-1">{isPreviewableEvidence(url) && <Button type="button" size="sm" variant="ghost" onClick={() => previewEvidence(url)} className="h-8 px-2 text-foreground hover:bg-white/10">Önizle</Button>}<Button type="button" size="sm" variant="ghost" onClick={() => openEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><ExternalLink className="h-3.5 w-3.5" /></Button><Button type="button" size="sm" variant="ghost" onClick={() => void downloadEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><Download className="h-3.5 w-3.5" /></Button></div></div></div>; }) : <p className="text-xs text-muted-foreground">Henüz belge eklenmedi.</p>}</div></div><div className="rounded-xl border border-white/10 bg-slate-900/70 p-3"><div className="flex items-center justify-between gap-3"><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Ek dosyalar</p><span className="text-xs text-muted-foreground">{detailRecord.file_urls?.length || 0}</span></div><div className="mt-3 space-y-2">{detailRecord.file_urls && detailRecord.file_urls.length > 0 ? detailRecord.file_urls.map((url, index) => { const meta = getEvidenceMetaByUrl(url); return <div key={`file-${index}`} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2"><div className="flex items-center justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-medium text-foreground">{meta?.name || url.split('/').pop()}</p><p className="mt-1 text-[11px] text-muted-foreground">{getFileKind(meta?.name || url, meta?.mime)} • {formatBytes(meta?.size)}</p></div><div className="flex items-center gap-1"><Button type="button" size="sm" variant="ghost" onClick={() => openEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><ExternalLink className="h-3.5 w-3.5" /></Button><Button type="button" size="sm" variant="ghost" onClick={() => void downloadEvidenceUrl(url)} className="h-8 px-2 text-foreground hover:bg-white/10"><Download className="h-3.5 w-3.5" /></Button></div></div></div>; }) : <p className="text-xs text-muted-foreground">Henüz ek dosya bulunmuyor.</p>}</div></div></div></div></div>}
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Kurumsal aksiyonlar</p><div className="mt-4 space-y-2 text-sm text-foreground"><p>• Termin yaklaşınca sorumlu kişiyi yeniden bilgilendir.</p><p>• Kritik kayıtlarda kapanış kanıtı olmadan tamamlandıya alma.</p><p>• Kapanan maddeleri aylık DÖF özet raporuna ekle.</p></div></div>
                   <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-5"><Button variant="outline" onClick={() => handleEdit(detailRecord)} className="h-11 rounded-xl border-white/10 bg-white/5 text-slate-100 hover:bg-white/10"><Edit2 className="mr-2 h-4 w-4" />Düzenle</Button><Button variant="ghost" onClick={() => handleDelete(detailRecord.id)} className="h-11 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"><Trash2 className="mr-2 h-4 w-4" />Sil</Button></div>
                 </div>
@@ -1963,7 +1962,7 @@ export default function CAPA() {
         </DialogContent>
       </Dialog>
       <Dialog open={Boolean(previewEvidenceUrl)} onOpenChange={(open) => { if (!open) setPreviewEvidenceUrl(null); }}>
-        <DialogContent className="border border-cyan-400/20 bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.14),_transparent_30%),linear-gradient(180deg,rgba(2,6,23,0.98),rgba(15,23,42,0.97))] p-0 text-foreground sm:max-w-4xl">
+        <DialogContent className="ohs-dialog theme-page-readable p-0 sm:max-w-4xl">
           <div className="border-b border-white/10 px-6 py-5">
             <div className="flex items-start justify-between gap-4">
               <div>

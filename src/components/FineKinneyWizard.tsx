@@ -51,13 +51,13 @@ function getRiskLevel(score: number): RiskLevel {
     return {
       label: "✅ Kabul Edilebilir",
       className: "bg-success/15 text-success border-success/30",
-      description: "Risk kabul edilebilir. Acı bir işlem gerekmez.",
+      description: "Risk kabul edilebilir. Acil bir işlem gerekmez.",
       emoji: "✅",
     };
   if (score <= 70)
     return {
       label: "🔵 Olası",
-      className: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+      className: "bg-info-subtle text-info border-info/30",
       description: "Dikkat gerekli. Düzenli kontrol yapın.",
       emoji: "🔵",
     };
@@ -71,8 +71,8 @@ function getRiskLevel(score: number): RiskLevel {
   if (score <= 400)
     return {
       label: "🔴 Yüksek",
-      className: "bg-orange-500/15 text-orange-400 border-orange-500/30",
-      description: "Derhal düzeltme yapılmalı. Acı işlemler almak zorunlu.",
+      className: "bg-warning-subtle text-warning border-warning/30",
+      description: "Derhal düzeltme yapılmalı. Acil işlemler almak zorunlu.",
       emoji: "🔴",
     };
   return {
@@ -104,16 +104,16 @@ export function FineKinneyWizard() {
   };
 
   return (
-    <div className="glass-card p-6 glow-primary animate-fade-in space-y-5 border border-primary/20">
+    <div className="rounded-lg border bg-card p-4 space-y-4">
       {/* Başlık */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg gradient-primary">
-            <Calculator className="h-5 w-5 text-foreground" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-subtle">
+            <Calculator className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-foreground">
-              ⚠️ Fine-Kinney Risk Hesaplama
+            <h3 className="text-base font-semibold text-foreground">
+              Fine-Kinney risk hesaplama
             </h3>
             <p className="text-xs text-muted-foreground">
               Risk = Olasılık × Şiddet × Frekans
@@ -137,10 +137,10 @@ export function FineKinneyWizard() {
         {/* Olasılık */}
         <div className="space-y-2">
           <Label className="text-xs font-bold text-foreground uppercase tracking-wider">
-            1️⃣ Ne kadar olası?
+            Olasılık
           </Label>
           <Select value={probability} onValueChange={setProbability}>
-            <SelectTrigger className="bg-secondary/50 border-border/50 hover:border-primary/30">
+            <SelectTrigger aria-label="Olasılık">
               <SelectValue placeholder="Seçin..." />
             </SelectTrigger>
             <SelectContent className="bg-card border-border z-50">
@@ -159,7 +159,7 @@ export function FineKinneyWizard() {
             2️⃣ Ne kadar ciddi?
           </Label>
           <Select value={severity} onValueChange={setSeverity}>
-            <SelectTrigger className="bg-secondary/50 border-border/50 hover:border-primary/30">
+            <SelectTrigger aria-label="Şiddet">
               <SelectValue placeholder="Seçin..." />
             </SelectTrigger>
             <SelectContent className="bg-card border-border z-50">
@@ -178,7 +178,7 @@ export function FineKinneyWizard() {
             3️⃣ Ne sıklıkta?
           </Label>
           <Select value={frequency} onValueChange={setFrequency}>
-            <SelectTrigger className="bg-secondary/50 border-border/50 hover:border-primary/30">
+            <SelectTrigger aria-label="Frekans">
               <SelectValue placeholder="Seçin..." />
             </SelectTrigger>
             <SelectContent className="bg-card border-border z-50">
@@ -195,12 +195,12 @@ export function FineKinneyWizard() {
       {/* Sonuç */}
       {result && (
         <div
-          className={`rounded-lg border-2 p-5 space-y-3 animate-fade-in ${result.level.className}`}
+          role="status" className={`rounded-lg border p-4 space-y-3 ${result.level.className}`}
         >
           {/* Skor ve Seviye */}
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-2xl font-bold">{result.score.toFixed(1)}</p>
+              <p className="text-2xl font-semibold tabular-nums">{result.score.toFixed(1)}</p>
               <p className="text-xs opacity-75">Risk Skoru</p>
             </div>
             <div className="text-4xl">{result.level.emoji}</div>
@@ -217,7 +217,7 @@ export function FineKinneyWizard() {
           </div>
 
           {/* Matematiksel Gösterim */}
-          <div className="text-xs opacity-60 text-center font-mono">
+          <div className="text-sm text-center tabular-nums">
             {probability} × {severity} × {frequency} = {result.score.toFixed(1)}
           </div>
         </div>

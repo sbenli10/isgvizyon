@@ -1,6 +1,8 @@
+import { PageHeader, KpiCard } from "@/components/ui/industrial";
+import { ErrorState } from "@/components/ui/state";
 import { getErrorMessage } from "@/lib/formatters";
 //src\pages\Inspections.tsx
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   Plus,
@@ -37,7 +39,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { FineKinneyWizard } from "@/components/FineKinneyWizard";
 import { ImageUpload } from "@/components/ImageUpload";
@@ -70,14 +71,6 @@ import {
   resolveStorageObjectUrl,
   resolveStorageObjectUrls,
 } from "@/lib/storageObject";
-
-interface StatCard {
-  title: string;
-  value: number;
-  icon: React.ReactNode;
-  color: string;
-  trend?: string;
-}
 
 interface InspectionReportEvent {
   id: string;
@@ -167,6 +160,8 @@ export default function Inspections() {
   const [inspections, setInspections] = useState<InspectionListItem[]>([]);
   const [summary, setSummary] = useState<InspectionSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const newInspectionRef = useRef<HTMLButtonElement>(null);
   usePageDataTiming(loading);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -255,6 +250,7 @@ export default function Inspections() {
     if (!activeUserId) return;
 
     setLoading(true);
+    setLoadFailed(false);
     try {
       const pageData = await listInspectionsPage(activeUserId, {
         page,
@@ -295,6 +291,7 @@ export default function Inspections() {
         writePageSessionCache(listCacheKey, pageData);
       }
     } catch (error: unknown) {
+      setLoadFailed(true);
       toast.error("Denetimler yüklenirken hata oluştu");
       console.error(error);
     } finally {
@@ -308,7 +305,7 @@ export default function Inspections() {
       return;
     }
 
-    setSummaryLoading((current) => current && !summary);
+    setSummaryLoading(true);
     try {
       const nextSummary = await getInspectionSummary(activeUserId);
       setSummary(nextSummary);
@@ -316,6 +313,7 @@ export default function Inspections() {
         writePageSessionCache(summaryCacheKey, nextSummary);
       }
     } catch (error) {
+      setSummary(null);
       console.error("Inspection summary load error:", error);
     } finally {
       setSummaryLoading(false);
@@ -758,55 +756,6 @@ export default function Inspections() {
   const currentPageLabel = page + 1;
   const visibleCount = inspections.length;
 
-  const stats: StatCard[] = [
-    {
-      title: "Toplam Denetim",
-      value: summary?.totalCount ?? inspections.length,
-      icon: <Activity className="h-5 w-5" />,
-      color: "from-blue-500 to-blue-600",
-      trend: `${visibleCount} kayıt görüntüleniyor`,
-    },
-    {
-      title: "Kritik Risk",
-      value: summary?.criticalOrHighCount ?? 0,
-      icon: <AlertTriangle className="h-5 w-5" />,
-      color: "from-red-500 to-red-600",
-      trend:
-        summaryLoading && !summary
-          ? "Yükleniyor..."
-          : summary && summary.criticalOrHighCount > 0
-            ? "Öncelikli aksiyon gerekiyor"
-            : "Risk görünümü dengeli",
-    },
-    {
-      title: "Devam Eden",
-      value: summary?.openCount ?? 0,
-      icon: <Clock className="h-5 w-5" />,
-      color: "from-orange-500 to-orange-600",
-      trend:
-        summaryLoading && !summary ? "Yükleniyor..." : summary && summary.openCount > 0 ? "Takip bekleyen kayıt var" : "Açık kayıt görünmüyor",
-    },
-  ];
-
-  const riskAttentionRate = summary?.totalCount
-    ? Math.round(((summary?.criticalOrHighCount ?? 0) / summary.totalCount) * 100)
-    : 0;
-
-  const operationalHighlights = [
-    {
-      label: "Bugün odak",
-      value: summaryLoading && !summary ? "Analiz hazırlanıyor" : (summary?.criticalOrHighCount ?? 0) > 0 ? `${summary?.criticalOrHighCount ?? 0} kayıt öncelikli` : "Kritik kayıt görünmüyor",
-    },
-    {
-      label: "Sistem görünümü",
-      value: summaryLoading && !summary ? "Senkronize ediliyor" : `${summary?.openCount ?? 0} açık denetim izleniyor`,
-    },
-    {
-      label: "Arama bağlamı",
-      value: debouncedSearch ? `"${debouncedSearch}" için sonuçlar` : "Tüm denetimler görüntüleniyor",
-    },
-  ];
-
   const getNextActionLabel = (inspection: InspectionListItem) => {
     if (inspection.status === "draft") return "Kaydı tamamla ve rapor akışını başlat";
     if (inspection.status === "in_progress") return "Saha notlarını netleştir ve raporu gözden geçir";
@@ -868,18 +817,6 @@ export default function Inspections() {
     setDebouncedSearch(nextTerm);
     setPage(0);
   };
-
-  const topCompanyEntries = inspections.reduce<Record<string, number>>((acc, inspection) => {
-    const key = inspection.location_name?.trim() || "Bilinmeyen konum";
-    acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
-  const topCompanyTrend = Object.entries(topCompanyEntries).sort((a, b) => b[1] - a[1])[0];
-  const topRiskLabel = summaryLoading && !summary
-    ? "Trend hazırlanıyor"
-    : topCompanyTrend
-      ? `${topCompanyTrend[0]} • ${topCompanyTrend[1]} kayıt`
-      : "Henüz trend oluşmadı";
 
   const detailMetrics = activeInspection
     ? [
@@ -963,110 +900,35 @@ export default function Inspections() {
   );
 
   return (
-    <div className="space-y-6 pb-8 sm:space-y-8">
-      <section className="relative overflow-hidden rounded-[28px] border border-cyan-500/20 bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.18),_transparent_30%),radial-gradient(circle_at_top_right,_rgba(168,85,247,0.16),_transparent_32%),linear-gradient(180deg,rgba(9,16,32,0.98),rgba(7,12,24,0.96))] p-4 shadow-[0_24px_80px_rgba(2,8,23,0.45)] sm:p-5 md:p-7">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:40px_40px] opacity-[0.08]" />
-        <div className="relative grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_320px]">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-cyan-200">
-                Denetim Operasyon Merkezi
-              </span>
-              <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
-                Sade görünüm • Hızlı aksiyon
-              </span>
-            </div>
-
-            <div className="max-w-3xl space-y-3">
-              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
-                Denetimleri daha hızlı tarayın, raporu tek yerden yönetin.
-              </h1>
-              <p className="max-w-2xl text-sm leading-6 text-slate-300">
-                Açık kayıtları, risk seviyelerini, rapor durumunu ve temel aksiyonları tek ekranda görüp hızlıca filtreleyin.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              {operationalHighlights.map((item) => (
-                <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-400">{item.label}</p>
-                  <p className="mt-2 text-sm font-medium text-slate-100">{item.value}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Button
-                size="lg"
-                className="gap-2 rounded-2xl border-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 px-5 text-slate-950 shadow-[0_12px_30px_rgba(34,211,238,0.25)] hover:opacity-95"
-                onClick={() => setDialogOpen(true)}
-              >
-                <Plus className="h-4 w-4" />
-                Yeni Denetim
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="gap-2 rounded-2xl border-white/15 bg-white/[0.04] px-5 text-slate-100 hover:bg-white/[0.08]"
-                onClick={handleExport}
-                disabled={exporting || loading || inspections.length === 0}
-              >
-                {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                PDF İndir
-              </Button>
-            </div>
-          </div>
-
-          <div className="space-y-3 rounded-[24px] border border-white/10 bg-slate-950/55 p-4 backdrop-blur-md">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-400">Operasyon Özeti</p>
-                <h2 className="mt-2 text-lg font-semibold text-white">Canlı görünüm</h2>
-              </div>
-              <span className="inline-flex rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
-                {loading ? "Yükleniyor" : "Aktif"}
-              </span>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-              {stats.map((stat, idx) => (
-                <div key={idx} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{stat.title}</span>
-                    <div className={`rounded-xl bg-gradient-to-br ${stat.color} p-2 text-white shadow-lg`}>{stat.icon}</div>
-                  </div>
-                  <p className="mt-3 text-2xl font-semibold text-white">{stat.value}</p>
-                  <p className="mt-1 text-xs text-slate-300">{stat.trend}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/8 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-200">Risk yoğunluğu</span>
-                <span className="text-sm font-semibold text-cyan-100">%{riskAttentionRate}</span>
-              </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400" style={{ width: `${Math.min(Math.max(riskAttentionRate, 6), 100)}%` }} />
-              </div>
-              <p className="mt-2 text-xs leading-6 text-slate-300">{topRiskLabel}</p>
-            </div>
-          </div>
+    <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
+      <PageHeader title="Saha denetimleri" description={loading ? "Yükleniyor…" : loadFailed ? "Kayıtlar alınamadı" : `Sayfa ${currentPageLabel} · ${visibleCount} kayıt`} actions={
+        <div className="flex flex-wrap gap-2">
+          <Button ref={newInspectionRef} onClick={() => setDialogOpen(true)}>
+            <Plus />Yeni Denetim
+          </Button>
+          <Button variant="outline" onClick={handleExport} disabled={exporting || loading || !inspections.length}>
+            {exporting ? <Loader2 className="animate-spin" /> : <Download />}PDF İndir
+          </Button>
         </div>
-      </section>
-
+      } />
+      {summaryLoading && !summary ? <p role="status">Özet yükleniyor…</p> : !summary ? (
+        <ErrorState title="Denetim özeti alınamadı" onRetry={() => void fetchSummary()} />
+      ) : (
+        <section aria-label="Denetim özeti" className="ohs-metrics">
+          <KpiCard title="Toplam denetim" value={summary.totalCount} icon={Activity} />
+          <KpiCard title="Kritik veya yüksek risk" value={summary.criticalOrHighCount} icon={AlertTriangle} tone="danger" />
+          <KpiCard title="Taslak ve devam eden" value={summary.openCount} icon={Clock} tone="warning" />
+        </section>
+      )}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogTrigger asChild>
-          <span className="hidden" />
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto border border-cyan-500/20 bg-[linear-gradient(180deg,rgba(11,18,32,0.98),rgba(15,23,42,0.96))] p-0 shadow-[0_32px_90px_rgba(2,8,23,0.65)]">
-          <DialogHeader className="border-b border-white/10 bg-gradient-to-r from-cyan-500/15 via-sky-500/10 to-violet-500/15 px-6 py-5">
-            <DialogTitle className="text-lg font-semibold text-white">Yeni Denetim Oluştur</DialogTitle>
+        <DialogContent returnFocusRef={newInspectionRef} className="ohs-dialog theme-page-readable sm:max-w-2xl max-h-[90dvh] overflow-y-auto">
+          <DialogHeader className="border-b pb-3">
+            <DialogTitle className="text-lg font-semibold text-foreground">Yeni Denetim Oluştur</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 p-6 pt-5">
-            <div className="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-4 text-sm text-cyan-50">
+          <div className="space-y-4">
+            <div className="rounded-md border bg-info-subtle p-3 text-sm text-info">
               <div className="flex gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-cyan-200" />
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-info" />
                 <p>
                   <strong>İpucu:</strong> Notları yazıp <span className="font-semibold">AI Analiz</span> ile risk seviyesini hızlıca netleştirebilir, denetimi daha tutarlı bir kayıtla başlatabilirsiniz.
                 </p>
@@ -1076,16 +938,16 @@ export default function Inspections() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="locationName">📍 Konum Adı *</Label>
-                <Input id="locationName" placeholder="Örn: İnşaat Sahası Gamma" value={locationName} onChange={(e) => setLocationName(e.target.value)} className="h-11 border-white/10 bg-slate-900/70 text-slate-50" />
+                <Input id="locationName" placeholder="Örn: İnşaat Sahası Gamma" value={locationName} onChange={(e) => setLocationName(e.target.value)} className="h-11" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="equipmentCategory">🔧 Ekipman Kategorisi</Label>
-                <Input id="equipmentCategory" placeholder="Örn: Vinç, Asansör" value={equipmentCategory} onChange={(e) => setEquipmentCategory(e.target.value)} className="h-11 border-white/10 bg-slate-900/70 text-slate-50" />
+                <Input id="equipmentCategory" placeholder="Örn: Vinç, Asansör" value={equipmentCategory} onChange={(e) => setEquipmentCategory(e.target.value)} className="h-11" />
               </div>
               <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="riskLevel">⚠️ Risk Seviyesi</Label>
                 <Select value={riskLevel} onValueChange={(value) => setRiskLevel(value as RiskLevel)}>
-                  <SelectTrigger className="h-11 border-white/10 bg-slate-900/70 text-slate-50">
+                  <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1099,14 +961,14 @@ export default function Inspections() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <Label htmlFor="notes">📝 Notlar</Label>
-                <Button size="sm" variant="outline" className="h-8 gap-1.5 border-cyan-400/20 bg-cyan-500/10 text-cyan-100 hover:bg-cyan-500/20" onClick={handleAIAnalysis} disabled={aiAnalyzing || !notes.trim()}>
+                <Button size="sm" variant="outline" className="gap-1.5" onClick={handleAIAnalysis} disabled={aiAnalyzing || !notes.trim()}>
                   {aiAnalyzing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
                   AI Analiz
                 </Button>
               </div>
-              <Textarea id="notes" placeholder="Denetim sırasında yapılan gözlemleri buraya yazın... (AI analiz edebilir)" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} className="resize-none border-white/10 bg-slate-900/70 text-slate-50 placeholder:text-slate-400" />
+              <Textarea id="notes" placeholder="Denetim sırasında yapılan gözlemleri buraya yazın... (AI analiz edebilir)" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} className="resize-none" />
               {notes.length > 0 ? <p className="text-xs text-slate-400">{notes.length} karakter • AI analizi risk seviyesini otomatik güncelleyebilir.</p> : null}
             </div>
 
@@ -1115,7 +977,7 @@ export default function Inspections() {
               <ImageUpload onImageSelected={(file) => setSelectedFile(file)} onRemoveImage={() => setSelectedFile(null)} disabled={submitting} />
             </div>
 
-            <Button onClick={handleSubmit} disabled={submitting} className="w-full gap-2 rounded-2xl border-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 text-slate-950 shadow-[0_16px_40px_rgba(56,189,248,0.22)]">
+            <Button onClick={handleSubmit} disabled={submitting} className="w-full gap-2">
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1134,61 +996,37 @@ export default function Inspections() {
 
       <FineKinneyWizard />
 
-      <section className="rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(14,23,39,0.96),rgba(12,20,34,0.96))] p-4 shadow-[0_18px_60px_rgba(2,8,23,0.28)] sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-400">Filtre ve görünüm</p>
-            <h2 className="text-xl font-semibold text-white">Denetim kayıtlarını hızla daraltın</h2>
-            <p className="max-w-2xl text-sm text-slate-300">
-              Duruma göre filtreleyin, arama yapın ve önce hangi denetimi açmanız gerektiğini daha hızlı görün.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Sayfa</p>
-              <p className="mt-2 text-lg font-semibold text-slate-100">{currentPageLabel}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Görünen kayıt</p>
-              <p className="mt-2 text-lg font-semibold text-slate-100">{visibleCount}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Açık kayıt</p>
-              <p className="mt-2 text-lg font-semibold text-slate-100">{summary?.openCount ?? 0}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-5 flex flex-col gap-3 lg:flex-row">
+      <section aria-label="Denetimleri filtrele" className="ohs-filter">
+        <div className="flex flex-col gap-3 lg:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Konum, ekipman veya not içinde arayın..."
+              aria-label="Denetim ara" placeholder="Konum, ekipman veya not içinde arayın..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-12 rounded-2xl border-white/10 bg-slate-950/55 pl-9 text-slate-100 placeholder:text-slate-400"
+              className="pl-9"
             />
           </div>
           <div className="flex flex-wrap gap-2">
             {statusFilters.map((f) => (
               <button
-                key={f}
+                key={f} aria-pressed={activeFilter === f}
                 onClick={() => setActiveFilter(f)}
-                className={`rounded-2xl px-4 py-2.5 text-xs font-semibold capitalize transition-all ${
+                className={`rounded-md px-3 py-2 text-sm font-medium ${
                   activeFilter === f
-                    ? "bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 text-slate-950 shadow-[0_10px_24px_rgba(56,189,248,0.22)]"
-                    : "border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.07] hover:text-white"
+                    ? "bg-primary text-primary-foreground"
+                    : "border bg-card text-foreground hover:bg-secondary"
                 }`}
               >
                 {f === "all"
-                  ? "📋 Tümü"
+                  ? "Tümü"
                   : f === "completed"
-                    ? "✅ Tamamlandı"
+                    ? "Tamamlandı"
                     : f === "in_progress"
-                      ? "⏳ Devam"
+                      ? "Devam ediyor"
                       : f === "draft"
-                        ? "📝 Taslak"
-                        : "❌ İptal"}
+                        ? "Taslak"
+                        : "İptal"}
               </button>
             ))}
           </div>
@@ -1200,7 +1038,7 @@ export default function Inspections() {
           <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-cyan-300" />
           <p className="text-sm text-slate-300">Denetimler yükleniyor...</p>
         </div>
-      ) : inspections.length > 0 ? (
+      ) : loadFailed ? <ErrorState title="Denetimler yüklenemedi" onRetry={() => void fetchInspections()} /> : inspections.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {inspections.map((inspection) => {
             const hasLinkedReport = Boolean(inspectionReportIds[inspection.id]);
@@ -1211,13 +1049,12 @@ export default function Inspections() {
                 onClick={() => {
                   void openInspectionDetails(inspection);
                 }}
-                className={`group relative overflow-hidden rounded-2xl border bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(12,19,32,0.95))] p-3 shadow-[0_18px_50px_rgba(2,8,23,0.28)] transition-all hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(2,8,23,0.42)] sm:p-4 ${
+                className={`group relative rounded-lg border bg-card p-4 transition-colors ${
                   highlightedInspectionId === inspection.id
-                    ? "border-emerald-400/70 shadow-[0_0_0_1px_rgba(52,211,153,0.35),0_22px_50px_rgba(16,185,129,0.18)]"
-                    : "border-white/10 hover:border-cyan-400/30"
+                    ? "border-success ring-1 ring-success"
+                    : "border-border hover:border-primary"
                 }`}
               >
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.12),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(168,85,247,0.12),transparent_26%)] opacity-70" />
                 <div className="relative space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
@@ -1230,7 +1067,7 @@ export default function Inspections() {
                           {new Date(inspection.created_at).toLocaleDateString("tr-TR")}
                         </span>
                       </div>
-                      <h3 className="line-clamp-2 text-sm font-semibold leading-6 text-white transition-colors group-hover:text-cyan-200 sm:text-base">
+                      <h3 className="break-words text-sm font-semibold leading-6 text-foreground group-hover:text-primary sm:text-base">
                         {inspection.location_name}
                       </h3>
                       <p className="mt-1 flex items-start gap-2 text-xs text-slate-400 sm:text-sm">
@@ -1311,7 +1148,7 @@ export default function Inspections() {
                   <div className="grid grid-cols-2 gap-2">
                     {hasLinkedReport ? (
                       <Button
-                        className="h-9 w-full rounded-xl border-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 text-xs font-semibold text-slate-950"
+                        className="w-full"
                         onClick={(e) => {
                           e.stopPropagation();
                           void openInspectionDetails(inspection);
@@ -1347,7 +1184,7 @@ export default function Inspections() {
           })}
         </div>
       ) : (
-        <div className="rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(10,17,30,0.96))] p-12 text-center shadow-[0_18px_60px_rgba(2,8,23,0.24)]">
+        <div className="rounded-lg border bg-card p-6 text-center">
           <FileText className="mx-auto h-12 w-12 text-slate-500 opacity-70" />
           <div>
             <p className="text-lg font-semibold text-white">Denetim Bulunamadı</p>
@@ -1361,7 +1198,7 @@ export default function Inspections() {
           <div className="text-sm text-slate-300">
             Sayfa {currentPageLabel} • {visibleCount} kayıt
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((current) => Math.max(0, current - 1))} className="rounded-xl border-white/10 bg-white/[0.03] text-slate-100 hover:bg-white/[0.08]">
               Önceki Sayfa
             </Button>
@@ -1384,8 +1221,8 @@ export default function Inspections() {
         }}
       >
         {selectedInspection ? (
-          <DialogContent className="w-[calc(100vw-1rem)] max-w-4xl overflow-hidden border border-cyan-500/20 bg-[linear-gradient(180deg,rgba(9,16,32,0.98),rgba(10,17,30,0.96))] p-0 shadow-[0_28px_70px_rgba(2,8,23,0.55)] sm:w-[calc(100vw-2rem)]">
-            <DialogHeader className="sticky top-0 z-10 border-b border-white/10 bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.22),_transparent_28%),linear-gradient(90deg,rgba(8,15,29,0.98),rgba(12,22,36,0.96),rgba(18,24,41,0.95))] px-4 py-4 text-left sm:px-5">
+          <DialogContent className="ohs-dialog theme-page-readable max-w-4xl overflow-y-auto p-0">
+            <DialogHeader className="border-b bg-card px-4 py-4 text-left">
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1399,7 +1236,7 @@ export default function Inspections() {
                       {riskConfig[selectedInspection.risk_level].icon} {riskConfig[selectedInspection.risk_level].label}
                     </span>
                   </div>
-                  <DialogTitle className="text-lg font-semibold text-white sm:text-xl md:text-2xl">
+                  <DialogTitle className="text-lg font-semibold text-foreground">
                     {selectedInspection.location_name}
                   </DialogTitle>
                   <p className="text-xs text-slate-300 sm:text-sm">
@@ -1464,7 +1301,7 @@ export default function Inspections() {
                       <p className="mt-2 text-sm font-semibold text-slate-100">{getDetailSuggestedAction().title}</p>
                       <p className="mt-2 text-xs leading-6 text-slate-300">{getDetailSuggestedAction().description}</p>
                       <Button
-                        className="mt-3 h-9 w-full rounded-xl border-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 text-slate-950"
+                        className="mt-3 h-9 w-full "
                         onClick={getDetailSuggestedAction().onClick}
                         disabled={getDetailSuggestedAction().disabled}
                       >
@@ -1520,7 +1357,7 @@ export default function Inspections() {
               ) : null}
 
               {activeDetailTab === "report" ? (
-                <div className="mt-4 rounded-xl border border-cyan-400/20 bg-[linear-gradient(180deg,rgba(34,211,238,0.12),rgba(15,23,42,0.55))] p-4 shadow-[0_14px_32px_rgba(8,145,178,0.12)]">
+                <div className="mt-4 rounded-lg border bg-card p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-200">Rapor Merkezi</p>
@@ -1543,7 +1380,7 @@ export default function Inspections() {
                           <Eye className="mr-2 h-4 w-4" />
                           Raporu Aç
                         </Button>
-                        <Button size="sm" onClick={downloadLinkedReport} className="h-9 justify-start rounded-xl border-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 text-xs text-slate-950">
+                        <Button size="sm" onClick={downloadLinkedReport} className="h-9 justify-start ">
                           <Download className="mr-2 h-4 w-4" />
                           Word Dosyasını İndir
                         </Button>
@@ -1589,7 +1426,7 @@ export default function Inspections() {
 
               {activeDetailTab === "activity" ? (
                 <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm font-semibold text-slate-100">Zaman çizelgesi</p>
                     <span className="text-[10px] font-medium text-slate-500">Activity feed</span>
                   </div>
