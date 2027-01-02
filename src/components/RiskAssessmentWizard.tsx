@@ -1,3 +1,4 @@
+import { calculateRisk, classifyRisk, methodDescription, resolveRiskMethod, tryRisk, type RiskMethod as EngineMethod } from "@/lib/riskEngine";
 import {
   type ChangeEvent,
   type ReactNode,
@@ -408,8 +409,6 @@ const emptyTeamInfo = (): RiskWizardTeamInfo => ({
   osgb: emptyOsgbInfo(),
 });
 
-const FIXED_METHOD_DESCRIPTION =
-  "Risk puanı = Olasılık x Şiddet. Risk düzeyleri: 1-4 Düşük, 5-9 Orta, 10-15 Yüksek, 16-25 Çok Yüksek olarak kabul edilmiştir. Kontrol tedbirlerinde öncelik sırası; tehlikeyi ortadan kaldırma, ikame, mühendislik kontrolü, idari kontrol ve kişisel koruyucu donanım şeklindedir.";
 
 const emptyScopeInfo = (): RiskWizardScopeInfo => ({
   evaluatedSections: "",
@@ -821,14 +820,8 @@ const normalizeFineKinneyValue = (value: unknown, fallback = 3) => {
 const formatRiskNumber = (value: number) =>
   Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 
-const getFineKinneyRiskLevelFromScore = (score: number) => {
-  if (score > 400) return "Çok Yüksek";
-  if (score >= 200) return "Yüksek";
-  if (score >= 70) return "Önemli";
-  if (score >= 20) return "Olasi";
-  if (score > 0) return "Kabul Edilebilir";
-  return "";
-};
+const getFineKinneyRiskLevelFromScore = (score: number) =>
+  score > 0 && Number.isFinite(score) ? classifyRisk("fine_kinney", score) : "";
 
 const inferFrequencyFromScore = (
   probability?: string | number | null,
@@ -859,14 +852,14 @@ const createRiskRowFromGeneratedRisk = (
   const severity = normalizeFineKinneyValue(
     "severity" in item ? item.severity : item.s,
   );
-  const riskScore = probability * frequency * severity;
+  const riskScore = calculateRisk("fine_kinney", probability, severity, frequency).score;
   const controls = Array.isArray(item.controls)
     ? item.controls.filter(Boolean)
     : [];
   const postProbability = 0.2;
   const postFrequency = 1;
   const postSeverity = Math.min(3, severity);
-  const postRiskScore = postProbability * postFrequency * postSeverity;
+  const postRiskScore = calculateRisk("fine_kinney", postProbability, postSeverity, postFrequency).score;
 
   return {
     id: createId(sourcePrefix),
@@ -880,13 +873,13 @@ const createRiskRowFromGeneratedRisk = (
     probability: formatRiskNumber(probability),
     frequency: formatRiskNumber(frequency),
     severity: formatRiskNumber(severity),
-    riskScore: formatRiskNumber(riskScore),
+    riskScore: String(riskScore),
     riskLevel: getFineKinneyRiskLevelFromScore(riskScore),
     additionalMeasures: cleanText(controls.join("\n")),
     postProbability: formatRiskNumber(postProbability),
     postFrequency: formatRiskNumber(postFrequency),
     postSeverity: formatRiskNumber(postSeverity),
-    postRiskScore: formatRiskNumber(postRiskScore),
+    postRiskScore: String(postRiskScore),
     postRiskLevel: getFineKinneyRiskLevelFromScore(postRiskScore),
     responsible: "Isveren",
     deadline: "",
@@ -991,13 +984,13 @@ const mapEditorRiskItemToWizardRow = (
   probability: item.probability_1 ? String(item.probability_1) : "",
   frequency: item.frequency_1 ? String(item.frequency_1) : "",
   severity: item.severity_1 ? String(item.severity_1) : "",
-  riskScore: item.score_1 ? String(item.score_1) : "",
+  riskScore: item.score_1 != null ? String(item.score_1) : "",
   riskLevel: cleanText(item.risk_class_1),
   additionalMeasures: cleanText(item.proposed_controls),
   postProbability: item.probability_2 ? String(item.probability_2) : "",
   postFrequency: item.frequency_2 ? String(item.frequency_2) : "",
   postSeverity: item.severity_2 ? String(item.severity_2) : "",
-  postRiskScore: item.score_2 ? String(item.score_2) : "",
+  postRiskScore: item.score_2 != null ? String(item.score_2) : "",
   postRiskLevel: cleanText(item.risk_class_2),
   responsible: cleanText(item.responsible_person),
   deadline: item.deadline || "",
@@ -1021,11 +1014,9 @@ const mapSavedRiskItemToWizardRow = (
   riskScore: item.riskScoreBefore ? String(item.riskScoreBefore) : "",
   riskLevel: getFineKinneyRiskLevelFromScore(Number(item.riskScoreBefore || 0)),
   additionalMeasures: cleanText(item.correctivePreventiveAction),
-  postProbability: item.probabilityAfter
-    ? String(item.probabilityAfter)
-    : "0.2",
+  postProbability: item.probabilityAfter ? String(item.probabilityAfter) : "",
   postFrequency: item.frequencyAfter ? String(item.frequencyAfter) : "1",
-  postSeverity: item.severityAfter ? String(item.severityAfter) : "1",
+  postSeverity: item.severityAfter ? String(item.severityAfter) : "",
   postRiskScore: item.riskScoreAfter ? String(item.riskScoreAfter) : "",
   postRiskLevel: getFineKinneyRiskLevelFromScore(
     Number(item.riskScoreAfter || 0),
@@ -1084,12 +1075,12 @@ const mapTemplateRiskItemToWizardRow = (
     ),
   ),
   postProbability: cleanText(
-    String(item.postProbability || item.probability_2 || "0.2"),
+    String(item.postProbability || item.probability_2 || ""),
   ),
   postFrequency: cleanText(
     String(item.postFrequency || item.frequency_2 || "1"),
   ),
-  postSeverity: cleanText(String(item.postSeverity || item.severity_2 || "1")),
+  postSeverity: cleanText(String(item.postSeverity || item.severity_2 || "")),
   postRiskScore: cleanText(String(item.postRiskScore || item.score_2 || "")),
   postRiskLevel: cleanText(
     String(item.postRiskLevel || item.risk_class_2 || ""),
@@ -1134,57 +1125,44 @@ const mapManualLibraryItemToWizardRow = (
   deadline: cleanText(item.deadline),
 });
 
-const buildRiskItemsSummary = (items: RiskWizardTableItem[]) =>
+const recalculateRow = (item: RiskWizardTableItem, method: EngineMethod, after: boolean) => {
+  const result = tryRisk(
+    method,
+    Number(after ? item.postProbability : item.probability),
+    Number(after ? item.postSeverity : item.severity),
+    Number((after ? item.postFrequency : item.frequency) || 1),
+  );
+  const score = result ? String(result.score) : "";
+  const level = result?.riskClass || "";
+  return after ? { ...item, postRiskScore: score, postRiskLevel: level } : { ...item, riskScore: score, riskLevel: level };
+};
+
+const recalculateBoth = (item: RiskWizardTableItem, method: EngineMethod) =>
+  recalculateRow(recalculateRow(item, method, false), method, true);
+
+const buildRiskItemsSummary = (items: RiskWizardTableItem[], method: EngineMethod) =>
   items.map((item, index) => {
-    const frequency = cleanText(item.frequency) || "1";
-    const hasInitialScoreInputs = Boolean(
-      cleanText(item.probability) &&
-      cleanText(frequency) &&
-      cleanText(item.severity),
-    );
-    const riskScore =
-      cleanText(item.riskScore) ||
-      (hasInitialScoreInputs
-        ? formatRiskNumber(
-            asInt(item.probability) * asInt(frequency) * asInt(item.severity),
-          )
-        : "");
-
-    const postProbability = cleanText(item.postProbability) || "0.2";
-    const postFrequency = cleanText(item.postFrequency) || "1";
-    const postSeverity = cleanText(item.postSeverity) || "1";
-    const hasPostScoreInputs = Boolean(
-      cleanText(postProbability) &&
-      cleanText(postFrequency) &&
-      cleanText(postSeverity),
-    );
-    const postRiskScore =
-      cleanText(item.postRiskScore) ||
-      (hasPostScoreInputs
-        ? formatRiskNumber(
-            asInt(postProbability) * asInt(postFrequency) * asInt(postSeverity),
-          )
-        : "");
-
+    const matrix = method === "l_matrix";
+    const frequency = matrix ? "" : cleanText(item.frequency) || "1";
+    const postProbability = cleanText(item.postProbability);
+    const postFrequency = matrix ? "" : cleanText(item.postFrequency) || "1";
+    const postSeverity = cleanText(item.postSeverity);
+    const calculated = recalculateBoth(item, method);
     return {
       ...item,
       no: index + 1,
       detectionDate: cleanText(item.detectionDate) || today,
       frequency,
-      riskScore,
-      riskLevel:
-        cleanText(item.riskLevel) ||
-        getFineKinneyRiskLevelFromScore(asInt(riskScore)),
+      riskScore: cleanText(item.riskScore) || calculated.riskScore,
+      riskLevel: cleanText(item.riskLevel) || calculated.riskLevel,
       additionalMeasures:
         cleanText(item.additionalMeasures) ||
         "Planlanan düzeltici/önleyici faaliyet uygulanacaktir.",
       postProbability,
       postFrequency,
       postSeverity,
-      postRiskScore,
-      postRiskLevel:
-        cleanText(item.postRiskLevel) ||
-        getFineKinneyRiskLevelFromScore(asInt(postRiskScore)),
+      postRiskScore: cleanText(item.postRiskScore) || calculated.postRiskScore,
+      postRiskLevel: cleanText(item.postRiskLevel) || calculated.postRiskLevel,
       responsible: cleanText(item.responsible) || "Isveren",
       deadline: cleanText(item.deadline),
     };
@@ -1632,9 +1610,11 @@ export default function RiskAssessmentWizard() {
     };
   }, [debouncedCompanySearch, profile?.organization_id, user?.id]);
 
+  const method = resolveRiskMethod(companyInfo.riskMethod) ?? "fine_kinney";
+  const matrix = method === "l_matrix";
   const previewRiskItems = useMemo(
-    () => buildRiskItemsSummary(deferredRiskItems),
-    [deferredRiskItems],
+    () => buildRiskItemsSummary(deferredRiskItems, method),
+    [deferredRiskItems, method],
   );
   const previewActions = useMemo(
     () => buildCorrectiveActionsSummary(correctiveActions),
@@ -1884,6 +1864,14 @@ export default function RiskAssessmentWizard() {
     key: K,
     value: RiskWizardCompanyInfo[K],
   ) => {
+    if (key === "riskMethod") {
+      const nextMethod = resolveRiskMethod(String(value));
+      if (!nextMethod) return;
+      if (riskItems.length && (nextMethod !== method || !companyInfo.riskMethod)) {
+        if (!window.confirm("Yöntem değişince taslaktaki puanlar ve sınıflar yeniden hesaplanacak. Geçersiz girdiler için puan boş kalacak. Devam edilsin mi?")) return;
+        setRiskItems(rows => rows.map(row => recalculateBoth(row, nextMethod)));
+      }
+    }
     setCompanyInfo((prev) => {
       const next = { ...prev, [key]: value } as RiskWizardCompanyInfo;
       if (key === "hazardClass" || key === "assessmentDate") {
@@ -1991,7 +1979,7 @@ export default function RiskAssessmentWizard() {
         deadline: cleanText(row.deadline),
       }));
 
-      appendRiskItems(mappedRows);
+      appendRiskItems(mappedRows.map(row => recalculateBoth(row, method)));
       setRiskAdditionMethod("manual");
       setCurrentStep(RISK_TABLE_STEP_INDEX);
       if (!cleanText(aiSector)) setAiSector(payload.sector || payload.naceTitle || "");
@@ -2072,7 +2060,7 @@ export default function RiskAssessmentWizard() {
           ? [...aiRows, ...buildBuiltInRiskRows(sector, missingCount)]
           : aiRows;
 
-      appendRiskItems(completedRows);
+      appendRiskItems(matrix ? completedRows.map(item => recalculateBoth(item, method)) : completedRows);
       setRiskAdditionMethod("ai");
       setCurrentStep(RISK_TABLE_STEP_INDEX);
       toast.success(
@@ -2081,7 +2069,7 @@ export default function RiskAssessmentWizard() {
     } catch (error) {
       console.error("Risk wizard AI generation error", error);
       const fallbackRows = buildBuiltInRiskRows(sector, targetCount);
-      appendRiskItems(fallbackRows);
+      appendRiskItems(matrix ? fallbackRows.map(item => recalculateBoth(item, method)) : fallbackRows);
       setRiskAdditionMethod("ai");
       setCurrentStep(RISK_TABLE_STEP_INDEX);
       toast.info(
@@ -2098,7 +2086,7 @@ export default function RiskAssessmentWizard() {
     const mappedItems = items.map((item, index) =>
       mapManualLibraryItemToWizardRow(item, index),
     );
-    appendRiskItems(mappedItems);
+    appendRiskItems(mappedItems.map(item => recalculateBoth(item, method)));
     setRiskAdditionMethod("manual");
     toast.success(
       `${mappedItems.length} risk maddesi Risk Değerlendirme Tablosu’na eklendi.`,
@@ -2248,43 +2236,11 @@ export default function RiskAssessmentWizard() {
       prev.map((item) => {
         if (item.id !== id) return item;
         const nextItem = { ...item, [key]: value };
-        if (
-          key === "probability" ||
-          key === "frequency" ||
-          key === "severity"
-        ) {
-          const score =
-            asInt(String(nextItem.probability)) *
-            asInt(String(nextItem.frequency || "1")) *
-            asInt(String(nextItem.severity));
-          nextItem.riskScore = score ? String(score) : "";
-          nextItem.riskLevel = score
-            ? getFineKinneyRiskLevelFromScore(score)
-            : "";
+        if (key === "probability" || key === "severity" || (!matrix && key === "frequency")) {
+          return recalculateRow(nextItem, method, false);
         }
-        if (key === "riskScore") {
-          nextItem.riskLevel = getFineKinneyRiskLevelFromScore(
-            asInt(String(value)),
-          );
-        }
-        if (
-          key === "postProbability" ||
-          key === "postFrequency" ||
-          key === "postSeverity"
-        ) {
-          const postScore =
-            asInt(String(nextItem.postProbability || "0.2")) *
-            asInt(String(nextItem.postFrequency || "1")) *
-            asInt(String(nextItem.postSeverity || "1"));
-          nextItem.postRiskScore = postScore ? formatRiskNumber(postScore) : "";
-          nextItem.postRiskLevel = postScore
-            ? getFineKinneyRiskLevelFromScore(postScore)
-            : "";
-        }
-        if (key === "postRiskScore") {
-          nextItem.postRiskLevel = getFineKinneyRiskLevelFromScore(
-            asInt(String(value)),
-          );
+        if (key === "postProbability" || key === "postSeverity" || (!matrix && key === "postFrequency")) {
+          return recalculateRow(nextItem, method, true);
         }
         return nextItem;
       }),
@@ -2395,6 +2351,12 @@ export default function RiskAssessmentWizard() {
     setImportingRiskItems(true);
     try {
       if (importAssessmentId) {
+        const source = await supabase.from("risk_assessments").select("method").eq("id", importAssessmentId).maybeSingle();
+        const sourceMethod = resolveRiskMethod(source.data?.method);
+        if (source.error || !sourceMethod) {
+          toast.error("Kaydın risk yöntemi doğrulanamadı.");
+          return;
+        }
         const { data, error } = await supabase
           .from("risk_items")
           .select(
@@ -2406,6 +2368,7 @@ export default function RiskAssessmentWizard() {
         const mappedItems = (data || []).map((item, index) =>
           mapEditorRiskItemToWizardRow(item as unknown as RiskItem, index),
         );
+        setCompanyInfo(prev => ({ ...prev, riskMethod: sourceMethod === "l_matrix" ? "5x5 Matris" : "Fine-Kinney" }));
         setRiskItems(mappedItems);
         toast.success(
           `${mappedItems.length} risk maddesi editörden aktarıldı.`,
@@ -2440,6 +2403,12 @@ export default function RiskAssessmentWizard() {
     const mappedItems = templateItems.map((item, index) =>
       mapTemplateRiskItemToWizardRow(item, index),
     );
+    const templateMethod = resolveRiskMethod(template.method);
+    if (!templateMethod) {
+      toast.error("Şablonun risk yöntemi doğrulanamadı.");
+      return;
+    }
+    setCompanyInfo(prev => ({ ...prev, riskMethod: templateMethod === "l_matrix" ? "5x5 Matris" : "Fine-Kinney" }));
     setRiskItems(mappedItems);
     setRiskAdditionMethod("templates");
     setCurrentStep(RISK_TABLE_STEP_INDEX);
@@ -2456,9 +2425,30 @@ export default function RiskAssessmentWizard() {
     });
   };
 
+  const validateReport = () => {
+    if (!resolveRiskMethod(companyInfo.riskMethod)) {
+      toast.error("Rapor için risk değerlendirme yöntemini seçin.");
+      return false;
+    }
+    const invalid = riskItems.find(item => {
+      const expected = recalculateBoth(item, method);
+      return !expected.riskScore || Math.abs(Number(item.riskScore) - Number(expected.riskScore)) > 0.000001 ||
+        item.riskLevel.replace(/ Risk$/i, "").replace("Olasi", "Olası") !== expected.riskLevel ||
+        ((item.postProbability || item.postSeverity || item.postRiskScore || item.postRiskLevel) &&
+          (!expected.postRiskScore || Math.abs(Number(item.postRiskScore) - Number(expected.postRiskScore)) > 0.000001 ||
+            item.postRiskLevel.replace(/ Risk$/i, "").replace("Olasi", "Olası") !== expected.postRiskLevel));
+    });
+    if (invalid) {
+      toast.error(`Risk maddesi #${invalid.no}: Girdileri, puanı ve sınıfı kontrol edin. Gerekirse satırı yeniden hesaplayın.`);
+      return false;
+    }
+    return true;
+  };
+
   const buildRiskTemplatePayload = (
     summaryItems: ReturnType<typeof buildRiskItemsSummary>,
   ): RiskTemplateExportPayload => ({
+    method,
     companyInfo: {
       companyTitle: companyInfo.companyTitle || selectedCompany?.name || "",
       workplaceRegistryNo:
@@ -2573,7 +2563,8 @@ export default function RiskAssessmentWizard() {
   };
 
   const handleExportPdf = async () => {
-    const summaryItems = buildRiskItemsSummary(riskItems);
+    if (!validateReport()) return;
+    const summaryItems = buildRiskItemsSummary(riskItems, method);
     if (summaryItems.length === 0) {
       toast.error("Risk maddesi yok.");
       return;
@@ -2603,7 +2594,8 @@ export default function RiskAssessmentWizard() {
   };
 
   const handleRiskTemplateDownload = async () => {
-    const summaryItems = buildRiskItemsSummary(riskItems);
+    if (!validateReport()) return;
+    const summaryItems = buildRiskItemsSummary(riskItems, method);
     if (summaryItems.length === 0) {
       toast.error("Risk maddesi yok.");
       return;
@@ -2691,6 +2683,7 @@ export default function RiskAssessmentWizard() {
       required?: boolean;
       type?: string;
       errorKey?: string;
+      readOnly?: boolean;
     },
   ) => {
     const isError =
@@ -2709,6 +2702,11 @@ export default function RiskAssessmentWizard() {
         </Label>
         <Input
           type={options?.type || "text"}
+          readOnly={options?.readOnly}
+          min={matrix && options?.type === "number" && !options.readOnly ? 1 : undefined}
+          max={matrix && options?.type === "number" && !options.readOnly ? 5 : undefined}
+          step={matrix ? 1 : "any"}
+          aria-label={label}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={options?.placeholder}
@@ -2930,14 +2928,14 @@ export default function RiskAssessmentWizard() {
                     updateCompanyInfo("riskMethod", value as RiskMethod)
                   }
                 >
-                  <SelectTrigger className="h-10 rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+                  <SelectTrigger id="risk-method" aria-label="Risk Değerlendirme Yöntemi" className="h-10 rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
                     <SelectValue placeholder="Seçin" />
                   </SelectTrigger>
                   <SelectContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
                     <SelectItem value="5x5 Matris">5x5 Matris</SelectItem>
                     <SelectItem value="Fine-Kinney">Fine-Kinney</SelectItem>
                     <SelectItem value="L Tipi Matris">L Tipi Matris</SelectItem>
-                    <SelectItem value="Diger">Diger</SelectItem>
+                    <SelectItem value="Diger" disabled>Diger</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -3279,8 +3277,7 @@ export default function RiskAssessmentWizard() {
                 Adım 3
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Değerlendirme kapsamini madde madde girin. Risk puanlama yöntemi
-                bölümünde PDF’te her zaman sabit 5x5 tablo basilir.
+                Değerlendirme kapsamını madde madde girin.
               </p>
             </div>
 
@@ -3349,16 +3346,11 @@ export default function RiskAssessmentWizard() {
             <Card className="border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/40">
               <CardHeader>
                 <CardTitle className="text-sm text-slate-900 dark:text-slate-100">
-                  PDF’te Sabit Görünecek Risk Puanlama Metodu
+                  Risk Puanlama Metodu
                 </CardTitle>
-                <CardDescription className="text-slate-400">
-                  Kapakta seçtiğiniz yöntem yazmaya devam eder; ancak resmi
-                  şablon gereği bu raporda sabit 5x5 puanlama açıklaması ve
-                  tablosu kullanılır.
-                </CardDescription>
               </CardHeader>
               <CardContent className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {FIXED_METHOD_DESCRIPTION}
+                {resolveRiskMethod(companyInfo.riskMethod) ? methodDescription(method) : "Yöntem seçilmedi."}
               </CardContent>
             </Card>
           </div>
@@ -4079,6 +4071,9 @@ export default function RiskAssessmentWizard() {
                       <Badge className="rounded-full border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 text-slate-600 dark:text-slate-300">
                         Risk Maddesi #{item.no}
                       </Badge>
+                      <Button type="button" variant="outline" onClick={() =>
+                        setRiskItems(rows => rows.map(row => row.id === item.id ? recalculateBoth(row, method) : row))
+                      }>Yeniden hesapla</Button>
                       <Button
                         type="button"
                         variant="outline"
@@ -4177,7 +4172,7 @@ export default function RiskAssessmentWizard() {
                           Mevcut Risk Puani
                         </p>
                         <Badge className="rounded-full border border-amber-200 bg-white text-amber-700 dark:border-amber-900 dark:bg-slate-900 dark:text-amber-300">
-                          O × F × S = R
+                          {matrix ? "O × Ş = R" : "O × F × Ş = R"}
                         </Badge>
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-7">
@@ -4188,7 +4183,7 @@ export default function RiskAssessmentWizard() {
                             updateRiskItem(item.id, "probability", value),
                           { type: "number" },
                         )}
-                        {renderInput(
+                        {!matrix && renderInput(
                           "Frekans (F)",
                           item.frequency,
                           (value) =>
@@ -4206,7 +4201,7 @@ export default function RiskAssessmentWizard() {
                           item.riskScore,
                           (value) =>
                             updateRiskItem(item.id, "riskScore", value),
-                          { type: "number" },
+                          { type: "number", readOnly: true },
                         )}
                         {renderInput(
                           "Tespit Tarihi",
@@ -4217,6 +4212,7 @@ export default function RiskAssessmentWizard() {
                         )}
                         {renderInput("Risk Düzeyi", item.riskLevel, (value) =>
                           updateRiskItem(item.id, "riskLevel", value),
+                          { readOnly: true },
                         )}
                         {renderInput(
                           "Termin",
@@ -4252,7 +4248,7 @@ export default function RiskAssessmentWizard() {
                             updateRiskItem(item.id, "postProbability", value),
                           { type: "number" },
                         )}
-                        {renderInput(
+                        {!matrix && renderInput(
                           "Frekans (F)",
                           item.postFrequency,
                           (value) =>
@@ -4271,13 +4267,14 @@ export default function RiskAssessmentWizard() {
                           item.postRiskScore,
                           (value) =>
                             updateRiskItem(item.id, "postRiskScore", value),
-                          { type: "number" },
+                          { type: "number", readOnly: true },
                         )}
                         {renderInput(
                           "Risk Düzeyi",
                           item.postRiskLevel,
                           (value) =>
                             updateRiskItem(item.id, "postRiskLevel", value),
+                          { readOnly: true },
                         )}
                       </div>
                     </div>
@@ -4609,8 +4606,7 @@ export default function RiskAssessmentWizard() {
                   Rapor çıktılari
                 </CardTitle>
                 <CardDescription className="text-slate-500 dark:text-slate-400">
-                  Boş, kısmen dolu veya tamamen dolu risk değerlendirme çıktısı
-                  oluşturabilirsiniz.
+                  Rapor için yöntem ve risk girdileri doğrulanır.
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -5097,4 +5093,3 @@ export default function RiskAssessmentWizard() {
     </div>
   );
 }
-

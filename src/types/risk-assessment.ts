@@ -1,9 +1,5 @@
-﻿export type RiskClass = 
-  | "Kabul Edilebilir" 
-  | "Olası" 
-  | "Önemli" 
-  | "Yüksek" 
-  | "Çok Yüksek";
+﻿import { calculateRisk, classifyRisk, type RiskClass } from "@/lib/riskEngine";
+export type { RiskClass } from "@/lib/riskEngine";
 
 export type AssessmentStatus = "draft" | "completed" | "approved";
 export type RiskItemStatus = "open" | "in_progress" | "completed";
@@ -24,7 +20,7 @@ export interface RiskItem {
   probability_1: number; // Olasılık
   frequency_1: number;   // Frekans
   severity_1: number;    // Şiddet
-  score_1: number;       // R = O × F × Ş
+  score_1: number;       // R: yönteme göre O × Ş veya O × F × Ş
   risk_class_1: RiskClass;
   
   // ÖNLEMLER
@@ -161,19 +157,17 @@ export function calculateRiskScore(
   frequency: number,
   severity: number
 ): number {
-  return probability * frequency * severity;
+  return calculateRisk("fine_kinney", probability, severity, frequency).score;
 }
 
 export function getRiskClass(score: number): RiskClass {
-  if (score > 400) return "Çok Yüksek";
-  if (score >= 200) return "Yüksek";
-  if (score >= 70) return "Önemli";
-  if (score >= 20) return "Olası";
-  return "Kabul Edilebilir";
+  return classifyRisk("fine_kinney", score);
 }
 
 export function getRiskClassColor(riskClass: RiskClass): string {
   const colors: Record<RiskClass, string> = {
+    "Düşük": "bg-green-600 text-white border-green-700",
+    "Orta": "bg-yellow-500 text-black border-yellow-600",
     "Çok Yüksek": "bg-red-600 text-white border-red-700",
     "Yüksek": "bg-orange-500 text-white border-orange-600",
     "Önemli": "bg-yellow-500 text-black border-yellow-600",
@@ -196,13 +190,6 @@ export const RISK_SECTORS = RISK_SECTOR_CATALOG.map((sector) => ({
 export type SectorId = typeof RISK_SECTORS[number]["id"];
 
 export function getRiskClassLabel(riskClass: RiskClass): string {
-  const labels: Record<RiskClass, string> = {
-    "Çok Yüksek": "Esaslı",
-    "Yüksek": "Tolerans",
-    "Önemli": "Olası",
-    "Olası": "Olası",
-    "Kabul Edilebilir": "Kabul"
-  };
-  return labels[riskClass];
+  return riskClass;
 }
 import { RISK_SECTOR_CATALOG } from "@/lib/riskSectorCatalog";

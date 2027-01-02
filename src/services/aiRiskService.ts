@@ -1,3 +1,4 @@
+import { calculateRisk, classifyRisk } from "@/lib/riskEngine";
 import { invokeEdgeFunction } from "@/lib/ai/invokeEdgeFunction";
 import { getUserFacingErrorDescription } from "@/lib/userFacingError";
 
@@ -65,11 +66,7 @@ const getDefaultNumbers = (hazardClass: string) => {
 };
 
 const riskLevelFromScore = (score: number) => {
-  if (score > 400) return "Çok Yüksek Risk";
-  if (score >= 200) return "Yüksek Risk";
-  if (score >= 70) return "Önemli Risk";
-  if (score >= 20) return "Olası Risk";
-  return "Kabul Edilebilir Risk";
+  return `${classifyRisk("fine_kinney", score)} Risk`;
 };
 
 const buildFallbackRisk = (
@@ -80,11 +77,11 @@ const buildFallbackRisk = (
   outcome: string,
 ): RiskHazard => {
   const numbers = getDefaultNumbers(params.hazardClass);
-  const riskScore = numbers.probability * numbers.frequency * numbers.severity;
+  const riskScore = calculateRisk("fine_kinney", numbers.probability, numbers.severity, numbers.frequency).score;
   const postProbability = 0.2;
   const postFrequency = 1;
   const postSeverity = Math.min(numbers.severity, 3);
-  const postRiskScore = postProbability * postFrequency * postSeverity;
+  const postRiskScore = calculateRisk("fine_kinney", postProbability, postSeverity, postFrequency).score;
 
   return {
     departmentActivity: params.naceTitle || params.sector,

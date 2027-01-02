@@ -1,3 +1,4 @@
+import { calculateRisk, classifyRisk, matrixValues, methodDescription, methodTitle, resolveRiskMethod, riskScale, tryRisk } from "@/lib/riskEngine";
 import { getErrorMessage } from "@/lib/formatters";
 import { useState, useEffect, useCallback, useRef, useLayoutEffect, useMemo } from "react";
 import type { ChangeEvent } from "react";
@@ -71,8 +72,6 @@ import type {
 } from "@/types/risk-assessment";
 import {
   FINE_KINNEY_SCALES,
-  calculateRiskScore,
-  getRiskClass,
   getRiskClassColor,
   getRiskClassLabel,
   RISK_SECTORS
@@ -455,6 +454,7 @@ export default function RiskAssessmentEditor() {
   const [assessment, setAssessment] = useState<RiskAssessment | null>(null);
   const bridgedAssessmentId = (location.state as { assessmentId?: string } | null)?.assessmentId || assessment?.id || "-";
   const [riskItems, setRiskItems] = useState<RiskItem[]>([]);
+  const [itemsReady, setItemsReady] = useState(false);
   const [library, setLibrary] = useState<RiskLibraryItem[]>([]);
   const [riskPackages, setRiskPackages] = useState<RiskPackage[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -559,7 +559,23 @@ export default function RiskAssessmentEditor() {
     if (!selectedSectorOption) return [];
     return generateMockRisksForSector(selectedSectorOption.name);
   }, [selectedSectorOption]);
-  const currentAssessmentMethod = ((assessment?.method as AssessmentMethod | undefined) || "fine_kinney");
+  const selectedMethod = resolveRiskMethod(assessment?.method);
+  const currentAssessmentMethod = selectedMethod ?? "fine_kinney";
+  const hasInconsistentRows = useMemo(() => Boolean(selectedMethod && riskItems.some(item =>
+    ([1, 2] as const).some(stage => {
+      const score = item[`score_${stage}`];
+      const label = item[`risk_class_${stage}`];
+      if (stage === 2 && score == null && !label) return false;
+      const calculated = tryRisk(selectedMethod, Number(item[`probability_${stage}`]),
+        Number(item[`severity_${stage}`]), Number(item[`frequency_${stage}`]));
+      return !calculated || Math.abs(calculated.score - Number(score)) > 0.000001 || calculated.riskClass !== label;
+    })
+  )), [riskItems, selectedMethod]);
+  const matrix = currentAssessmentMethod === "l_matrix";
+  const factorOptions = matrixValues.map(value => ({ value }));
+  const isLowResidual = (item: RiskItem) => matrix
+    ? item.risk_class_2 === "Düşük"
+    : item.risk_class_2 === "Kabul Edilebilir" || item.risk_class_2 === "Olası";
   const templatePayload = useMemo(
     () => ({
       assessment: assessment
@@ -871,6 +887,8 @@ useEffect(() => {
 
   const updateAssessmentField = async (field: keyof RiskAssessment, value: unknown) => {
     if (!assessment) return;
+    if (field === "method" && (!itemsReady || riskItems.length)) return;
+    if (field === "method") setItemsReady(false);
 
     try {
       const { error } = await supabase
@@ -885,6 +903,8 @@ useEffect(() => {
       toast.error("Değerlendirme güncellenemedi", {
         description: getUserFacingErrorDescription(error),
       });
+    } finally {
+      if (field === "method") setItemsReady(true);
     }
   };
 
@@ -941,7 +961,7 @@ useEffect(() => {
         user_id: user.id,
         name: templateName.trim(),
         sector: assessment?.sector || selectedSectorOption?.name || selectedRiskTemplate?.sector || payloadToSave.assessment?.sector || null,
-        method: currentAssessmentMethod || selectedRiskTemplate?.method || payloadToSave.assessment?.method || "fine_kinney",
+        method: riskItems.length ? currentAssessmentMethod : selectedRiskTemplate?.method || payloadToSave.assessment?.method || currentAssessmentMethod,
         payload: payloadToSave,
       } as any);
 
@@ -968,6 +988,26 @@ useEffect(() => {
 
     const templateItems = template.payload?.items || [];
     const templateAssessment = template.payload?.assessment || {};
+    const templateMethod = resolveRiskMethod(templateAssessment.method || template.method);
+    if (!templateItems.length || !itemsReady || !resolveRiskMethod(assessment.method)) {
+      toast.error("Şablon veya değerlendirme yöntemi doğrulanamadı.");
+      return;
+    }
+    if (!templateMethod || templateMethod !== currentAssessmentMethod) {
+      toast.error("Şablon ve değerlendirme yöntemi aynı olmalıdır.");
+      return;
+    }
+    if (templateItems.some(item => {
+      const before = tryRisk(templateMethod, Number(item.probability_1), Number(item.severity_1), Number(item.frequency_1 ?? 1));
+      const after = tryRisk(templateMethod, Number(item.probability_2), Number(item.severity_2), Number(item.frequency_2 ?? 1));
+      return !before || (item.score_1 != null && Math.abs(item.score_1 - before.score) > 0.000001) ||
+        (item.risk_class_1 && item.risk_class_1 !== before.riskClass) ||
+        (item.score_2 != null && item.score_2 !== after?.score) ||
+        (item.risk_class_2 && item.risk_class_2 !== after?.riskClass);
+    })) {
+      toast.error("Şablonda yöntemle uyuşmayan risk değerleri var. Mevcut kayıtlar korunuyor.");
+      return;
+    }
     const today = getTodayIsoDate();
 
     try {
@@ -987,16 +1027,16 @@ useEffect(() => {
         affected_people: item.affected_people || "",
         existing_controls: item.existing_controls || "",
         probability_1: item.probability_1 ?? 3,
-        frequency_1: item.frequency_1 ?? 3,
+        frequency_1: matrix ? 1 : item.frequency_1 ?? 1,
         severity_1: item.severity_1 ?? 3,
-        score_1: item.score_1 ?? calculateRiskScore(item.probability_1 ?? 3, item.frequency_1 ?? 3, item.severity_1 ?? 3),
-        risk_class_1: item.risk_class_1 ?? getRiskClass(item.score_1 ?? calculateRiskScore(item.probability_1 ?? 3, item.frequency_1 ?? 3, item.severity_1 ?? 3)),
+        score_1: item.score_1 ?? calculateRisk(templateMethod, Number(item.probability_1), Number(item.severity_1), item.frequency_1).score,
+        risk_class_1: item.risk_class_1 ?? calculateRisk(templateMethod, Number(item.probability_1), Number(item.severity_1), item.frequency_1).riskClass,
         proposed_controls: item.proposed_controls || "",
-        probability_2: item.probability_2 ?? 1,
-        frequency_2: item.frequency_2 ?? 1,
-        severity_2: item.severity_2 ?? 1,
-        score_2: item.score_2 ?? 1,
-        risk_class_2: item.risk_class_2 ?? "Kabul Edilebilir",
+        probability_2: item.probability_2,
+        frequency_2: matrix ? 1 : item.frequency_2 ?? 1,
+        severity_2: item.severity_2,
+        score_2: item.score_2 ?? tryRisk(templateMethod, Number(item.probability_2), Number(item.severity_2), item.frequency_2)?.score,
+        risk_class_2: item.risk_class_2 ?? tryRisk(templateMethod, Number(item.probability_2), Number(item.severity_2), item.frequency_2)?.riskClass,
         responsible_person: item.responsible_person || "",
         deadline: normalizeRiskDate(item.deadline, today) || today,
         status: item.status || "open",
@@ -1014,9 +1054,6 @@ useEffect(() => {
 
       if (insertError) throw insertError;
 
-      if (templateAssessment.method && templateAssessment.method !== assessment.method) {
-        await updateAssessmentField("method", templateAssessment.method);
-      }
 
       if (templateAssessment.sector && templateAssessment.sector !== assessment.sector) {
         await updateAssessmentField("sector", templateAssessment.sector);
@@ -1128,6 +1165,11 @@ useEffect(() => {
         throw new Error("Excel içinde okunabilir sayfa bulunamadı.");
       }
 
+      const sourceTitle = `${worksheet.C3?.v ?? ""} ${worksheet.A1?.v ?? ""}`;
+      const sourceMethod = sourceTitle.includes("5x5 Matris") ? "l_matrix" : sourceTitle.includes("Fine-Kinney") ? "fine_kinney" : undefined;
+      if (sourceMethod && sourceMethod !== currentAssessmentMethod) {
+        throw new Error("Excel dosyasının risk yöntemi değerlendirmeyle uyuşmuyor.");
+      }
       const rows = XLSX.utils.sheet_to_json<(string | number | null)[]>(worksheet, {
         header: 1,
         defval: "",
@@ -1264,6 +1306,12 @@ useEffect(() => {
         throw new Error("Excel şablonunda temel sütunlar okunamadı. Faaliyet, Tehlike ve Risk alanlarını kontrol edin.");
       }
 
+      if (sheetName === "Risk Analizi ve Aksiyon Planı" && worksheet.G9?.v === "Olasılık(O)" && worksheet.N9?.v === "Olasılık(O)") {
+        Object.assign(columnMap, {
+          probability_1: 6, frequency_1: 7, severity_1: 8, score_1: 9, risk_class_1: 10,
+          probability_2: 13, frequency_2: 14, severity_2: 15, score_2: 16, risk_class_2: 17,
+        });
+      }
       const dataRows = rows.slice(detectedHeaderRow + 1).filter((row) =>
         row.some((cell) => String(cell || "").trim().length > 0)
       );
@@ -1306,14 +1354,22 @@ useEffect(() => {
           return [];
         }
 
-        const probability1 = parseNumeric(findValue(row, "probability_1"), 3);
-        const frequency1 = parseNumeric(findValue(row, "frequency_1"), 3);
-        const severity1 = parseNumeric(findValue(row, "severity_1"), 3);
-        const score1 = calculateRiskScore(probability1, frequency1, severity1);
-        const probability2 = parseNumeric(findValue(row, "probability_2"), 1);
-        const frequency2 = parseNumeric(findValue(row, "frequency_2"), 1);
-        const severity2 = parseNumeric(findValue(row, "severity_2"), 1);
-        const score2 = calculateRiskScore(probability2, frequency2, severity2);
+        const probability1 = parseNumeric(findValue(row, "probability_1"), matrix ? NaN : 3);
+        const frequency1 = matrix ? 1 : parseNumeric(findValue(row, "frequency_1"), 3);
+        const severity1 = parseNumeric(findValue(row, "severity_1"), matrix ? NaN : 3);
+        const initial = calculateRisk(currentAssessmentMethod, probability1, severity1, frequency1);
+        const probability2 = parseNumeric(findValue(row, "probability_2"), matrix ? NaN : 1);
+        const frequency2 = matrix ? 1 : parseNumeric(findValue(row, "frequency_2"), 1);
+        const severity2 = parseNumeric(findValue(row, "severity_2"), matrix ? NaN : 1);
+        const residual = calculateRisk(currentAssessmentMethod, probability2, severity2, frequency2);
+        for (const [stage, result] of [[1, initial], [2, residual]] as const) {
+          const savedScore = findValue(row, `score_${stage}`);
+          const savedClass = String(findValue(row, `risk_class_${stage}`) || "").trim();
+          if ((savedScore !== "" && savedScore != null && !(Math.abs(Number(String(savedScore).replace(",", ".")) - result.score) < 0.000001)) ||
+            (savedClass && savedClass.replace(/ Risk$/i, "") !== result.riskClass)) {
+            throw new Error("Excel satırındaki puan veya sınıf yöntemle uyuşmuyor.");
+          }
+        }
 
         const item = {
           item_number: index + 1,
@@ -1325,14 +1381,14 @@ useEffect(() => {
           probability_1: probability1,
           frequency_1: frequency1,
           severity_1: severity1,
-          score_1: score1,
-          risk_class_1: getRiskClass(score1),
+          score_1: initial.score,
+          risk_class_1: initial.riskClass,
           proposed_controls: String(findValue(row, "proposed_controls")).trim(),
           probability_2: probability2,
           frequency_2: frequency2,
           severity_2: severity2,
-          score_2: score2,
-          risk_class_2: getRiskClass(score2),
+          score_2: residual.score,
+          risk_class_2: residual.riskClass,
           responsible_person: String(findValue(row, "responsible_person")).trim(),
           deadline: normalizeRiskDate(findValue(row, "deadline"), getTodayIsoDate()) || getTodayIsoDate(),
           status: parseStatus(findValue(row, "status")),
@@ -1381,6 +1437,7 @@ useEffect(() => {
       const { data, error } = await supabase.from("risk_assessments").select("*").eq("id", assessmentId).maybeSingle();
       if (error) throw error;
       if (!data) return;
+      setItemsReady(false);
       setAssessment(data as RiskAssessment);
       if (data.company_id) {
         setSelectedCompany(data.company_id);
@@ -1419,15 +1476,16 @@ useEffect(() => {
           // Eğer veritabanında bu sütunlar henüz yoksa varsayılan değer atıyoruz
           affected_people: item.affected_people || narratives.affectedPeople,
           existing_controls: item.existing_controls || narratives.existingControls,
-          probability_1: item.probability_1 ?? item.probability ?? 3,
-          frequency_1: item.frequency_1 ?? item.frequency ?? 3,
-          severity_1: item.severity_1 ?? item.severity ?? 3,
-          score_1: item.score_1 ?? item.score ?? 27,
-          risk_class_1: item.risk_class_1 ?? item.risk_class ?? "Kabul Edilebilir"
+          probability_1: item.probability_1 ?? item.probability,
+          frequency_1: item.frequency_1 ?? item.frequency,
+          severity_1: item.severity_1 ?? item.severity,
+          score_1: item.score_1 ?? item.score,
+          risk_class_1: item.risk_class_1 ?? item.risk_class
         };
       }) as RiskItem[];
 
       setRiskItems(mappedData);
+      setItemsReady(true);
       
     } catch (error: unknown) {
       console.error("Fetch risk items error:", error);
@@ -1473,8 +1531,7 @@ useEffect(() => {
 
       // Map to internal format
       const mappedRisks = geminiRisks.map((r: GeminiRiskResult, idx: number) => {
-        const score = r.probability * r.frequency * r.severity;
-        const riskClass = getRiskClass(score);
+        const { score, riskClass } = calculateRisk("fine_kinney", r.probability, r.severity, r.frequency);
 
         return {
           id: `ai-${Date.now()}-${idx}`,
@@ -1562,8 +1619,7 @@ useEffect(() => {
   // Mock risk generator (gerçekte OpenAI kullanacağız)
   function generateMockRisksForSector(sector: string): typeof aiRisks {
     return generateSectorRiskTemplates(sector).map((r, idx) => {
-      const score = r.o * r.f * r.s;
-      const riskClass = getRiskClass(score);
+      const { score, riskClass } = calculateRisk("fine_kinney", r.o, r.s, r.f);
 
       return {
         id: `ai-${Date.now()}-${idx}`,
@@ -1587,6 +1643,10 @@ useEffect(() => {
         return;
     }
 
+    if (!selectedMethod || !itemsReady || matrix) {
+      toast.error("Fine-Kinney önerilerini 5x5 tablosuna aktarmak yerine 1–5 değerlerini elle girin.");
+      return;
+    }
     const selectedRisks = aiRisks.filter(r => r.selected);
 
     if (selectedRisks.length === 0) {
@@ -1772,7 +1832,8 @@ useEffect(() => {
         if (data) {
           setAssessment(data as RiskAssessment);
         setRiskItems([]);
-        
+        setItemsReady(true);
+
         toast.success("Yeni değerlendirme oluşturuldu", {
           description: `Form No: ${data.id.substring(0, 8).toUpperCase()}`,
           duration: 5000
@@ -1798,6 +1859,10 @@ useEffect(() => {
       return;
     }
 
+    if (!selectedMethod || !itemsReady || matrix) {
+      toast.error("Hazır paketler Fine-Kinney ölçeğindedir. 5x5 için manuel madde ekleyin.");
+      return;
+    }
     const pkg = riskPackages.find(p => p.id === packageId);
     if (!pkg) return;
 
@@ -1807,6 +1872,7 @@ useEffect(() => {
     try {
       const today = getTodayIsoDate();
       const newItems: Partial<RiskItem>[] = pkg.items.map((item, idx) => {
+        const initial = calculateRisk("fine_kinney", item.typical_probability, item.typical_severity, item.typical_frequency);
         const narratives = buildRiskNarratives({
           sector: pkg.name,
           category: item.category || item.sector,
@@ -1825,8 +1891,8 @@ useEffect(() => {
         probability_1: item.typical_probability,
         frequency_1: item.typical_frequency,
         severity_1: item.typical_severity,
-        score_1: calculateRiskScore(item.typical_probability, item.typical_frequency, item.typical_severity),
-        risk_class_1: getRiskClass(calculateRiskScore(item.typical_probability, item.typical_frequency, item.typical_severity)),
+        score_1: initial.score,
+        risk_class_1: initial.riskClass,
         proposed_controls: splitSuggestedControls(item.suggested_controls).join('; '),
         probability_2: 0.5,
         frequency_2: 1,
@@ -1879,13 +1945,14 @@ useEffect(() => {
   };
 
   const addEmptyRisk = async () => {
-    if (!assessment) {
+    if (!assessment || !selectedMethod || !itemsReady) {
       toast.error("Önce bir değerlendirme oluşturun");
       return;
     }
 
     try {
       const today = getTodayIsoDate();
+      const initial = calculateRisk(currentAssessmentMethod, 3, 3, 3);
       const newItem: Partial<RiskItem> = {
         assessment_id: assessment.id,
         item_number: riskItems.length + 1,
@@ -1895,15 +1962,15 @@ useEffect(() => {
         affected_people: "",
         existing_controls: "",
         probability_1: 3,
-        frequency_1: 3,
+        frequency_1: matrix ? 1 : 3,
         severity_1: 3,
-        score_1: 27,
-        risk_class_1: "Olası",
+        score_1: initial.score,
+        risk_class_1: initial.riskClass,
         probability_2: 1,
         frequency_2: 1,
         severity_2: 1,
         score_2: 1,
-        risk_class_2: "Kabul Edilebilir",
+        risk_class_2: classifyRisk(currentAssessmentMethod, 1),
         responsible_person: "",
         deadline: today,
         status: 'open',
@@ -1921,17 +1988,9 @@ useEffect(() => {
       if (error) throw error;
 
       if (data) {
-        // Tekil veriyi önce unknown sonra RiskItem yaparak 'overlap' hatasını geçiyoruz
-        const newItem = {
-        ...(data as any),
-        probability_1: (data as any).probability_1 ?? 3,
-        frequency_1: (data as any).frequency_1 ?? 3,
-        severity_1: (data as any).severity_1 ?? 3,
-        score_1: (data as any).score_1 ?? 27,
-        risk_class_1: (data as any).risk_class_1 ?? "Kabul Edilebilir"
-        } as RiskItem;
+        const storedItem = { ...newItem, ...data } as RiskItem;
 
-        setRiskItems(prev => [...prev, newItem]);
+        setRiskItems(prev => [...prev, storedItem]);
         toast.success("Boş risk eklendi");
     }
     } catch (error: unknown) {
@@ -1954,36 +2013,14 @@ useEffect(() => {
 
       let updateData: any = { [field]: value };
 
-      // 1. AŞAMA Fine-Kinney güncellemesi
-      if (stage === 1 && (field === 'probability_1' || field === 'frequency_1' || field === 'severity_1')) {
-        const newProb = field === 'probability_1' ? value : item.probability_1;
-        const newFreq = field === 'frequency_1' ? value : item.frequency_1;
-        const newSev = field === 'severity_1' ? value : item.severity_1;
-        
-        const newScore = calculateRiskScore(newProb, newFreq, newSev);
-        const newClass = getRiskClass(newScore);
-        
-        updateData = {
-          ...updateData,
-          score_1: newScore,
-          risk_class_1: newClass
-        };
-      }
-
-      // 2. AŞAMA Fine-Kinney güncellemesi
-      if (stage === 2 && (field === 'probability_2' || field === 'frequency_2' || field === 'severity_2')) {
-        const newProb = field === 'probability_2' ? value : (item.probability_2 || 1);
-        const newFreq = field === 'frequency_2' ? value : (item.frequency_2 || 1);
-        const newSev = field === 'severity_2' ? value : (item.severity_2 || 1);
-        
-        const newScore = calculateRiskScore(newProb, newFreq, newSev);
-        const newClass = getRiskClass(newScore);
-        
-        updateData = {
-          ...updateData,
-          score_2: newScore,
-          risk_class_2: newClass
-        };
+      if (stage && ["probability", "frequency", "severity"].some(key => field === `${key}_${stage}`)) {
+        if (matrix && field === `frequency_${stage}`) return;
+        if (!resolveRiskMethod(assessment?.method)) throw new Error("Risk yöntemi doğrulanamadı.");
+        const next = { ...item, [field]: value };
+        const result = calculateRisk(currentAssessmentMethod, Number(next[`probability_${stage}`]),
+          Number(next[`severity_${stage}`]), Number(next[`frequency_${stage}`]));
+        updateData[`score_${stage}`] = result.score;
+        updateData[`risk_class_${stage}`] = result.riskClass;
       }
 
       const { error } = await supabase
@@ -2397,7 +2434,7 @@ useEffect(() => {
               Risk Analiz Editörü • Kullanım Kılavuzu
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              İki aşamalı Fine-Kinney yaklaşımıyla profesyonel risk değerlendirmesi.
+              İki aşamalı risk hesabıyla profesyonel risk değerlendirmesi.
             </DialogDescription>
           </DialogHeader>
 
@@ -2440,38 +2477,13 @@ useEffect(() => {
 
             <TabsContent value="scoring" className="mt-4 space-y-4">
               <Card className="border border-white/10 bg-white/[0.04]"><CardContent className="space-y-4 p-4">
-                <h3 className="text-lg font-semibold text-slate-100">Fine-Kinney Formülü</h3>
-                <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
-                  <p className="mb-2 text-center font-mono text-xl text-indigo-300">R = O × F × Ş</p>
-                  <p className="text-center text-sm text-muted-foreground">Risk skoru = Olasılık × Frekans × Şiddet</p>
-                </div>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-red-300">1. Aşama (Mevcut Durum)</h4>
-                    <p className="text-xs text-muted-foreground">Hiçbir önlem alınmadan, mevcut durumda riskin büyüklüğü.</p>
-                    <div className="space-y-1 text-xs">
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>O (Olasılık)</span><span className="text-foreground">0.2 - 10</span></div>
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>F (Frekans)</span><span className="text-foreground">0.5 - 10</span></div>
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>Ş (Şiddet)</span><span className="text-foreground">1 - 100</span></div>
-                    </div>
+                <h3 className="text-lg font-semibold text-slate-100">{methodTitle(currentAssessmentMethod)}</h3>
+                <p>{methodDescription(currentAssessmentMethod)}</p>
+                {riskScale[currentAssessmentMethod].map(row => (
+                  <div key={row.range} className="flex justify-between gap-2">
+                    <span>{row.label}</span><Badge>{row.range}</Badge>
                   </div>
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-green-300">2. Aşama (Kalıntı Risk)</h4>
-                    <p className="text-xs text-muted-foreground">Önlemler alındıktan sonra kalan risk. Hedef kabul edilebilir seviyedir.</p>
-                    <div className="space-y-1 text-xs">
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>Hedef</span><span className="text-green-300">R &lt; 20</span></div>
-                      <div className="flex justify-between rounded-xl bg-slate-950/70 p-2"><span>İdeal</span><span className="text-green-300">R &lt; 10</span></div>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4 space-y-2">
-                  <h4 className="font-semibold text-slate-100">Risk Sınıfları</h4>
-                  <div className="flex items-center justify-between rounded border border-red-600 bg-red-600/20 p-2"><span className="text-sm font-semibold text-red-300">Çok Yüksek (Esaslı)</span><Badge className="bg-red-600 text-foreground">R &gt; 400</Badge></div>
-                  <div className="flex items-center justify-between rounded border border-orange-600 bg-orange-600/20 p-2"><span className="text-sm font-semibold text-orange-300">Yüksek (Tolerans)</span><Badge className="bg-orange-600 text-foreground">200 ≤ R ≤ 400</Badge></div>
-                  <div className="flex items-center justify-between rounded border border-yellow-600 bg-yellow-600/20 p-2"><span className="text-sm font-semibold text-yellow-300">Önemli (Olası)</span><Badge className="bg-yellow-600 text-foreground">70 ≤ R &lt; 200</Badge></div>
-                  <div className="flex items-center justify-between rounded border border-blue-600 bg-blue-600/20 p-2"><span className="text-sm font-semibold text-blue-300">Olası</span><Badge className="bg-blue-600 text-foreground">20 ≤ R &lt; 70</Badge></div>
-                  <div className="flex items-center justify-between rounded border border-green-600 bg-green-600/20 p-2"><span className="text-sm font-semibold text-green-300">Kabul Edilebilir</span><Badge className="bg-green-600 text-foreground">R &lt; 20</Badge></div>
-                </div>
+                ))}
               </CardContent></Card>
             </TabsContent>
 
@@ -2510,8 +2522,8 @@ useEffect(() => {
                 <div className="space-y-4">
                   <div className="mb-4 flex items-center gap-2"><Lightbulb className="h-5 w-5 text-yellow-400" /><h3 className="text-lg font-semibold text-slate-100">Profesyonel İpuçları</h3></div>
                   <div className="rounded-lg border border-green-700 bg-green-900/30 p-3"><p className="mb-1 text-sm font-semibold text-green-300">Etkili Önlemler Yazın</p><p className="text-xs text-muted-foreground">Önlemler spesifik ve uygulanabilir olmalı. Örnek: “KKE kullanılmalı” yerine “Cut Level 5 eldiven ve koruyucu gözlük kullanılmalı”.</p></div>
-                  <div className="rounded-lg border border-blue-700 bg-blue-900/30 p-3"><p className="mb-1 text-sm font-semibold text-blue-300">Kalıntı Riski Düşürün</p><p className="text-xs text-muted-foreground">2. aşamada risk skorunu 20'nin altına indirmeyi hedefleyin. Bu kabul edilebilir seviyedir.</p></div>
-                  <div className="rounded-lg border border-red-700 bg-red-900/30 p-3"><p className="mb-1 text-sm font-semibold text-red-300">Kritik Riskler Öncelikli</p><p className="text-xs text-muted-foreground">Kırmızı ve turuncu riskler (R &gt; 200) acil eylem gerektirir. Bu kayıtları öncelikli olarak ele alın.</p></div>
+                  <div className="rounded-lg border border-blue-700 bg-blue-900/30 p-3"><p className="mb-1 text-sm font-semibold text-blue-300">Kalıntı Riski Düşürün</p><p className="text-xs text-muted-foreground">{matrix ? "Kalıntı riskin 1–4 aralığında olması Düşük sınıfına karşılık gelir." : "2. aşamada risk skorunu 20'nin altına indirmeyi hedefleyin. Bu kabul edilebilir seviyedir."}</p></div>
+                  <div className="rounded-lg border border-red-700 bg-red-900/30 p-3"><p className="mb-1 text-sm font-semibold text-red-300">Kritik Riskler Öncelikli</p><p className="text-xs text-muted-foreground">Yüksek ve Çok Yüksek sınıfındaki riskleri önceliklendirin. Bu kayıtları öncelikli olarak ele alın.</p></div>
                 </div>
               </CardContent></Card>
             </TabsContent>
@@ -2939,7 +2951,7 @@ const AIResultsDialog = () => {
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">O</div>
               </th>
               <th className="w-16 border border-slate-700/80 bg-red-500/5 p-2">
-                <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">F</div>
+                <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">{matrix ? "—" : "F"}</div>
               </th>
               <th className="w-16 border border-slate-700/80 bg-red-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-red-300">Ş</div>
@@ -2955,7 +2967,7 @@ const AIResultsDialog = () => {
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">O</div>
               </th>
               <th className="w-16 border border-slate-700/80 bg-emerald-500/5 p-2">
-                <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">F</div>
+                <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">{matrix ? "—" : "F"}</div>
               </th>
               <th className="w-16 border border-slate-700/80 bg-emerald-500/5 p-2">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-green-300">Ş</div>
@@ -3236,7 +3248,7 @@ const AIResultsDialog = () => {
                 {/* 1. AŞAMA - O */}
                 <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
                   <Select
-                    value={item.probability_1.toString()}
+                    value={String(item.probability_1 ?? "")}
                     onValueChange={(value) => updateRiskItem(item.id, 'probability_1', parseFloat(value), 1)}
                   >
                     <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
@@ -3246,7 +3258,7 @@ const AIResultsDialog = () => {
                         position="popper" 
                         onCloseAutoFocus={(e) => e.preventDefault()} // Bu davranış gerekli.
                     >
-                      {FINE_KINNEY_SCALES.probability.map(scale => (
+                      {(matrix ? factorOptions : FINE_KINNEY_SCALES.probability).map(scale => (
                         <SelectItem key={scale.value} value={scale.value.toString()}>
                           {scale.value}
                         </SelectItem>
@@ -3257,8 +3269,8 @@ const AIResultsDialog = () => {
 
                 {/* 1. AŞAMA - F */}
                 <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
-                  <Select
-                    value={item.frequency_1.toString()}
+                  {matrix ? "—" : <Select
+                    value={String(item.frequency_1 ?? "")}
                     onValueChange={(value) => updateRiskItem(item.id, 'frequency_1', parseFloat(value), 1)}
                   >
                     <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
@@ -3274,13 +3286,13 @@ const AIResultsDialog = () => {
                         </SelectItem>
                       ))}
                     </SelectContent>
-                  </Select>
+                  </Select>}
                 </td>
 
                 {/* 1. AŞAMA - Ş */}
                 <td className="border border-slate-800/80 bg-red-900/10 p-2 text-center">
                   <Select
-                    value={item.severity_1.toString()}
+                    value={String(item.severity_1 ?? "")}
                     onValueChange={(value) => updateRiskItem(item.id, 'severity_1', parseFloat(value), 1)}
                   >
                     <SelectTrigger className="h-9 w-[72px] rounded-xl border-red-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
@@ -3290,7 +3302,7 @@ const AIResultsDialog = () => {
                     position="popper" 
                     onCloseAutoFocus={(e) => e.preventDefault()} // Bu davranış gerekli.
                     >
-                      {FINE_KINNEY_SCALES.severity.map(scale => (
+                      {(matrix ? factorOptions : FINE_KINNEY_SCALES.severity).map(scale => (
                         <SelectItem key={scale.value} value={scale.value.toString()}>
                           {scale.value}
                         </SelectItem>
@@ -3349,7 +3361,7 @@ const AIResultsDialog = () => {
                 {/* 2. AŞAMA - O */}
                 <td className="border border-slate-800/80 bg-green-900/10 p-2 text-center">
                   <Select
-                    value={(item.probability_2 || 1).toString()}
+                    value={String(item.probability_2 ?? "")}
                     onValueChange={(value) => updateRiskItem(item.id, 'probability_2', parseFloat(value), 2)}
                   >
                     <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
@@ -3359,7 +3371,7 @@ const AIResultsDialog = () => {
                         position="popper" 
                         onCloseAutoFocus={(e) => e.preventDefault()} // Bu davranış gerekli.
                         >
-                      {FINE_KINNEY_SCALES.probability.map(scale => (
+                      {(matrix ? factorOptions : FINE_KINNEY_SCALES.probability).map(scale => (
                         <SelectItem key={scale.value} value={scale.value.toString()}>
                           {scale.value}
                         </SelectItem>
@@ -3370,8 +3382,8 @@ const AIResultsDialog = () => {
 
                 {/* 2. AŞAMA - F */}
                 <td className="border border-slate-800/80 bg-green-900/10 p-2 text-center">
-                  <Select
-                    value={(item.frequency_2 || 1).toString()}
+                  {matrix ? "—" : <Select
+                    value={String(item.frequency_2 ?? "")}
                     onValueChange={(value) => updateRiskItem(item.id, 'frequency_2', parseFloat(value), 2)}
                   >
                     <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
@@ -3387,13 +3399,13 @@ const AIResultsDialog = () => {
                         </SelectItem>
                       ))}
                     </SelectContent>
-                  </Select>
+                  </Select>}
                 </td>
 
                 {/* 2. AŞAMA - Ş */}
                 <td className="border border-slate-800/80 bg-green-900/10 p-2 text-center">
                   <Select
-                    value={(item.severity_2 || 1).toString()}
+                    value={String(item.severity_2 ?? "")}
                     onValueChange={(value) => updateRiskItem(item.id, 'severity_2', parseFloat(value), 2)}
                   >
                     <SelectTrigger className="h-9 w-[72px] rounded-xl border-emerald-400/15 bg-slate-950/80 text-xs font-semibold text-slate-100">
@@ -3403,7 +3415,7 @@ const AIResultsDialog = () => {
                     position="popper" 
                     onCloseAutoFocus={(e) => e.preventDefault()} // Bu davranış gerekli.
                     >
-                      {FINE_KINNEY_SCALES.severity.map(scale => (
+                      {(matrix ? factorOptions : FINE_KINNEY_SCALES.severity).map(scale => (
                         <SelectItem key={scale.value} value={scale.value.toString()}>
                           {scale.value}
                         </SelectItem>
@@ -3415,14 +3427,14 @@ const AIResultsDialog = () => {
                 {/* 2. AŞAMA - Skor */}
                 <td className="border border-slate-700 p-1 bg-green-900/10 text-center">
                   <Badge className="bg-green-600 text-foreground font-mono font-bold text-xs">
-                    {item.score_2 || 0}
+                    {item.score_2 ?? "—"}
                   </Badge>
                 </td>
 
                 {/* 2. AŞAMA - Sınıf */}
                 <td className="border border-slate-700 p-1 bg-green-900/10 text-center">
-                  <Badge className={`${getRiskClassColor(item.risk_class_2 || "Kabul Edilebilir")} font-semibold text-xs`}>
-                    {getRiskClassLabel(item.risk_class_2 || "Kabul Edilebilir")}
+                  <Badge className={`${item.risk_class_2 ? getRiskClassColor(item.risk_class_2) : ""} font-semibold text-xs`}>
+                    {item.risk_class_2 || "—"}
                   </Badge>
                 </td>
 
@@ -3655,23 +3667,23 @@ const AIResultsDialog = () => {
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
                     <Label className="text-xs text-muted-foreground">Olasılık</Label>
-                    <Select value={item.probability_1.toString()} onValueChange={(value) => updateRiskItem(item.id, "probability_1", parseFloat(value), 1)}>
+                    <Select value={String(item.probability_1 ?? "")} onValueChange={(value) => updateRiskItem(item.id, "probability_1", parseFloat(value), 1)}>
                       <SelectTrigger className="mt-1 h-10 rounded-xl border-red-400/15 bg-red-500/5 text-foreground"><SelectValue /></SelectTrigger>
-                      <SelectContent>{FINE_KINNEY_SCALES.probability.map((scale) => <SelectItem key={scale.value} value={scale.value.toString()}>{scale.value}</SelectItem>)}</SelectContent>
+                      <SelectContent>{(matrix ? factorOptions : FINE_KINNEY_SCALES.probability).map((scale) => <SelectItem key={scale.value} value={scale.value.toString()}>{scale.value}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div>
                     <Label className="text-xs text-muted-foreground">Frekans</Label>
-                    <Select value={item.frequency_1.toString()} onValueChange={(value) => updateRiskItem(item.id, "frequency_1", parseFloat(value), 1)}>
+                    {matrix ? "—" : <Select value={String(item.frequency_1 ?? "")} onValueChange={(value) => updateRiskItem(item.id, "frequency_1", parseFloat(value), 1)}>
                       <SelectTrigger className="mt-1 h-10 rounded-xl border-red-400/15 bg-red-500/5 text-foreground"><SelectValue /></SelectTrigger>
                       <SelectContent>{FINE_KINNEY_SCALES.frequency.map((scale) => <SelectItem key={scale.value} value={scale.value.toString()}>{scale.value}</SelectItem>)}</SelectContent>
-                    </Select>
+                    </Select>}
                   </div>
                   <div>
                     <Label className="text-xs text-muted-foreground">Şiddet</Label>
-                    <Select value={item.severity_1.toString()} onValueChange={(value) => updateRiskItem(item.id, "severity_1", parseFloat(value), 1)}>
+                    <Select value={String(item.severity_1 ?? "")} onValueChange={(value) => updateRiskItem(item.id, "severity_1", parseFloat(value), 1)}>
                       <SelectTrigger className="mt-1 h-10 rounded-xl border-red-400/15 bg-red-500/5 text-foreground"><SelectValue /></SelectTrigger>
-                      <SelectContent>{FINE_KINNEY_SCALES.severity.map((scale) => <SelectItem key={scale.value} value={scale.value.toString()}>{scale.value}</SelectItem>)}</SelectContent>
+                      <SelectContent>{(matrix ? factorOptions : FINE_KINNEY_SCALES.severity).map((scale) => <SelectItem key={scale.value} value={scale.value.toString()}>{scale.value}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 </div>
@@ -3699,6 +3711,10 @@ const AIResultsDialog = () => {
   };
 
   const exportToPDF = async () => {
+    if (hasInconsistentRows) {
+      toast.error("Yöntemle uyuşmayan risk satırlarını kontrol edin.");
+      return;
+    }
     if (!assessment || riskItems.length === 0) {
       toast.error("PDF oluşturmak için veri yok");
       return;
@@ -3727,6 +3743,10 @@ const AIResultsDialog = () => {
 // PDF export fonksiyonundan sonra:
 // PDF Export ve Share Fonksiyonu
 const exportToPDFAndShare = async () => {
+    if (hasInconsistentRows || !selectedMethod) {
+      toast.error("Risk yöntemini ve kayıtlı puanları kontrol edin.");
+      return;
+    }
   if (!assessment || riskItems.length === 0) {
     toast.error("Rapor oluşturmak için en az bir risk kaydı gerekli");
     return;
@@ -3813,6 +3833,10 @@ const exportToPDFAndShare = async () => {
   // ========================
 
   const exportToExcel = async () => {
+    if (hasInconsistentRows) {
+      toast.error("Yöntemle uyuşmayan risk satırlarını kontrol edin.");
+      return;
+    }
     if (riskItems.length === 0) {
       toast.error("Dışa aktarılacak risk yok");
       return;
@@ -3836,13 +3860,13 @@ const exportToPDFAndShare = async () => {
       };
     };
 
-    const riskScaleRows = [
-      { range: "R < 20", label: "KABUL EDİLEBİLİR RİSK", color: "00B050", textColor: "000000" },
-      { range: "20 ≤ R < 70", label: "OLASI RİSK", color: "00B0F0", textColor: "000000" },
-      { range: "70 ≤ R < 200", label: "ÖNEMLİ RİSK", color: "FFFF00", textColor: "000000" },
-      { range: "200 ≤ R ≤ 400", label: "YÜKSEK RİSK", color: "E46C0A", textColor: "000000" },
-      { range: "R > 400", label: "ÇOK YÜKSEK RİSK", color: "FF0000", textColor: "000000" },
-    ];
+    if (!resolveRiskMethod(assessment?.method)) {
+      toast.error("Risk yöntemi doğrulanamadı.");
+      return;
+    }
+    const riskScaleRows = riskScale[currentAssessmentMethod].map(row => ({
+      ...row, label: row.label.toLocaleUpperCase("tr-TR") + " RİSK", textColor: "000000",
+    }));
 
     const setStyledCell = (
       ws: WorkSheet,
@@ -3878,7 +3902,7 @@ const exportToPDFAndShare = async () => {
     const applyRiskScaleLegend = (workbook: WorkBook, mainSheet?: WorkSheet) => {
       const legendData = riskScaleRows.flatMap((row) => [[row.range], [row.label]]);
       const legendSheet = XLSX.utils.aoa_to_sheet([
-        ["FINE-KINNEY RİSK SINIFLANDIRMA SKALASI"],
+        [methodTitle(currentAssessmentMethod) + " RİSK SINIFLANDIRMA SKALASI"],
         ...legendData,
       ]);
 
@@ -3997,9 +4021,23 @@ const exportToPDFAndShare = async () => {
 
       const company = companies.find((c) => c.id === assessment?.company_id);
       const companyRecord = company as any;
+      // The supplied workbook also has legacy legends on the data and signature sheets.
+      for (const [sheet, column] of [[worksheet, "S"], [workbook.Sheets["Son Sayfa"], "U"]] as const) {
+        if (!sheet) continue;
+        for (let i = 0; i < 5; i++) {
+          const band = riskScaleRows[i];
+          const address = column + (i + 2);
+          setTemplateCell(sheet, address, band ? `${band.range} : ${band.label}` : "");
+          if (matrix) sheet[address].s = band ? buildRiskScaleStyle(band.color, band.textColor, 10) : {};
+        }
+      }
+      if (matrix) {
+        setTemplateCell(worksheet, "H9", "—");
+        setTemplateCell(worksheet, "O9", "—");
+      }
       const assessmentDate = assessment?.assessment_date || getTodayIsoDate();
 
-      setTemplateCell(worksheet, "C3", `${company?.name || "FİRMA"} RİSK ANALİZİ VE DEĞERLENDİRMESİ`);
+      setTemplateCell(worksheet, "C3", `${company?.name || "FİRMA"} RİSK ANALİZİ VE DEĞERLENDİRMESİ · ${methodTitle(currentAssessmentMethod)}`);
       setTemplateCell(worksheet, "D5", companyRecord?.sgk_registration_no || companyRecord?.sgk_sicil_no || companyRecord?.sgkNo || "");
       setTemplateCell(worksheet, "M5", companyRecord?.hazard_class || companyRecord?.danger_class || companyRecord?.tehlike_sinifi || assessment?.sector || "");
       setTemplateCell(worksheet, "G6", formatExcelTemplateDate(assessmentDate));
@@ -4019,14 +4057,14 @@ const exportToPDFAndShare = async () => {
         item.existing_controls || "",
         formatExcelTemplateDate(assessmentDate),
         item.probability_1 ?? "",
-        item.frequency_1 ?? "",
+        matrix ? "" : item.frequency_1 ?? "",
         item.severity_1 ?? "",
         item.score_1 ?? "",
         item.risk_class_1 || "",
         item.affected_people || "",
         item.proposed_controls || "",
         item.probability_2 ?? "",
-        item.frequency_2 ?? "",
+        matrix ? "" : item.frequency_2 ?? "",
         item.severity_2 ?? "",
         item.score_2 ?? "",
         item.risk_class_2 || "",
@@ -4067,18 +4105,18 @@ const exportToPDFAndShare = async () => {
         'Olası Sonuç': item.affected_people || "",
         // 1. AŞAMA
         'O1': item.probability_1,
-        'F1': item.frequency_1,
+        'F1': matrix ? "" : item.frequency_1 ?? "",
         'Ş1': item.severity_1,
         'Skor1': item.score_1,
         'Sınıf1': item.risk_class_1,
         // ÖNLEMLER
         'Önlemler': item.proposed_controls || "",
         // 2. AŞAMA
-        'O2': item.probability_2 || 0,
-        'F2': item.frequency_2 || 0,
-        'Ş2': item.severity_2 || 0,
-        'Skor2': item.score_2 || 0,
-        'Sınıf2': item.risk_class_2 || "Kabul Edilebilir",
+        'O2': item.probability_2 ?? "",
+        'F2': matrix ? "" : item.frequency_2 ?? "",
+        'Ş2': item.severity_2 ?? "",
+        'Skor2': item.score_2 ?? "",
+        'Sınıf2': item.risk_class_2 || "",
         // DİĞER
         'Sorumlu': item.responsible_person || "",
         'Termin': item.deadline || "",
@@ -4087,9 +4125,9 @@ const exportToPDFAndShare = async () => {
       }));
 
       const headerRows = [
-        ["KURUMSAL RİSK DEĞERLENDİRME ANALİZİ", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["KURUMSAL RİSK DEĞERLENDİRME ANALİZİ · " + methodTitle(currentAssessmentMethod), "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
         ["Firma", company?.name || "—", "", "Değerlendiren", assessment?.assessor_name || "—", "", "Bölüm", assessment?.department || "Tüm Bölümler", "", "Tarih", assessment?.assessment_date ? format(new Date(assessment.assessment_date), 'dd.MM.yyyy', { locale: tr }) : format(new Date(), 'dd.MM.yyyy', { locale: tr }), "", "", "", "", "", "", "", "", ""],
-        ["Toplam Risk", riskItems.length, "", "Kritik Risk", riskItems.filter((i) => i.risk_class_1 === "Çok Yüksek").length, "", "Güvenli Kalıntı Risk", riskItems.filter((i) => i.risk_class_2 === "Kabul Edilebilir" || i.risk_class_2 === "Olası").length, "", "Oluşturulma", format(new Date(), 'dd.MM.yyyy HH:mm', { locale: tr }), "", "", "", "", "", "", "", "", ""],
+        ["Toplam Risk", riskItems.length, "", "Kritik Risk", riskItems.filter((i) => i.risk_class_1 === "Çok Yüksek").length, "", "Güvenli Kalıntı Risk", riskItems.filter(isLowResidual).length, "", "Oluşturulma", format(new Date(), 'dd.MM.yyyy HH:mm', { locale: tr }), "", "", "", "", "", "", "", "", ""],
         ["TEMEL BİLGİLER", "", "", "", "", "", "1. AŞAMA · MEVCUT DURUM", "", "", "", "", "ÖNERİLEN ÖNLEMLER", "2. AŞAMA · KALINTI RİSK", "", "", "", "", "AKSİYON TAKİBİ", "", ""],
       ];
       const ws = XLSX.utils.aoa_to_sheet(headerRows);
@@ -4203,11 +4241,9 @@ const exportToPDFAndShare = async () => {
     const critical = riskItems.filter((item) => item.risk_class_1 === "Çok Yüksek").length;
     const high = riskItems.filter((item) => item.risk_class_1 === "Yüksek").length;
     const notable = riskItems.filter(
-      (item) => item.risk_class_1 === "Önemli" || item.risk_class_1 === "Olası"
+      (item) => item.risk_class_1 === "Önemli" || item.risk_class_1 === "Olası" || item.risk_class_1 === "Orta"
     ).length;
-    const acceptable = riskItems.filter(
-      (item) => item.risk_class_2 === "Kabul Edilebilir" || item.risk_class_2 === "Olası"
-    ).length;
+    const acceptable = riskItems.filter(isLowResidual).length;
 
     return {
       total: riskItems.length,
@@ -4216,7 +4252,7 @@ const exportToPDFAndShare = async () => {
       notable,
       acceptable,
     };
-  }, [riskItems]);
+  }, [riskItems, matrix]);
 
   const displayedRiskItems = useMemo(() => {
     if (!runtimeMode.lowDataMode || showAllRiskRows) return riskItems;
@@ -4251,7 +4287,7 @@ const exportToPDFAndShare = async () => {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className="border border-cyan-400/30 bg-cyan-400/10 text-cyan-200">Risk Operasyon Merkezi</Badge>
                 <Badge variant="outline" className="border-white/10 bg-white/5 text-foreground">
-                  2 Aşamalı Fine-Kinney
+                  {assessment && !selectedMethod ? "Yöntem belirtilmedi" : `2 Aşamalı ${methodTitle(currentAssessmentMethod)}`}
                 </Badge>
                 {saving && (
                   <Badge variant="outline" className="gap-2 animate-pulse border-indigo-500/40 bg-indigo-500/10 text-indigo-200">
@@ -4702,7 +4738,7 @@ const exportToPDFAndShare = async () => {
                   </div>
                   <h2 className="mt-3 text-2xl font-black tracking-tight text-foreground">Risk tablosunu kurum standardında yönetin</h2>
                   <p className="mt-2 text-sm leading-6 text-foreground">
-                    Sol panelden paket ekleyin, AI ile yeni risk maddeleri oluşturun ve iki aşamalı Fine-Kinney skoru ile kalıntı riski hedef seviyeye indirin.
+                    Sol panelden paket ekleyin, AI ile yeni risk maddeleri oluşturun ve iki aşamalı risk skoru ile kalıntı riski hedef seviyeye indirin.
                   </p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -4722,22 +4758,25 @@ const exportToPDFAndShare = async () => {
               </div>
             </div>
             <div className="border-b border-white/10 bg-slate-950/80 px-4 py-3">
+              {hasInconsistentRows && <p role="alert" className="mb-2 text-sm text-amber-300">Bazı kayıtlı puanlar veya sınıflar yöntemle uyuşmuyor. Kayıtlar değiştirilmedi. Rapor öncesi satırları kontrol edin.</p>}
               <div className="flex flex-wrap items-center gap-2">
                 <Select
-                  value={currentAssessmentMethod}
+                  value={selectedMethod ?? ""}
                   onValueChange={(value) => {
+                    if (riskItems.length) return;
                     void updateAssessmentField("method", value as AssessmentMethod);
                   }}
-                  disabled={!assessment}
+                  disabled={!assessment || !itemsReady || riskItems.length > 0}
                 >
-                  <SelectTrigger className="h-10 min-w-[220px] rounded-xl border-indigo-400/25 bg-indigo-500/10 text-sm font-semibold text-indigo-100">
-                    <SelectValue />
+                  <SelectTrigger aria-label="Risk yöntemi" className="h-10 min-w-[220px] rounded-xl border-indigo-400/25 bg-indigo-500/10 text-sm font-semibold text-indigo-100">
+                    <SelectValue placeholder="Yöntem belirtilmedi" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="fine_kinney">FK (FINE-KINNEY)</SelectItem>
                     <SelectItem value="l_matrix">L5 (L-MATRİS)</SelectItem>
                   </SelectContent>
                 </Select>
+                {riskItems.length > 0 && <span className="text-xs text-muted-foreground">Yöntem değişikliği için yeni değerlendirme oluşturun.</span>}
 
                 <Button
                   type="button"

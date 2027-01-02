@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+﻿import { tryRisk } from "@/lib/riskEngine";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Download, Edit2, FileSpreadsheet, FolderOpen, FolderPlus, Loader2, MoveRight, Plus, Search, Share2, Sparkles, Trash2, TriangleAlert, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -101,7 +102,7 @@ const scoreFrom = (o: string, f: string, s: string, r: string) => {
   const probability = toNumberOrNull(o);
   const frequency = toNumberOrNull(f);
   const severity = toNumberOrNull(s);
-  return probability && frequency && severity ? probability * frequency * severity : null;
+  return tryRisk("fine_kinney", Number(probability), Number(severity), Number(frequency))?.score ?? null;
 };
 
 const itemToForm = (item: SavedRiskItem): RiskFormState => ({
