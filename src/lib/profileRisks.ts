@@ -1,3 +1,4 @@
+import { tryRisk } from "@/lib/riskEngine";
 import * as XLSX from "@/lib/safeSpreadsheet";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -123,8 +124,7 @@ const calculateScore = (
   score?: number | null,
 ) => {
   if (score !== null && score !== undefined) return score;
-  if (probability && frequency && severity) return probability * frequency * severity;
-  return null;
+  return tryRisk("fine_kinney", Number(probability), Number(severity), Number(frequency))?.score ?? null;
 };
 
 const excelSerialToDate = (serial: number) => {

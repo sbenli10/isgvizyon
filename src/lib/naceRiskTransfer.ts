@@ -1,3 +1,4 @@
+import { calculateRisk, classifyRisk } from "@/lib/riskEngine";
 import jsPDF from "jspdf";
 
 import { addInterFontsToJsPDF } from "@/utils/fonts";
@@ -89,12 +90,7 @@ const formatRiskNumber = (value: number) =>
   Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 
 export const getFineKinneyRiskLevel = (score: number) => {
-  if (score > 400) return "Çok Yüksek Risk";
-  if (score >= 200) return "Yüksek Risk";
-  if (score >= 70) return "Önemli Risk";
-  if (score >= 20) return "Olası Risk";
-  if (score > 0) return "Kabul Edilebilir Risk";
-  return "";
+  return score > 0 ? `${classifyRisk("fine_kinney", score)} Risk` : "";
 };
 
 const normalizeRiskLevel = (level: string) => {
@@ -135,13 +131,13 @@ export const buildNaceFineKinneyRows = ({
     const probability = toNumber(risk.probability, defaultProbabilityForHazard(hazardClass));
     const frequency = toNumber(risk.frequency, 1);
     const severity = toNumber(risk.severity, defaultSeverityForHazard(hazardClass));
-    const riskScore = toNumber(risk.riskScore, probability * frequency * severity);
+    const riskScore = toNumber(risk.riskScore, calculateRisk("fine_kinney", probability, severity, frequency).score);
     const postProbability = toNumber(risk.postProbability, 0.2);
     const postFrequency = toNumber(risk.postFrequency, 1);
     const postSeverity = toNumber(risk.postSeverity, Math.min(severity, 3));
     const postRiskScore = toNumber(
       risk.postRiskScore,
-      postProbability * postFrequency * postSeverity,
+      calculateRisk("fine_kinney", postProbability, postSeverity, postFrequency).score,
     );
     const measures = Array.isArray(risk.preventiveMeasures)
       ? risk.preventiveMeasures.filter(Boolean).join("\n")

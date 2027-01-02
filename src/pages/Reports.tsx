@@ -1,4 +1,5 @@
 //src\pages\Reports.tsx
+import { fineKinneyBand, tryRisk } from "@/lib/riskEngine";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { 
   Brain, FileText, CheckCircle, Clock, AlertTriangle, 
@@ -92,15 +93,11 @@ const loadHazardWordExport = async () => {
 };
 
 function calculateRiskScore(probability: number, frequency: number, severity: number) {
-  return Number(probability || 0) * Number(frequency || 0) * Number(severity || 0);
+  return tryRisk("fine_kinney", Number(probability), Number(severity), Number(frequency))?.score ?? 0;
 }
 
 function getRiskLevelFromScore(score: number): FineKinneyAiResult["riskLevel"] {
-  if (score >= 400) return "Kritik";
-  if (score >= 200) return "Yüksek";
-  if (score >= 70) return "Önemli";
-  if (score >= 20) return "Düşük";
-  return "Kabul Edilebilir";
+  return (["Kabul Edilebilir", "Düşük", "Önemli", "Yüksek", "Kritik"] as const)[fineKinneyBand(score, "photo")];
 }
 
 function normalizeAiResult<T extends FineKinneyAiResult>(result: T): T {
@@ -1316,4 +1313,3 @@ Yasal Atıf: ${analysis.legalReference}`,
     </div>
   );
 }
-

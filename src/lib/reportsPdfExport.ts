@@ -68,10 +68,10 @@ function setRgbDraw(doc: jsPDF, color: readonly [number, number, number]) {
   doc.setDrawColor(color[0], color[1], color[2]);
 }
 
-function getRiskColor(score: number) {
-  if (score >= 400) return COLORS.critical;
-  if (score >= 200) return COLORS.high;
-  if (score >= 70) return COLORS.medium;
+function getRiskColor(label: string) {
+  if (label === "Kritik" || label === "Çok Yüksek") return COLORS.critical;
+  if (label === "Yüksek") return COLORS.high;
+  if (label === "Önemli") return COLORS.medium;
   return COLORS.low;
 }
 
@@ -376,7 +376,7 @@ async function drawAnalysisBlock(doc: jsPDF, analysis: HazardReportPdfItem, y: n
   }
 
   const blockStart = y;
-  const accent = getRiskColor(analysis.riskScore);
+  const accent = getRiskColor(analysis.riskLevel);
 
   setRgbFill(doc, [255, 255, 255]);
   setRgbDraw(doc, COLORS.border);
@@ -389,6 +389,7 @@ async function drawAnalysisBlock(doc: jsPDF, analysis: HazardReportPdfItem, y: n
   doc.setFontSize(11);
   doc.setTextColor(255, 255, 255);
   doc.text(analysis.sourceLabel || `Fotograf ${analysis.photoNumber || 1} Analizi`, PAGE.marginX + 4, y + 5.5);
+  if (analysis.riskLevel) doc.text(analysis.riskLevel, PAGE.width - PAGE.marginX - 4, y + 5.5, { align: "right" });
 
   y += 14;
 
