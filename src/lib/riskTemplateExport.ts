@@ -1,3 +1,4 @@
+import { methodTitle, riskScale, type RiskMethod } from "@/lib/riskEngine";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
 import autoTable, { type CellHookData } from "jspdf-autotable";
@@ -66,6 +67,7 @@ export type RiskTemplateRow = {
 };
 
 export type RiskTemplateExportPayload = {
+  method: RiskMethod;
   companyInfo: RiskTemplateCompanyInfo;
   teamInfo: RiskTemplateTeamInfo;
   emergencyInfo?: RiskTemplateEmergencyInfo;
@@ -379,6 +381,8 @@ export const calculateRiskValidityDate = (assessmentDate: string | undefined, ha
 
 const riskColor = (value?: string) => {
   const normalized = normalizeText(value);
+  if (normalized.includes("düşük")) return "22C55E";
+  if (normalized.includes("orta")) return "FACC15";
   if (normalized.includes("kabul")) return "22C55E";
   if (normalized.includes("olası") || normalized.includes("olasi")) return "FACC15";
   if (normalized.includes("önemli") || normalized.includes("onemli")) return "EF4444";
@@ -387,26 +391,9 @@ const riskColor = (value?: string) => {
   return undefined;
 };
 
-const riskLabelFromScore = (score?: string) => {
-  const value = Number(cleanText(score));
-  if (!Number.isFinite(value) || value <= 0) return "";
-  if (value < 20) return "Kabul Edilebilir Risk";
-  if (value < 70) return "Olası Risk";
-  if (value < 200) return "Önemli Risk";
-  if (value <= 400) return "Yüksek Risk";
-  return "Çok Yüksek Risk";
-};
-
-const riskLabelForTemplate = (level: string | undefined, score: string | undefined) => {
-  const normalized = normalizeText(level);
-  if (normalized.includes("kabul")) return "Kabul Edilebilir Risk";
-  if (normalized.includes("olası") || normalized.includes("olasi")) return "Olası Risk";
-  if (normalized.includes("önemli") || normalized.includes("onemli")) return "Önemli Risk";
-  if (normalized.includes("çok") || normalized.includes("cok")) return "Çok Yüksek Risk";
-  if (normalized.includes("yüksek") || normalized.includes("yuksek")) return "Yüksek Risk";
-  if (normalized.includes("orta")) return "Olası Risk";
-  if (normalized.includes("düşük") || normalized.includes("dusuk")) return "Kabul Edilebilir Risk";
-  return riskLabelFromScore(score);
+const riskLabelForTemplate = (level?: string) => {
+  const label = cleanText(level);
+  return !label || /risk$/i.test(label) ? label : label + " Risk";
 };
 
 const sanitizeFileName = (value: string) =>
@@ -429,34 +416,10 @@ const riskColorRgb = (value?: string): [number, number, number] | undefined => {
   return undefined;
 };
 
-const formatRiskNumber = (value: number) => (Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2))));
-
-const residualValues = (item: RiskTemplateRow, severity: string) => {
-  const postProbability = cleanText(item.postProbability) || "0.2";
-  const postFrequency = cleanText(item.postFrequency) || "1";
-  const postSeverity = cleanText(item.postSeverity) || (Number(severity) > 0 ? formatRiskNumber(Math.min(3, Number(severity))) : "1");
-  const postRiskScore =
-    cleanText(item.postRiskScore) ||
-    (Number(postProbability) && Number(postFrequency) && Number(postSeverity)
-      ? formatRiskNumber(Number(postProbability) * Number(postFrequency) * Number(postSeverity))
-      : "");
-  const postRiskLevel = riskLabelForTemplate(item.postRiskLevel, postRiskScore);
-  return { postProbability, postFrequency, postSeverity, postRiskScore, postRiskLevel };
-};
-
-const templateRiskRows = (riskItems: RiskTemplateRow[]) =>
+const templateRiskRows = ({ method, riskItems }: RiskTemplateExportPayload) =>
   riskItems.map((item, index) => {
-    const probability = cleanText(item.probability);
-    const frequency = cleanText(item.frequency) || "1";
-    const severity = cleanText(item.severity);
-    const score =
-      cleanText(item.riskScore) ||
-      (Number(probability) && Number(frequency) && Number(severity)
-        ? String(Number(probability) * Number(frequency) * Number(severity))
-        : "");
-    const riskLevel = riskLabelForTemplate(item.riskLevel, score);
-    const { postProbability, postFrequency, postSeverity, postRiskScore, postRiskLevel } = residualValues(item, severity);
-
+    const frequency = method === "l_matrix" ? "" : cleanText(item.frequency);
+    const postFrequency = method === "l_matrix" ? "" : cleanText(item.postFrequency);
     return [
       String(item.no || index + 1),
       cleanText(item.departmentActivity),
@@ -464,18 +427,18 @@ const templateRiskRows = (riskItems: RiskTemplateRow[]) =>
       cleanText(item.riskConsequence),
       cleanText(item.currentMeasure),
       formatDate(item.detectionDate),
-      probability,
+      cleanText(item.probability),
       frequency,
-      severity,
-      score,
-      riskLevel,
+      cleanText(item.severity),
+      cleanText(item.riskScore),
+      riskLabelForTemplate(item.riskLevel),
       cleanText(item.affectedPeople),
       cleanText(item.additionalMeasures),
-      postProbability,
+      cleanText(item.postProbability),
       postFrequency,
-      postSeverity,
-      postRiskScore,
-      postRiskLevel,
+      cleanText(item.postSeverity),
+      cleanText(item.postRiskScore),
+      riskLabelForTemplate(item.postRiskLevel),
       formatDate(item.deadline),
       cleanText(item.responsible),
     ];
@@ -501,7 +464,9 @@ const drawTemplatePdfHeader = (doc: jsPDF, payload: RiskTemplateExportPayload) =
   const titleLines = doc.splitTextToSize(companyTitle, pageWidth - 26) as string[];
   doc.text(titleLines.slice(0, 2), pageWidth / 2, 16, { align: "center" });
   doc.setFontSize(13);
-  doc.text("RİSK ANALİZİ VE DEĞERLENDİRMESİ", pageWidth / 2, 30, { align: "center" });
+  doc.text("RİSK ANALİZİ VE DEĞERLENDİRMESİ", pageWidth / 2, 28, { align: "center" });
+  doc.setFontSize(9);
+  doc.text(methodTitle(payload.method), pageWidth / 2, 33, { align: "center" });
 };
 
 const drawTemplateInfoTable = (doc: jsPDF, payload: RiskTemplateExportPayload, startY: number) => {
@@ -543,7 +508,7 @@ const drawTemplateInfoTable = (doc: jsPDF, payload: RiskTemplateExportPayload, s
 };
 
 const drawTemplateRiskTable = (doc: jsPDF, payload: RiskTemplateExportPayload, startY: number) => {
-  const body = templateRiskRows(payload.riskItems);
+  const body = templateRiskRows(payload);
   const pageWidth = doc.internal.pageSize.getWidth();
   const columnWidths = [8, 18, 18, 18, 17, 14, 5, 5, 5, 6, 16, 18, 33, 5, 5, 5, 6, 17, 13, 16];
   const tableWidth = columnWidths.reduce((total, width) => total + width, 0);
@@ -561,14 +526,14 @@ const drawTemplateRiskTable = (doc: jsPDF, payload: RiskTemplateExportPayload, s
       "MEVCUT DURUM",
       "TESPİT TARİHİ",
       "O",
-      "F",
+      payload.method === "l_matrix" ? "—" : "F",
       "Ş",
       "R",
       "RİSKİN TANIMI",
       "OLASI SONUÇ",
       "DÜZELTİCİ / ÖNLEYİCİ FAALİYET",
       "O",
-      "F",
+      payload.method === "l_matrix" ? "—" : "F",
       "Ş",
       "R",
       "RİSKİN TANIMI (DÖF SONRASI)",
@@ -705,48 +670,23 @@ const fillInfoTable = (table: Element | undefined, payload: RiskTemplateExportPa
   });
 };
 
-const fillRiskTable = (table: Element | undefined, riskItems: RiskTemplateRow[]) => {
+const fillRiskTable = (table: Element | undefined, payload: RiskTemplateExportPayload) => {
   if (!table) return;
   const rows = getRows(table);
   const templateRow = rows[1];
   if (!templateRow) throw new Error("Risk tablosunda veri satırı bulunamadı.");
   rows.slice(1).forEach((row) => row.parentNode?.removeChild(row));
 
-  riskItems.forEach((item, index) => {
-    const row = cloneRow(table, templateRow);
-    const cells = getCells(row);
-    const probability = cleanText(item.probability);
-    const frequency = cleanText(item.frequency) || "1";
-    const severity = cleanText(item.severity);
-    const score = cleanText(item.riskScore) || (Number(probability) && Number(frequency) && Number(severity) ? String(Number(probability) * Number(frequency) * Number(severity)) : "");
-    const riskLevel = riskLabelForTemplate(item.riskLevel, score);
-    const { postProbability, postFrequency, postSeverity, postRiskScore, postRiskLevel } = residualValues(item, severity);
-
-    [
-      String(item.no || index + 1),
-      cleanText(item.departmentActivity),
-      cleanText(item.hazardSource),
-      cleanText(item.riskConsequence),
-      cleanText(item.currentMeasure),
-      formatDate(item.detectionDate),
-      probability,
-      frequency,
-      severity,
-      score,
-      riskLevel,
-      cleanText(item.affectedPeople),
-      cleanText(item.additionalMeasures),
-      postProbability,
-      postFrequency,
-      postSeverity,
-      postRiskScore,
-      postRiskLevel,
-      formatDate(item.deadline),
-      cleanText(item.responsible),
-    ].forEach((value, cellIndex) => setCellText(cells[cellIndex], value));
-
-    setCellShading(cells[10], riskColor(riskLevel));
-    setCellShading(cells[17], riskColor(postRiskLevel));
+  if (payload.method === "l_matrix") {
+    const headers = getCells(rows[0]);
+    setCellText(headers[7], "—");
+    setCellText(headers[14], "—");
+  }
+  templateRiskRows(payload).forEach(values => {
+    const cells = getCells(cloneRow(table, templateRow));
+    values.forEach((value, index) => setCellText(cells[index], value));
+    setCellShading(cells[10], riskColor(values[10]));
+    setCellShading(cells[17], riskColor(values[17]));
   });
 };
 
@@ -804,7 +744,15 @@ export async function generateRiskAnalysisTemplateDocx(payload: RiskTemplateExpo
   await insertCoverLogoBeforeHeading(zip, xml, payload.logoDataUrl);
   addCompanyTitleAboveHeading(xml, payload.companyInfo.companyTitle);
   fillInfoTable(findTableByKeywords(tables, ["FİRMA ADI", "TEHLİKE SINIFI", "SGK SİCİL NO", "GEÇERLİLİK"]), payload);
-  fillRiskTable(findTableByKeywords(tables, ["SIRA NO", "FAALİYET", "RİSKİN TANIMI", "SORUMLU"]), payload.riskItems);
+  const formula = getParagraphs(xml).find(p => getParagraphText(p).startsWith("Risk Değeri (R)"));
+  if (formula) setParagraphLines(formula, [methodTitle(payload.method) + " · R = " + (payload.method === "l_matrix" ? "O × Ş" : "O × F × Ş")]);
+  const legend = getCells(getRows(tables[1])[0]);
+  riskScale[payload.method].forEach((band, index) => {
+    setCellLines(legend[index], [band.range, band.label.toLocaleUpperCase("tr-TR") + " RİSK"]);
+    setCellShading(legend[index], band.color);
+  });
+  if (payload.method === "l_matrix") setCellText(legend[4], "");
+  fillRiskTable(findTableByKeywords(tables, ["SIRA NO", "FAALİYET", "RİSKİN TANIMI", "SORUMLU"]), payload);
   fillSignatureTable(findTableByKeywords(tables, ["İŞVEREN / VEKİLİ", "İLK YARDIM EKİP BAŞKANI"]), payload);
 
   zip.file("word/document.xml", serializeXml(xml));

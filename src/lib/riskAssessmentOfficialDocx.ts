@@ -1,3 +1,4 @@
+import { methodDescription, resolveRiskMethod } from "@/lib/riskEngine";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
@@ -80,8 +81,6 @@ export type OfficialRiskAssessmentDocxPayload = {
 };
 
 const RISK_TEMPLATE_PATH = "/templates/Risk_Analizi.docx";
-const METHOD_DESCRIPTION =
-  "Risk puanı = Olasılık x Şiddet. Risk düzeyleri: 1-4 Düşük, 5-9 Orta, 10-15 Yüksek, 16-25 Çok Yüksek olarak kabul edilmiştir. Kontrol tedbirlerinde öncelik sırası; tehlikeyi ortadan kaldırma, ikame, mühendislik kontrolü, idari kontrol ve kişisel koruyucu donanım şeklindedir.";
 
 const cleanText = (value?: string | null) => (value || "").replace(/\s+/g, " ").trim();
 const normalizeText = (value?: string | null) => cleanText(value).toLocaleLowerCase("tr-TR");
@@ -411,7 +410,9 @@ export async function generateRiskAssessmentOfficialDocx(payload: OfficialRiskAs
 
   const methodHeading = findParagraphByExactText(paragraphs, "3. Risk Puanlama Metodu");
   const methodParagraph = getNextParagraph(paragraphs, methodHeading);
-  setParagraphText(methodParagraph, METHOD_DESCRIPTION);
+  const method = resolveRiskMethod(payload.companyInfo.riskMethod);
+  if (!method) throw new Error("Risk yöntemi doğrulanamadı.");
+  setParagraphText(methodParagraph, methodDescription(method));
 
   const riskTable = findTableByKeywords(tables, ["Bölüm / Faaliyet", "Tehlike Kaynağı", "Alınacak İlave Önlemler"]);
   const riskHeaderIndex = findHeaderRowIndex(riskTable, ["No", "Bölüm / Faaliyet", "Tehlike Kaynağı"]);

@@ -1,10 +1,11 @@
-﻿import jsPDF from "jspdf";
+﻿import { methodDescription, methodTitle, resolveRiskMethod, riskScale } from "@/lib/riskEngine";
+import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { addInterFontsToJsPDF } from "@/utils/fonts";
+import { FINE_KINNEY_SCALES } from "@/types/risk-assessment";
 import type { RiskAssessment, RiskItem } from "@/types/risk-assessment";
-import { getRiskClassLabel } from "@/types/risk-assessment";
 
 type CompanyLike = {
   name?: string | null;
@@ -18,7 +19,6 @@ type BuildRiskAssessmentPdfArgs = {
   loadImageAsDataUrl: (url?: string | null) => Promise<string | null>;
 
   // Dosya yolu (public altından örn: "/assets/xxx.png")
-  fineKinneyTableImageUrl?: string | null;
   processFlowImageUrl?: string | null;
 };
 
@@ -308,7 +308,7 @@ function drawCoverPage(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, logoDataUrl
   setFont(doc, "normal");
   doc.setFontSize(9);
   setText(doc, COLORS.slate);
-  doc.text(`${upperTr(companyName)} • Fine-Kinney Risk Değerlendirme Tablosu`, pageWidth / 2, 13.4, { align: "center" });
+  doc.text(`${upperTr(companyName)} • ${methodTitle(resolveRiskMethod(args.assessment.method) ?? "fine_kinney")} Risk Değerlendirme Tablosu`, pageWidth / 2, 13.4, { align: "center" });
 
   const tableX = pageWidth / 2 - 48;
   const tableY = innerY + 136;
@@ -420,7 +420,7 @@ function drawCoverPageV2(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, logoDataU
   doc.setLineWidth(0.2);
   doc.line(pageWidth / 2 - 60, separatorY, pageWidth / 2 + 60, separatorY);
 
-  drawWrappedCenteredText(doc, `${upperTr(companyName)} • Fine-Kinney Risk Değerlendirme Tablosu`, pageWidth / 2, 10.8, pageWidth - 38, {
+  drawWrappedCenteredText(doc, `${upperTr(companyName)} • ${methodTitle(resolveRiskMethod(args.assessment.method) ?? "fine_kinney")} Risk Değerlendirme Tablosu`, pageWidth / 2, 10.8, pageWidth - 38, {
     startFontSize: 9,
     minFontSize: 7,
     maxLines: 2,
@@ -626,6 +626,13 @@ function buildIntroSections(companyName: string, assessment: RiskAssessment) {
 function addIntroPages(doc: jsPDF, args: BuildRiskAssessmentPdfArgs) {
   const companyName = args.company?.name?.trim() || "Firma";
   const sections = buildIntroSections(companyName, args.assessment);
+  if (resolveRiskMethod(args.assessment.method) === "l_matrix") {
+    const section = sections.find(item => item.title.startsWith("6.5."));
+    if (section) {
+      section.title = "6.5. 5x5 MATRİS";
+      section.paragraphs = [methodDescription("l_matrix")];
+    }
+  }
   const pageWidth = () => doc.internal.pageSize.getWidth();
   const pageHeight = () => doc.internal.pageSize.getHeight();
   const marginX = 14;
@@ -731,45 +738,25 @@ function addTeamPage(doc: jsPDF, args: BuildRiskAssessmentPdfArgs) {
   });
 }
 
-async function addFineKinneyReferencePage(doc: jsPDF, args: BuildRiskAssessmentPdfArgs) {
+function addFineKinneyReferencePage(doc: jsPDF) {
   doc.addPage("a4", "portrait");
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-
   drawProcedurePageHeader(doc, formatProcedurePageLabel(doc.getCurrentPageInfo().pageNumber));
-  drawSectionTitle(doc, "FINE-KINNEY REFERANS TABLOSU", 14, 36, pageWidth - 28);
-  drawWrappedText(
-    doc,
-    "Aşağıdaki referans tablo, olasılık, frekans ve şiddet değerlerinin değerlendirilmesinde ortak bir karar dili oluşturmak amacıyla rapora eklenmiştir.",
-    14,
-    50,
-    pageWidth - 28,
-    { fontSize: 8.8, color: COLORS.slate }
-  );
-
-  const url = args.fineKinneyTableImageUrl ?? "/assets/fine-kinney-reference.png";
-  const dataUrl = await args.loadImageAsDataUrl(url);
-
-  if (!dataUrl) {
-    setFont(doc, "bold");
-    setText(doc, COLORS.rose);
-    doc.setFontSize(10);
-    doc.text("Fine-Kinney tablo görseli yüklenemedi.", 14, 70);
-    return;
-  }
-
-  const marginX = 14;
-  const topY = 58;
-  const bottomY = pageHeight - 18;
-  const maxW = pageWidth - marginX * 2;
-  const maxH = bottomY - topY;
-
-  await drawImageContain(doc, dataUrl, {
-    x: marginX,
-    y: topY,
-    w: maxW,
-    h: maxH,
+  drawSectionTitle(doc, "FINE-KINNEY REFERANS TABLOSU", 14, 36, doc.internal.pageSize.getWidth() - 28);
+  const factors = FINE_KINNEY_SCALES;
+  autoTable(doc, {
+    startY: 50,
+    head: [["Risk puanı", "Risk sınıfı"]],
+    body: riskScale.fine_kinney.map(row => [row.range, row.label]),
+    styles: { font: "Inter", fontSize: 10 },
   });
+  for (const [name, entries] of [["Olasılık", factors.probability], ["Frekans", factors.frequency], ["Şiddet", factors.severity]] as const) {
+    autoTable(doc, {
+      startY: (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5,
+      head: [[name, "Açıklama"]],
+      body: entries.map(entry => [String(entry.value), entry.label]),
+      styles: { font: "Inter", fontSize: 8, cellPadding: 1.5 },
+    });
+  }
 }
 
 async function addProcessFlowPage(doc: jsPDF, args: BuildRiskAssessmentPdfArgs) {
@@ -880,12 +867,12 @@ function addTablePages(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, photoMap: M
   doc.text("RİSK ANALİZ TABLOSU", pageWidth / 2, 8.7, { align: "center" });
   setFont(doc, "normal");
   doc.setFontSize(7.5);
-  doc.text(`${upperTr(companyName)} • Fine-Kinney Risk Değerlendirme Tablosu`, pageWidth / 2, 13.4, { align: "center" });
+  doc.text(`${upperTr(companyName)} • ${methodTitle(resolveRiskMethod(args.assessment.method) ?? "fine_kinney")} Risk Değerlendirme Tablosu`, pageWidth / 2, 13.4, { align: "center" });
 
   const stats = {
     total: args.riskItems.length,
     critical: args.riskItems.filter((item) => item.risk_class_1 === "Yüksek" || item.risk_class_1 === "Çok Yüksek").length,
-    residualSafe: args.riskItems.filter((item) => item.risk_class_2 === "Kabul Edilebilir" || item.risk_class_2 === "Olası").length,
+    residualSafe: args.riskItems.filter((item) => args.assessment.method === "l_matrix" ? item.risk_class_2 === "Düşük" : item.risk_class_2 === "Kabul Edilebilir" || item.risk_class_2 === "Olası").length,
   };
 
   setFill(doc, COLORS.soft);
@@ -896,7 +883,7 @@ function addTablePages(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, photoMap: M
   doc.setFontSize(8);
   doc.text(`Toplam Madde: ${stats.total}`, 12, 29);
   doc.text(`Kritik Madde: ${stats.critical}`, 58, 29);
-  doc.text(`Kabul Edilebilir / Olası Kalıntı Risk: ${stats.residualSafe}`, 103, 29);
+  doc.text(`${args.assessment.method === "l_matrix" ? "Düşük" : "Kabul Edilebilir / Olası"} Kalıntı Risk: ${stats.residualSafe}`, 103, 29);
   doc.text(`Değerlendirme Tarihi: ${format(new Date(args.assessment.assessment_date), "dd.MM.yyyy", { locale: tr })}`, pageWidth - 12, 29, {
     align: "right",
   });
@@ -909,16 +896,16 @@ function addTablePages(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, photoMap: M
     item.risk || "—",
     item.affected_people || "—",
     String(item.probability_1),
-    String(item.frequency_1),
+    args.assessment.method === "l_matrix" ? "" : String(item.frequency_1 ?? ""),
     String(item.severity_1),
     String(item.score_1),
-    getRiskClassLabel(item.risk_class_1),
+    item.risk_class_1 || "—",
     item.proposed_controls || item.existing_controls || "—",
-    String(item.probability_2 ?? 0),
-    String(item.frequency_2 ?? 0),
-    String(item.severity_2 ?? 0),
-    String(item.score_2 ?? 0),
-    getRiskClassLabel(item.risk_class_2 || "Kabul Edilebilir"),
+    String(item.probability_2 ?? ""),
+    args.assessment.method === "l_matrix" ? "" : String(item.frequency_2 ?? ""),
+    String(item.severity_2 ?? ""),
+    String(item.score_2 ?? ""),
+    item.risk_class_2 || "—",
     item.responsible_person || "—",
     item.deadline ? format(new Date(item.deadline), "dd.MM.yy", { locale: tr }) : "—",
   ]);
@@ -999,12 +986,12 @@ function addRiskTablePagesV2(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, photo
   doc.text("RİSK ANALİZ TABLOSU", pageWidth / 2, 8.7, { align: "center" });
   setFont(doc, "normal");
   doc.setFontSize(7.5);
-  doc.text(`${upperTr(companyName)} • Fine-Kinney Risk Değerlendirme Tablosu`, pageWidth / 2, 13.4, { align: "center" });
+  doc.text(`${upperTr(companyName)} • ${methodTitle(resolveRiskMethod(args.assessment.method) ?? "fine_kinney")} Risk Değerlendirme Tablosu`, pageWidth / 2, 13.4, { align: "center" });
 
   const stats = {
     total: args.riskItems.length,
     critical: args.riskItems.filter((item) => item.risk_class_1 === "Yüksek" || item.risk_class_1 === "Çok Yüksek").length,
-    residualSafe: args.riskItems.filter((item) => item.risk_class_2 === "Kabul Edilebilir" || item.risk_class_2 === "Olası").length,
+    residualSafe: args.riskItems.filter((item) => args.assessment.method === "l_matrix" ? item.risk_class_2 === "Düşük" : item.risk_class_2 === "Kabul Edilebilir" || item.risk_class_2 === "Olası").length,
   };
 
   setFill(doc, COLORS.soft);
@@ -1015,7 +1002,7 @@ function addRiskTablePagesV2(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, photo
   doc.setFontSize(8);
   doc.text(`Toplam Madde: ${stats.total}`, 12, 29);
   doc.text(`Kritik Madde: ${stats.critical}`, 58, 29);
-  doc.text(`Kabul Edilebilir / Olası Kalıntı Risk: ${stats.residualSafe}`, 103, 29);
+  doc.text(`${args.assessment.method === "l_matrix" ? "Düşük" : "Kabul Edilebilir / Olası"} Kalıntı Risk: ${stats.residualSafe}`, 103, 29);
   doc.text(`Değerlendirme Tarihi: ${formatTableDate(args.assessment.assessment_date)}`, pageWidth - 12, 29, { align: "right" });
 
   const tableData = args.riskItems.map((item, idx) => [
@@ -1027,16 +1014,16 @@ function addRiskTablePagesV2(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, photo
     item.existing_controls || "—",
     item.affected_people || "—",
     String(item.probability_1),
-    String(item.frequency_1),
+    args.assessment.method === "l_matrix" ? "" : String(item.frequency_1 ?? ""),
     String(item.severity_1),
     String(item.score_1),
-    getRiskClassLabel(item.risk_class_1),
+    item.risk_class_1 || "—",
     item.proposed_controls || "—",
-    String(item.probability_2 ?? 0),
-    String(item.frequency_2 ?? 0),
-    String(item.severity_2 ?? 0),
-    String(item.score_2 ?? 0),
-    getRiskClassLabel(item.risk_class_2 || "Kabul Edilebilir"),
+    String(item.probability_2 ?? ""),
+    args.assessment.method === "l_matrix" ? "" : String(item.frequency_2 ?? ""),
+    String(item.severity_2 ?? ""),
+    String(item.score_2 ?? ""),
+    item.risk_class_2 || "—",
     formatTableDate(item.deadline),
     item.responsible_person || "—",
     formatTableDate(item.completion_date),
@@ -1055,13 +1042,13 @@ function addRiskTablePagesV2(doc: jsPDF, args: BuildRiskAssessmentPdfArgs, photo
       "Mevcut Durum",
       "Olası Sonuç",
       "O",
-      "F",
+      args.assessment.method === "l_matrix" ? "—" : "F",
       "Ş",
       "Skor",
       "Riskin Tanımı",
       "Yapılması Gereken DÖF",
       "O",
-      "F",
+      args.assessment.method === "l_matrix" ? "—" : "F",
       "Ş",
       "Skor",
       "Riskin Tanımı",
@@ -1168,6 +1155,9 @@ function addPageFooters(doc: jsPDF, companyName: string) {
 }
 
 export async function buildRiskAssessmentPdf(args: BuildRiskAssessmentPdfArgs) {
+  const method = resolveRiskMethod(args.assessment.method);
+  if (!method) throw new Error("Risk yöntemi doğrulanamadı.");
+  args = { ...args, assessment: { ...args.assessment, method } };
   const doc = new jsPDF({
     orientation: "portrait",
     unit: "mm",
@@ -1201,7 +1191,7 @@ export async function buildRiskAssessmentPdf(args: BuildRiskAssessmentPdfArgs) {
   doc.addPage("a4", "portrait");
   addIntroPages(doc, args);
   addTeamPage(doc, args);
-  await addFineKinneyReferencePage(doc, args);
+  if (method === "fine_kinney") addFineKinneyReferencePage(doc);
   await addProcessFlowPage(doc, args);
   addPhotoGalleryPage(doc, photoItems);
   addRiskTablePagesV2(doc, args, photoMap, logoDataUrl);

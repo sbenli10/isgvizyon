@@ -188,7 +188,7 @@ async function run(browser,theme){
                     await page.getByRole("option",{name:new RegExp("^"+value+" —")}).click();
                 }
                 await root.getByText("70.0",{exact:true}).waitFor();
-                await root.getByText(/Olası$/).first().waitFor();
+                await root.getByText(/Önemli$/).first().waitFor();
                 await shot("fine-kinney");
                 await root.getByRole("button",{name:"Sıfırla"}).click();
                 await root.getByText("70.0",{exact:true}).waitFor({state:"hidden"});

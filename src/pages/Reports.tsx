@@ -1,4 +1,5 @@
 //src\pages\Reports.tsx
+import { normalizePhotoRisk, type RiskClass } from "@/lib/riskEngine";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { 
   Brain, FileText, CheckCircle, Clock, AlertTriangle, 
@@ -37,7 +38,7 @@ interface FineKinneyAiResult {
   frequency: number;
   severity: number;
   riskScore: number;
-  riskLevel: "Kabul Edilebilir" | "Düşük" | "Önemli" | "Yüksek" | "Kritik";
+  riskLevel: RiskClass | "Bilinmiyor";
   legalReference: string;
   immediateAction: string;
   preventiveAction: string;
@@ -91,29 +92,10 @@ const loadHazardWordExport = async () => {
   return hazardWordExportLoader;
 };
 
-function calculateRiskScore(probability: number, frequency: number, severity: number) {
-  return Number(probability || 0) * Number(frequency || 0) * Number(severity || 0);
-}
-
-function getRiskLevelFromScore(score: number): FineKinneyAiResult["riskLevel"] {
-  if (score >= 400) return "Kritik";
-  if (score >= 200) return "Yüksek";
-  if (score >= 70) return "Önemli";
-  if (score >= 20) return "Düşük";
-  return "Kabul Edilebilir";
-}
-
-function normalizeAiResult<T extends FineKinneyAiResult>(result: T): T {
-  const normalizedScore = calculateRiskScore(result.probability, result.frequency, result.severity);
-  return {
-    ...result,
-    riskScore: normalizedScore,
-    riskLevel: getRiskLevelFromScore(normalizedScore),
-  };
-}
-
 const riskColors: Record<string, string> = {
   "Kabul Edilebilir": "bg-success/15 text-success border-success/30",
+  "Olası": "bg-blue-500/15 text-blue-500 border-blue-500/30",
+  "Çok Yüksek": "bg-destructive/15 text-destructive border-destructive/30",
   "Düşük": "bg-success/20 text-success border-success/40",
   "Önemli": "bg-warning/15 text-warning border-warning/30",
   "Yüksek": "bg-orange-500/15 text-orange-500 border-orange-500/30",
@@ -604,7 +586,7 @@ export default function Reports() {
       // ✅ Çoklu fotoğraf analizi durumu
       if (data.photoAnalyses && Array.isArray(data.photoAnalyses) && data.photoAnalyses.length > 0) {
         const normalizedAnalyses = data.photoAnalyses.map((analysis: FineKinneyAiResult & { photoNumber: number }) =>
-          normalizeAiResult(analysis),
+          normalizePhotoRisk(analysis),
         );
         setAiResults(normalizedAnalyses);
         
@@ -644,7 +626,7 @@ export default function Reports() {
       } 
       // ✅ Tek sonuç durumu (geriye dönük uyumluluk)
       else {
-        const resultData = normalizeAiResult(data as FineKinneyAiResult);
+        const resultData = normalizePhotoRisk(data as FineKinneyAiResult);
         setAiResults([{ ...resultData, photoNumber: 1 }]);
         
         await supabase.from("hazard_analyses").insert({
@@ -804,9 +786,9 @@ Yasal Atıf: ${analysis.legalReference}`,
 
   const stats = {
     total: history.length,
-    critical: history.filter((h) => ["Kritik", "Yüksek", "High"].includes(h.risk_score)).length,
+    critical: history.filter((h) => ["Çok Yüksek", "Kritik", "Yüksek", "High"].includes(h.risk_score)).length,
     medium: history.filter((h) => ["Önemli", "Medium"].includes(h.risk_score)).length,
-    low: history.filter((h) => ["Düşük", "Kabul Edilebilir", "Low"].includes(h.risk_score)).length,
+    low: history.filter((h) => ["Olası", "Düşük", "Kabul Edilebilir", "Low"].includes(h.risk_score)).length,
   };
 
   return (
@@ -1006,7 +988,7 @@ Yasal Atıf: ${analysis.legalReference}`,
                   <div className="flex-1">
                     <h4 className="text-xl font-bold text-foreground flex items-center gap-2">
                       📷 Fotoğraf {result.photoNumber}
-                      <Badge className={`text-sm px-3 py-1 ml-2 ${riskColors[result.riskLevel]}`}>
+                      <Badge className={`text-sm px-3 py-1 ml-2 ${riskColors[result.riskLevel] || ""}`}>
                         {result.riskLevel}
                       </Badge>
                     </h4>
@@ -1041,7 +1023,7 @@ Yasal Atıf: ${analysis.legalReference}`,
                   </div>
                   <div className="glass-card p-4 text-center col-span-2 border-primary/20 bg-primary/10">
                     <p className="text-xs text-primary mb-1 font-bold uppercase">TOPLAM RİSK</p>
-                    <p className="text-4xl font-black text-foreground">{result.riskScore}</p>
+                    <p className="text-4xl font-black text-foreground">{result.riskScore || "—"}</p>
                   </div>
                 </div>
 
@@ -1198,10 +1180,12 @@ Yasal Atıf: ${analysis.legalReference}`,
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tüm riskler</SelectItem>
-                <SelectItem value="Kritik">Kritik</SelectItem>
+                <SelectItem value="Çok Yüksek">Çok Yüksek</SelectItem>
+                <SelectItem value="Kritik">Kritik (eski)</SelectItem>
                 <SelectItem value="Yüksek">Yüksek</SelectItem>
                 <SelectItem value="Önemli">Önemli</SelectItem>
-                <SelectItem value="Düşük">Düşük</SelectItem>
+                <SelectItem value="Olası">Olası</SelectItem>
+                <SelectItem value="Düşük">Düşük (eski)</SelectItem>
                 <SelectItem value="Kabul Edilebilir">Kabul Edilebilir</SelectItem>
               </SelectContent>
             </Select>
@@ -1316,4 +1300,3 @@ Yasal Atıf: ${analysis.legalReference}`,
     </div>
   );
 }
-
