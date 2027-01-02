@@ -1,3 +1,5 @@
+import { ErrorState } from "@/components/ui/state";
+import { StatusIndicator } from "@/components/ui/industrial";
 import { useEffect, useState } from "react";
 import { ListPagination } from "@/components/ListPagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -27,6 +29,8 @@ export default function Findings() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [rows, setRows] = useState<FindingRow[]>([]);
   const [detail, setDetail] = useState<FindingRow | null>(null);
   const [search, setSearch] = useState("");
@@ -44,6 +48,7 @@ export default function Findings() {
         return;
       }
       setLoading(true);
+      setLoadFailed(false);
       try {
         if (id) {
           const { data, error } = await supabase
@@ -77,6 +82,7 @@ export default function Findings() {
         console.error(error);
         toast.error("Bulgular yüklenemedi.");
         if (active) {
+          setLoadFailed(true);
           setRows([]);
           setDetail(null);
         }
@@ -88,25 +94,25 @@ export default function Findings() {
     return () => {
       active = false;
     };
-  }, [debouncedSearch, id, page, sort, statusFilter, user?.id]);
+  }, [debouncedSearch, id, page, sort, statusFilter, user?.id, retry]);
 
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, sort, statusFilter]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {id && (
-            <Button variant="ghost" size="icon" onClick={() => navigate("/findings")}>
+            <Button variant="ghost" size="icon" aria-label="Bulgulara dön" onClick={() => navigate("/findings")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
           <Search className="h-8 w-8 text-blue-500" />
           <div>
-            <h1 className="text-3xl font-bold">{id ? "Bulgu Detayı" : "Saha Bulguları"}</h1>
-            <p className="text-sm text-muted-foreground">Denetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler</p>
+            <h1 className="ui-heading text-foreground break-words">{id ? "Bulgu Detayı" : "Saha Bulguları"}</h1>
+            <p className="text-sm text-muted-foreground">{!id && !loading && !loadFailed ? `${totalCount} bulgu` : "Denetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler"}</p>
           </div>
         </div>
 
@@ -119,14 +125,14 @@ export default function Findings() {
       </div>
 
       {!id && (
-        <div className="grid gap-3 md:grid-cols-3">
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Bulgu açıklamasında ara" />
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | "open" | "resolved")} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+        <div className="ohs-filter grid gap-3 md:grid-cols-3">
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Bulgu ara" placeholder="Bulgu açıklamasında ara" />
+          <select aria-label="Durum" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | "open" | "resolved")} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
             <option value="all">Tüm durumlar</option>
             <option value="open">Açık</option>
             <option value="resolved">Çözüldü</option>
           </select>
-          <select value={sort} onChange={(event) => setSort(event.target.value as "created_at" | "due_date")} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+          <select aria-label="Sıralama" value={sort} onChange={(event) => setSort(event.target.value as "created_at" | "due_date")} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
             <option value="created_at">En yeni</option>
             <option value="due_date">Termine göre</option>
           </select>
@@ -138,17 +144,17 @@ export default function Findings() {
           <Loader2 className="mr-2 h-5 w-5 animate-spin" />
           Bulgular yükleniyor...
         </div>
-      ) : id ? (
+      ) : loadFailed ? <ErrorState title="Bulgular yüklenemedi" onRetry={() => setRetry(value => value + 1)} /> : id ? (
         <Card>
           <CardHeader>
             <CardTitle>{detail ? detail.description : "Bulgu bulunamadı"}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="grid gap-4 sm:grid-cols-3">
             {detail ? (
               <>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Durum</p>
-                  <p className="text-lg font-semibold">{detail.is_resolved ? "Çözüldü" : "Açık"}</p>
+                  <StatusIndicator tone={detail.is_resolved ? "success" : "warning"}>{detail.is_resolved ? "Çözüldü" : "Açık"}</StatusIndicator>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Öncelik</p>
@@ -158,15 +164,15 @@ export default function Findings() {
                   <p className="text-sm font-medium text-muted-foreground">Termin</p>
                   <p>{detail.due_date || "Belirtilmedi"}</p>
                 </div>
-                <div>
+                <div className="sm:col-span-3 border-t pt-3">
                   <p className="text-sm font-medium text-muted-foreground">Gerekli aksiyon</p>
                   <p>{detail.action_required || detail.description}</p>
                 </div>
               </>
             ) : (
-              <p>Bu bulgu kaydı bulunamadı veya görüntüleme yetkiniz yok.</p>
+              <p className="sm:col-span-3">Bu bulgu kaydı bulunamadı veya görüntüleme yetkiniz yok.</p>
             )}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2 sm:col-span-3">
               <Button onClick={() => navigate("/capa")}>DÖF Kayıtlarına Git</Button>
               <Button variant="outline" onClick={() => navigate("/inspections")}>
                 Denetimlere Git
@@ -198,9 +204,9 @@ export default function Findings() {
               key={row.id}
               type="button"
               onClick={() => navigate(`/findings/${row.id}`)}
-              className="w-full rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary/40"
+              className="w-full rounded-lg border bg-card p-4 text-left hover:border-primary"
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">{row.description}</p>
                   <p className="mt-1 text-sm text-muted-foreground">

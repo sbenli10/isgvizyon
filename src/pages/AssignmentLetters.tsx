@@ -1578,19 +1578,19 @@ export default function AssignmentLetters() {
   }
 
   return (
-    <div className="theme-page-readable w-full min-w-0 space-y-6 px-4 pb-8 sm:px-6 lg:px-8">
-      <section className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-5 shadow-2xl shadow-slate-950/[0.05] dark:border-slate-800 dark:bg-slate-950 sm:p-6">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-        <div className="relative grid gap-6 xl:grid-cols-[minmax(0,1fr)_430px] xl:items-end">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
+      <section className="ohs-head">
+
+
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,360px)] xl:items-start">
           <div className="min-w-0">
             <Badge className="border-cyan-500/20 bg-cyan-500/10 text-cyan-700 hover:bg-cyan-500/10 dark:text-cyan-200">
               <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
               İSG Belge Merkezi
             </Badge>
 
-            <h1 className="mt-4 max-w-4xl text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-              İSG Formları ve Atama Yazılarını Tek Panelden Oluşturun
+            <h1 className="ui-heading text-foreground break-words">
+              İSG formları ve atama yazıları
             </h1>
 
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400 sm:text-base">
@@ -1613,7 +1613,7 @@ export default function AssignmentLetters() {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-5 text-white shadow-xl shadow-blue-950/20 dark:border-slate-800">
+          <div className="rounded-lg border bg-surface-subtle p-4 text-foreground">
             <div className="flex items-center gap-3">
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-400/15 text-cyan-200">
                 <FileText className="h-5 w-5" />

@@ -303,11 +303,11 @@ export default function FormBuilder() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="ohs-page theme-page-readable ohs-builder min-w-0 space-y-4 pb-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="ui-heading text-foreground break-words">
             İSG Denetim Şablonu Oluşturucu
           </h1>
           <p className="text-sm text-muted-foreground mt-1">

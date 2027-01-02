@@ -2919,7 +2919,7 @@ export default function RiskAssessmentWizard() {
                 },
               )}
               <div className="space-y-2">
-                <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <Label htmlFor="risk-method" className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Risk Değerlendirme Yöntemi
                 </Label>
                 <Select
@@ -2928,7 +2928,7 @@ export default function RiskAssessmentWizard() {
                     updateCompanyInfo("riskMethod", value as RiskMethod)
                   }
                 >
-                  <SelectTrigger id="risk-method" aria-label="Risk Değerlendirme Yöntemi" className="h-10 rounded-xl border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+                  <SelectTrigger id="risk-method" aria-label="Risk Değerlendirme Yöntemi">
                     <SelectValue placeholder="Seçin" />
                   </SelectTrigger>
                   <SelectContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
@@ -4655,26 +4655,24 @@ export default function RiskAssessmentWizard() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.10),_transparent_32%),radial-gradient(circle_at_top_right,_rgba(139,92,246,0.08),_transparent_28%)] bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-slate-100">
-      <div className="w-full min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-        <section className="relative overflow-hidden rounded-[28px] border border-slate-200/80 bg-slate-950 px-5 py-6 text-white shadow-xl shadow-slate-950/10 sm:px-7 lg:px-9 lg:py-8 dark:border-slate-800">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl" />
+    <div className="ohs-page theme-page-readable ohs-wizard min-w-0 space-y-4 pb-6">
+      <div className="w-full min-w-0 py-2">
+        <section className="ohs-head">
 
-          <div className="relative grid gap-7 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-end">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:items-center">
             <div>
-              <div className="mb-4 flex flex-wrap items-center gap-2">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Badge className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold tracking-wide text-cyan-100">
-                  İSGVizyon Risk Yönetimi
+                  Risk yönetimi
                 </Badge>
                 <Badge className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">
-                  {WIZARD_STEPS.length} adımlı profesyonel oluşturucu
+                  {WIZARD_STEPS.length} adım
                 </Badge>
               </div>
-              <h1 className="max-w-4xl text-2xl font-black tracking-tight sm:text-3xl lg:text-4xl">
-                Risk Değerlendirmesini düzenli, kontrollü ve eksiksiz hazırlayın
+              <h1 className="ui-heading text-foreground break-words">
+                Risk değerlendirmesi
               </h1>
-              <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Firma ve ekip bilgilerini aktarın, kapsamı belirleyin, risk
                 maddelerini yönetin ve resmi rapor çıktısını tek ekrandan
                 oluşturun.
@@ -4687,7 +4685,7 @@ export default function RiskAssessmentWizard() {
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
                     Genel ilerleme
                   </p>
-                  <p className="mt-1 text-lg font-black text-white">
+                  <p className="mt-1 text-base font-semibold text-foreground">
                     Adım {currentStep + 1} / {WIZARD_STEPS.length}
                   </p>
                 </div>
@@ -4704,7 +4702,7 @@ export default function RiskAssessmentWizard() {
           </div>
         </section>
 
-        <section className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
           {[
             {
               label: "Seçili Firma",
@@ -4750,12 +4748,12 @@ export default function RiskAssessmentWizard() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-950/[0.03] dark:border-slate-800 dark:bg-slate-900"
+              className="rounded-lg border bg-card p-3"
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-2">
                 <div
                   className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                    "hidden size-9 shrink-0 items-center justify-center rounded-md sm:flex",
                     stat.iconClass,
                   )}
                 >

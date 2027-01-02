@@ -366,13 +366,13 @@ export default function ISGJobBoard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f172a] px-4 py-6 text-slate-100 sm:px-6 lg:px-10">
+    <div className="ohs-page theme-page-readable ohs-lookup min-w-0 space-y-4 pb-6">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex items-center gap-3">
               <BriefcaseBusiness className="h-8 w-8 text-violet-400" />
-              <h1 className="text-3xl font-black tracking-tight text-white">İş İlanları</h1>
+              <h1 className="ui-heading text-foreground break-words">İş İlanları</h1>
             </div>
             <Button variant="outline" size="sm" onClick={() => setHelpOpen(true)} className="mt-3 h-8 border-yellow-400/30 bg-yellow-500/10 text-yellow-200 hover:bg-yellow-500/15">
               <HelpCircle className="mr-2 h-4 w-4" />
@@ -390,29 +390,29 @@ export default function ISGJobBoard() {
                 </span>
               ) : null}
             </Button>
-            <Button onClick={openPostDialog} className="bg-emerald-600 text-white shadow-lg shadow-emerald-950/30 hover:bg-emerald-500">
+            <Button onClick={openPostDialog} className="gap-2">
               <Plus className="mr-2 h-4 w-4" />
               Ücretsiz İlan Ver
             </Button>
-            <Button onClick={() => void loadData(true)} disabled={refreshing} className="bg-violet-600 text-white shadow-lg shadow-violet-950/30 hover:bg-violet-500">
+            <Button onClick={() => void loadData(true)} disabled={refreshing} variant="outline" className="gap-2">
               {refreshing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
               Yenile
             </Button>
           </div>
         </header>
 
-        <section className="rounded-xl border border-slate-700/70 bg-slate-800/70 p-4">
+        <section className="ohs-filter">
           <div className="grid gap-3 lg:grid-cols-[1fr_220px_auto]">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="İlan içeriğinde ara..." className="h-12 border-slate-700 bg-slate-950/50 pl-12 text-white placeholder:text-slate-500" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="İlan içeriğinde ara..." className="pl-10" aria-label="İlan ara" />
             </div>
             <Select value={city} onValueChange={setCity}>
               <SelectTrigger className="h-12 border-slate-700 bg-slate-950/50 text-white">
                 <MapPin className="mr-2 h-4 w-4 text-slate-400" />
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[80] max-h-80 border-slate-700 bg-slate-950 text-white">
+              <SelectContent className="z-[80] max-h-80 border-border bg-popover text-popover-foreground">
                 <SelectItem value="Tüm İller">Tüm İller</SelectItem>
                 {allCities.map((item) => (
                   <SelectItem key={item} value={item}>
@@ -547,7 +547,7 @@ export default function ISGJobBoard() {
       </div>
 
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="max-w-3xl border-slate-700 bg-slate-950 text-white">
+        <DialogContent className="max-w-3xl border-border bg-popover text-popover-foreground">
           <DialogHeader>
             <DialogTitle>Adım Adım Kullanım</DialogTitle>
             <DialogDescription className="text-slate-400">İş ilanları ekranını hızlı ve doğru kullanmak için kısa rehber.</DialogDescription>
@@ -573,7 +573,7 @@ export default function ISGJobBoard() {
       </Dialog>
 
       <Dialog open={postDialogOpen} onOpenChange={setPostDialogOpen}>
-        <DialogContent className="border-slate-700 bg-slate-950 text-white sm:max-w-2xl">
+        <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Ücretsiz İlan Ver</DialogTitle>
             <DialogDescription className="text-slate-400">İlanınız admin onayından sonra yayınlanır.</DialogDescription>
@@ -587,7 +587,7 @@ export default function ISGJobBoard() {
               <Label>Şehir</Label>
               <Select value={newPost.city} onValueChange={(value) => setNewPost((current) => ({ ...current, city: value }))}>
                 <SelectTrigger className="mt-1 border-slate-700 bg-slate-900 text-white"><SelectValue /></SelectTrigger>
-                <SelectContent className="z-[90] border-slate-700 bg-slate-950 text-white">
+                <SelectContent className="z-[90] border-border bg-popover text-popover-foreground">
                   {allCities.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -609,7 +609,7 @@ export default function ISGJobBoard() {
       </Dialog>
 
       <Dialog open={Boolean(commentDialogPost)} onOpenChange={(open) => !open && setCommentDialogPost(null)}>
-        <DialogContent className="border-slate-700 bg-slate-950 text-white sm:max-w-2xl">
+        <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Yorumlar</DialogTitle>
             <DialogDescription className="text-slate-400">{commentDialogPost?.title}</DialogDescription>
@@ -646,7 +646,7 @@ export default function ISGJobBoard() {
       </Dialog>
 
       <Dialog open={announcementOpen} onOpenChange={setAnnouncementOpen}>
-        <DialogContent className="border-slate-700 bg-slate-950 text-white sm:max-w-xl">
+        <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Platform Bildirimleri</DialogTitle>
             <DialogDescription className="text-slate-400">İş ilanları ve platform duyuruları.</DialogDescription>

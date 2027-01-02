@@ -1,3 +1,4 @@
+import { ErrorState } from "@/components/ui/state";
 import { getErrorMessage } from "@/lib/formatters";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -308,6 +309,7 @@ export default function ADEPPlans() {
   const { user } = useAuth();
   const [plans, setPlans] = useState<ADEPPlan[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [previewPlan, setPreviewPlan] = useState<ADEPPlan | null>(null);
   const [companyLogos, setCompanyLogos] = useState<Record<string, string>>({});
   const [organizationLogoUrl, setOrganizationLogoUrl] = useState("");
@@ -340,7 +342,9 @@ export default function ADEPPlans() {
   }, [previewPlan?.id]);
 
   const fetchPlans = async () => {
+    setLoadFailed(false);
     if (!user) return;
+    setLoading(true);
 
     try {
       const { data, error } = await supabase
@@ -353,7 +357,7 @@ export default function ADEPPlans() {
       if (error) throw error;
       setPlans((data as ADEPPlan[]) || []);
     } catch (error: unknown) {
-      console.error("Plan fetch error:", error);
+      setLoadFailed(true);
       toast.error("Planlar yüklenemedi");
     } finally {
       setLoading(false);
@@ -556,15 +560,19 @@ export default function ADEPPlans() {
     }));
   }, [previewScenarios]);
 
+  if (loadFailed) {
+    return <ErrorState title="Planlar yüklenemedi" onRetry={() => void fetchPlans()} />;
+  }
+
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="rounded-[28px] border border-white/10 bg-slate-950/70 p-8 shadow-[0_24px_60px_rgba(2,6,23,0.35)]">
+      <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
+        <div className="rounded-lg border bg-card p-4">
           <div className="grid gap-6 xl:grid-cols-[1.3fr_0.8fr]">
             <div className="space-y-4">
-              <div className="h-10 w-72 animate-pulse rounded-2xl bg-white/10" />
-              <div className="h-5 w-96 animate-pulse rounded-xl bg-white/5" />
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="h-10 w-full max-w-xs animate-pulse rounded-lg bg-secondary" />
+              <div className="h-5 w-full max-w-sm animate-pulse rounded-lg bg-secondary" />
+              <div className="ohs-metrics">
                 {ADEP_HERO_SKELETON_KEYS.map((key) => (
                   <div
                     key={key}
@@ -591,14 +599,13 @@ export default function ADEPPlans() {
 
   return (
     <>
-      <div className="theme-page-readable space-y-8 pb-10">
-        <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[radial-gradient(circle_at_top_left,_rgba(34,197,94,0.18),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(59,130,246,0.18),_transparent_32%),linear-gradient(135deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] p-6 shadow-[0_30px_80px_rgba(2,6,23,0.45)] md:p-8">
-          <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.05),transparent_35%,transparent_70%,rgba(255,255,255,0.04))]" />
-          <div className="relative grid gap-6 xl:grid-cols-[1.3fr_0.82fr] xl:items-end">
-            <div className="space-y-5">
-              <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10 shadow-[0_12px_30px_rgba(15,23,42,0.35)] backdrop-blur">
-                  <AlertTriangle className="h-7 w-7 text-emerald-200" />
+      <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
+        <div className="ohs-head">
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] xl:items-start">
+            <div className="space-y-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary">
+                  <AlertTriangle className="size-5 text-primary" />
                 </div>
                 <div>
                   <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -609,7 +616,7 @@ export default function ADEPPlans() {
                       Kurumsal plan listesi
                     </Badge>
                   </div>
-                  <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+                  <h1 className="ui-heading text-foreground break-words">
                     Acil Durum Eylem Planları
                   </h1>
                   <p className="mt-2 text-sm text-slate-300">
@@ -619,34 +626,34 @@ export default function ADEPPlans() {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Toplam Plan</div>
-                  <div className="mt-2 text-2xl font-semibold text-white">{dashboardSummary.total}</div>
+                <div className="rounded-lg border bg-card p-3">
+                  <div className="text-xs font-medium text-muted-foreground">Toplam Plan</div>
+                  <div className="mt-1 text-xl tabular-nums font-semibold text-foreground">{dashboardSummary.total}</div>
                   <div className="mt-1 text-xs text-slate-400">Aktif kurumsal plan envanteri</div>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">PDF Hazır</div>
-                  <div className="mt-2 text-2xl font-semibold text-white">{dashboardSummary.withPdf}</div>
+                <div className="rounded-lg border bg-card p-3">
+                  <div className="text-xs font-medium text-muted-foreground">PDF Hazır</div>
+                  <div className="mt-1 text-xl tabular-nums font-semibold text-foreground">{dashboardSummary.withPdf}</div>
                   <div className="mt-1 text-xs text-slate-400">Paylaşıma hazır çıktı adedi</div>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Kritik Risk</div>
-                  <div className="mt-2 text-2xl font-semibold text-white">{dashboardSummary.critical}</div>
-                  <div className="mt-1 text-xs text-slate-400">Çok tehlikeli sınıftaki planlar</div>
+                <div className="rounded-lg border bg-card p-3">
+                  <div className="text-xs font-medium text-muted-foreground">Çok tehlikeli</div>
+                  <div className="mt-1 text-xl tabular-nums font-semibold text-foreground">{dashboardSummary.critical}</div>
+                  <div className="mt-1 text-xs text-slate-400">Tehlike sınıfı</div>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-3">
                 <Button
                   onClick={() => navigate("/adep-plans/new")}
-                  className="gap-2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white hover:from-emerald-600 hover:to-cyan-600"
+                  className="gap-2"
                 >
                   <Plus className="h-4 w-4" />
                   Yeni ADEP Oluştur
                 </Button>
                 <Button
                   variant="outline"
-                  className="gap-2 border-white/10 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+                  className="gap-2"
                   onClick={() => navigate("/adep-wizard")}
                 >
                   <Sparkles className="h-4 w-4" />
@@ -655,10 +662,10 @@ export default function ADEPPlans() {
               </div>
             </div>
 
-            <div className="rounded-[24px] border border-white/10 bg-slate-950/70 p-5 shadow-[0_20px_50px_rgba(2,6,23,0.35)] backdrop-blur">
-              <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Operasyon Özeti</div>
+            <div className="rounded-lg border bg-card p-4">
+              <div className="text-sm font-semibold text-foreground">Operasyon özeti</div>
               <div className="mt-4 space-y-4">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="rounded-lg border bg-surface-subtle p-3">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <div className="text-sm text-slate-400">Tamamlanan plan oranı</div>
@@ -678,7 +685,7 @@ export default function ADEPPlans() {
                   />
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-1">
                   <div className="rounded-2xl border border-cyan-400/15 bg-cyan-400/8 p-4">
                     <div className="text-[11px] uppercase tracking-[0.18em] text-cyan-200">Yoğun risk tonu</div>
                     <div className="mt-2 text-lg font-semibold text-white">{dashboardSummary.topHazard}</div>
@@ -697,7 +704,7 @@ export default function ADEPPlans() {
           </div>
         </div>
         {plans.length === 0 ? (
-          <Card className="rounded-[26px] border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] shadow-[0_24px_65px_rgba(2,6,23,0.32)]">
+          <Card className="border-border bg-card">
             <CardContent className="py-16">
               <div className="mx-auto max-w-xl text-center">
                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-white/10 bg-white/5">
@@ -710,7 +717,7 @@ export default function ADEPPlans() {
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
                   <Button
                     onClick={() => navigate("/adep-wizard")}
-                    className="gap-2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white hover:from-emerald-600 hover:to-cyan-600"
+                    className="gap-2"
                   >
                     <Plus className="h-4 w-4" />
                     İlk Planı Oluştur
@@ -744,7 +751,7 @@ export default function ADEPPlans() {
               return (
                 <Card
                   key={plan.id}
-                  className="overflow-hidden rounded-2xl border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.96))] shadow-[0_14px_34px_rgba(2,6,23,0.24)] transition-colors duration-200 hover:border-cyan-400/25"
+                  className="border-border bg-card"
                 >
                   <CardHeader className="border-b border-white/10 bg-white/[0.03] px-4 py-3">
                     <div className="flex items-start justify-between gap-3">
@@ -863,7 +870,7 @@ export default function ADEPPlans() {
       </div>
 
       <Dialog open={!!previewPlan} onOpenChange={(open) => !open && setPreviewPlan(null)}>
-        <DialogContent className="max-w-4xl border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.98))] p-0 text-white shadow-[0_30px_90px_rgba(2,6,23,0.55)]">
+        <DialogContent className="ohs-dialog theme-page-readable max-w-4xl p-0">
           {previewPlan && (
             <>
               {(() => {
@@ -920,7 +927,7 @@ export default function ADEPPlans() {
 
               <div className="grid gap-0 lg:grid-cols-[0.84fr_1.16fr]">
                 <div className="border-b border-white/10 p-6 lg:border-b-0 lg:border-r">
-                  <div className="rounded-[28px] border border-white/10 bg-[linear-gradient(165deg,rgba(11,28,53,0.96),rgba(15,23,42,0.96)_55%,rgba(2,6,23,0.98))] p-6 shadow-[0_24px_65px_rgba(2,6,23,0.35)]">
+                  <div className="rounded-lg border bg-card p-4">
                     <div className="flex items-center justify-between gap-3">
                       <Badge className="border-cyan-400/25 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/10">
                         Word Yapısı
@@ -1184,7 +1191,7 @@ export default function ADEPPlans() {
                       PDF Aç
                     </Button>
                     <Button
-                      className="gap-2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white hover:from-emerald-600 hover:to-cyan-600"
+                      className="gap-2"
                       onClick={() => navigate(`/adep-plans/${previewPlan.id}`)}
                     >
                       <ArrowRight className="h-4 w-4" />

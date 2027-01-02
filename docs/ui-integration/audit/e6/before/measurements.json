@@ -1,0 +1,436 @@
+[
+  {
+    "name": "assignment-letters",
+    "theme": "light",
+    "path": "/assignment-letters",
+    "title": "İSG Belge Merkezi\nİSG Formları ve Atama Yazılarını Tek Panelden Oluşturun\n\nAtama, eğitim, olay bildi",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "egitim-katilimi",
+    "theme": "light",
+    "path": "/egitim-katilimi",
+    "title": "Eğitim Katılım Formu\n\nEğitim bilgileri, günler ve katılımcılar\n\nTaslak\nYeni Katılım\nTaslağı Kaydet\nP",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "inspections",
+    "theme": "light",
+    "path": "/inspections",
+    "title": "DENETİM OPERASYON MERKEZİ\nSade görünüm • Hızlı aksiyon\nDenetimleri daha hızlı tarayın, raporu tek ye",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          508,
+          142
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-wizard",
+    "theme": "light",
+    "path": "/risk-wizard",
+    "title": "İSGVizyon Risk Yönetimi\n4 adımlı profesyonel oluşturucu\nRisk Değerlendirmesini düzenli, kontrollü ve",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          530,
+          164
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "capa",
+    "theme": "light",
+    "path": "/capa",
+    "title": "DÖF Operasyon Merkezi\nAksiyonları ata, takip et ve kapanışı standart bir akışla yönet.\n\nBu alan dene",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "incidents",
+    "theme": "light",
+    "path": "/incidents",
+    "title": "İş Kazası / Ramak Kala Merkezi\n\nOlay kaydı, kök neden, aksiyon takibi ve görev üretimi tek ekranda y",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "health-surveillance",
+    "theme": "light",
+    "path": "/health-surveillance",
+    "title": "Sağlık Gözetimi\nMuayene + Uyarı + Görev\nMuayene takibini yormayan bir sağlık operasyon akışıyla yöne",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "periodic-controls",
+    "theme": "light",
+    "path": "/periodic-controls",
+    "title": "Periyodik Kontrol\n0 kayıt\nPeriyodik Kontroller\n\nEkipman terminlerini takip edin, rapor yükleyin ve g",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adep-plans",
+    "theme": "light",
+    "path": "/adep-plans",
+    "title": "ADEP Plan Merkezi\nKurumsal plan listesi\nAcil Durum Eylem Planları\n\nHazırlanan planları yönetin, PDF ",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "annual-plans",
+    "theme": "light",
+    "path": "/annual-plans",
+    "title": "Resmi Word Şablonu\nYıllık çalışma planı\n\nBakanlık formatındaki yıllık çalışma planını firma bazında ",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          455,
+          89
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "safety-library",
+    "theme": "light",
+    "path": "/safety-library",
+    "title": "Kurumsal bilgi merkezi\nİSG Kütüphanesi\n\nKonu kartlarını, resmi yayınları ve kurum içi dokümanları te",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          551,
+          185
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1578,
+          186
+        ]
+      }
+    ]
+  },
+  {
+    "name": "nace-query",
+    "theme": "light",
+    "path": "/nace-query",
+    "title": "NACE Tehlike Sınıfı ve AI Risk Analizi\nNACE kodundan tehlike sınıfını ve ön risk başlıklarını hızlıc",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          10
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "board-meetings/guide",
+    "theme": "light",
+    "path": "/board-meetings/guide",
+    "title": "İSG Kurul Toplantıları - Kullanım Rehberi\n\nAdım adım öğrenin ve profesyonel toplantılar düzenleyin\n\n",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          692,
+          326
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ppe-management",
+    "theme": "light",
+    "path": "/ppe-management",
+    "title": "KKD Zimmet Takibi\n\nTeslim edilen kişisel koruyucu donanımları kayıt bazında izleyin.\n\nKKD Formu Aç\n\n",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  }
+]

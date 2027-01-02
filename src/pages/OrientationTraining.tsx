@@ -200,7 +200,7 @@ export default function OrientationTraining() {
   };
 
   return (
-    <div className="min-h-screen bg-[#101827] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
       <div className="mx-auto max-w-6xl space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-3">
@@ -208,7 +208,7 @@ export default function OrientationTraining() {
               <UserCheck className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-white">İşbaşı / Oryantasyon Eğitim Tutanağı</h1>
+              <h1 className="ui-heading text-foreground break-words">İşbaşı / Oryantasyon Eğitim Tutanağı</h1>
               <p className="text-sm text-slate-400">İşe yeni başlayan her çalışan için ayrı, tek sayfalık tutanak hazırlayın.</p>
               <Button type="button" size="sm" variant="outline" className="mt-3 h-8 border-emerald-400/30 bg-emerald-500/10 text-emerald-100 hover:bg-emerald-500/15">
                 <HelpCircle className="mr-2 h-4 w-4" />
@@ -224,7 +224,7 @@ export default function OrientationTraining() {
 
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="space-y-5">
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Building2 className="h-4 w-4 text-emerald-300" />
@@ -235,10 +235,10 @@ export default function OrientationTraining() {
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Firma</Label>
                   <Select value={record.companyId} onValueChange={handleCompanyChange}>
-                    <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                    <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                       <SelectValue placeholder={loading ? "Firmalar yükleniyor..." : "Firma seçin"} />
                     </SelectTrigger>
-                    <SelectContent className="z-[80] max-h-80 border-slate-700 bg-slate-950 text-white">
+                    <SelectContent className="z-[80] max-h-80 border-border bg-popover text-popover-foreground">
                       {companies.map((company) => (
                         <SelectItem key={company.id} value={company.id}>
                           {companyDisplayName(company)}
@@ -249,23 +249,23 @@ export default function OrientationTraining() {
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Eğitim Tarihi</Label>
-                  <Input type="date" value={record.trainingDate} onChange={(event) => patchRecord({ trainingDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="date" value={record.trainingDate} onChange={(event) => patchRecord({ trainingDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Süre (saat)</Label>
-                  <Input type="number" min={1} value={record.durationHours} onChange={(event) => patchRecord({ durationHours: Number(event.target.value || 0) })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="number" min={1} value={record.durationHours} onChange={(event) => patchRecord({ durationHours: Number(event.target.value || 0) })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Eğitim Yeri</Label>
-                  <Input value={record.trainingPlace} onChange={(event) => patchRecord({ trainingPlace: event.target.value })} placeholder="örn. Üretim sahası" className="mt-1 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Input value={record.trainingPlace} onChange={(event) => patchRecord({ trainingPlace: event.target.value })} placeholder="örn. Üretim sahası" className="mt-1 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
                 <div>
                   <Label className="text-xs text-slate-300">Eğitim Yöntemi</Label>
                   <Select value={record.trainingMethod} onValueChange={(value) => patchRecord({ trainingMethod: value })}>
-                    <SelectTrigger className="mt-1 border-slate-700 bg-slate-950/60 text-white">
+                    <SelectTrigger className="mt-1 border-input bg-card text-foreground">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                    <SelectContent className="z-[80] border-border bg-popover text-popover-foreground">
                       {methods.map((method) => (
                         <SelectItem key={method} value={method}>
                           {method}
@@ -276,11 +276,11 @@ export default function OrientationTraining() {
                 </div>
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Eğitimi Veren (Eğitici / Görevli)</Label>
-                  <Input value={record.trainerName} onChange={(event) => patchRecord({ trainerName: event.target.value })} placeholder="Eğitimi veren görevli / amir adı" className="mt-1 border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Input value={record.trainerName} onChange={(event) => patchRecord({ trainerName: event.target.value })} placeholder="Eğitimi veren görevli / amir adı" className="mt-1 border-input bg-card text-foreground placeholder:text-slate-500" />
                 </div>
                 <div className="sm:col-span-2">
                   <Label className="text-xs text-slate-300">Belge Tarihi</Label>
-                  <Input type="date" value={record.documentDate} onChange={(event) => patchRecord({ documentDate: event.target.value })} className="mt-1 border-slate-700 bg-slate-950/60 text-white" />
+                  <Input type="date" value={record.documentDate} onChange={(event) => patchRecord({ documentDate: event.target.value })} className="mt-1 border-input bg-card text-foreground" />
                 </div>
                 <div className="flex flex-wrap gap-4 text-xs text-slate-300 sm:col-span-2">
                   <label className="flex items-center gap-2"><Checkbox checked={record.includeSpecialistSignature} onCheckedChange={(checked) => patchRecord({ includeSpecialistSignature: Boolean(checked) })} />İGU imzası ekle</label>
@@ -298,7 +298,7 @@ export default function OrientationTraining() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="flex flex-row items-center justify-between pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <GraduationCap className="h-4 w-4 text-emerald-300" />
@@ -328,7 +328,7 @@ export default function OrientationTraining() {
                   </div>
                 ))}
                 <div className="flex gap-2">
-                  <Input value={customTopic} onChange={(event) => setCustomTopic(event.target.value)} placeholder="Firmaya özgü konu ekle..." className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                  <Input value={customTopic} onChange={(event) => setCustomTopic(event.target.value)} placeholder="Firmaya özgü konu ekle..." className="border-input bg-card text-foreground placeholder:text-slate-500" />
                   <Button type="button" size="icon" onClick={addCustomTopic} className="bg-emerald-500 text-slate-950 hover:bg-emerald-400">
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -343,7 +343,7 @@ export default function OrientationTraining() {
               <p className="mt-1 text-amber-100/80">Kaşeniz yoksa bu alandan logo yükleyin; PDF başlığına yerleşir.</p>
             </div>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Users className="h-4 w-4 text-emerald-300" />
@@ -390,9 +390,9 @@ export default function OrientationTraining() {
                 <div className="border-t border-slate-700 pt-4">
                   <Label className="text-xs text-slate-300">Manuel çalışan ekle</Label>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    <Input value={manual.fullName} onChange={(event) => setManual((current) => ({ ...current, fullName: event.target.value }))} placeholder="Ad Soyad" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
-                    <Input value={manual.nationalId} onChange={(event) => setManual((current) => ({ ...current, nationalId: event.target.value }))} placeholder="T.C. No (ops.)" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
-                    <Input value={manual.jobTitle} onChange={(event) => setManual((current) => ({ ...current, jobTitle: event.target.value }))} placeholder="Görevi / ünvanı" className="border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500 sm:col-span-2" />
+                    <Input value={manual.fullName} onChange={(event) => setManual((current) => ({ ...current, fullName: event.target.value }))} placeholder="Ad Soyad" className="border-input bg-card text-foreground placeholder:text-slate-500" />
+                    <Input value={manual.nationalId} onChange={(event) => setManual((current) => ({ ...current, nationalId: event.target.value }))} placeholder="T.C. No (ops.)" className="border-input bg-card text-foreground placeholder:text-slate-500" />
+                    <Input value={manual.jobTitle} onChange={(event) => setManual((current) => ({ ...current, jobTitle: event.target.value }))} placeholder="Görevi / ünvanı" className="border-input bg-card text-foreground placeholder:text-slate-500 sm:col-span-2" />
                     <Button type="button" onClick={addManualParticipant} className="bg-emerald-500 text-slate-950 hover:bg-emerald-400 sm:col-span-2">
                       <Plus className="mr-2 h-4 w-4" />
                       Ekle
@@ -402,7 +402,7 @@ export default function OrientationTraining() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="flex flex-row items-center justify-between pb-3">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base text-white">

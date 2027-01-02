@@ -36,8 +36,8 @@ import {
   type YesNo,
 } from "@/lib/ek2MedicalExam";
 
-const inputClass = "h-9 border-slate-600 bg-slate-900/70 text-white placeholder:text-slate-500 focus:border-cyan-300";
-const sectionContentClass = "space-y-4 bg-slate-800 p-5";
+const inputClass = "bg-card text-foreground";
+const sectionContentClass = "space-y-4 p-4";
 const bloodGroupOptions = ["A Rh+", "A Rh-", "B Rh+", "B Rh-", "AB Rh+", "AB Rh-", "0 Rh+", "0 Rh-"];
 const educationOptions = ["İlkokul", "Ortaokul", "Lise", "Ön Lisans", "Lisans", "Y.Lisans", "Doktora"];
 const maritalStatusOptions = ["Evli", "Bekâr", "Boşanmış", "Dul"];
@@ -45,20 +45,18 @@ const maritalStatusOptions = ["Evli", "Bekâr", "Boşanmış", "Dul"];
 function Section({
   title,
   icon,
-  color,
   children,
   action,
 }: {
   title: string;
   icon: React.ReactNode;
-  color: string;
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (
-    <Card className="overflow-hidden rounded-xl border-slate-700 bg-slate-800 text-white shadow-xl shadow-black/15">
-      <CardHeader className={cn("flex flex-row items-center justify-between px-5 py-3", color)}>
-        <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-normal text-white">
+    <Card className="border-border bg-card">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
           {icon}
           {title}
         </CardTitle>
@@ -71,7 +69,7 @@ function Section({
 
 function YesNoGroup({ value, onChange }: { value: YesNo; onChange: (value: YesNo) => void }) {
   return (
-    <div className="flex items-center gap-3 text-xs">
+    <div className="flex flex-wrap items-center gap-3 text-sm">
       <label className="flex items-center gap-1">
         <input type="radio" checked={value === "no"} onChange={() => onChange("no")} />
         Hayır
@@ -227,19 +225,19 @@ export default function Ek2MedicalExamForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-6">
-        <header className="rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 p-6 shadow-2xl shadow-pink-950/25">
-          <div className="flex items-center gap-3">
-            <FileText className="h-8 w-8" />
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 pb-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4">
+        <header className="ohs-head">
+          <div className="flex items-start gap-3">
+            <FileText className="size-5 shrink-0 text-primary" />
             <div>
-              <h1 className="text-2xl font-black">İşe Giriş / Periyodik Muayene Formu</h1>
-              <p className="mt-1 text-sm font-semibold text-white/85">EK-2 Muayene Formu</p>
+              <h1 className="ui-heading">İşe Giriş / Periyodik Muayene Formu</h1>
+              <p className="mt-1 text-sm text-muted-foreground">EK-2 Muayene Formu</p>
             </div>
           </div>
         </header>
 
-        <Section title="İşyerinin" icon={<Building2 className="h-4 w-4" />} color="bg-slate-700">
+        <Section title="İşyerinin" icon={<Building2 className="h-4 w-4" />}>
           <div className="grid gap-3 lg:grid-cols-[1.3fr_1fr_1.3fr_1fr]">
             <div className="space-y-1 lg:col-span-4">
               <Label>Firma Seçin</Label>
@@ -247,7 +245,7 @@ export default function Ek2MedicalExamForm() {
                 <SelectTrigger className={inputClass}>
                   <SelectValue placeholder={loading ? "Firmalar yükleniyor..." : "Firma seçin"} />
                 </SelectTrigger>
-                <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                <SelectContent className="z-[80] bg-popover text-popover-foreground">
                   {companies.map((company) => (
                     <SelectItem key={company.id} value={company.id}>{company.name}</SelectItem>
                   ))}
@@ -274,7 +272,7 @@ export default function Ek2MedicalExamForm() {
           </div>
         </Section>
 
-        <Section title="Çalışanın" icon={<UserRound className="h-4 w-4" />} color="bg-blue-600">
+        <Section title="Çalışanın" icon={<UserRound className="h-4 w-4" />}>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-6">
             <div className="space-y-1 lg:col-span-3">
               <Label>Çalışan</Label>
@@ -282,7 +280,7 @@ export default function Ek2MedicalExamForm() {
                 <SelectTrigger className={inputClass}>
                   <SelectValue placeholder={record.companyId ? "Çalışan seçin" : "Önce firma seçin"} />
                 </SelectTrigger>
-                <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                <SelectContent className="z-[80] bg-popover text-popover-foreground">
                   {companyEmployees.map((employee) => (
                     <SelectItem key={employee.id} value={employee.id}>{employee.fullName}</SelectItem>
                   ))}
@@ -305,7 +303,7 @@ export default function Ek2MedicalExamForm() {
               <Label>Cinsiyet</Label>
               <Select value={record.employee.gender || "Belirtilmedi"} onValueChange={(value) => updateEmployee({ gender: value === "Belirtilmedi" ? "" : value })}>
                 <SelectTrigger className={inputClass}><SelectValue /></SelectTrigger>
-                <SelectContent className="z-[80] border-slate-700 bg-slate-950 text-white">
+                <SelectContent className="z-[80] bg-popover text-popover-foreground">
                   {["Belirtilmedi", "Erkek", "Kadın", "Diğer"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -324,7 +322,7 @@ export default function Ek2MedicalExamForm() {
                 <SelectTrigger className={inputClass}>
                   <SelectValue placeholder="Seçin" />
                 </SelectTrigger>
-                <SelectContent className="z-[80] border-slate-700 bg-slate-800 text-white">
+                <SelectContent className="z-[80] bg-popover text-popover-foreground">
                   <SelectItem value="none">Seçin</SelectItem>
                   {educationOptions.map((option) => (
                     <SelectItem key={option} value={option}>
@@ -340,7 +338,7 @@ export default function Ek2MedicalExamForm() {
                 <SelectTrigger className={inputClass}>
                   <SelectValue placeholder="Seçin" />
                 </SelectTrigger>
-                <SelectContent className="z-[80] border-slate-700 bg-slate-800 text-white">
+                <SelectContent className="z-[80] bg-popover text-popover-foreground">
                   <SelectItem value="none">Seçin</SelectItem>
                   {maritalStatusOptions.map((option) => (
                     <SelectItem key={option} value={option}>
@@ -373,7 +371,7 @@ export default function Ek2MedicalExamForm() {
           </div>
         </Section>
 
-        <Section title="Özgeçmişi" icon={<ClipboardPlus className="h-4 w-4" />} color="bg-emerald-600">
+        <Section title="Özgeçmişi" icon={<ClipboardPlus className="h-4 w-4" />}>
           <div className="grid gap-3 md:grid-cols-5">
             {[
               ["bloodType", "Kan Grubu"],
@@ -389,7 +387,7 @@ export default function Ek2MedicalExamForm() {
                     <SelectTrigger className={inputClass}>
                       <SelectValue placeholder="Seçin" />
                     </SelectTrigger>
-                    <SelectContent className="z-[80] border-slate-700 bg-slate-800 text-white">
+                    <SelectContent className="z-[80] bg-popover text-popover-foreground">
                       <SelectItem value="none">Seçin</SelectItem>
                       {bloodGroupOptions.map((option) => (
                         <SelectItem key={option} value={option}>
@@ -406,7 +404,7 @@ export default function Ek2MedicalExamForm() {
           </div>
         </Section>
 
-        <Section title="Soy Geçmişi" icon={<UserRound className="h-4 w-4" />} color="bg-violet-600">
+        <Section title="Soy Geçmişi" icon={<UserRound className="h-4 w-4" />}>
           <div className="grid gap-4 md:grid-cols-4">
             {[
               ["mother", "Anne"],
@@ -425,7 +423,6 @@ export default function Ek2MedicalExamForm() {
         <Section
           title="Tıbbi Anamnez"
           icon={<Stethoscope className="h-4 w-4" />}
-          color="bg-orange-600"
           action={
             <div className="flex gap-2">
               <Button
@@ -539,7 +536,7 @@ export default function Ek2MedicalExamForm() {
           </div>
         </Section>
 
-        <Section title="Fizik Muayene Sonuçları" icon={<Stethoscope className="h-4 w-4" />} color="bg-cyan-600">
+        <Section title="Fizik Muayene Sonuçları" icon={<Stethoscope className="h-4 w-4" />}>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {physicalExamItems.map((item) => (
               <div key={item} className="space-y-1">
@@ -567,7 +564,7 @@ export default function Ek2MedicalExamForm() {
           </div>
         </Section>
 
-        <Section title="Laboratuvar Bulguları" icon={<Stethoscope className="h-4 w-4" />} color="bg-indigo-600">
+        <Section title="Laboratuvar Bulguları" icon={<Stethoscope className="h-4 w-4" />}>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {laboratoryItems.map((item) => (
               <div key={item} className="space-y-1">
@@ -581,7 +578,7 @@ export default function Ek2MedicalExamForm() {
           </div>
         </Section>
 
-        <Section title="Kanaat ve Sonuç" icon={<Check className="h-4 w-4" />} color="bg-green-600">
+        <Section title="Kanaat ve Sonuç" icon={<Check className="h-4 w-4" />}>
           <div className="space-y-3">
             <button type="button" onClick={() => updateOpinion({ fit: true, conditionalFit: false })} className={cn("w-full rounded-lg border p-4 text-sm", record.opinion.fit ? "border-emerald-300 bg-emerald-500/15" : "border-slate-600 bg-slate-900/60")}>
               ................. işinde bedenen ve ruhen çalışmaya elverişlidir.
@@ -618,11 +615,11 @@ export default function Ek2MedicalExamForm() {
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
             Kaydet
           </Button>
-          <Button type="button" onClick={() => handlePdf(false)} disabled={pdfLoading} className="bg-gradient-to-r from-pink-600 to-rose-600 text-white hover:from-pink-500 hover:to-rose-500">
+          <Button type="button" onClick={() => handlePdf(false)} disabled={pdfLoading} className="gap-2">
             {pdfLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
             Muayene Formu Oluştur
           </Button>
-          <Button type="button" onClick={() => handlePdf(true)} disabled={pdfLoading} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button type="button" onClick={() => handlePdf(true)} disabled={pdfLoading} className="gap-2">
             <CalendarDays className="mr-2 h-4 w-4" />
             Hekim Kanaat Raporu
           </Button>

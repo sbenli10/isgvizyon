@@ -1,0 +1,974 @@
+[
+  {
+    "name": "profile?tab=documents",
+    "theme": "light",
+    "path": "/profile",
+    "title": "ÖR\nÖrnek Çağrı İpek Yıldırım\n\nDenetçi · Organizasyon bağlı\n\nOSGB aktif\nHesap ayarları\nGenel Bakış\nFi",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "document type and company filter"
+  },
+  {
+    "name": "profile?tab=trainings",
+    "theme": "light",
+    "path": "/profile",
+    "title": "ÖR\nÖrnek Çağrı İpek Yıldırım\n\nDenetçi · Organizasyon bağlı\n\nOSGB aktif\nHesap ayarları\nGenel Bakış\nFi",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "health-surveillance?form=ek2",
+    "theme": "light",
+    "path": "/health-surveillance",
+    "title": "İşe Giriş / Periyodik Muayene Formu\n\nEK-2 Muayene Formu\n\nİşyerinin\nFirma Seçin\nFirma seçin\nUnvanı\nSG",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "safety-library?companyId=:id",
+    "theme": "light",
+    "path": "/safety-library",
+    "title": "Firma baglami aktif\n\nSecili firma icin arsiv ve kutuphane akisindasiniz. Buradan baslatilan denetim ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ppe-management?form=kkd",
+    "theme": "light",
+    "path": "/ppe-management",
+    "title": "KKD Zimmet Formu\n\nKişisel Koruyucu Donanım Teslim Belgesi\n\nForm No:\nKKD-2027-3650\nFirma\nFirma Bilgil",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          798,
+          46
+        ],
+        "enlarged": [
+          768,
+          23
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "profile?tab=documents",
+    "theme": "dark",
+    "path": "/profile",
+    "title": "ÖR\nÖrnek Çağrı İpek Yıldırım\n\nDenetçi · Organizasyon bağlı\n\nOSGB aktif\nHesap ayarları\nGenel Bakış\nFi",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "document type and company filter"
+  },
+  {
+    "name": "profile?tab=trainings",
+    "theme": "dark",
+    "path": "/profile",
+    "title": "ÖR\nÖrnek Çağrı İpek Yıldırım\n\nDenetçi · Organizasyon bağlı\n\nOSGB aktif\nHesap ayarları\nGenel Bakış\nFi",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "health-surveillance?form=ek2",
+    "theme": "dark",
+    "path": "/health-surveillance",
+    "title": "İşe Giriş / Periyodik Muayene Formu\n\nEK-2 Muayene Formu\n\nİşyerinin\nFirma Seçin\nFirma seçin\nUnvanı\nSG",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "safety-library?companyId=:id",
+    "theme": "dark",
+    "path": "/safety-library",
+    "title": "Firma baglami aktif\n\nSecili firma icin arsiv ve kutuphane akisindasiniz. Buradan baslatilan denetim ",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ppe-management?form=kkd",
+    "theme": "dark",
+    "path": "/ppe-management",
+    "title": "KKD Zimmet Formu\n\nKişisel Koruyucu Donanım Teslim Belgesi\n\nForm No:\nKKD-2027-3733\nFirma\nFirma Bilgil",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          798,
+          46
+        ],
+        "enlarged": [
+          768,
+          23
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  }
+]

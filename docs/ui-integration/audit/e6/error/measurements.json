@@ -1,0 +1,64 @@
+[
+  {
+    "name": "findings",
+    "theme": "light",
+    "path": "/findings",
+    "title": "Saha Bulguları\n\nDenetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler\n\nYeni Denetim\nTüm duruml",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "inspections",
+    "theme": "light",
+    "path": "/inspections",
+    "title": "Saha denetimleri\n\nKayıtlar alınamadı\n\nYeni Denetim\nPDF İndir\nDenetim özeti alınamadı\nYeniden dene\nFi",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  }
+]

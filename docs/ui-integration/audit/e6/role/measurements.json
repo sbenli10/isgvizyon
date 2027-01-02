@@ -1,0 +1,64 @@
+[
+  {
+    "name": "form-builder",
+    "theme": "light",
+    "path": "/form-builder",
+    "title": "Premium Özellik\nÜyelik güncellemesi gerekiyor\nForm Builder premium planda açılır\n\nÖzel denetim formu",
+    "surface": 0,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "incidents",
+    "theme": "light",
+    "path": "/incidents",
+    "title": "İş kazası ve ramak kala\n\nOlay kaydı, kök neden, aksiyon takibi ve görev üretimi tek ekranda yönetili",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      }
+    ]
+  }
+]

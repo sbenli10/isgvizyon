@@ -515,7 +515,7 @@ export default function TrainingAttendance() {
   }
 
   return (
-    <div className="training-pilot min-h-screen min-w-0 max-w-full space-y-5 p-1 lg:p-4">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6 training-pilot">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
           <PageHeader icon={GraduationCap} title="Eğitim Katılım Formu"
             description="Eğitim bilgileri, günler ve katılımcılar"

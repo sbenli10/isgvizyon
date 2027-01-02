@@ -1,0 +1,99 @@
+/* E6: only module surfaces and their portalled dialogs. */
+.ohs-page {
+  container: ohs / inline-size;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+.ohs-page :is(.grid, .flex) > *,
+.ohs-dialog :is(.grid, .flex) > * { min-width: 0; }
+.ohs-page :is(input, textarea, select, [role="combobox"]),
+.ohs-dialog :is(input, textarea, select, [role="combobox"]) {
+  min-width: 0;
+  max-width: 100%;
+}
+.ohs-page :is(button, [role="tab"]), .ohs-dialog button {
+  white-space: normal;
+  height: auto;
+  min-height: 2.5rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ohs-page :is(h1,h2,h3,p,label), .ohs-dialog :is(h2,h3,p,label) { letter-spacing: 0; }
+.ohs-page :is(h1,h2,h3) { text-wrap: balance; }
+.ohs-page :is(h1,h2,h3) > svg { flex-shrink: 0; }
+.ohs-page :is([role="tablist"], .ui-header) { height: auto; flex-wrap: wrap; }
+.ohs-page [role="tablist"] { gap: var(--space-1); }
+.ohs-page [role="tab"] { flex: 1 1 auto; }
+.ohs-page :is(th,td) { padding: .75rem; vertical-align: middle; }
+.light .ohs-page.theme-page-readable table.ohs-table th, .ohs-page table th { font-weight: 600; color: hsl(var(--foreground)) !important; background: hsl(var(--surface-subtle)); }
+.ohs-page :is(.ui-number, td, time) { font-variant-numeric: tabular-nums; }
+.ohs-page :is(.ui-number, time) { white-space: nowrap; }
+.ohs-page .ui-metric > div { flex-wrap: nowrap; }
+.ohs-page .ui-metric .ui-label { overflow-wrap: anywhere; }
+.ohs-page :is(.grid,.flex) > :is(.w-96,.w-80,.w-72,.w-64,.w-56) { max-width: 100%; }
+.ohs-page :is(.ui-header, .ohs-head) { padding-bottom: var(--space-4); border-bottom: 1px solid hsl(var(--border)); }
+.ohs-head > .grid { gap: var(--space-4); }
+.ohs-head :is(h1, p) { margin-top: var(--space-1); }
+.ohs-head p { font-size: .875rem; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.ohs-filter, .ohs-page .glass-card {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  box-shadow: none;
+  padding: var(--space-4);
+}
+.ohs-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+}
+.ohs-metrics .ui-metric { min-width: 0; height: auto; }
+.ohs-guide :is(p,li) { max-width: 75ch; line-height: 1.65; }
+.ohs-guide :is(h2,h3) { scroll-margin-top: 6rem; }
+.ohs-form :is(label,legend), .ohs-dialog label { font-weight: 500; }
+.ohs-page :is(.rounded-2xl,.rounded-3xl,.rounded-xl), .ohs-dialog :is(.rounded-2xl,.rounded-3xl,.rounded-xl) {
+  border-radius: var(--radius);
+}
+.ohs-page :is(.shadow-xl,.shadow-2xl), .ohs-dialog :is(.shadow-xl,.shadow-2xl) { box-shadow: none; }
+.ohs-page :is(input,textarea,[role="combobox"]), .ohs-dialog :is(input,textarea,[role="combobox"]) {
+  border-color: hsl(var(--input));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+.ohs-page :is(button,a):focus-visible, .ohs-dialog :is(button,a):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.ohs-page :is(.text-slate-300,.text-slate-400,.text-slate-500) { color: hsl(var(--muted-foreground)); }
+.ohs-page :is(.text-cyan-100,.text-cyan-200,.text-cyan-300,.text-sky-200,.text-blue-200) { color: hsl(var(--info)); }
+.ohs-page :is(.text-emerald-100,.text-emerald-200,.text-emerald-300) { color: hsl(var(--success)); }
+.ohs-page :is(.text-amber-100,.text-amber-200,.text-amber-300) { color: hsl(var(--warning)); }
+.ohs-page :is(.text-red-200,.text-red-300,.text-rose-200,.text-rose-300) { color: hsl(var(--destructive)); }
+.light :is(.ohs-page,.ohs-dialog) :is(p,h2,h3,h4,span,label,div):is(.text-white,.text-slate-50,.text-slate-100,.text-slate-200,.text-slate-300,.text-cyan-50,.text-white\/90) {
+  color: hsl(var(--foreground)) !important;
+}
+.light .ohs-dialog :is(.bg-slate-900,.bg-slate-950,[class*="bg-slate-900/"],[class*="bg-slate-950/"]) {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+.ohs-dialog [role="tablist"] { height: auto; flex-wrap: wrap; }
+.ohs-dialog :is(p,span,label,h2,h3) { overflow-wrap: anywhere; }
+@container ohs (width < 42rem) {
+  .ohs-page :is(.grid, .flex) > :is(.min-w-\[420px\],.min-w-\[430px\]) { min-width: 0; }
+  .ohs-page :is(.p-6,.p-7,.p-8,.p-10,.p-12) { padding: var(--space-3); }
+  .ohs-page :is(.px-6,.px-8) { padding-inline: var(--space-3); }
+  .ohs-page :is(.grid,.flex) { gap: var(--space-3); }
+  .ohs-page .ui-metric { padding: var(--space-3); }
+  .ohs-page :is(.grid,.flex) > * { max-width: 100%; }
+  .ohs-page :is(.grid,.flex) > :is(.w-96,.w-80,.w-72,.w-64,.w-56) { width: 100%; }
+  .ohs-page :is(.flex) { flex-wrap: wrap; }
+  .ohs-page .ui-metric > div { flex-wrap: nowrap; }
+  .ohs-page :is(.grid,.flex) > :is(.shrink-0) { flex-shrink: 1; }
+  .ohs-page .ohs-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+  .ohs-page :is(button,[role="tab"]) { min-height: 44px; }
+  .ohs-page :is(button,a) > svg { flex-shrink: 0; }
+}
+@media (max-width: 767px) {
+  .ohs-dialog button { min-height: 44px; }
+  .ohs-dialog :is(.p-6,.px-6) { padding-inline: var(--space-3); }
+}

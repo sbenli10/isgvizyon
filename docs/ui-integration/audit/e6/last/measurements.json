@@ -1,0 +1,1172 @@
+[
+  {
+    "name": "capa",
+    "theme": "light",
+    "path": "/capa",
+    "title": "DÖF yönetimi\n\nDüzeltici ve önleyici faaliyetler\n\nYeni aksiyon kaydı\n\nToplam kayıt\n\n26\n\nAçık\n\n26\n\nDev",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "DÖF filter, dates, details"
+  },
+  {
+    "name": "risk-wizard",
+    "theme": "light",
+    "path": "/risk-wizard",
+    "title": "Risk yönetimi\n4 adım\nRisk değerlendirmesi\n\nFirma ve ekip bilgilerini aktarın, kapsamı belirleyin, ri",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "method selection"
+  },
+  {
+    "name": "risk-assessments",
+    "theme": "light",
+    "path": "/risk-assessments",
+    "title": "Risk Değerlendirmeleri\n\nDeğerlendirme araçları\n\nYeni Risk Değerlendirmesi\nRisk değerlendirme araçlar",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-assessments/:id",
+    "theme": "light",
+    "path": "/risk-assessments/00000000-0000-4000-8000-000000000003",
+    "title": "Risk Detayı\n\nDeğerlendirme araçları\n\nKayıt kodu: 00000000-0000-4000-8000-000000000003\n\nBu ekranda ka",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "findings",
+    "theme": "light",
+    "path": "/findings",
+    "title": "Saha Bulguları\n\n26 bulgu\n\nYeni Denetim\nTüm durumlar\nAçık\nÇözüldü\nEn yeni\nTermine göre\n\nÖrnek kontrol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "pagination, search, detail"
+  },
+  {
+    "name": "findings/:id",
+    "theme": "light",
+    "path": "/findings/00000000-0000-4000-8000-000000000003",
+    "title": "Bulgu Detayı\n\nDenetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler\n\nÖrnek kontrol\n\nDurum\n\nAçı",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "capa",
+    "theme": "dark",
+    "path": "/capa",
+    "title": "DÖF yönetimi\n\nDüzeltici ve önleyici faaliyetler\n\nYeni aksiyon kaydı\n\nToplam kayıt\n\n26\n\nAçık\n\n26\n\nDev",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "DÖF filter, dates, details"
+  },
+  {
+    "name": "risk-wizard",
+    "theme": "dark",
+    "path": "/risk-wizard",
+    "title": "Risk yönetimi\n4 adım\nRisk değerlendirmesi\n\nFirma ve ekip bilgilerini aktarın, kapsamı belirleyin, ri",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "method selection"
+  },
+  {
+    "name": "risk-assessments",
+    "theme": "dark",
+    "path": "/risk-assessments",
+    "title": "Risk Değerlendirmeleri\n\nDeğerlendirme araçları\n\nYeni Risk Değerlendirmesi\nRisk değerlendirme araçlar",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "risk-assessments/:id",
+    "theme": "dark",
+    "path": "/risk-assessments/00000000-0000-4000-8000-000000000003",
+    "title": "Risk Detayı\n\nDeğerlendirme araçları\n\nKayıt kodu: 00000000-0000-4000-8000-000000000003\n\nBu ekranda ka",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "findings",
+    "theme": "dark",
+    "path": "/findings",
+    "title": "Saha Bulguları\n\n26 bulgu\n\nYeni Denetim\nTüm durumlar\nAçık\nÇözüldü\nEn yeni\nTermine göre\n\nÖrnek kontrol",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "pagination, search, detail"
+  },
+  {
+    "name": "findings/:id",
+    "theme": "dark",
+    "path": "/findings/00000000-0000-4000-8000-000000000003",
+    "title": "Bulgu Detayı\n\nDenetimlerden gelen uygunsuzluklar ve düzeltici faaliyetler\n\nÖrnek kontrol\n\nDurum\n\nAçı",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  }
+]

@@ -227,7 +227,7 @@ export default function EmergencyDrillReport() {
   };
 
   return (
-    <div className="min-h-screen bg-[#101827] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
+    <div className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
       <div className="mx-auto max-w-7xl space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-3">
@@ -235,7 +235,7 @@ export default function EmergencyDrillReport() {
               <Flame className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-white">Acil Durum Tatbikat Tutanağı</h1>
+              <h1 className="ui-heading text-foreground break-words">Acil Durum Tatbikat Tutanağı</h1>
               <p className="text-sm text-slate-400">Acil durum tatbikatını planlayın, ekipleri ve kontrol listesini kaydedin, PDF çıktısını alın.</p>
               <Button type="button" size="sm" variant="outline" className="mt-3 h-8 border-orange-400/30 bg-orange-500/10 text-orange-100 hover:bg-orange-500/15">
                 <HelpCircle className="mr-2 h-4 w-4" />
@@ -262,7 +262,7 @@ export default function EmergencyDrillReport() {
           <p className="mt-1 text-amber-100/80">Kaşeniz yoksa tutanağı indirdikten sonra elle imzalayabilir veya kaşe alanlarını boş bırakabilirsiniz.</p>
         </div>
 
-        <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base text-white">
               <AlertTriangle className="h-4 w-4 text-orange-300" />
@@ -297,7 +297,7 @@ export default function EmergencyDrillReport() {
 
         <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
           <div className="space-y-5">
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <Building2 className="h-4 w-4 text-orange-300" />
@@ -391,7 +391,7 @@ export default function EmergencyDrillReport() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <ClipboardCheck className="h-4 w-4 text-orange-300" />
@@ -405,7 +405,7 @@ export default function EmergencyDrillReport() {
           </div>
 
           <div className="space-y-5">
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
@@ -474,7 +474,7 @@ export default function EmergencyDrillReport() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <ClipboardCheck className="h-4 w-4 text-orange-300" />
@@ -518,7 +518,7 @@ export default function EmergencyDrillReport() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-700/80 bg-slate-900/70 shadow-xl shadow-black/20">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-white">
                   <CalendarDays className="h-4 w-4 text-orange-300" />
@@ -526,9 +526,9 @@ export default function EmergencyDrillReport() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Textarea value={record.generalEvaluation} onChange={(event) => patchRecord({ generalEvaluation: event.target.value })} placeholder="Tatbikat sırasındaki gözlemler, genel değerlendirme..." className="min-h-[90px] border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
-                <Textarea value={record.detectedDeficiencies} onChange={(event) => patchRecord({ detectedDeficiencies: event.target.value })} placeholder="Tespit edilen eksiklikler..." className="min-h-[80px] border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
-                <Textarea value={record.correctiveActions} onChange={(event) => patchRecord({ correctiveActions: event.target.value })} placeholder="Yapılacak düzenlemeler / DÖF..." className="min-h-[80px] border-slate-700 bg-slate-950/60 text-white placeholder:text-slate-500" />
+                <Textarea value={record.generalEvaluation} onChange={(event) => patchRecord({ generalEvaluation: event.target.value })} placeholder="Tatbikat sırasındaki gözlemler, genel değerlendirme..." className="min-h-[90px] border-input bg-card text-foreground placeholder:text-slate-500" />
+                <Textarea value={record.detectedDeficiencies} onChange={(event) => patchRecord({ detectedDeficiencies: event.target.value })} placeholder="Tespit edilen eksiklikler..." className="min-h-[80px] border-input bg-card text-foreground placeholder:text-slate-500" />
+                <Textarea value={record.correctiveActions} onChange={(event) => patchRecord({ correctiveActions: event.target.value })} placeholder="Yapılacak düzenlemeler / DÖF..." className="min-h-[80px] border-input bg-card text-foreground placeholder:text-slate-500" />
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Button type="button" onClick={saveRecord} disabled={saving} className="bg-slate-800 text-white hover:bg-slate-700">
                     {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}

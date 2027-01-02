@@ -1,0 +1,392 @@
+[
+  {
+    "name": "capa",
+    "theme": "light",
+    "path": "/capa",
+    "title": "DÖF yönetimi\n\nDüzeltici ve önleyici faaliyetler\n\nYeni aksiyon kaydı\n\nToplam kayıt\n\n26\n\nAçık\n\n26\n\nDev",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "DÖF filter"
+  },
+  {
+    "name": "ppe-management?form=kkd",
+    "theme": "light",
+    "path": "/ppe-management",
+    "title": "KKD Zimmet Formu\n\nKişisel Koruyucu Donanım Teslim Belgesi\n\nForm No:\nKKD-2027-3834\nFirma\nFirma Bilgil",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "capa",
+    "theme": "dark",
+    "path": "/capa",
+    "title": "DÖF yönetimi\n\nDüzeltici ve önleyici faaliyetler\n\nYeni aksiyon kaydı\n\nToplam kayıt\n\n26\n\nAçık\n\n26\n\nDev",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ],
+    "interactions": "DÖF filter"
+  },
+  {
+    "name": "ppe-management?form=kkd",
+    "theme": "dark",
+    "path": "/ppe-management",
+    "title": "KKD Zimmet Formu\n\nKişisel Koruyucu Donanım Teslim Belgesi\n\nForm No:\nKKD-2027-3859\nFirma\nFirma Bilgil",
+    "surface": 1,
+    "widths": [
+      {
+        "width": 320,
+        "normal": [
+          320,
+          0
+        ],
+        "enlarged": [
+          320,
+          0
+        ]
+      },
+      {
+        "width": 360,
+        "normal": [
+          360,
+          0
+        ],
+        "enlarged": [
+          360,
+          0
+        ]
+      },
+      {
+        "width": 390,
+        "normal": [
+          390,
+          0
+        ],
+        "enlarged": [
+          390,
+          0
+        ]
+      },
+      {
+        "width": 768,
+        "normal": [
+          768,
+          0
+        ],
+        "enlarged": [
+          768,
+          0
+        ]
+      },
+      {
+        "width": 1024,
+        "normal": [
+          1024,
+          0
+        ],
+        "enlarged": [
+          1024,
+          0
+        ]
+      },
+      {
+        "width": 1366,
+        "normal": [
+          1366,
+          0
+        ],
+        "enlarged": [
+          1366,
+          0
+        ]
+      },
+      {
+        "width": 1440,
+        "normal": [
+          1440,
+          0
+        ],
+        "enlarged": [
+          1440,
+          0
+        ]
+      },
+      {
+        "width": 1920,
+        "normal": [
+          1920,
+          0
+        ],
+        "enlarged": [
+          1920,
+          0
+        ]
+      }
+    ]
+  }
+]

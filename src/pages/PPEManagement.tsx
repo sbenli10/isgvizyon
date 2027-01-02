@@ -50,8 +50,8 @@ type SavedTemplate = {
 
 const today = new Date().toISOString().slice(0, 10);
 
-const panelClass = "rounded-2xl border border-slate-700/80 bg-slate-800/80 shadow-xl shadow-black/10";
-const panelHeaderClass = "flex items-center gap-2 rounded-t-2xl px-6 py-4 text-lg font-bold text-white";
+const panelClass = "rounded-lg border bg-card";
+const panelHeaderClass = "flex items-center gap-2 border-b px-4 py-3 text-base font-semibold text-foreground";
 const inputClass =
   "h-11 border-slate-600 bg-slate-900/60 text-white placeholder:text-slate-500 focus-visible:ring-violet-400";
 
@@ -298,22 +298,22 @@ export default function PPEManagement() {
 
   if (!showForm) {
     return (
-      <main className="min-h-screen bg-slate-950 px-5 py-6 text-slate-100">
+      <main className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-6">
-          <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 p-7 shadow-2xl shadow-emerald-950/30">
+          <section className="ohs-head">
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div>
-                <h1 className="text-3xl font-black tracking-tight text-white">KKD Zimmet Takibi</h1>
-                <p className="mt-1 text-sm font-medium text-emerald-50">Teslim edilen kişisel koruyucu donanımları kayıt bazında izleyin.</p>
+                <h1 className="ui-heading text-foreground break-words">KKD Zimmet Takibi</h1>
+                <p className="mt-1 text-sm text-muted-foreground">Teslim edilen kişisel koruyucu donanımları kayıt bazında izleyin.</p>
               </div>
-              <Button className="bg-white text-emerald-800 hover:bg-emerald-50" onClick={() => navigate("/ppe-management?form=kkd")}>
+              <Button className="gap-2" onClick={() => navigate("/ppe-management?form=kkd")}>
                 <Plus className="mr-2 h-4 w-4" />
                 KKD Formu Aç
               </Button>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-700/80 bg-slate-800/80 p-5 shadow-xl shadow-black/10">
+          <section className="rounded-lg border bg-card p-4">
             {loadingRecords ? (
               <p className="text-sm text-slate-400">Zimmet kayıtları yükleniyor...</p>
             ) : records.length === 0 ? (
@@ -355,30 +355,30 @@ export default function PPEManagement() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-6 text-slate-100">
+    <main className="ohs-page theme-page-readable ohs-form min-w-0 space-y-4 pb-6">
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
-        <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-fuchsia-600 via-violet-600 to-indigo-600 p-7 shadow-2xl shadow-violet-950/30">
+        <section className="ohs-head">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-                <Shield className="h-7 w-7 text-white" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-subtle">
+                <Shield className="size-5 text-primary" />
               </div>
               <div>
-                <h1 className="text-3xl font-black tracking-tight text-white">KKD Zimmet Formu</h1>
-                <p className="mt-1 text-sm font-medium text-violet-100">Kişisel Koruyucu Donanım Teslim Belgesi</p>
+                <h1 className="ui-heading text-foreground break-words">KKD Zimmet Formu</h1>
+                <p className="mt-1 text-sm text-muted-foreground">Kişisel Koruyucu Donanım Teslim Belgesi</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-xl bg-white/15 p-3 ring-1 ring-white/20">
+            <div className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-3">
               <span className="text-sm font-bold text-white">Form No:</span>
-              <span className="rounded-lg border border-white/20 bg-slate-900/55 px-4 py-2 font-mono text-sm font-bold text-slate-200">
+              <span className="text-sm tabular-nums text-foreground">
                 {formNo}
               </span>
             </div>
           </div>
         </section>
 
-        <nav className="rounded-2xl border border-slate-700/80 bg-slate-800/80 px-4 py-4 shadow-xl shadow-black/10">
-          <div className="grid grid-cols-5 items-start gap-2">
+        <nav className="rounded-lg border bg-card p-3">
+          <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {steps.map((step, index) => {
               const Icon = step.icon;
               const isActive = activeStep === index;
@@ -387,26 +387,23 @@ export default function PPEManagement() {
                 <button
                   type="button"
                   key={step.title}
-                  onClick={() => goToStep(index)}
+                  aria-current={isActive ? "step" : undefined} onClick={() => goToStep(index)}
                   className="group relative flex min-w-0 flex-col items-center gap-2 rounded-xl px-2 py-1 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-cyan-400"
                 >
-                  {index < steps.length - 1 && (
-                    <span className="absolute left-[58%] top-5 hidden h-px w-[84%] bg-slate-600 md:block" />
-                  )}
                   <span
                     className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-full border transition ${
                       isActive
-                        ? "border-cyan-300 bg-cyan-500 text-white shadow-lg shadow-cyan-500/25"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : isDone
-                          ? "border-emerald-500 bg-emerald-500 text-white"
-                          : "border-slate-600 bg-slate-700 text-slate-300 group-hover:border-slate-400"
+                          ? "border-success bg-success-subtle text-success"
+                          : "border-border bg-secondary text-muted-foreground group-hover:border-primary"
                     }`}
                   >
                     {isDone ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
                   </span>
-                  <span className={`text-xs font-bold ${isActive ? "text-white" : "text-slate-300"}`}>{step.title}</span>
+                  <span className={`text-xs font-bold ${isActive ? "text-primary" : "text-muted-foreground"}`}>{step.title}</span>
                   <span className="hidden text-[11px] font-medium text-slate-500 sm:block">{step.description}</span>
-                  {isActive && <span className="absolute -bottom-4 h-1 w-16 rounded-full bg-gradient-to-r from-rose-500 to-orange-500" />}
+                  {isActive && <span className="h-0.5 w-full rounded-full bg-primary" />}
                 </button>
               );
             })}
@@ -421,11 +418,11 @@ export default function PPEManagement() {
         >
         {activeStep === 0 && (
         <section className={panelClass}>
-          <div className={`${panelHeaderClass} bg-slate-700/60`}>
+          <div className={panelHeaderClass}>
             <Building2 className="h-5 w-5 text-cyan-300" />
             1. Firma Bilgileri
           </div>
-          <div className="grid gap-4 p-6 md:grid-cols-[1.5fr_0.7fr_0.7fr]">
+          <div className="grid gap-4 p-4 lg:grid-cols-[1.5fr_0.7fr_0.7fr]">
             <div className="space-y-2">
               <Label>Firma Seçin *</Label>
               <Select value={selectedCompanyId} onValueChange={setSelectedCompanyId}>
@@ -466,7 +463,7 @@ export default function PPEManagement() {
 
         {activeStep === 1 && (
         <section className={panelClass}>
-          <div className={`${panelHeaderClass} bg-gradient-to-r from-blue-600 to-cyan-500`}>
+          <div className={panelHeaderClass}>
             <UsersRound className="h-5 w-5 text-amber-200" />
             2. Çalışan Seçimi
           </div>
@@ -567,7 +564,7 @@ export default function PPEManagement() {
 
         {activeStep === 2 && (
         <section className={panelClass}>
-          <div className={`${panelHeaderClass} bg-gradient-to-r from-purple-700 to-fuchsia-500`}>
+          <div className={panelHeaderClass}>
             <Boxes className="h-5 w-5 text-amber-200" />
             3. KKD Seçimi
           </div>
@@ -694,7 +691,7 @@ export default function PPEManagement() {
 
         {activeStep === 3 && (
         <section className={panelClass}>
-          <div className={`${panelHeaderClass} bg-slate-600/80`}>
+          <div className={panelHeaderClass}>
             <PackageCheck className="h-5 w-5 text-amber-200" />
             4. Teslim Bilgileri
           </div>
@@ -726,7 +723,7 @@ export default function PPEManagement() {
 
         {activeStep === 4 && (
           <section className={panelClass}>
-            <div className={`${panelHeaderClass} bg-gradient-to-r from-emerald-600 to-teal-500`}>
+            <div className={panelHeaderClass}>
               <FileCheck2 className="h-5 w-5 text-white" />
               5. Onay ve Son Kontrol
             </div>
@@ -797,7 +794,7 @@ export default function PPEManagement() {
         )}
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
             type="button"
             variant="ghost"
@@ -809,12 +806,12 @@ export default function PPEManagement() {
             Geri
           </Button>
           {activeStep < steps.length - 1 ? (
-            <Button type="button" className="gap-2 bg-orange-600 hover:bg-orange-500" onClick={nextStep}>
+            <Button type="button" className="gap-2" onClick={nextStep}>
               İleri
               <ArrowRight className="h-4 w-4" />
             </Button>
           ) : (
-            <Button type="button" className="gap-2 bg-emerald-600 hover:bg-emerald-500" onClick={createPdf} disabled={saving}>
+            <Button type="button" className="gap-2" onClick={createPdf} disabled={saving}>
               <Download className="h-4 w-4" />
               Formu Oluştur
             </Button>

@@ -247,7 +247,7 @@ export default function BoardMeetings() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background p-6 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-2">
             <div className="h-8 w-72 animate-pulse rounded bg-muted" />
             <div className="h-4 w-96 animate-pulse rounded bg-muted/70" />
@@ -279,7 +279,7 @@ export default function BoardMeetings() {
   }
 
   return (
-    <div className="theme-page-readable min-h-screen bg-background p-6 space-y-6">
+    <div className="ohs-page theme-page-readable ohs-list min-w-0 space-y-4 pb-6">
       {activeCompanyId ? (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
@@ -303,9 +303,9 @@ export default function BoardMeetings() {
         </Card>
       ) : null}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-bold text-foreground">
+          <h1 className="ui-heading text-foreground break-words flex items-center gap-2">
             <Users className="h-8 w-8 text-blue-500" />
             {"\u0130SG Kurul Toplant\u0131lar\u0131"}
           </h1>
@@ -316,14 +316,14 @@ export default function BoardMeetings() {
 
         <Button
           onClick={() => navigate(`/board-meetings/new${contextSuffix}`)}
-          className="gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+          className="gap-2"
         >
           <Plus className="h-4 w-4" />
           {"Yeni Toplant\u0131"}
         </Button>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           onClick={() => navigate("/board-meetings/guide")}
@@ -335,7 +335,7 @@ export default function BoardMeetings() {
 
         <Button
           onClick={() => navigate(`/board-meetings/new${contextSuffix}`)}
-          className="gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+          className="gap-2"
         >
           <Plus className="h-4 w-4" />
           {"Yeni Toplant\u0131"}
@@ -345,7 +345,7 @@ export default function BoardMeetings() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <Card className="cardBase">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-muted-foreground">{"Toplam Toplant\u0131"}</p>
                 <p className="mt-1 text-2xl font-semibold text-foreground">{meetings.length}</p>
@@ -359,7 +359,7 @@ export default function BoardMeetings() {
 
         <Card className="cardBase">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-muted-foreground">Tamamlanan</p>
                 <p className="mt-1 text-2xl font-semibold text-foreground">
@@ -375,7 +375,7 @@ export default function BoardMeetings() {
 
         <Card className="cardBase">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-muted-foreground">Taslak</p>
                 <p className="mt-1 text-2xl font-semibold text-foreground">
@@ -391,7 +391,7 @@ export default function BoardMeetings() {
 
         <Card className="cardBase">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-muted-foreground">Bu Ay</p>
                 <p className="mt-1 text-2xl font-semibold text-foreground">
@@ -455,7 +455,7 @@ export default function BoardMeetings() {
               </p>
               <Button
                 onClick={() => navigate(`/board-meetings/new${contextSuffix}`)}
-                className="gap-2 bg-gradient-to-r from-blue-600 to-purple-600"
+                className="gap-2"
               >
                 <Plus className="h-4 w-4" />
                 {"Yeni Toplant\u0131 Olu\u015ftur"}

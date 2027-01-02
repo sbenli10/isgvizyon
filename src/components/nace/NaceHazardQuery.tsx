@@ -212,10 +212,10 @@ export default function NaceHazardQuery() {
   };
 
   return (
-    <div className="w-full min-w-0 space-y-6 p-4 text-slate-100 sm:p-6">
-      <section className="relative overflow-hidden rounded-[2rem] border border-cyan-400/20 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.20),transparent_32%),linear-gradient(135deg,#020617_0%,#0f172a_48%,#082f49_100%)] p-6 shadow-2xl shadow-slate-950/40 lg:p-8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-cyan-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-8 h-40 w-40 rounded-full bg-violet-500/20 blur-3xl" />
+    <div className="ohs-page theme-page-readable ohs-lookup min-w-0 space-y-4 pb-6">
+      <section className="ohs-head">
+
+
         <div className="relative grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-center">
           <div className="space-y-5">
             <Badge className="w-fit border border-cyan-300/25 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/10">
@@ -223,7 +223,7 @@ export default function NaceHazardQuery() {
               NACE Tehlike Sınıfı ve AI Risk Analizi
             </Badge>
             <div>
-              <h1 className="max-w-4xl text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
+              <h1 className="ui-heading text-foreground break-words">
                 NACE kodundan tehlike sınıfını ve ön risk başlıklarını hızlıca bulun
               </h1>
               <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
@@ -248,7 +248,7 @@ export default function NaceHazardQuery() {
             </div>
           </div>
 
-          <Card className="border-white/10 bg-slate-950/70 text-slate-100 shadow-2xl shadow-black/30 backdrop-blur-xl">
+          <Card className="border-input bg-card text-foreground shadow-2xl shadow-black/30 backdrop-blur-xl">
             <CardContent className="space-y-4 p-5">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">Hızlı Sorgu</p>
@@ -267,7 +267,7 @@ export default function NaceHazardQuery() {
                     className="h-12 rounded-2xl border-slate-700 bg-slate-950 pl-11 text-base font-bold text-white placeholder:text-slate-500 focus:border-cyan-400 focus:ring-cyan-400/20"
                   />
                 </div>
-                <Button onClick={() => void handleSearch()} disabled={loading} className="h-12 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 font-black text-white shadow-lg shadow-cyan-950/30 hover:from-blue-500 hover:to-cyan-400">
+                <Button onClick={() => void handleSearch()} disabled={loading} className="h-11 px-4">
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
                   Sorgula
                 </Button>
