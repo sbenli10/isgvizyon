@@ -1,5 +1,6 @@
 import { redactIdentity } from "@/lib/recordPrivacy";
 import { getErrorMessage } from "@/lib/formatters";
+import { classifyRisk, tryRisk } from "@/lib/riskEngine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -459,17 +460,8 @@ const emptyBulkEmployeeRows: BulkEmployeePreviewRow[] = [
 
 ];
 
-function toPositiveNumber(value: string) {
-  const numberValue = Number(value);
-  return Number.isFinite(numberValue) && numberValue > 0 ? numberValue : 1;
-}
-
 function getRiskLevel(score?: number | null) {
-  if (!score) return "Düşük";
-  if (score <= 4) return "Düşük";
-  if (score <= 9) return "Orta";
-  if (score <= 15) return "Yüksek";
-  return "Çok Yüksek";
+  return score && Number.isInteger(score) && score <= 25 && score > 0 ? classifyRisk("l_matrix", score) : "Bilinmiyor";
 }
 
 function parseSpreadsheetDate(value: unknown) {
@@ -3177,9 +3169,14 @@ export function ProfileRisksTab() {
     }
 
     setSaving(true);
-    const probability = toPositiveNumber(form.probabilityBefore);
-    const severity = toPositiveNumber(form.severityBefore);
-    const riskScore = probability * severity;
+    const probability = Number(form.probabilityBefore);
+    const severity = Number(form.severityBefore);
+    const result = tryRisk("l_matrix", probability, severity);
+    if (!result) {
+      setSaving(false);
+      toast.error("Olasılık ve şiddet 1–5 arasında tam sayı olmalıdır.");
+      return;
+    }
     const { error } = await db.from("saved_risk_items").insert({
       user_id: user?.id,
       organization_id: profile?.organization_id || null,
@@ -3190,8 +3187,8 @@ export function ProfileRisksTab() {
       current_measures: form.controls.trim(),
       probability,
       severity,
-      risk_score: riskScore,
-      risk_level: getRiskLevel(riskScore),
+      risk_score: result.score,
+      risk_level: result.riskClass,
       additional_measures: form.controls.trim(),
     });
     setSaving(false);
@@ -3239,9 +3236,10 @@ export function ProfileRisksTab() {
           const hazard = String(row["Tehlike"] || row["hazard_source"] || "").trim();
           const risk = String(row["Risk"] || row["risk_description"] || "").trim();
           const controls = String(row["Kontrol Tedbirleri"] || row["current_measures"] || "").trim();
-          const probability = toPositiveNumber(String(row["Olasılık"] || row["Olasilik"] || row["probability"] || "1"));
-          const severity = toPositiveNumber(String(row["Şiddet"] || row["Siddet"] || row["severity"] || "1"));
-          const riskScore = probability * severity;
+          const probability = Number(String(row["Olasılık"] || row["Olasilik"] || row["probability"] || "1"));
+          const severity = Number(String(row["Şiddet"] || row["Siddet"] || row["severity"] || "1"));
+          const result = tryRisk("l_matrix", probability, severity);
+          if (!result) throw new Error("Olasılık ve şiddet 1–5 arasında tam sayı olmalıdır.");
           if (!category || !risk) return null;
           return {
             user_id: user?.id,
@@ -3253,8 +3251,8 @@ export function ProfileRisksTab() {
             current_measures: controls || null,
             probability,
             severity,
-            risk_score: riskScore,
-            risk_level: getRiskLevel(riskScore),
+            risk_score: result.score,
+            risk_level: result.riskClass,
             additional_measures: controls || null,
           };
         })
@@ -3345,7 +3343,7 @@ export function ProfileRisksTab() {
             <div className="grid gap-3 md:grid-cols-2">
               <div className="rounded-lg border border-slate-700 bg-slate-950/30 p-3">
                 <p className="mb-3 text-sm font-bold">1. Aşama (Mevcut Durum)</p>
-                <div className="grid grid-cols-3 gap-2">{[["probabilityBefore", "Olasılık (O)"], ["frequencyBefore", "Frekans (F)"], ["severityBefore", "Şiddet (Ş)"]].map(([field, label]) => <div key={field} className="space-y-1"><Label className="text-[10px] text-slate-400">{label}</Label><Input className={`${riskInputClass} text-center`} type="number" min="1" value={form[field as keyof RiskFormState]} onChange={(event) => updateForm(field as keyof RiskFormState, event.target.value)} /></div>)}</div>
+                <div className="grid grid-cols-2 gap-2">{[["probabilityBefore", "Olasılık (O)"], ["severityBefore", "Şiddet (Ş)"]].map(([field, label]) => <div key={field} className="space-y-1"><Label className="text-[10px] text-slate-400">{label}</Label><Input className={`${riskInputClass} text-center`} type="number" min="1" max="5" value={form[field as keyof RiskFormState]} onChange={(event) => updateForm(field as keyof RiskFormState, event.target.value)} /></div>)}</div>
               </div>
               <div className="rounded-lg border border-slate-700 bg-slate-950/30 p-3">
                 <p className="mb-3 text-sm font-bold">2. Aşama (Tedbir Sonrası)</p>

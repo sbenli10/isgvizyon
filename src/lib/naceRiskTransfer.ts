@@ -93,11 +93,6 @@ export const getFineKinneyRiskLevel = (score: number) => {
   return score > 0 ? `${classifyRisk("fine_kinney", score)} Risk` : "";
 };
 
-const normalizeRiskLevel = (level: string) => {
-  const clean = empty(level);
-  if (!clean) return "";
-  return /risk$/i.test(clean) ? clean : `${clean} Risk`;
-};
 
 const defaultProbabilityForHazard = (hazardClass: string) => {
   if (hazardClass.includes("Çok")) return 6;
@@ -131,14 +126,11 @@ export const buildNaceFineKinneyRows = ({
     const probability = toNumber(risk.probability, defaultProbabilityForHazard(hazardClass));
     const frequency = toNumber(risk.frequency, 1);
     const severity = toNumber(risk.severity, defaultSeverityForHazard(hazardClass));
-    const riskScore = toNumber(risk.riskScore, calculateRisk("fine_kinney", probability, severity, frequency).score);
+    const riskScore = calculateRisk("fine_kinney", probability, severity, frequency).score;
     const postProbability = toNumber(risk.postProbability, 0.2);
     const postFrequency = toNumber(risk.postFrequency, 1);
     const postSeverity = toNumber(risk.postSeverity, Math.min(severity, 3));
-    const postRiskScore = toNumber(
-      risk.postRiskScore,
-      calculateRisk("fine_kinney", postProbability, postSeverity, postFrequency).score,
-    );
+    const postRiskScore = calculateRisk("fine_kinney", postProbability, postSeverity, postFrequency).score;
     const measures = Array.isArray(risk.preventiveMeasures)
       ? risk.preventiveMeasures.filter(Boolean).join("\n")
       : "";
@@ -156,17 +148,15 @@ export const buildNaceFineKinneyRows = ({
       probability: formatRiskNumber(probability),
       frequency: formatRiskNumber(frequency),
       severity: formatRiskNumber(severity),
-      riskScore: formatRiskNumber(riskScore),
-      riskLevel: normalizeRiskLevel(risk.riskLevel || getFineKinneyRiskLevel(riskScore)),
+      riskScore: String(riskScore),
+      riskLevel: getFineKinneyRiskLevel(riskScore),
       possibleOutcome: empty(risk.possibleOutcome) || defaultOutcome(riskText),
       additionalMeasures: empty(risk.additionalMeasures) || measures,
       postProbability: formatRiskNumber(postProbability),
       postFrequency: formatRiskNumber(postFrequency),
       postSeverity: formatRiskNumber(postSeverity),
-      postRiskScore: formatRiskNumber(postRiskScore),
-      postRiskLevel: normalizeRiskLevel(
-        risk.postRiskLevel || getFineKinneyRiskLevel(postRiskScore),
-      ),
+      postRiskScore: String(postRiskScore),
+      postRiskLevel: getFineKinneyRiskLevel(postRiskScore),
       deadline: empty(risk.deadline) || "30 gün",
       responsible: empty(risk.responsible) || "İşveren",
     };
@@ -229,7 +219,7 @@ export const exportNaceRiskAnalysisPdf = (payload: NaceRiskWizardTransferPayload
   doc.setTextColor(255, 255, 255);
   doc.setFont("Inter", "bold");
   doc.setFontSize(16);
-  doc.text("NACE Yapay Zeka Risk Analizi", margin + 6, 22);
+  doc.text("NACE Yapay Zeka Risk Analizi · Fine-Kinney", margin + 6, 22);
   doc.setFont("Inter", "normal");
   doc.setFontSize(9);
   doc.text(`NACE ${payload.naceCode} • ${payload.hazardClass}`, margin + 6, 31);

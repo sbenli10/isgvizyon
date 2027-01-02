@@ -1,4 +1,4 @@
-import { calculateRisk, fineKinneyBand, matrixValues, type RiskMethod } from "@/lib/riskEngine";
+import { calculateRisk, matrixValues, type RiskClass, type RiskMethod } from "@/lib/riskEngine";
 import { useState, useMemo } from "react";
 import { Calculator, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,29 +47,29 @@ interface RiskLevel {
   emoji: string;
 }
 
-function getRiskLevel(band: number): RiskLevel {
-  if (band === 0)
+function getRiskLevel(riskClass: RiskClass): RiskLevel {
+  if (riskClass === "Kabul Edilebilir" || riskClass === "Düşük")
     return {
       label: "✅ Kabul Edilebilir",
       className: "bg-success/15 text-success border-success/30",
       description: "Risk kabul edilebilir. Acı bir işlem gerekmez.",
       emoji: "✅",
     };
-  if (band === 1)
+  if (riskClass === "Olası")
     return {
       label: "🔵 Olası",
       className: "bg-blue-500/15 text-blue-400 border-blue-500/30",
       description: "Dikkat gerekli. Düzenli kontrol yapın.",
       emoji: "🔵",
     };
-  if (band === 2)
+  if (riskClass === "Önemli" || riskClass === "Orta")
     return {
       label: "🟡 Önemli",
       className: "bg-warning/15 text-warning border-warning/30",
       description: "Düzeltme gerekli. Acilen önlemler alın.",
       emoji: "🟡",
     };
-  if (band === 3)
+  if (riskClass === "Yüksek")
     return {
       label: "🔴 Yüksek",
       className: "bg-orange-500/15 text-orange-400 border-orange-500/30",
@@ -77,7 +77,7 @@ function getRiskLevel(band: number): RiskLevel {
       emoji: "🔴",
     };
   return {
-    label: "⛔ KRİTİK",
+    label: "⛔ Çok Yüksek",
     className: "bg-destructive/15 text-destructive border-destructive/30",
     description: "FAALİYETİ DERHAL DURDURUN! Kritik müdahale gerekli.",
     emoji: "⛔",
@@ -95,9 +95,8 @@ export function FineKinneyWizard() {
   const result = useMemo(() => {
     if (!probability || !severity || (!matrix && !frequency)) return null;
     const { score, riskClass } = calculateRisk(method, Number(probability), Number(severity), Number(frequency));
-    if (!matrix) return { score, level: getRiskLevel(fineKinneyBand(score, "calculator")) };
-    const level = getRiskLevel(["Düşük", "Orta", "Yüksek", "Çok Yüksek"].indexOf(riskClass));
-    return { score, level: { ...level, label: riskClass, description: "" } };
+    const level = getRiskLevel(riskClass);
+    return { score, level: matrix ? { ...level, label: riskClass, description: "" } : level };
   }, [method, matrix, probability, severity, frequency]);
 
   const reset = () => {
@@ -208,7 +207,7 @@ export function FineKinneyWizard() {
           {/* Skor ve Seviye */}
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-2xl font-bold">{result.score.toFixed(1)}</p>
+              <p className="text-2xl font-bold">{result.score.toLocaleString("en-US", { useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 14 })}</p>
               <p className="text-xs opacity-75">Risk Skoru</p>
             </div>
             <div className="text-4xl">{result.level.emoji}</div>
@@ -226,7 +225,7 @@ export function FineKinneyWizard() {
 
           {/* Matematiksel Gösterim */}
           <div className="text-xs opacity-60 text-center font-mono">
-            {probability} × {severity}{!matrix && ` × ${frequency}`} = {result.score.toFixed(1)}
+            {probability} × {severity}{!matrix && ` × ${frequency}`} = {result.score.toLocaleString("en-US", { useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 14 })}
           </div>
         </div>
       )}

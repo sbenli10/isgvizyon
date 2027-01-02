@@ -37,7 +37,6 @@ async function run(browser,theme){
         if(url.origin!=="http://127.0.0.1:59991") return route.abort();
         const table=url.pathname.split("/").pop();
         const params=url.searchParams;
-
         let list=fixtures[table]??[];
         for(const [key,value] of params) {
             if(value.startsWith("ilike.")) list=list.filter(row=>String(row[key]).includes(value.split("%")[1]));
@@ -72,7 +71,7 @@ async function run(browser,theme){
         await page.goto(base+"/inspections");
         await root.getByRole("combobox",{name:"Olasılık",exact:true}).waitFor({timeout:30000});
         for(const [o,s,f,score,label] of [
-            [10,1,2,20,"Kabul Edilebilir"],[10,7,1,70,"Olası"],[1,100,2,200,"Önemli"],[10,40,1,400,"Yüksek"]
+            [10,1,2,20,"Olası"],[10,7,1,70,"Önemli"],[1,100,2,200,"Yüksek"],[10,40,1,400,"Çok Yüksek"]
         ]){
             for(const [name,value] of [["Olasılık",o],["Şiddet",s],["Frekans",f]]){
                 await root.getByRole("combobox",{name,exact:true}).click();
@@ -99,7 +98,7 @@ async function run(browser,theme){
             await root.getByRole("button",{name:/Risk Tablosu/}).first().click();
             await root.getByRole("button",{name:"Manuel Risk Maddesi Ekle"}).click();
             const field=(name,index=0)=>root.locator("label").filter({hasText:name}).nth(index).locator("..").locator("input,textarea");
-            for(const [label,value] of [["Bölüm / Faaliyet","Test Atölyesi"],["Tehlike Kaynağı","Test Kaynagi"],["Olasılık (O)",matrix?"5":"10"],["Şiddet (S)",matrix?"5":"7"]]) await field(label).fill(value);
+            for(const [label,value] of [["Bölüm / Faaliyet","Test Atölyesi"],["Tehlike Kaynağı","Test Kaynagi"],["Olasılık (O)",matrix?"5":"10"],["Şiddet (S)",matrix?"5":"40"]]) await field(label).fill(value);
             for(const label of ["Olasılık (O)","Şiddet (S)"]) await field(label,1).fill("2");
             if(matrix){
                 assert.equal(await field("Frekans (F)").count(),0);
@@ -120,8 +119,8 @@ async function run(browser,theme){
                 await field("Frekans (F)").fill("1");
                 await field("Frekans (F)",1).fill("1");
             }
-            assert.equal(await field("Risk Puani (R)").inputValue(),matrix?"25":"70");
-            assert.equal(await field("Risk Düzeyi").inputValue(),matrix?"Çok Yüksek":"Önemli");
+            assert.equal(await field("Risk Puani (R)").inputValue(),matrix?"25":"400");
+            assert.equal(await field("Risk Düzeyi").inputValue(),"Çok Yüksek");
             assert.equal(await field("Risk Puani (R)",1).inputValue(),"4");
             await root.getByRole("button",{name:/Rapor/}).first().click();
             const file=folder+(matrix?"/matrix":"/kinney");
@@ -131,6 +130,7 @@ async function run(browser,theme){
                 await (await download).saveAs(file+"."+ext);
             }
             const xml=new PizZip(fs.readFileSync(file+".docx")).file("word/document.xml").asText();
+            if(!matrix) assert.ok(xml.includes("R ≥ 400") && !xml.includes("≤ 400"));
             const docx=xml.replace(/<[^>]+>/g," ");
             const pdf=await getDocument({data:new Uint8Array(fs.readFileSync(file+".pdf")),useSystemFonts:true}).promise;
             let content="";
@@ -138,13 +138,37 @@ async function run(browser,theme){
             await pdf.destroy();
             for(const output of [docx,content]){
                 const row=output.replace(/\s+/g," ").split("Test Kaynagi").pop();
-                assert.ok(row.includes(matrix?"5 5 25 Çok Yüksek Risk":"10 1 7 70 Önemli Risk"),row.slice(0,200));
+                assert.ok(row.includes(matrix?"5 5 25 Çok Yüksek Risk":"10 1 40 400 Çok Yüksek Risk"),row.slice(0,200));
                 assert.ok(row.includes(matrix?"2 2 4 Düşük Risk":"2 1 2 4 Kabul Edilebilir Risk"));
                 assert.ok(output.includes(matrix?"5x5 Matris":"Fine-Kinney"));
                 if(matrix) assert.ok(!output.includes("400"));
                 console.log(row.slice(0,160));
             }
         }
+        for(const [ext,lib,fn] of [["pdf","reportsPdfExport","generateHazardAnalysisPdf"],["docx","reportsWordExport","generateHazardAnalysisWord"]]){
+            const download=page.waitForEvent("download",{timeout:30000});
+            await page.evaluate(async ({lib,fn,ext})=>{
+                const {normalizePhotoRisk}=await import("/src/lib/riskEngine.ts");
+                const exporter=await import("/src/lib/"+lib+".ts");
+                await exporter[fn]({fileName:"photo."+ext,analyses:[normalizePhotoRisk({
+                    probability:10,frequency:1,severity:40,riskLevel:"Kritik",hazardDescription:"Test"
+                })]});
+            },{lib,fn,ext});
+            const file=folder+"/photo."+ext;
+            await (await download).saveAs(file);
+            let content;
+            if(ext==="docx") content=new PizZip(fs.readFileSync(file)).file("word/document.xml").asText().replace(/<[^>]+>/g," ");
+            else {
+                const pdf=await getDocument({data:new Uint8Array(fs.readFileSync(file)),useSystemFonts:true}).promise;
+                content="";
+                for(let i=1;i<=pdf.numPages;i++) content+=(await (await pdf.getPage(i)).getTextContent()).items.map(x=>x.str).join(" ");
+                await pdf.destroy();
+            }
+            assert.match(content,/Çok Yüksek/);
+            assert.match(content,/400/);
+            assert.doesNotMatch(content,/Kritik/);
+        }
+        fixtures.risk_items.push({...fixtures.risk_items[0],id:user.id,severity_1:40,score_1:400,risk_class_1:"Çok Yüksek",sort_order:1});
         for(const matrix of [false,true]){
             if(matrix){
                 assert.equal(fixtures.risk_items[0].risk_class_1,"Önemli");
@@ -189,6 +213,11 @@ async function run(browser,theme){
             assert.ok(sheets.some(xml=>xml.includes(matrix?"16–25":"70 ≤ R &lt; 200")));
             assert.ok(sheet.includes(matrix?"5x5 Matris":"Fine-Kinney"));
             assert.ok(!sheets.some(xml=>xml.includes("KESİN RİSK")));
+            if(!matrix){
+                assert.ok(sheet.includes('r="J11"><v>400</v>') && sheet.includes("Çok Yüksek"));
+                assert.ok(sheets.some(xml=>xml.includes("R ≥ 400")));
+                assert.ok(!sheets.some(xml=>xml.includes("≤ 400")));
+            }
             if(matrix) {
                 assert.ok(!sheets.some(xml=>xml.includes("400") || xml.includes("Frekans(F)")));
                 for(const address of ["H10","O10"]){
@@ -206,6 +235,15 @@ async function run(browser,theme){
             fs.writeFileSync(folder+(matrix?"/matrix-editor.pdf":"/editor.pdf"),Buffer.from(bytes));
             const doc=await getDocument({data:new Uint8Array(bytes),useSystemFonts:true}).promise;
             const last=await (await doc.getPage(doc.numPages)).getTextContent();
+            if(!matrix){
+                let reference="";
+                for(let i=1;i<=doc.numPages;i++){
+                    const content=await (await doc.getPage(i)).getTextContent();
+                    reference+=content.items.map(item=>item.str).join(" ");
+                }
+                assert.match(reference,/R\s*≥\s*400\s+Çok Yüksek/);
+                assert.doesNotMatch(reference,/≤\s*400/);
+            }
             if(matrix) {
                 for(let i=1;i<=doc.numPages;i++){
                     const content=await (await doc.getPage(i)).getTextContent();
@@ -217,6 +255,7 @@ async function run(browser,theme){
             console.log(row.slice(-400));
             assert.match(row,matrix?/25\s+Çok Yüksek/:/70\s+Önemli/);
             assert.ok(row.includes(matrix?"5x5 Matris":"Fine-Kinney"));
+            if(!matrix) assert.match(row,/400\s+Çok Yüksek/);
         }
     } catch(err) {
         console.log((await page.locator("body").innerText()).slice(-1000),errors);

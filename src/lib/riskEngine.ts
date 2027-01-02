@@ -24,11 +24,11 @@ export const riskScale = {
     { range: "16–25", label: "Çok Yüksek", color: "FF0000" },
   ],
   fine_kinney: [
-    { range: "R < 20", label: "Kabul Edilebilir", color: "00B050" },
+    { range: "0 < R < 20", label: "Kabul Edilebilir", color: "00B050" },
     { range: "20 ≤ R < 70", label: "Olası", color: "00B0F0" },
     { range: "70 ≤ R < 200", label: "Önemli", color: "FFFF00" },
-    { range: "200 ≤ R ≤ 400", label: "Yüksek", color: "E46C0A" },
-    { range: "R > 400", label: "Çok Yüksek", color: "FF0000" },
+    { range: "200 ≤ R < 400", label: "Yüksek", color: "E46C0A" },
+    { range: "R ≥ 400", label: "Çok Yüksek", color: "FF0000" },
   ],
 } as const;
 
@@ -37,16 +37,12 @@ export function methodDescription(method: RiskMethod) {
   return `${methodTitle(method)} · Risk puanı = ${formula}. ${riskScale[method].map(row => row.range + " " + row.label).join(", ")}.`;
 }
 
-// Keep the three existing Fine-Kinney boundary conventions explicit pending approval.
-export function fineKinneyBand(score: number, policy: "assessment" | "calculator" | "photo" = "assessment") {
-  if (policy === "calculator") return score <= 20 ? 0 : score <= 70 ? 1 : score <= 200 ? 2 : score <= 400 ? 3 : 4;
-  if (score > 400 || (policy === "photo" && score === 400)) return 4;
-  return score >= 200 ? 3 : score >= 70 ? 2 : score >= 20 ? 1 : 0;
-}
-
 export function classifyRisk(method: RiskMethod, score: number): RiskClass {
   if (!Number.isFinite(score) || score <= 0) throw new RangeError("Geçersiz risk puanı.");
-  if (method === "fine_kinney") return riskScale.fine_kinney[fineKinneyBand(score)].label;
+  if (method === "fine_kinney") {
+    const band = score < 20 ? 0 : score < 70 ? 1 : score < 200 ? 2 : score < 400 ? 3 : 4;
+    return riskScale.fine_kinney[band].label;
+  }
   if (!Number.isInteger(score) || score > 25) throw new RangeError("5x5 puanı 1–25 arasında olmalıdır.");
   return riskScale.l_matrix[score <= 4 ? 0 : score <= 9 ? 1 : score <= 15 ? 2 : 3].label;
 }
@@ -57,8 +53,13 @@ export function calculateRisk(method: RiskMethod, probability: number, severity:
   }
   const factors = method === "l_matrix" ? [probability, severity] : [probability, frequency, severity];
   if (!factors.every(value => Number.isFinite(value) && value > 0)) throw new RangeError("Geçersiz risk girdisi.");
-  const score = method === "l_matrix" ? probability * severity : probability * frequency * severity;
+  const score = method === "l_matrix" ? probability * severity : Number((probability * frequency * severity).toPrecision(14));
   return { score, riskClass: classifyRisk(method, score) };
+}
+
+export function normalizePhotoRisk<T extends { probability: number; frequency: number; severity: number }>(result: T) {
+  const risk = tryRisk("fine_kinney", Number(result.probability), Number(result.severity), Number(result.frequency));
+  return { ...result, riskScore: risk?.score ?? 0, riskLevel: risk?.riskClass ?? "Bilinmiyor" };
 }
 
 export function tryRisk(method: RiskMethod, probability: number, severity: number, frequency = 1) {

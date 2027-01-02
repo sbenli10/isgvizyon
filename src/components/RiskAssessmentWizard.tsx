@@ -873,13 +873,13 @@ const createRiskRowFromGeneratedRisk = (
     probability: formatRiskNumber(probability),
     frequency: formatRiskNumber(frequency),
     severity: formatRiskNumber(severity),
-    riskScore: formatRiskNumber(riskScore),
+    riskScore: String(riskScore),
     riskLevel: getFineKinneyRiskLevelFromScore(riskScore),
     additionalMeasures: cleanText(controls.join("\n")),
     postProbability: formatRiskNumber(postProbability),
     postFrequency: formatRiskNumber(postFrequency),
     postSeverity: formatRiskNumber(postSeverity),
-    postRiskScore: formatRiskNumber(postRiskScore),
+    postRiskScore: String(postRiskScore),
     postRiskLevel: getFineKinneyRiskLevelFromScore(postRiskScore),
     responsible: "Isveren",
     deadline: "",
@@ -1132,7 +1132,7 @@ const recalculateRow = (item: RiskWizardTableItem, method: EngineMethod, after: 
     Number(after ? item.postSeverity : item.severity),
     Number((after ? item.postFrequency : item.frequency) || 1),
   );
-  const score = result ? String(Number(result.score.toPrecision(14))) : "";
+  const score = result ? String(result.score) : "";
   const level = result?.riskClass || "";
   return after ? { ...item, postRiskScore: score, postRiskLevel: level } : { ...item, riskScore: score, riskLevel: level };
 };
@@ -1979,7 +1979,7 @@ export default function RiskAssessmentWizard() {
         deadline: cleanText(row.deadline),
       }));
 
-      appendRiskItems(mappedRows);
+      appendRiskItems(mappedRows.map(row => recalculateBoth(row, method)));
       setRiskAdditionMethod("manual");
       setCurrentStep(RISK_TABLE_STEP_INDEX);
       if (!cleanText(aiSector)) setAiSector(payload.sector || payload.naceTitle || "");
@@ -2086,7 +2086,7 @@ export default function RiskAssessmentWizard() {
     const mappedItems = items.map((item, index) =>
       mapManualLibraryItemToWizardRow(item, index),
     );
-    appendRiskItems(matrix ? mappedItems.map(item => recalculateBoth(item, method)) : mappedItems);
+    appendRiskItems(mappedItems.map(item => recalculateBoth(item, method)));
     setRiskAdditionMethod("manual");
     toast.success(
       `${mappedItems.length} risk maddesi Risk Değerlendirme Tablosu’na eklendi.`,

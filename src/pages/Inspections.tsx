@@ -39,6 +39,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { normalizePhotoRisk } from "@/lib/riskEngine";
 import { FineKinneyWizard } from "@/components/FineKinneyWizard";
 import { ImageUpload } from "@/components/ImageUpload";
 import { SendReportModal } from "@/components/SendReportModal";
@@ -385,25 +386,21 @@ export default function Inspections() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      const primaryAnalysis =
-        Array.isArray(data?.photoAnalyses) && data.photoAnalyses.length > 0
-          ? data.photoAnalyses.sort((a: any, b: any) => (b?.riskScore || 0) - (a?.riskScore || 0))[0]
-          : data;
-
-      const aiRisk = primaryAnalysis?.riskLevel?.toLowerCase?.() || primaryAnalysis?.riskScore?.toLowerCase?.();
-      if (aiRisk === "low" || aiRisk === "düşük") setRiskLevel("low");
-      else if (aiRisk === "medium" || aiRisk === "orta") setRiskLevel("medium");
-      else if (aiRisk === "high" || aiRisk === "yüksek") setRiskLevel("high");
-      else if (aiRisk === "critical" || aiRisk === "kritik") setRiskLevel("critical");
+      const analyses = Array.isArray(data?.photoAnalyses) && data.photoAnalyses.length ? data.photoAnalyses : [data];
+      const primaryAnalysis = analyses.map(normalizePhotoRisk)
+        .sort((a: { riskScore: number }, b: { riskScore: number }) => b.riskScore - a.riskScore)[0];
+      const aiRisk = primaryAnalysis.riskLevel;
+      if (aiRisk === "Kabul Edilebilir" || aiRisk === "Olası") setRiskLevel("low");
+      else if (aiRisk === "Önemli") setRiskLevel("medium");
+      else if (aiRisk === "Yüksek") setRiskLevel("high");
+      else if (aiRisk === "Çok Yüksek") setRiskLevel("critical");
 
       if (primaryAnalysis?.hazardDescription && !notes.trim()) {
         setNotes(primaryAnalysis.hazardDescription);
       }
 
       toast.success(
-        Array.isArray(data?.photoAnalyses) && data.photoAnalyses.length > 0
-          ? `✅ ${data.photoAnalyses.length} fotoğraf analiz edildi`
-          : `✅ AI Analizi: Risk = ${primaryAnalysis?.riskScore || primaryAnalysis?.riskLevel || "hesaplandı"}`,
+        `${analyses.length} analiz · En yüksek risk: ${primaryAnalysis.riskScore || "—"} · ${aiRisk}`,
       );
     } catch (e: unknown) {
       const message = String(getErrorMessage(e, "") || "");

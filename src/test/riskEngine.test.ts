@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateRisk, classifyRisk, fineKinneyBand, resolveRiskMethod } from "@/lib/riskEngine";
+import { calculateRisk, classifyRisk, normalizePhotoRisk, resolveRiskMethod } from "@/lib/riskEngine";
 import { getRiskClassLabel } from "@/types/risk-assessment";
 
 describe("Risk engine", () => {
@@ -25,17 +25,22 @@ describe("Risk engine", () => {
     if (score === 0 || score > 25) expect(() => classifyRisk("l_matrix", score)).toThrow(RangeError);
     else expect(classifyRisk("l_matrix", score)).toBe(score <= 4 ? "Düşük" : score <= 9 ? "Orta" : score <= 15 ? "Yüksek" : "Çok Yüksek");
   });
-  it.each([[20, 0, 1, 0, 1], [70, 1, 2, 1, 2], [200, 2, 3, 2, 3], [400, 3, 3, 3, 4]])(
-    "Fine-Kinney %i: retain existing policies pending approval", (score, below, assessment, calculator, photo) => {
-      for (const policy of ["assessment", "calculator", "photo"] as const) {
-        expect(fineKinneyBand(score - 0.01, policy)).toBe(below);
-        expect(fineKinneyBand(score + 0.01, policy)).toBe(below + 1);
-      }
-      expect(fineKinneyBand(score)).toBe(assessment);
-      expect(fineKinneyBand(score, "calculator")).toBe(calculator);
-      expect(fineKinneyBand(score, "photo")).toBe(photo);
-    },
-  );
+  it.each([
+    [20, "Kabul Edilebilir", "Olası"], [70, "Olası", "Önemli"],
+    [200, "Önemli", "Yüksek"], [400, "Yüksek", "Çok Yüksek"],
+  ] as const)("Fine-Kinney %i: approved boundary", (score, below, at) => {
+    for (const value of [score - 0.01, score, score + 0.01]) {
+      const expected = value < score ? below : at;
+      expect(classifyRisk("fine_kinney", value)).toBe(expected);
+      expect(calculateRisk("fine_kinney", value, 1, 1).riskClass).toBe(expected);
+      expect(normalizePhotoRisk({ probability: value, severity: 1, frequency: 1, riskLevel: "Kritik" }))
+        .toMatchObject({ riskScore: value, riskLevel: expected });
+    }
+  });
+  it("does not assign a safe class to non-positive scores", () => {
+    expect(() => classifyRisk("fine_kinney", 0)).toThrow(RangeError);
+    expect(normalizePhotoRisk({ probability: 0, severity: 1, frequency: 1 }).riskLevel).toBe("Bilinmiyor");
+  });
   it("uses the selected method and preserves recorded labels", () => {
     expect(resolveRiskMethod("L Tipi Matris")).toBe("l_matrix");
     expect(resolveRiskMethod("Diger")).toBeUndefined();

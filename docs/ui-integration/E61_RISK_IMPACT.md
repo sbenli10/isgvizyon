@@ -10,8 +10,10 @@ Bu inceleme kaynak kodu ve yerel sentetik örneklerle sınırlıdır. Canlı ver
 | Excel, Word ve taslaklar | 5x5 başlığı ile Fine-Kinney ölçeği bir arada bulunabilir. Eski Excel son sayfasında “Kesin Risk” etiketi bulunabilir. | Tüm sayfalarda yöntem, iki aşama ve ölçek kontrol edilmeli. |
 | Yöntemi eksik veya değişmiş kayıtlar | Önceki editör yöntem alanını satırları değiştirmeden güncelleyebiliyordu. | Yöntemi puandan tahmin etmeyin. Orijinal değerlendirme ve imzalı belgeyi inceleyin. |
 
+**Onay sonrası:** Eski 400/Yüksek kayıtları yeni 400/Çok Yüksek kuralıyla uyuşmaz. Bunları da inceleyin. Fotoğraf geçmişindeki eski sınıf adları korunur.
+
 **Öncelik:** Önce 5x5 olup puanı 25'i aşan veya 16–25 aralığında düşük sınıfta gösterilen kayıtlar. Sonra diğer uyuşmazlıklar ve eski raporlar. Yetkili İSG uzmanı incelemesi olmadan tarihsel sınıfları değiştirmeyin. Düzeltme gerekiyorsa ayrı revizyon ve yeni belge oluşturun.
 
 Editör kayıtlı değerleri açarken yeniden hesaplamaz. Uyuşmazlıkta uyarı verir ve yeni dışa aktarımı engeller. Satır varken yöntem değiştirilemez; yeni değerlendirme gerekir. Sihirbazda yöntem değişimi yalnızca kullanıcı onayı sonrası taslağı etkiler. Geçersiz girdiler için puan boş bırakılır. Fine-Kinney hazır paketleri editörde doğrudan 5x5'e aktarılmaz.
 
-**Kontroller:** 309 başarılı, 28 atlanan test; TypeScript, production build, npm audit --omit=dev (0 açık), CI Quality Guard (627,01 KB / 680 KB). Yerel Chrome testinde iki yöntem, taslak değişimi, sentetik satır ekleme/düzenleme, PDF/DOCX metinleri, editör PDF'si ve Excel hücreleri kontrol edildi. Canlı veritabanı, gerçek gönderim, alternatif Excel geri dönüşü ve bağımsız resmi Word şablonu uçtan uca sınanmadı.
+**İlk E6.1 doğrulaması (eşik onayı öncesi):** 309 başarılı, 28 atlanan test; TypeScript, production build, npm audit --omit=dev (0 açık), CI Quality Guard (627,01 KB / 680 KB). Yerel Chrome testinde iki yöntem, taslak değişimi, sentetik satır ekleme/düzenleme, PDF/DOCX metinleri, editör PDF'si ve Excel hücreleri kontrol edildi. Canlı veritabanı, gerçek gönderim, alternatif Excel geri dönüşü ve bağımsız resmi Word şablonu uçtan uca sınanmadı.
